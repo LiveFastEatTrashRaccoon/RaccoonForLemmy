@@ -20,6 +20,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAl
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.markdown.CustomMarkdownWrapper
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.preventScrollOnSelection
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import kotlinx.coroutines.flow.map
@@ -59,10 +60,9 @@ fun PostCardTitle(
         .map { it.enableAlternateMarkdownRendering }
         .collectAsState(false)
 
-    SelectionContainer {
+    SelectionContainer(modifier = modifier.preventScrollOnSelection()) {
         CustomMarkdownWrapper(
-            modifier =
-            modifier
+            modifier = Modifier
                 .padding(horizontal = Spacing.xxs)
                 .semantics { heading() },
             content = text,
