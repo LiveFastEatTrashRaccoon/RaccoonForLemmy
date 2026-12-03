@@ -142,6 +142,7 @@ fun ExploreScreen(
                 runCatching {
                     if (section == TabNavigationSection.Explore) {
                         lazyListState.scrollToItem(0)
+                        navigationCoordinator.showBottomBar()
                         topAppBarState.heightOffset = 0f
                         topAppBarState.contentOffset = 0f
                     }
@@ -155,6 +156,7 @@ fun ExploreScreen(
                     ExploreMviModel.Effect.BackToTop -> {
                         runCatching {
                             lazyListState.scrollToItem(0)
+                            navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
                         }

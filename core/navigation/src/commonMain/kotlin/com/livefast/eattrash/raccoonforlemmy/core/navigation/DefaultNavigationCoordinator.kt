@@ -31,6 +31,7 @@ internal class DefaultNavigationCoordinator(dispatcher: CoroutineDispatcher = Di
     override val sideMenuEvents = MutableSharedFlow<SideMenuEvents>()
     override val sideMenuOpened = MutableStateFlow(false)
     override val globalMessage = MutableSharedFlow<String>()
+    override val showBottomBarRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private var connection: NestedScrollConnection? = null
     private var rootNavController: NavigationAdapter? = null
@@ -56,6 +57,10 @@ internal class DefaultNavigationCoordinator(dispatcher: CoroutineDispatcher = Di
     }
 
     override fun getBottomBarScrollConnection() = connection
+
+    override fun showBottomBar() {
+        showBottomBarRequests.tryEmit(Unit)
+    }
 
     override fun setBottomNavigator(adapter: BottomNavigationAdapter) {
         bottomNavController = adapter

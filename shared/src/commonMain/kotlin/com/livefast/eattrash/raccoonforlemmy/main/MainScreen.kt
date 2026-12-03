@@ -70,6 +70,8 @@ import com.livefast.eattrash.raccoonforlemmy.unit.postlist.PostListViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -134,6 +136,18 @@ internal fun MainScreen() {
     navigationCoordinator.setBottomBarScrollConnection(scrollConnection)
 
     LaunchedEffect(navigationCoordinator) {
+        // reset the bottom bar offset to the default value when:
+        // - the current tab changes
+        // - a screen explicitly asks for it
+        merge(
+            navigationCoordinator.currentSection.map {},
+            navigationCoordinator.showBottomBarRequests,
+        ).onEach {
+            model.reduce(MainMviModel.Intent.SetBottomBarOffsetHeightPx(0f))
+        }.launchIn(this)
+    }
+
+    LaunchedEffect(navigationCoordinator) {
         with(navigationCoordinator) {
             if (currentSection.value == null) {
                 setBottomNavigationSection(TabNavigationSection.Home)
@@ -159,11 +173,6 @@ internal fun MainScreen() {
 
         val adapter = DefaultBottomNavigationAdapter(bottomNavController)
         navigationCoordinator.setBottomNavigator(adapter)
-    }
-
-    LaunchedEffect(navigationCoordinator.currentSection) {
-        // when the current tab changes, reset the bottom bar offset to the default value
-        model.reduce(MainMviModel.Intent.SetBottomBarOffsetHeightPx(0f))
     }
 
     LaunchedEffect(drawerCoordinator) {
