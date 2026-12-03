@@ -101,7 +101,6 @@ fun ProfileLoggedScreen(
                 runCatching {
                     if (section == TabNavigationSection.Profile) {
                         lazyListState.scrollToItem(0)
-                        navigationCoordinator.showBottomBar()
                     }
                 }
             }.launchIn(this)

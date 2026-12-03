@@ -70,7 +70,6 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                 runCatching {
                     if (section == TabNavigationSection.Inbox) {
                         lazyListState.scrollToItem(0)
-                        navigationCoordinator.showBottomBar()
                     }
                 }
             }.launchIn(this)
@@ -86,7 +85,6 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                     InboxRepliesMviModel.Effect.BackToTop -> {
                         runCatching {
                             lazyListState.scrollToItem(0)
-                            navigationCoordinator.showBottomBar()
                         }
                     }
 

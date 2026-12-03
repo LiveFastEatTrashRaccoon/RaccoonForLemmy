@@ -31,7 +31,6 @@ interface NavigationCoordinator {
     val sideMenuEvents: Flow<SideMenuEvents>
     val sideMenuOpened: StateFlow<Boolean>
     val globalMessage: Flow<String>
-    val showBottomBarRequests: Flow<Unit>
 
     fun setBottomNavigator(adapter: BottomNavigationAdapter)
 
@@ -46,8 +45,6 @@ interface NavigationCoordinator {
     fun setBottomBarScrollConnection(value: NestedScrollConnection?)
 
     fun getBottomBarScrollConnection(): NestedScrollConnection?
-
-    fun showBottomBar()
 
     fun setInboxUnread(count: Int)
 
