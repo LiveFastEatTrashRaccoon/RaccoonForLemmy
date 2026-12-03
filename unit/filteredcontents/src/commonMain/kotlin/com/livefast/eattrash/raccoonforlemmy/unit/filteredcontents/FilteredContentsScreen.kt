@@ -140,6 +140,7 @@ fun FilteredContentsScreen(
                     FilteredContentsMviModel.Effect.BackToTop -> {
                         runCatching {
                             lazyListState.scrollToItem(0)
+                            navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
                         }
@@ -267,6 +268,7 @@ fun FilteredContentsScreen(
                                     scope.launch {
                                         runCatching {
                                             lazyListState.scrollToItem(0)
+                                            navigationCoordinator.showBottomBar()
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
                                         }
