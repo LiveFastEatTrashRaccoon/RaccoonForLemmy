@@ -1,6 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.core.markdown
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,15 +18,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.ui.unit.sp
@@ -196,10 +204,23 @@ fun CustomMarkdownWrapper(
         }
     val scope = rememberCoroutineScope()
     var isOpeningUrl by remember { mutableStateOf(false) }
+    var isReleasingLongPress by remember { mutableStateOf(false) }
+    val baseViewConfiguration = LocalViewConfiguration.current
+    val markdownViewConfiguration =
+        remember(baseViewConfiguration) {
+            // Compose expands any pointer target smaller than 48dp, ignoring the clip applied to
+            // links: this would make links clickable well beyond their glyphs
+            object : ViewConfiguration by baseViewConfiguration {
+                override val minimumTouchTargetSize: DpSize = DpSize.Zero
+            }
+        }
     val customUriHandler =
         remember {
             object : UriHandler {
                 override fun openUri(uri: String) {
+                    if (isReleasingLongPress) {
+                        return
+                    }
                     isOpeningUrl = true
                     onOpenUrl?.invoke(uri)
                     scope.launch {
@@ -256,6 +277,7 @@ fun CustomMarkdownWrapper(
 
     CompositionLocalProvider(
         LocalUriHandler provides customUriHandler,
+        LocalViewConfiguration provides markdownViewConfiguration,
         LocalDensity provides
             Density(
                 density = LocalDensity.current.density,
@@ -266,6 +288,7 @@ fun CustomMarkdownWrapper(
             modifier =
             modifier
                 .heightIn(min = 0.dp, max = maxHeightDp)
+                .detectLongPressRelease { isReleasingLongPress = it }
                 .onClick(
                     indication = null,
                     onClick = {
@@ -287,6 +310,24 @@ fun CustomMarkdownWrapper(
             components = components,
             imageTransformer = provideImageTransformer(),
         )
+    }
+}
+
+private fun Modifier.detectLongPressRelease(onChange: (Boolean) -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        // the Initial pass sees the events before the links do
+        val down = awaitFirstDown(
+            requireUnconsumed = false,
+            pass = PointerEventPass.Initial,
+        )
+        val up = waitForUpOrCancellation(pass = PointerEventPass.Initial) ?: return@awaitEachGesture
+        val pressDuration = up.uptimeMillis - down.uptimeMillis
+        if (pressDuration >= viewConfiguration.longPressTimeoutMillis) {
+            onChange(true)
+            // the Final pass of the same event comes after the links have handled it
+            awaitPointerEvent(PointerEventPass.Final)
+            onChange(false)
+        }
     }
 }
 
