@@ -50,6 +50,7 @@ fun InboxMessagesScreen(modifier: Modifier = Modifier) {
                 runCatching {
                     if (section == TabNavigationSection.Inbox) {
                         lazyListState.scrollToItem(0)
+                        navigationCoordinator.showBottomBar()
                     }
                 }
             }.launchIn(this)
@@ -65,6 +66,7 @@ fun InboxMessagesScreen(modifier: Modifier = Modifier) {
                     InboxMessagesMviModel.Effect.BackToTop -> {
                         runCatching {
                             lazyListState.scrollToItem(0)
+                            navigationCoordinator.showBottomBar()
                         }
                     }
                 }

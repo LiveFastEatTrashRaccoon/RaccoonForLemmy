@@ -152,6 +152,7 @@ fun PostListScreen(
                 if (section == TabNavigationSection.Home) {
                     runCatching {
                         lazyListState.scrollToItem(0)
+                        navigationCoordinator.showBottomBar()
                         topAppBarState.heightOffset = 0f
                         topAppBarState.contentOffset = 0f
                     }
@@ -165,6 +166,7 @@ fun PostListScreen(
                     PostListMviModel.Effect.BackToTop -> {
                         runCatching {
                             lazyListState.scrollToItem(0)
+                            navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
                         }
@@ -271,6 +273,7 @@ fun PostListScreen(
                                     scope.launch {
                                         runCatching {
                                             lazyListState.scrollToItem(0)
+                                            navigationCoordinator.showBottomBar()
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
                                         }
@@ -287,6 +290,7 @@ fun PostListScreen(
                                         scope.launch {
                                             runCatching {
                                                 lazyListState.scrollToItem(0)
+                                                navigationCoordinator.showBottomBar()
                                                 topAppBarState.heightOffset = 0f
                                                 topAppBarState.contentOffset = 0f
                                             }
