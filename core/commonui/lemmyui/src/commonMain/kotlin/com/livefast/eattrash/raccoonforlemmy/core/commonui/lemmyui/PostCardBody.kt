@@ -18,6 +18,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAl
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.markdown.CustomMarkdownWrapperController
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.preventScrollOnSelection
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import kotlinx.coroutines.flow.map
@@ -47,9 +48,9 @@ fun PostCardBody(
         .collectAsState(false)
 
     if (text.isNotEmpty()) {
-        SelectionContainer {
+        SelectionContainer(modifier = modifier.preventScrollOnSelection()) {
             CustomMarkdownWrapperController(
-                modifier = modifier.padding(horizontal = Spacing.xxs),
+                modifier = Modifier.padding(horizontal = Spacing.xxs),
                 content = text,
                 maxLines = maxLines,
                 autoLoadImages = autoLoadImages,
