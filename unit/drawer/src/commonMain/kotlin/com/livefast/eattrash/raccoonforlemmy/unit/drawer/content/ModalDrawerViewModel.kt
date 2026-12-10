@@ -13,8 +13,10 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Account
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.FavoriteCommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.MultiCommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
@@ -54,6 +56,7 @@ class ModalDrawerViewModel(
     private val communityPaginationManager: CommunityPaginationManager,
     private val notificationCenter: NotificationCenter,
     private val subscriptionsCache: SubscriptionsCache,
+    private val hapticFeedback: HapticFeedback,
 ) : ViewModel(),
     MviModelDelegate<ModalDrawerMviModel.Intent, ModalDrawerMviModel.UiState, ModalDrawerMviModel.Effect>
     by DefaultMviModelDelegate(initialState = ModalDrawerMviModel.UiState()),
@@ -140,6 +143,10 @@ class ModalDrawerViewModel(
                 }
 
             is ModalDrawerMviModel.Intent.ToggleFavorite -> toggleFavorite(intent.id)
+
+            is ModalDrawerMviModel.Intent.Unsubscribe -> unsubscribe(intent.id)
+
+            ModalDrawerMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
         }
     }
 
@@ -250,7 +257,7 @@ class ModalDrawerViewModel(
                 .communities
         updateState {
             it.copy(
-                communities = cachedValues.sortedBy { c -> c.name },
+                communities = cachedValues.excludingFavorites(it.favorites).sortedBy { c -> c.name },
                 refreshing = false,
                 loading = false,
             )
@@ -267,7 +274,7 @@ class ModalDrawerViewModel(
         updateState {
             it.copy(
                 refreshing = false,
-                communities = itemsToAdd,
+                communities = itemsToAdd.excludingFavorites(it.favorites),
                 loading = false,
             )
         }
@@ -284,7 +291,7 @@ class ModalDrawerViewModel(
                     favoriteCommunityRepository.delete(accountId, toDelete)
                 }
                 val newFavorites = currentState.favorites.filter { it.id != communityId }
-                val newCommunities = currentState.communities + community
+                val newCommunities = currentState.communities.filter { it.id != communityId } + community
                 updateState {
                     it.copy(
                         favorites = newFavorites,
@@ -292,9 +299,9 @@ class ModalDrawerViewModel(
                     )
                 }
             } else {
+                val community = currentState.communities.firstOrNull { it.id == communityId } ?: return@launch
                 val model = FavoriteCommunityModel(communityId = communityId)
                 favoriteCommunityRepository.create(model, accountId)
-                val community = currentState.communities.first { it.id == communityId }
                 val newFavorites = currentState.favorites + community
                 val newCommunities = currentState.communities.filter { it.id != communityId }
                 updateState {
@@ -306,4 +313,33 @@ class ModalDrawerViewModel(
             }
         }
     }
+
+    private fun unsubscribe(communityId: Long) {
+        viewModelScope.launch {
+            val auth = identityRepository.authToken.value
+            val community =
+                communityRepository.unsubscribe(
+                    auth = auth,
+                    id = communityId,
+                ) ?: return@launch
+
+            // a community the user is no longer subscribed to should not stay among favorites
+            val accountId = accountRepository.getActive()?.id ?: 0L
+            favoriteCommunityRepository.getBy(accountId, communityId)?.also { toDelete ->
+                favoriteCommunityRepository.delete(accountId, toDelete)
+            }
+
+            updateState {
+                it.copy(
+                    favorites = it.favorites.filter { c -> c.id != communityId },
+                    communities = it.communities.filter { c -> c.id != communityId },
+                )
+            }
+            notificationCenter.send(NotificationCenterEvent.CommunitySubscriptionChanged(community))
+        }
+    }
 }
+
+// favorites are shown in their own section, so they must not appear among subscriptions too
+private fun List<CommunityModel>.excludingFavorites(favorites: List<CommunityModel>): List<CommunityModel> =
+    filter { c -> favorites.none { f -> f.id == c.id } }
