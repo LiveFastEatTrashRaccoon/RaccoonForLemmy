@@ -66,26 +66,14 @@ private fun String.spoilerFixUp(): String = run {
     finalLines.joinToString("\n")
 }
 
-private fun String.quoteFixUp(): String = run {
-    val finalLines = mutableListOf<String>()
-    lines().forEach { originalLine ->
-        val cleanLine =
-            originalLine
-                // fix bug due to which list inside quotes are not rendered correctly
-                .replace(Regex("^>-"), "> •")
-                .replace(Regex("^> -"), "> •")
-                .replace(Regex("^> \\*"), "> •")
-                // fix bug due to which only first paragraph is shown in quote if "> \n" occurs
-                .replace(Regex("^>\\s*$"), "> ")
-        if (cleanLine.isNotEmpty()) {
-            finalLines += cleanLine
-        }
-        if (originalLine.isBlank()) {
-            // blank lines to better isolate paragraphs
-            finalLines += ""
-        }
-    }
-    finalLines.joinToString("\n")
+private fun String.quoteFixUp(): String = lines().joinToString("\n") { originalLine ->
+    originalLine
+        // fix bug due to which list inside quotes are not rendered correctly
+        .replace(Regex("^>-"), "> •")
+        .replace(Regex("^> -"), "> •")
+        .replace(Regex("^> \\*"), "> •")
+        // fix bug due to which only first paragraph is shown in quote if "> \n" occurs
+        .replace(Regex("^>\\s*$"), "> ")
 }
 
 private fun String.expandLemmyHandles(): String = LemmyLinkRegex.handle.replace(this, "[$1@$2](!$1@$2)")
