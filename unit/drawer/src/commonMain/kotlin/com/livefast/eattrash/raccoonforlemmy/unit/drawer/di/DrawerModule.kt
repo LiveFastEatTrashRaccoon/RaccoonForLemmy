@@ -32,6 +32,7 @@ val drawerModule =
                 communityPaginationManager = instance(),
                 notificationCenter = instance(),
                 subscriptionsCache = instance(),
+                hapticFeedback = instance(),
             )
         }
     }

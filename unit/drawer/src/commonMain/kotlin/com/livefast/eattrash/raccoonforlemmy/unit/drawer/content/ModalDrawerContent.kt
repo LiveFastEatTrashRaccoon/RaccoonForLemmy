@@ -32,6 +32,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRep
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DrawerEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
@@ -233,6 +235,35 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
                             url = community.icon,
                             favorite = true,
                             autoLoadImages = uiState.autoLoadImages,
+                            options =
+                            listOf(
+                                Option(
+                                    OptionId.Favorite,
+                                    LocalStrings.current.communityActionRemoveFavorite,
+                                ),
+                                Option(
+                                    OptionId.Unsubscribe,
+                                    LocalStrings.current.communityActionUnsubscribe,
+                                ),
+                            ),
+                            onOpenOptions = {
+                                model.reduce(ModalDrawerMviModel.Intent.HapticIndication)
+                            },
+                            onSelectOption = { optionId ->
+                                when (optionId) {
+                                    OptionId.Favorite ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                        )
+
+                                    OptionId.Unsubscribe ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.Unsubscribe(community.id),
+                                        )
+
+                                    else -> Unit
+                                }
+                            },
                             onSelect = {
                                 scope.launch {
                                     focusManager.clearFocus()
@@ -261,6 +292,35 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
                             url = community.icon,
                             favorite = false,
                             autoLoadImages = uiState.autoLoadImages,
+                            options =
+                            listOf(
+                                Option(
+                                    OptionId.Favorite,
+                                    LocalStrings.current.communityActionAddFavorite,
+                                ),
+                                Option(
+                                    OptionId.Unsubscribe,
+                                    LocalStrings.current.communityActionUnsubscribe,
+                                ),
+                            ),
+                            onOpenOptions = {
+                                model.reduce(ModalDrawerMviModel.Intent.HapticIndication)
+                            },
+                            onSelectOption = { optionId ->
+                                when (optionId) {
+                                    OptionId.Favorite ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                        )
+
+                                    OptionId.Unsubscribe ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.Unsubscribe(community.id),
+                                        )
+
+                                    else -> Unit
+                                }
+                            },
                             onSelect = {
                                 scope.launch {
                                     focusManager.clearFocus()
