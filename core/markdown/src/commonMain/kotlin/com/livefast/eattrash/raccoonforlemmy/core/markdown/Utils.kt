@@ -82,7 +82,7 @@ private fun String.quoteFixUp(): String = run {
         }
         if (originalLine.isBlank()) {
             // blank lines to better isolate paragraphs
-            finalLines += "\n\n"
+            finalLines += ""
         }
     }
     finalLines.joinToString("\n")
