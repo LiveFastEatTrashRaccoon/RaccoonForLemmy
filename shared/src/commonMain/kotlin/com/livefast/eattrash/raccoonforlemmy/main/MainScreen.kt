@@ -39,7 +39,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DefaultBottomNavigationAdapter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DrawerEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
@@ -76,6 +75,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_confirm_exit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_read_all_inbox_success
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,13 +90,13 @@ internal fun MainScreen() {
     val uiState by model.uiState.collectAsState()
     val uiFontScale by themeRepository.uiFontScale.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val exitMessage = LocalStrings.current.messageConfirmExit
+    val exitMessage = stringResource(CoreRes.string.message_confirm_exit)
     val drawerCoordinator = rememberDrawerCoordinator()
     val notificationCenter = rememberNotificationCenter()
     var bottomBarHeightPx by remember { mutableFloatStateOf(0f) }
     val bottomNavigationInsetPx = WindowInsets.navigationBars.getBottom(LocalDensity.current)
     val scope = rememberCoroutineScope()
-    val inboxReadAllSuccessMessage = LocalStrings.current.messageReadAllInboxSuccess
+    val inboxReadAllSuccessMessage = stringResource(CoreRes.string.message_read_all_inbox_success)
     var manageAccountsBottomSheetOpened by remember { mutableStateOf(false) }
     val bottomNavController = rememberNavController()
 

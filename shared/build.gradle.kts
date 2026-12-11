@@ -11,10 +11,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.compose.multiplatform.media.player)
                 implementation(libs.compose.material)
                 implementation(libs.compose.ui)
-                implementation(libs.compose.components.resources)
                 implementation(libs.kodein.compose)
                 implementation(libs.androidx.navigation.compose)
 
@@ -24,7 +22,6 @@ kotlin {
                 implementation(projects.core.di)
                 implementation(projects.core.commonui.components)
                 implementation(projects.core.commonui.lemmyui)
-                implementation(projects.core.l10n)
                 implementation(projects.core.navigation)
                 implementation(projects.core.notifications)
                 implementation(projects.core.persistence)

@@ -5,11 +5,11 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.appearanceModule
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.viewModelFactoryModule
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.lemmyUiModule
 import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.di.l10nModule
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.navigationModule
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.notificationsModule
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.persistenceModule
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.di.preferencesModule
+import com.livefast.eattrash.raccoonforlemmy.core.resources.di.resourcesModule
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.utilsModule
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.di.identityModule
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.di.inboxModule
@@ -70,12 +70,12 @@ fun initDi(additionalBuilder: DI.Builder.() -> Unit = {}) {
             importAll(
                 apiModule,
                 appearanceModule,
-                l10nModule,
                 lemmyUiModule,
                 navigationModule,
                 notificationsModule,
                 persistenceModule,
                 preferencesModule,
+                resourcesModule,
                 utilsModule,
             )
 
@@ -143,7 +143,6 @@ fun initDi(additionalBuilder: DI.Builder.() -> Unit = {}) {
             importAll(
                 mainRouterModule,
                 mainModule,
-                sharedResourcesModule,
                 viewModelFactoryModule,
             )
         }

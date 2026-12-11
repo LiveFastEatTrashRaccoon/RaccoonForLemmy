@@ -24,11 +24,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toReadableName
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_inbox
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun RowScope.TabNavigationItem(
@@ -89,7 +91,7 @@ internal fun RowScope.TabNavigationItem(
                     )
                 }
             }
-            val inboxTitle = LocalStrings.current.navigationInbox
+            val inboxTitle = stringResource(CoreRes.string.navigation_inbox)
             if (section.toReadableName() == inboxTitle && unread > 0) {
                 BadgedBox(
                     badge = {
