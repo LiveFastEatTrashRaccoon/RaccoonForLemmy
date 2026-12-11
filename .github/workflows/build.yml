@@ -7,34 +7,40 @@ on:
     branches: [ "master" ]
 
 jobs:
-  build:
+  ci:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout project
         uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           java-version: '21'
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.3.0
+        uses: gradle/actions/setup-gradle@v6.4.1
         with:
-          gradle-version: 9.5.0
-          cache-disabled: true
+          cache-provider: basic
 
-      - name: Decode keystore
-        env:
-          ENCODED_STRING: ${{ secrets.KEYSTORE_BASE_64 }}
-        run: |
-          echo $ENCODED_STRING > keystore-b64.txt
-          base64 -d keystore-b64.txt > androidApp/keystore.jks
+      - name: Spotless check
+        run: ./gradlew spotlessCheck
 
-      - name: Build
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: ./gradlew assembleDebug
+      - name: Run unit tests
+        run: ./gradlew testAndroidHostTest
+
+      - name: Compile app targets
+        run: ./gradlew :androidApp:compileDebugSources
+
+      - name: Generate code coverage
+        run: ./gradlew :shared:koverXmlReportAndroid
+
+      - name: Upload coverage report
+        uses: codecov/codecov-action@v7
+        with:
+          fail_ci_if_error: false
+          files: ./shared/build/reports/kover/reportAndroid.xml
+          flags: unittests
+          name: raccoon4lemmy
+          token: ${{ secrets.CODECOV_TOKEN }}
