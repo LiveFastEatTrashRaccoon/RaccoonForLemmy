@@ -1,6 +1,7 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
+    id("com.livefast.eattrash.androidTest")
     id("com.livefast.eattrash.spotless")
 }
 
@@ -8,8 +9,9 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                api(libs.compose.components.resources)
+
                 implementation(libs.kodein)
-                implementation(libs.compose.multiplatform.media.player)
 
                 implementation(projects.core.di)
             }
@@ -17,12 +19,8 @@ kotlin {
     }
 }
 
-spotless {
-    kotlin {
-        target("**/ProvideResources.kt")
-        suppressLintsFor {
-            step = "ktlint"
-            shortCode = "compose:compositionlocal-allowlist"
-        }
-    }
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "com.livefast.eattrash.raccoonforlemmy.core.resources"
+    nameOfResClass = "CoreRes"
 }
