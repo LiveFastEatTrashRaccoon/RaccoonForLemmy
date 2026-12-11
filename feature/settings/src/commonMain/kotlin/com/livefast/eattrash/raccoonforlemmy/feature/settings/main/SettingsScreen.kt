@@ -42,14 +42,50 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitc
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.Locales
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.toLanguageFlag
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.toLanguageName
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.Locales
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_panel_settings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bug_report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explicit_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_settings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_advanced
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_applications
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_blur_nsfw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_colors_and_fonts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_configure_content
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_configure_swipe_actions
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_comment_sort_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_comment_sort_type_profile
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_listing_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_post_sort_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_enable_crash_report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_enable_swipe_actions
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_hidden_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_include_nsfw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_language
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_media_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_open_url_external
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_section_account
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_section_appearance
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_section_debug
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_section_general
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_section_nsfw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_user_manual
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_preferences
+import com.livefast.eattrash.raccoonforlemmy.core.resources.style_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.toLanguageFlag
+import com.livefast.eattrash.raccoonforlemmy.core.resources.toLanguageName
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tags_title
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.UrlOpeningMode
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
@@ -57,6 +93,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.unit.about.AboutDialog
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,8 +135,8 @@ fun SettingsScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     } else {
@@ -110,8 +148,8 @@ fun SettingsScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.menu,
-                                contentDescription = LocalStrings.current.actionOpenSideMenu,
+                                imageVector = vectorResource(CoreRes.drawable.menu),
+                                contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                             )
                         }
                     }
@@ -119,7 +157,7 @@ fun SettingsScreen(
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.navigationSettings,
+                        text = stringResource(CoreRes.string.navigation_settings),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -137,13 +175,13 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
             ) {
                 SettingsHeader(
-                    icon = LocalResources.current.styleFill,
-                    title = LocalStrings.current.settingsSectionAppearance,
+                    icon = vectorResource(CoreRes.drawable.style_fill),
+                    title = stringResource(CoreRes.string.settings_section_appearance),
                 )
 
                 // language
                 SettingsRow(
-                    title = LocalStrings.current.settingsLanguage,
+                    title = stringResource(CoreRes.string.settings_language),
                     annotatedValue =
                     buildAnnotatedString {
                         with(uiState.lang) {
@@ -159,7 +197,7 @@ fun SettingsScreen(
 
                 // colors and fonts
                 SettingsRow(
-                    title = LocalStrings.current.settingsColorsAndFonts,
+                    title = stringResource(CoreRes.string.settings_colors_and_fonts),
                     disclosureIndicator = true,
                     onTap = {
                         mainRouter.openColorAndFont()
@@ -168,7 +206,7 @@ fun SettingsScreen(
 
                 // content view configuration
                 SettingsRow(
-                    title = LocalStrings.current.settingsConfigureContent,
+                    title = stringResource(CoreRes.string.settings_configure_content),
                     disclosureIndicator = true,
                     onTap = {
                         mainRouter.openConfigureContentView()
@@ -176,13 +214,13 @@ fun SettingsScreen(
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.settingsApplications,
-                    title = LocalStrings.current.settingsSectionGeneral,
+                    icon = vectorResource(CoreRes.drawable.settings_applications),
+                    title = stringResource(CoreRes.string.settings_section_general),
                 )
 
                 // default listing type
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultListingType,
+                    title = stringResource(CoreRes.string.settings_default_listing_type),
                     value = uiState.defaultListingType.toReadableName(),
                     onTap = {
                         defaultListingTypeBottomSheetOpened = true
@@ -191,7 +229,7 @@ fun SettingsScreen(
 
                 // default post sort type
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultPostSortType,
+                    title = stringResource(CoreRes.string.settings_default_post_sort_type),
                     value = uiState.defaultPostSortType.toReadableName(),
                     onTap = {
                         sortPostBottomSheetOpened = true
@@ -200,14 +238,14 @@ fun SettingsScreen(
 
                 // default comment sort type
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultCommentSortType,
+                    title = stringResource(CoreRes.string.settings_default_comment_sort_type),
                     value = uiState.defaultCommentSortType.toReadableName(),
                     onTap = {
                         sortCommentsBottomSheetOpened = true
                     },
                 )
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultCommentSortTypeProfile,
+                    title = stringResource(CoreRes.string.settings_default_comment_sort_type_profile),
                     value = uiState.defaultCommentSortTypeProfile.toReadableName(),
                     onTap = {
                         sortCommentsProfileBottomSheetOpened = true
@@ -217,7 +255,7 @@ fun SettingsScreen(
                 if (uiState.isLogged) {
                     // swipe actions
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsEnableSwipeActions,
+                        title = stringResource(CoreRes.string.settings_enable_swipe_actions),
                         value = uiState.enableSwipeActions,
                         onChangeValue = { value ->
                             model.reduce(
@@ -226,7 +264,7 @@ fun SettingsScreen(
                         },
                     )
                     SettingsRow(
-                        title = LocalStrings.current.settingsConfigureSwipeActions,
+                        title = stringResource(CoreRes.string.settings_configure_swipe_actions),
                         disclosureIndicator = true,
                         onTap = {
                             mainRouter.openConfigureSwipeActions()
@@ -236,7 +274,7 @@ fun SettingsScreen(
 
                 // URL open
                 SettingsRow(
-                    title = LocalStrings.current.settingsOpenUrlExternal,
+                    title = stringResource(CoreRes.string.settings_open_url_external),
                     value = uiState.urlOpeningMode.toReadableName(),
                     onTap = {
                         urlOpeningBottomSheetOpened = true
@@ -245,7 +283,7 @@ fun SettingsScreen(
 
                 // advanced settings
                 SettingsRow(
-                    title = LocalStrings.current.settingsAdvanced,
+                    title = stringResource(CoreRes.string.settings_advanced),
                     disclosureIndicator = true,
                     onTap = {
                         mainRouter.openAdvancedSettings()
@@ -254,13 +292,13 @@ fun SettingsScreen(
 
                 if (uiState.isLogged) {
                     SettingsHeader(
-                        icon = LocalResources.current.adminPanelSettings,
-                        title = LocalStrings.current.settingsSectionAccount,
+                        icon = vectorResource(CoreRes.drawable.admin_panel_settings),
+                        title = stringResource(CoreRes.string.settings_section_account),
                     )
 
                     // web preferences
                     SettingsRow(
-                        title = LocalStrings.current.settingsWebPreferences,
+                        title = stringResource(CoreRes.string.settings_web_preferences),
                         disclosureIndicator = true,
                         onTap = {
                             mainRouter.openAccountSettings()
@@ -270,7 +308,7 @@ fun SettingsScreen(
                     // uploaded media
                     if (uiState.supportsMediaList) {
                         SettingsRow(
-                            title = LocalStrings.current.settingsMediaList,
+                            title = stringResource(CoreRes.string.settings_media_list),
                             disclosureIndicator = true,
                             onTap = {
                                 mainRouter.openMediaList()
@@ -280,7 +318,7 @@ fun SettingsScreen(
 
                     // bans and filters
                     SettingsRow(
-                        title = LocalStrings.current.settingsManageBan,
+                        title = stringResource(CoreRes.string.settings_manage_ban),
                         disclosureIndicator = true,
                         onTap = {
                             mainRouter.openManageBans()
@@ -289,7 +327,7 @@ fun SettingsScreen(
 
                     if (uiState.supportsHiddenPosts) {
                         SettingsRow(
-                            title = LocalStrings.current.settingsHiddenPosts,
+                            title = stringResource(CoreRes.string.settings_hidden_posts),
                             disclosureIndicator = true,
                             onTap = {
                                 mainRouter.openHidden()
@@ -299,7 +337,7 @@ fun SettingsScreen(
 
                     // user tags
                     SettingsRow(
-                        title = LocalStrings.current.userTagsTitle,
+                        title = stringResource(CoreRes.string.user_tags_title),
                         disclosureIndicator = true,
                         onTap = {
                             mainRouter.openUserTags()
@@ -308,20 +346,20 @@ fun SettingsScreen(
                 }
 
                 SettingsHeader(
-                    icon = LocalResources.current.explicitFill,
-                    title = LocalStrings.current.settingsSectionNsfw,
+                    icon = vectorResource(CoreRes.drawable.explicit_fill),
+                    title = stringResource(CoreRes.string.settings_section_nsfw),
                 )
 
                 // NSFW options
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsIncludeNsfw,
+                    title = stringResource(CoreRes.string.settings_include_nsfw),
                     value = uiState.includeNsfw,
                     onChangeValue = { value ->
                         model.reduce(SettingsMviModel.Intent.ChangeIncludeNsfw(value))
                     },
                 )
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsBlurNsfw,
+                    title = stringResource(CoreRes.string.settings_blur_nsfw),
                     value = uiState.blurNsfw,
                     onChangeValue = { value ->
                         model.reduce(SettingsMviModel.Intent.ChangeBlurNsfw(value))
@@ -329,13 +367,13 @@ fun SettingsScreen(
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.bugReport,
-                    title = LocalStrings.current.settingsSectionDebug,
+                    icon = vectorResource(CoreRes.drawable.bug_report),
+                    title = stringResource(CoreRes.string.settings_section_debug),
                 )
 
                 // enable crash report
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsEnableCrashReport,
+                    title = stringResource(CoreRes.string.settings_enable_crash_report),
                     value = uiState.crashReportEnabled,
                     onChangeValue = { value ->
                         model.reduce(SettingsMviModel.Intent.ChangeCrashReportEnabled(value))
@@ -344,7 +382,7 @@ fun SettingsScreen(
 
                 // about
                 SettingsRow(
-                    title = LocalStrings.current.settingsAbout,
+                    title = stringResource(CoreRes.string.settings_about),
                     value = "",
                     disclosureIndicator = true,
                     onTap = {
@@ -354,7 +392,7 @@ fun SettingsScreen(
 
                 // user manual
                 SettingsRow(
-                    title = LocalStrings.current.settingsUserManual,
+                    title = stringResource(CoreRes.string.settings_user_manual),
                     value = "",
                     disclosureIndicator = true,
                     onTap = {
@@ -385,7 +423,7 @@ fun SettingsScreen(
                 this += ListingType.Local
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
@@ -419,7 +457,7 @@ fun SettingsScreen(
                 this += UrlOpeningMode.External
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsOpenUrlExternal,
+            title = stringResource(CoreRes.string.settings_open_url_external),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value.toReadableName())
@@ -437,7 +475,7 @@ fun SettingsScreen(
         val values = Locales.ALL
         CustomModalBottomSheet(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            title = LocalStrings.current.settingsLanguage,
+            title = stringResource(CoreRes.string.settings_language),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
