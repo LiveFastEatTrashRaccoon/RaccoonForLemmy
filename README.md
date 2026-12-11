@@ -1,7 +1,6 @@
 <div align="center">
   <img alt="badge for Android" src="https://img.shields.io/badge/Android-26+-34A853?logo=android" />
-  <a href="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/build.yml" target="_blank"><img alt="badge for build status" src="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/build.yml/badge.svg" /></a>
-  <a href="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/unit_tests.yml" target="_blank"><img alt="badge for unit test status" src="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/unit_tests.yml/badge.svg" /></a>
+  <a href="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/build.yml" target="_blank"><img alt="badge for CI status" src="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/build.yml/badge.svg" /></a>
   <a href="https://codecov.io/gh/LiveFastEatTrashRaccoon/RaccoonForLemmy" target="_blank"><img alt="code coverage badge" src="https://codecov.io/gh/LiveFastEatTrashRaccoon/RaccoonForLemmy/graph/badge.svg?token=Z4OH4LL7LB"/></a>
   <a href="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/releases" target="_blank"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/LiveFastEatTrashRaccoon/RaccoonForLemmy?include_prereleases"></a>
   <a href="https://f-droid.org/packages/com.livefast.eattrash.raccoonforlemmy.android" target="_blank"><img alt="F-Droid version badge" src="https://img.shields.io/f-droid/v/com.livefast.eattrash.raccoonforlemmy.android?logo=fdroid"></a>
