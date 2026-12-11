@@ -41,14 +41,23 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardTitle
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftType
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.article
+import com.livefast.eattrash.raccoonforlemmy.core.resources.creation_date
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_horiz
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.schedule
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.toIso8601Timestamp
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun DraftCard(
@@ -89,15 +98,15 @@ fun DraftCard(
                     ) {
                         val imageVector =
                             when (draft.type) {
-                                DraftType.Comment -> LocalResources.current.reply
-                                DraftType.Post -> LocalResources.current.article
+                                DraftType.Comment -> vectorResource(CoreRes.drawable.reply)
+                                DraftType.Post -> vectorResource(CoreRes.drawable.article)
                             }
                         Icon(
                             imageVector = imageVector,
                             contentDescription =
                             when (draft.type) {
-                                DraftType.Comment -> LocalStrings.current.exploreResultTypePosts
-                                DraftType.Post -> LocalStrings.current.exploreResultTypeComments
+                                DraftType.Comment -> stringResource(CoreRes.string.explore_result_type_posts)
+                                DraftType.Post -> stringResource(CoreRes.string.explore_result_type_comments)
                             },
                             modifier = Modifier.size(IconSize.s),
                         )
@@ -161,8 +170,8 @@ private fun DraftFooter(
             ) {
                 Icon(
                     modifier = Modifier.size(IconSize.m).padding(1.5.dp),
-                    imageVector = LocalResources.current.schedule,
-                    contentDescription = LocalStrings.current.creationDate,
+                    imageVector = vectorResource(CoreRes.drawable.schedule),
+                    contentDescription = stringResource(CoreRes.string.creation_date),
                     tint = ancillaryColor,
                 )
                 Text(
@@ -190,8 +199,8 @@ private fun DraftFooter(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.moreHoriz,
-                        contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                        imageVector = vectorResource(CoreRes.drawable.more_horiz),
+                        contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                         tint = ancillaryColor,
                     )
                 }

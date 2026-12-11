@@ -41,7 +41,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipeDirection
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipeTarget
@@ -49,9 +48,33 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toModifier
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.article
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_reset
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.configure_actions_side_end
+import com.livefast.eattrash.raccoonforlemmy.core.resources.configure_actions_side_start
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_arrow_left
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_arrow_right
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_double_arrow_left
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_double_arrow_right
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_inbox
+import com.livefast.eattrash.raccoonforlemmy.core.resources.select_action_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_configure_swipe_actions
+import com.livefast.eattrash.raccoonforlemmy.core.resources.swipe_action_end_one
+import com.livefast.eattrash.raccoonforlemmy.core.resources.swipe_action_end_two
+import com.livefast.eattrash.raccoonforlemmy.core.resources.swipe_action_start_one
+import com.livefast.eattrash.raccoonforlemmy.core.resources.swipe_action_start_two
 import com.livefast.eattrash.raccoonforlemmy.unit.configureswipeactions.ui.components.ConfigureActionItem
 import com.livefast.eattrash.raccoonforlemmy.unit.configureswipeactions.ui.components.ConfigureAddAction
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 private data class ActionConfig(val target: ActionOnSwipeTarget, val direction: ActionOnSwipeDirection)
 
@@ -78,7 +101,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.settingsConfigureSwipeActions,
+                        text = stringResource(CoreRes.string.settings_configure_swipe_actions),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -90,8 +113,8 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -119,8 +142,8 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                 // posts
                 item {
                     SettingsHeader(
-                        title = LocalStrings.current.exploreResultTypePosts,
-                        icon = LocalResources.current.article,
+                        title = stringResource(CoreRes.string.explore_result_type_posts),
+                        icon = vectorResource(CoreRes.drawable.article),
                         rightButton = @Composable {
                             TextButton(
                                 contentPadding =
@@ -133,7 +156,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                                 },
                             ) {
                                 Text(
-                                    text = LocalStrings.current.buttonReset,
+                                    text = stringResource(CoreRes.string.button_reset),
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
@@ -152,7 +175,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = LocalStrings.current.configureActionsSideStart,
+                            text = stringResource(CoreRes.string.configure_actions_side_start),
                         )
                     }
                 }
@@ -160,13 +183,13 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                     ConfigureActionItem(
                         icon =
                         when (idx) {
-                            1 -> LocalResources.current.keyboardDoubleArrowLeft
-                            else -> LocalResources.current.keyboardArrowLeft
+                            1 -> vectorResource(CoreRes.drawable.keyboard_double_arrow_left)
+                            else -> vectorResource(CoreRes.drawable.keyboard_arrow_left)
                         },
                         iconContentDescription =
                         when (idx) {
-                            1 -> LocalStrings.current.swipeActionStartTwo
-                            else -> LocalStrings.current.swipeActionStartOne
+                            1 -> stringResource(CoreRes.string.swipe_action_start_two)
+                            else -> stringResource(CoreRes.string.swipe_action_start_one)
                         },
                         action = action,
                         options =
@@ -174,7 +197,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     OptionId.Remove,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -216,7 +239,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = LocalStrings.current.configureActionsSideEnd,
+                            text = stringResource(CoreRes.string.configure_actions_side_end),
                         )
                     }
                 }
@@ -224,13 +247,13 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                     ConfigureActionItem(
                         icon =
                         when (idx) {
-                            1 -> LocalResources.current.keyboardDoubleArrowRight
-                            else -> LocalResources.current.keyboardArrowRight
+                            1 -> vectorResource(CoreRes.drawable.keyboard_double_arrow_right)
+                            else -> vectorResource(CoreRes.drawable.keyboard_arrow_right)
                         },
                         iconContentDescription =
                         when (idx) {
-                            1 -> LocalStrings.current.swipeActionEndTwo
-                            else -> LocalStrings.current.swipeActionEndOne
+                            1 -> stringResource(CoreRes.string.swipe_action_end_two)
+                            else -> stringResource(CoreRes.string.swipe_action_end_one)
                         },
                         action = action,
                         options =
@@ -238,7 +261,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     OptionId.Remove,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -275,8 +298,8 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                 // comments
                 item {
                     SettingsHeader(
-                        title = LocalStrings.current.exploreResultTypeComments,
-                        icon = LocalResources.current.comment,
+                        title = stringResource(CoreRes.string.explore_result_type_comments),
+                        icon = vectorResource(CoreRes.drawable.comment),
                         rightButton = @Composable {
                             TextButton(
                                 contentPadding =
@@ -289,7 +312,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                                 },
                             ) {
                                 Text(
-                                    text = LocalStrings.current.buttonReset,
+                                    text = stringResource(CoreRes.string.button_reset),
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
@@ -308,7 +331,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = LocalStrings.current.configureActionsSideStart,
+                            text = stringResource(CoreRes.string.configure_actions_side_start),
                         )
                     }
                 }
@@ -316,13 +339,13 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                     ConfigureActionItem(
                         icon =
                         when (idx) {
-                            1 -> LocalResources.current.keyboardDoubleArrowLeft
-                            else -> LocalResources.current.keyboardArrowLeft
+                            1 -> vectorResource(CoreRes.drawable.keyboard_double_arrow_left)
+                            else -> vectorResource(CoreRes.drawable.keyboard_arrow_left)
                         },
                         iconContentDescription =
                         when (idx) {
-                            1 -> LocalStrings.current.swipeActionStartTwo
-                            else -> LocalStrings.current.swipeActionStartOne
+                            1 -> stringResource(CoreRes.string.swipe_action_start_two)
+                            else -> stringResource(CoreRes.string.swipe_action_start_one)
                         },
                         action = action,
                         options =
@@ -330,7 +353,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     OptionId.Remove,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -374,7 +397,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = LocalStrings.current.configureActionsSideEnd,
+                            text = stringResource(CoreRes.string.configure_actions_side_end),
                         )
                     }
                 }
@@ -382,13 +405,13 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                     ConfigureActionItem(
                         icon =
                         when (idx) {
-                            1 -> LocalResources.current.keyboardDoubleArrowRight
-                            else -> LocalResources.current.keyboardArrowRight
+                            1 -> vectorResource(CoreRes.drawable.keyboard_double_arrow_right)
+                            else -> vectorResource(CoreRes.drawable.keyboard_arrow_right)
                         },
                         iconContentDescription =
                         when (idx) {
-                            1 -> LocalStrings.current.swipeActionEndTwo
-                            else -> LocalStrings.current.swipeActionEndOne
+                            1 -> stringResource(CoreRes.string.swipe_action_end_two)
+                            else -> stringResource(CoreRes.string.swipe_action_end_one)
                         },
                         action = action,
                         options =
@@ -396,7 +419,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     OptionId.Remove,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -433,8 +456,8 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                 // inbox
                 item {
                     SettingsHeader(
-                        title = LocalStrings.current.navigationInbox,
-                        icon = LocalResources.current.inboxFill,
+                        title = stringResource(CoreRes.string.navigation_inbox),
+                        icon = vectorResource(CoreRes.drawable.inbox_fill),
                         rightButton = @Composable {
                             TextButton(
                                 contentPadding =
@@ -447,7 +470,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                                 },
                             ) {
                                 Text(
-                                    text = LocalStrings.current.buttonReset,
+                                    text = stringResource(CoreRes.string.button_reset),
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
@@ -466,7 +489,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = LocalStrings.current.configureActionsSideStart,
+                            text = stringResource(CoreRes.string.configure_actions_side_start),
                         )
                     }
                 }
@@ -474,13 +497,13 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                     ConfigureActionItem(
                         icon =
                         when (idx) {
-                            1 -> LocalResources.current.keyboardDoubleArrowLeft
-                            else -> LocalResources.current.keyboardArrowLeft
+                            1 -> vectorResource(CoreRes.drawable.keyboard_double_arrow_left)
+                            else -> vectorResource(CoreRes.drawable.keyboard_arrow_left)
                         },
                         iconContentDescription =
                         when (idx) {
-                            1 -> LocalStrings.current.swipeActionStartTwo
-                            else -> LocalStrings.current.swipeActionStartOne
+                            1 -> stringResource(CoreRes.string.swipe_action_start_two)
+                            else -> stringResource(CoreRes.string.swipe_action_start_one)
                         },
                         action = action,
                         options =
@@ -488,7 +511,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     OptionId.Remove,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -530,7 +553,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = LocalStrings.current.configureActionsSideEnd,
+                            text = stringResource(CoreRes.string.configure_actions_side_end),
                         )
                     }
                 }
@@ -538,13 +561,13 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                     ConfigureActionItem(
                         icon =
                         when (idx) {
-                            1 -> LocalResources.current.keyboardDoubleArrowRight
-                            else -> LocalResources.current.keyboardArrowRight
+                            1 -> vectorResource(CoreRes.drawable.keyboard_double_arrow_right)
+                            else -> vectorResource(CoreRes.drawable.keyboard_arrow_right)
                         },
                         iconContentDescription =
                         when (idx) {
-                            1 -> LocalStrings.current.swipeActionEndTwo
-                            else -> LocalStrings.current.swipeActionEndOne
+                            1 -> stringResource(CoreRes.string.swipe_action_end_two)
+                            else -> stringResource(CoreRes.string.swipe_action_end_one)
                         },
                         action = action,
                         options =
@@ -552,7 +575,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     OptionId.Remove,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -598,7 +621,7 @@ fun ConfigureSwipeActionsScreen(modifier: Modifier = Modifier) {
                 ActionOnSwipeTarget.Posts -> uiState.availableOptionsPosts
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.selectActionTitle,
+            title = stringResource(CoreRes.string.select_action_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(

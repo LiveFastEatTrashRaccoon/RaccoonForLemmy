@@ -41,14 +41,27 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_send
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_purge
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_report_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_report_title_comment
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_report_title_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_remove
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_hide
+import com.livefast.eattrash.raccoonforlemmy.core.resources.send
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.di.ModerateWithReasonMviModelParams
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,8 +76,8 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
         )
     val uiState by model.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val genericError = LocalStrings.current.messageGenericError
-    val successMessage = LocalStrings.current.messageOperationSuccessful
+    val genericError = stringResource(CoreRes.string.message_generic_error)
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
     val navigationCoordinator = rememberNavigationCoordinator()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
@@ -99,32 +112,40 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.close,
-                            contentDescription = LocalStrings.current.buttonClose,
+                            imageVector = vectorResource(CoreRes.drawable.close),
+                            contentDescription = stringResource(CoreRes.string.button_close),
                         )
                     }
                 },
                 title = {
                     val title =
                         when (uiState.action) {
-                            is ModerateWithReasonAction.HideCommunity -> LocalStrings.current.postActionHide
+                            is ModerateWithReasonAction.HideCommunity -> stringResource(CoreRes.string.post_action_hide)
 
-                            is ModerateWithReasonAction.PurgeComment -> LocalStrings.current.adminActionPurge
+                            is ModerateWithReasonAction.PurgeComment -> stringResource(
+                                CoreRes.string.admin_action_purge,
+                            )
 
-                            is ModerateWithReasonAction.PurgeCommunity -> LocalStrings.current.adminActionPurge
+                            is ModerateWithReasonAction.PurgeCommunity -> stringResource(
+                                CoreRes.string.admin_action_purge,
+                            )
 
-                            is ModerateWithReasonAction.PurgePost -> LocalStrings.current.adminActionPurge
+                            is ModerateWithReasonAction.PurgePost -> stringResource(CoreRes.string.admin_action_purge)
 
-                            is ModerateWithReasonAction.PurgeUser -> LocalStrings.current.adminActionPurge
+                            is ModerateWithReasonAction.PurgeUser -> stringResource(CoreRes.string.admin_action_purge)
 
-                            is ModerateWithReasonAction.RemoveComment -> LocalStrings.current.modActionRemove
+                            is ModerateWithReasonAction.RemoveComment -> stringResource(
+                                CoreRes.string.mod_action_remove,
+                            )
 
-                            is ModerateWithReasonAction.RemovePost -> LocalStrings.current.modActionRemove
+                            is ModerateWithReasonAction.RemovePost -> stringResource(CoreRes.string.mod_action_remove)
 
                             is ModerateWithReasonAction.ReportComment ->
-                                LocalStrings.current.createReportTitleComment
+                                stringResource(CoreRes.string.create_report_title_comment)
 
-                            is ModerateWithReasonAction.ReportPost -> LocalStrings.current.createReportTitlePost
+                            is ModerateWithReasonAction.ReportPost -> stringResource(
+                                CoreRes.string.create_report_title_post,
+                            )
                         }
                     Text(
                         text = title,
@@ -141,8 +162,8 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.send,
-                            contentDescription = LocalStrings.current.actionSend,
+                            imageVector = vectorResource(CoreRes.drawable.send),
+                            contentDescription = stringResource(CoreRes.string.action_send),
                         )
                     }
                 },
@@ -182,7 +203,7 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
                     disabledContainerColor = Color.Transparent,
                 ),
                 label = {
-                    Text(text = LocalStrings.current.createReportPlaceholder)
+                    Text(text = stringResource(CoreRes.string.create_report_placeholder))
                 },
                 textStyle = MaterialTheme.typography.bodyMedium,
                 value = uiState.text,

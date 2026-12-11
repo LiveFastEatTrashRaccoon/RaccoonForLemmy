@@ -38,15 +38,31 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.VideoPlaye
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ZoomableImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_change_image_scale_mode
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_download
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.aspect_ratio
+import com.livefast.eattrash.raccoonforlemmy.core.resources.content_scale_fill_height
+import com.livefast.eattrash.raccoonforlemmy.core.resources.content_scale_fill_width
+import com.livefast.eattrash.raccoonforlemmy.core.resources.content_scale_fit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.download
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.share_mode_file
+import com.livefast.eattrash.raccoonforlemmy.core.resources.share_mode_url
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.unit.zoomableimage.di.ZoomableImageMviModelParams
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,8 +70,8 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
     val model: ZoomableImageMviModel = getViewModel<ZoomableImageViewModel>(ZoomableImageMviModelParams(url))
     val uiState by model.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val successMessage = LocalStrings.current.messageOperationSuccessful
-    val errorMessage = LocalStrings.current.messageGenericError
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
+    val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val navigationCoordinator = rememberNavigationCoordinator()
     val drawerCoordinator = rememberDrawerCoordinator()
     val shareHelper = rememberShareHelper()
@@ -90,8 +106,8 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -102,8 +118,8 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.download,
-                            contentDescription = LocalStrings.current.actionDownload,
+                            imageVector = vectorResource(CoreRes.drawable.download),
+                            contentDescription = stringResource(CoreRes.string.action_download),
                         )
                     }
                     IconButton(
@@ -120,8 +136,8 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.share,
-                            contentDescription = LocalStrings.current.postActionShare,
+                            imageVector = vectorResource(CoreRes.drawable.share),
+                            contentDescription = stringResource(CoreRes.string.post_action_share),
                         )
                     }
 
@@ -147,8 +163,8 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                                 },
                             ) {
                                 Icon(
-                                    imageVector = LocalResources.current.aspectRatio,
-                                    contentDescription = LocalStrings.current.actionChangeImageScaleMode,
+                                    imageVector = vectorResource(CoreRes.drawable.aspect_ratio),
+                                    contentDescription = stringResource(CoreRes.string.action_change_image_scale_mode),
                                 )
                             }
 
@@ -169,12 +185,12 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                                             val text =
                                                 when (option) {
                                                     ContentScale.FillHeight ->
-                                                        LocalStrings.current.contentScaleFillHeight
+                                                        stringResource(CoreRes.string.content_scale_fill_height)
 
                                                     ContentScale.FillWidth ->
-                                                        LocalStrings.current.contentScaleFillWidth
+                                                        stringResource(CoreRes.string.content_scale_fill_width)
 
-                                                    else -> LocalStrings.current.contentScaleFit
+                                                    else -> stringResource(CoreRes.string.content_scale_fit)
                                                 }
                                             Text(text)
                                         },
@@ -237,11 +253,11 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
     if (imageShareBottomSheetOpened) {
         val items =
             listOf(
-                LocalStrings.current.shareModeUrl,
-                LocalStrings.current.shareModeFile,
+                stringResource(CoreRes.string.share_mode_url),
+                stringResource(CoreRes.string.share_mode_file),
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.postActionShare,
+            title = stringResource(CoreRes.string.post_action_share),
             items = items.map { CustomModalBottomSheetItem(label = it) },
             onSelect = { index ->
                 imageShareBottomSheetOpened = false

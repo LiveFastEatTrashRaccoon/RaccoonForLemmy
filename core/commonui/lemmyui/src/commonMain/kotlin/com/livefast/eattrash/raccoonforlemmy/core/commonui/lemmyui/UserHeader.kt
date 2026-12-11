@@ -31,14 +31,25 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.PlaceholderImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.article
+import com.livefast.eattrash.raccoonforlemmy.core.resources.cake
+import com.livefast.eattrash.raccoonforlemmy.core.resources.info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_million_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_thousand_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_account_age
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_comment_score
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_post_score
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.getPrettyNumber
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 private const val ASPECT_RATIO = 3.5f
 
@@ -145,14 +156,14 @@ fun UserHeader(
                     if (postScore != null) {
                         Icon(
                             modifier = Modifier.size(iconSize),
-                            imageVector = LocalResources.current.article,
-                            contentDescription = LocalStrings.current.userPostScore,
+                            imageVector = vectorResource(CoreRes.drawable.article),
+                            contentDescription = stringResource(CoreRes.string.user_post_score),
                         )
                         Text(
                             text =
                             postScore.getPrettyNumber(
-                                thousandLabel = LocalStrings.current.profileThousandShort,
-                                millionLabel = LocalStrings.current.profileMillionShort,
+                                thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                                millionLabel = stringResource(CoreRes.string.profile_million_short),
                             ),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -164,14 +175,14 @@ fun UserHeader(
                         }
                         Icon(
                             modifier = Modifier.size(iconSize),
-                            imageVector = LocalResources.current.reply,
-                            contentDescription = LocalStrings.current.userCommentScore,
+                            imageVector = vectorResource(CoreRes.drawable.reply),
+                            contentDescription = stringResource(CoreRes.string.user_comment_score),
                         )
                         Text(
                             text =
                             commentScore.getPrettyNumber(
-                                thousandLabel = LocalStrings.current.profileThousandShort,
-                                millionLabel = LocalStrings.current.profileMillionShort,
+                                thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                                millionLabel = stringResource(CoreRes.string.profile_million_short),
                             ),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -184,8 +195,8 @@ fun UserHeader(
                         }
                         Icon(
                             modifier = Modifier.size(iconSize),
-                            imageVector = LocalResources.current.cake,
-                            contentDescription = LocalStrings.current.userAccountAge,
+                            imageVector = vectorResource(CoreRes.drawable.cake),
+                            contentDescription = stringResource(CoreRes.string.user_account_age),
                         )
                         Text(
                             text = user.accountAge.prettifyDate(),
@@ -211,8 +222,8 @@ fun UserHeader(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.info,
-                                contentDescription = LocalStrings.current.moreInfo,
+                                imageVector = vectorResource(CoreRes.drawable.info),
+                                contentDescription = stringResource(CoreRes.string.more_info),
                             )
                         }
                     }

@@ -17,9 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.close
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,8 +59,8 @@ fun ProfileSideMenu(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.close,
-                            contentDescription = LocalStrings.current.buttonClose,
+                            imageVector = vectorResource(CoreRes.drawable.close),
+                            contentDescription = stringResource(CoreRes.string.button_close),
                         )
                     }
                 },

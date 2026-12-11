@@ -8,17 +8,19 @@ import android.content.Intent
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.L10nManager
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.di.getStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_notification_content
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_notification_title
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.R
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoordinator
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.kodein.di.instance
 import java.util.Collections.max
 
 internal class CheckNotificationWorker(private val context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters) {
     private val inboxCoordinator by RootDI.di.instance<InboxCoordinator>()
-    private val l10nManager by RootDI.di.instance<L10nManager>()
 
     override suspend fun doWork(): Result {
         inboxCoordinator.updateUnreadCount()
@@ -30,10 +32,8 @@ internal class CheckNotificationWorker(private val context: Context, parameters:
     }
 
     private suspend fun sendNotification(count: Int) {
-        val lang = l10nManager.lang.value
-        val messages = getStrings(lang)
-        val title = messages.inboxNotificationTitle()
-        val content = messages.inboxNotificationContent(count)
+        val title = getString(CoreRes.string.inbox_notification_title)
+        val content = getPluralString(CoreRes.plurals.inbox_notification_content, count, count)
         val notification =
             Notification
                 .Builder(context, NotificationConstants.CHANNEL_ID)

@@ -50,15 +50,33 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_toggle_visibility
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.login_field_instance_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.login_field_label_optional
+import com.livefast.eattrash.raccoonforlemmy.core.resources.login_field_password
+import com.livefast.eattrash.raccoonforlemmy.core.resources.login_field_token
+import com.livefast.eattrash.raccoonforlemmy.core.resources.login_field_user_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_button_login
+import com.livefast.eattrash.raccoonforlemmy.core.resources.support
+import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility
+import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility_off
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.autofill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,7 +85,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val genericError = LocalStrings.current.messageGenericError
+    val genericError = stringResource(CoreRes.string.message_generic_error)
     val navigationCoordinator = rememberNavigationCoordinator()
     val uriHandler = LocalUriHandler.current
     val instanceFocusRequester = remember { FocusRequester() }
@@ -100,7 +118,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                 windowInsets = topAppBarState.toWindowInsets(),
                 title = {
                     Text(
-                        text = LocalStrings.current.profileButtonLogin,
+                        text = stringResource(CoreRes.string.profile_button_login),
                         color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.titleMedium,
                     )
@@ -112,8 +130,8 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -124,8 +142,8 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.support,
-                            contentDescription = LocalStrings.current.moreInfo,
+                            imageVector = vectorResource(CoreRes.drawable.support),
+                            contentDescription = stringResource(CoreRes.string.more_info),
                         )
                     }
                 },
@@ -165,7 +183,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                         .fillMaxWidth()
                         .focusRequester(instanceFocusRequester),
                     label = {
-                        Text(text = LocalStrings.current.loginFieldInstanceName)
+                        Text(text = stringResource(CoreRes.string.login_field_instance_name))
                     },
                     singleLine = true,
                     value = uiState.instanceName,
@@ -204,8 +222,8 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                                         )
                                     },
                                 ),
-                                imageVector = LocalResources.current.cancel,
-                                contentDescription = LocalStrings.current.actionClear,
+                                imageVector = vectorResource(CoreRes.drawable.cancel),
+                                contentDescription = stringResource(CoreRes.string.action_clear),
                             )
                         }
                     },
@@ -227,7 +245,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                             },
                         ).focusRequester(usernameFocusRequester),
                     label = {
-                        Text(text = LocalStrings.current.loginFieldUserName)
+                        Text(text = stringResource(CoreRes.string.login_field_user_name))
                     },
                     singleLine = true,
                     value = uiState.username,
@@ -272,7 +290,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                             },
                         ).focusRequester(passwordFocusRequester),
                     label = {
-                        Text(text = LocalStrings.current.loginFieldPassword)
+                        Text(text = stringResource(CoreRes.string.login_field_password))
                     },
                     singleLine = true,
                     value = uiState.password,
@@ -306,11 +324,11 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                             Icon(
                                 imageVector =
                                 if (transformation == VisualTransformation.None) {
-                                    LocalResources.current.visibilityOff
+                                    vectorResource(CoreRes.drawable.visibility_off)
                                 } else {
-                                    LocalResources.current.visibility
+                                    vectorResource(CoreRes.drawable.visibility)
                                 },
-                                contentDescription = LocalStrings.current.actionToggleVisibility,
+                                contentDescription = stringResource(CoreRes.string.action_toggle_visibility),
                             )
                         }
                     },
@@ -336,9 +354,9 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                             verticalAlignment = Alignment.Bottom,
                         ) {
-                            Text(text = LocalStrings.current.loginFieldToken)
+                            Text(text = stringResource(CoreRes.string.login_field_token))
                             Text(
-                                text = LocalStrings.current.loginFieldLabelOptional,
+                                text = stringResource(CoreRes.string.login_field_label_optional),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
@@ -375,7 +393,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
-                        Text(LocalStrings.current.buttonConfirm)
+                        Text(stringResource(CoreRes.string.button_confirm))
                     }
                 }
             }

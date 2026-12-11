@@ -33,10 +33,24 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.DetailInfoItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_close_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.alternate_email
+import com.livefast.eattrash.raccoonforlemmy.core.resources.article
+import com.livefast.eattrash.raccoonforlemmy.core.resources.cake
+import com.livefast.eattrash.raccoonforlemmy.core.resources.close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_million_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_thousand_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_bio
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_matrix
+import com.livefast.eattrash.raccoonforlemmy.core.resources.shield
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_info_admin
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_info_moderates
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.getPrettyNumber
@@ -45,6 +59,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
 import com.livefast.eattrash.raccoonforlemmy.unit.userinfo.components.ModeratedCommunityCell
 import com.livefast.eattrash.raccoonforlemmy.unit.userinfo.di.UserInfoMMviModelParams
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,8 +107,8 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                                 navigationCoordinator.closeSideMenu()
                             },
                         ),
-                        imageVector = LocalResources.current.close,
-                        contentDescription = LocalStrings.current.actionCloseSideMenu,
+                        imageVector = vectorResource(CoreRes.drawable.close),
+                        contentDescription = stringResource(CoreRes.string.action_close_side_menu),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 },
@@ -117,42 +133,42 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                     SelectionContainer {
                         DetailInfoItem(
                             modifier = Modifier.fillMaxWidth(),
-                            icon = LocalResources.current.alternateEmail,
+                            icon = vectorResource(CoreRes.drawable.alternate_email),
                             title = uiState.user.readableHandle,
                         )
                     }
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.cake,
+                        icon = vectorResource(CoreRes.drawable.cake),
                         title = uiState.user.accountAge.prettifyDate(),
                     )
                     uiState.user.score?.also { score ->
                         DetailInfoItem(
                             modifier = Modifier.fillMaxWidth(),
-                            icon = LocalResources.current.article,
-                            title = LocalStrings.current.communityInfoPosts,
+                            icon = vectorResource(CoreRes.drawable.article),
+                            title = stringResource(CoreRes.string.community_info_posts),
                             value =
                             score.postScore.getPrettyNumber(
-                                thousandLabel = LocalStrings.current.profileThousandShort,
-                                millionLabel = LocalStrings.current.profileMillionShort,
+                                thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                                millionLabel = stringResource(CoreRes.string.profile_million_short),
                             ),
                         )
                         DetailInfoItem(
                             modifier = Modifier.fillMaxWidth(),
-                            icon = LocalResources.current.reply,
-                            title = LocalStrings.current.communityInfoComments,
+                            icon = vectorResource(CoreRes.drawable.reply),
+                            title = stringResource(CoreRes.string.community_info_comments),
                             value =
                             score.commentScore.getPrettyNumber(
-                                thousandLabel = LocalStrings.current.profileThousandShort,
-                                millionLabel = LocalStrings.current.profileMillionShort,
+                                thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                                millionLabel = stringResource(CoreRes.string.profile_million_short),
                             ),
                         )
                     }
                     if (uiState.isAdmin) {
                         DetailInfoItem(
                             modifier = Modifier.fillMaxWidth(),
-                            icon = LocalResources.current.shield,
-                            title = LocalStrings.current.userInfoAdmin,
+                            icon = vectorResource(CoreRes.drawable.shield),
+                            title = stringResource(CoreRes.string.user_info_admin),
                         )
                     }
                 }
@@ -173,7 +189,7 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                         verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
                     ) {
                         Text(
-                            text = LocalStrings.current.settingsWebBio,
+                            text = stringResource(CoreRes.string.settings_web_bio),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
                         )
@@ -201,7 +217,7 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                         verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
                     ) {
                         Text(
-                            text = LocalStrings.current.settingsWebMatrix,
+                            text = stringResource(CoreRes.string.settings_web_matrix),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
                         )
@@ -231,7 +247,7 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                                 top = Spacing.s,
                                 bottom = Spacing.xs,
                             ),
-                        text = LocalStrings.current.userInfoModerates,
+                        text = stringResource(CoreRes.string.user_info_moderates),
                     )
                     LazyRow(
                         modifier = Modifier.padding(top = Spacing.xxs),

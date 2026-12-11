@@ -15,7 +15,6 @@ kotlin {
             dependencies {
                 implementation(libs.kodein)
                 implementation(projects.core.di)
-                implementation(projects.core.l10n)
                 implementation(projects.core.resources)
 
                 implementation(projects.domain.identity)

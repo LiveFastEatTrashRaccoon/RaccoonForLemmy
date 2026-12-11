@@ -18,7 +18,6 @@ kotlin {
                 implementation(libs.kotlincrypto.md5)
 
                 implementation(projects.core.di)
-                implementation(projects.core.l10n)
                 implementation(projects.core.resources)
             }
         }

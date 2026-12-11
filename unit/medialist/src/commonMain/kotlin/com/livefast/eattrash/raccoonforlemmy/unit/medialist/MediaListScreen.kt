@@ -44,15 +44,26 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInset
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_media_list
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.MediaModel
 import com.livefast.eattrash.raccoonforlemmy.unit.medialist.components.MediaItem
 import com.livefast.eattrash.raccoonforlemmy.unit.medialist.components.MediaItemPlaceholder
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,8 +75,8 @@ fun MediaListScreen(modifier: Modifier = Modifier) {
     val navigationCoordinator = rememberNavigationCoordinator()
     val mainRouter = rememberMainRouter()
     val snackbarHostState = remember { SnackbarHostState() }
-    val successMessage = LocalStrings.current.messageOperationSuccessful
-    val failureMessage = LocalStrings.current.messageGenericError
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
+    val failureMessage = stringResource(CoreRes.string.message_generic_error)
     var itemToDelete by remember { mutableStateOf<MediaModel?>(null) }
 
     LaunchedEffect(model) {
@@ -92,7 +103,7 @@ fun MediaListScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.settingsMediaList,
+                        text = stringResource(CoreRes.string.settings_media_list),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -104,8 +115,8 @@ fun MediaListScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -163,7 +174,7 @@ fun MediaListScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     OptionId.Delete,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -200,7 +211,7 @@ fun MediaListScreen(modifier: Modifier = Modifier) {
                         Text(
                             modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                             textAlign = TextAlign.Center,
-                            text = LocalStrings.current.messageEmptyList,
+                            text = stringResource(CoreRes.string.message_empty_list),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -225,7 +236,7 @@ fun MediaListScreen(modifier: Modifier = Modifier) {
                         itemToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -235,11 +246,11 @@ fun MediaListScreen(modifier: Modifier = Modifier) {
                         itemToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }

@@ -18,7 +18,7 @@ kotlin {
                 api(libs.multiplatform.markdown.renderer.m3)
                 api(libs.multiplatform.markdown.renderer.coil3)
 
-                implementation(projects.core.l10n)
+                implementation(projects.core.resources)
                 implementation(projects.core.commonui.components)
                 implementation(projects.core.utils)
             }

@@ -39,12 +39,21 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_logout
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chevron_forward
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu_open
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.moderator_zone_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_profile
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.menu.ProfileSideMenu
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.notlogged.ProfileNotLoggedScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsBottomSheet
@@ -52,6 +61,8 @@ import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMviMode
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedViewModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,15 +103,15 @@ fun ProfileMainScreen(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.menu,
-                            contentDescription = LocalStrings.current.actionOpenSideMenu,
+                            imageVector = vectorResource(CoreRes.drawable.menu),
+                            contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                         )
                     }
                 },
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.navigationProfile,
+                        text = stringResource(CoreRes.string.navigation_profile),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -139,8 +150,8 @@ fun ProfileMainScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.menuOpen,
-                                contentDescription = LocalStrings.current.actionOpenSideMenu,
+                                imageVector = vectorResource(CoreRes.drawable.menu_open),
+                                contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                             )
                         }
                     }
@@ -198,12 +209,12 @@ fun ProfileMainScreen(
             },
             title = {
                 Text(
-                    text = LocalStrings.current.actionLogout,
+                    text = stringResource(CoreRes.string.action_logout),
                     style = MaterialTheme.typography.titleMedium,
                 )
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
             dismissButton = {
                 Button(
@@ -211,7 +222,7 @@ fun ProfileMainScreen(
                         logoutConfirmDialogOpened = false
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -222,7 +233,7 @@ fun ProfileMainScreen(
                         model.reduce(ProfileMainMviModel.Intent.Logout)
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
         )
@@ -236,7 +247,7 @@ fun ProfileMainScreen(
                 ModeratorZoneAction.ModeratedContents,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.moderatorZoneTitle,
+            title = stringResource(CoreRes.string.moderator_zone_title),
             items =
             values.map {
                 CustomModalBottomSheetItem(
@@ -252,7 +263,7 @@ fun ProfileMainScreen(
                                 tint = MaterialTheme.colorScheme.onBackground,
                             )
                             Icon(
-                                imageVector = LocalResources.current.chevronForward,
+                                imageVector = vectorResource(CoreRes.drawable.chevron_forward),
                                 tint = MaterialTheme.colorScheme.onBackground,
                                 contentDescription = null,
                             )

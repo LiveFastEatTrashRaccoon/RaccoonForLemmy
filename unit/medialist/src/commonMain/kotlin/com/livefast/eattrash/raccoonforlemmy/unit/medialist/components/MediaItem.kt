@@ -45,13 +45,22 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardVideo
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_download
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.creation_date
+import com.livefast.eattrash.raccoonforlemmy.core.resources.download
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_horiz
+import com.livefast.eattrash.raccoonforlemmy.core.resources.open_in_browser
+import com.livefast.eattrash.raccoonforlemmy.core.resources.schedule
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.looksLikeAVideo
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.MediaModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.getUrl
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun MediaItem(
@@ -73,7 +82,7 @@ internal fun MediaItem(
             else -> MaterialTheme.colorScheme.background
         }
     var optionsMenuOpen by remember { mutableStateOf(false) }
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
 
     Box(
         modifier =
@@ -145,8 +154,8 @@ internal fun MediaItem(
                     maxHeight = if (fullHeightImage) Dp.Unspecified else EXTENDED_POST_MAX_HEIGHT,
                     loadButtonContent = @Composable {
                         Icon(
-                            imageVector = LocalResources.current.download,
-                            contentDescription = LocalStrings.current.actionDownload,
+                            imageVector = vectorResource(CoreRes.drawable.download),
+                            contentDescription = stringResource(CoreRes.string.action_download),
                         )
                     },
                 )
@@ -195,8 +204,8 @@ private fun MediaFooter(
             ) {
                 Icon(
                     modifier = Modifier.size(IconSize.m).padding(1.5.dp),
-                    imageVector = LocalResources.current.schedule,
-                    contentDescription = LocalStrings.current.creationDate,
+                    imageVector = vectorResource(CoreRes.drawable.schedule),
+                    contentDescription = stringResource(CoreRes.string.creation_date),
                     tint = ancillaryColor,
                 )
                 Text(
@@ -221,8 +230,8 @@ private fun MediaFooter(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.moreHoriz,
-                        contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                        imageVector = vectorResource(CoreRes.drawable.more_horiz),
+                        contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                         tint = ancillaryColor,
                     )
                 }
@@ -236,8 +245,8 @@ private fun MediaFooter(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.openInBrowser,
-                        contentDescription = LocalStrings.current.actionOpen,
+                        imageVector = vectorResource(CoreRes.drawable.open_in_browser),
+                        contentDescription = stringResource(CoreRes.string.action_open),
                     )
                 }
             }

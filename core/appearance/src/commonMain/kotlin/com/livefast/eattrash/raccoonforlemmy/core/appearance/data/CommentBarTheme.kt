@@ -2,7 +2,13 @@ package com.livefast.eattrash.raccoonforlemmy.core.appearance.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_custom
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_comment_bar_theme_blue
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_comment_bar_theme_green
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_comment_bar_theme_multi
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_comment_bar_theme_red
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface CommentBarTheme {
     data object Green : CommentBarTheme
@@ -33,11 +39,11 @@ fun CommentBarTheme.toInt(): Int =
 @Composable
 fun CommentBarTheme?.toReadableName() =
     when (this) {
-        CommentBarTheme.Rainbow -> LocalStrings.current.settingsCommentBarThemeMulti
-        CommentBarTheme.Red -> LocalStrings.current.settingsCommentBarThemeRed
-        CommentBarTheme.Green -> LocalStrings.current.settingsCommentBarThemeGreen
-        CommentBarTheme.Blue -> LocalStrings.current.settingsCommentBarThemeBlue
-        else -> LocalStrings.current.settingsColorCustom
+        CommentBarTheme.Rainbow -> stringResource(CoreRes.string.settings_comment_bar_theme_multi)
+        CommentBarTheme.Red -> stringResource(CoreRes.string.settings_comment_bar_theme_red)
+        CommentBarTheme.Green -> stringResource(CoreRes.string.settings_comment_bar_theme_green)
+        CommentBarTheme.Blue -> stringResource(CoreRes.string.settings_comment_bar_theme_blue)
+        else -> stringResource(CoreRes.string.settings_color_custom)
     }
 
 fun CommentBarTheme?.toUpVoteColor(): Color =

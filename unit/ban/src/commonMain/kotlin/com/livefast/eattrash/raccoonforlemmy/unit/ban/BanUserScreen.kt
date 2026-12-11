@@ -43,14 +43,27 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsIntValueRow
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitchRow
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_send
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ban_item_duration_days
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ban_item_permanent
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ban_item_remove_data
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ban_reason_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_allow
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_ban
+import com.livefast.eattrash.raccoonforlemmy.core.resources.send
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
 import com.livefast.eattrash.raccoonforlemmy.unit.ban.di.BanUserMviModelParams
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,8 +88,8 @@ fun BanUserScreen(
         )
     val uiState by model.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val genericError = LocalStrings.current.messageGenericError
-    val successMessage = LocalStrings.current.messageOperationSuccessful
+    val genericError = stringResource(CoreRes.string.message_generic_error)
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
     val navigationCoordinator = rememberNavigationCoordinator()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
@@ -111,17 +124,17 @@ fun BanUserScreen(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.close,
-                            contentDescription = LocalStrings.current.buttonClose,
+                            imageVector = vectorResource(CoreRes.drawable.close),
+                            contentDescription = stringResource(CoreRes.string.button_close),
                         )
                     }
                 },
                 title = {
                     val title =
                         if (newValue) {
-                            LocalStrings.current.modActionBan
+                            stringResource(CoreRes.string.mod_action_ban)
                         } else {
-                            LocalStrings.current.modActionAllow
+                            stringResource(CoreRes.string.mod_action_allow)
                         }
                     Text(
                         text = title,
@@ -137,8 +150,8 @@ fun BanUserScreen(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.send,
-                            contentDescription = LocalStrings.current.actionSend,
+                            imageVector = vectorResource(CoreRes.drawable.send),
+                            contentDescription = stringResource(CoreRes.string.action_send),
                         )
                     }
                 },
@@ -177,7 +190,7 @@ fun BanUserScreen(
                     disabledContainerColor = Color.Transparent,
                 ),
                 label = {
-                    Text(text = LocalStrings.current.banReasonPlaceholder)
+                    Text(text = stringResource(CoreRes.string.ban_reason_placeholder))
                 },
                 textStyle = MaterialTheme.typography.bodyMedium,
                 value = uiState.text,
@@ -204,7 +217,7 @@ fun BanUserScreen(
             if (uiState.targetBanValue) {
                 // it is a ban (as opposed to unban)
                 SettingsSwitchRow(
-                    title = LocalStrings.current.banItemPermanent,
+                    title = stringResource(CoreRes.string.ban_item_permanent),
                     value = uiState.permanent,
                     onChangeValue = { value ->
                         model.reduce(BanUserMviModel.Intent.ChangePermanent(value))
@@ -213,7 +226,7 @@ fun BanUserScreen(
 
                 if (!uiState.permanent) {
                     SettingsIntValueRow(
-                        title = LocalStrings.current.banItemDurationDays,
+                        title = stringResource(CoreRes.string.ban_item_duration_days),
                         value = uiState.days,
                         onIncrement = {
                             model.reduce(BanUserMviModel.Intent.IncrementDays)
@@ -225,7 +238,7 @@ fun BanUserScreen(
                 }
 
                 SettingsSwitchRow(
-                    title = LocalStrings.current.banItemRemoveData,
+                    title = stringResource(CoreRes.string.ban_item_remove_data),
                     value = uiState.removeData,
                     onChangeValue = { value ->
                         model.reduce(BanUserMviModel.Intent.ChangeRemoveData(value))

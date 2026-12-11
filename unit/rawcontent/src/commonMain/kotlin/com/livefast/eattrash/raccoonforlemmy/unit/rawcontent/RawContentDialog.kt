@@ -30,8 +30,23 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_quote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.creation_date
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_raw_content_text
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_raw_content_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_raw_content_url
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_title_raw_content
+import com.livefast.eattrash.raccoonforlemmy.core.resources.percent
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.schedule
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format_percentage
+import com.livefast.eattrash.raccoonforlemmy.core.resources.update
+import com.livefast.eattrash.raccoonforlemmy.core.resources.update_date
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
@@ -39,6 +54,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.texttoolbar.getCustomTex
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,12 +90,12 @@ fun RawContentDialog(
     }
     val quoteActionLabel =
         if (isLogged) {
-            LocalStrings.current.actionQuote
+            stringResource(CoreRes.string.action_quote)
         } else {
             null
         }
-    val shareActionLabel = LocalStrings.current.postActionShare
-    val cancelActionLabel = LocalStrings.current.buttonCancel
+    val shareActionLabel = stringResource(CoreRes.string.post_action_share)
+    val cancelActionLabel = stringResource(CoreRes.string.button_cancel)
     val fullColor = MaterialTheme.colorScheme.onBackground
     val focusManager = LocalFocusManager.current
 
@@ -107,7 +124,7 @@ fun RawContentDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = LocalStrings.current.dialogTitleRawContent,
+                    text = stringResource(CoreRes.string.dialog_title_raw_content),
                     style = MaterialTheme.typography.titleMedium,
                     color = fullColor,
                 )
@@ -124,7 +141,7 @@ fun RawContentDialog(
                             Column {
                                 Text(
                                     modifier = Modifier.fillMaxWidth(),
-                                    text = LocalStrings.current.dialogRawContentTitle,
+                                    text = stringResource(CoreRes.string.dialog_raw_content_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = fullColor,
                                 )
@@ -147,7 +164,7 @@ fun RawContentDialog(
                             Column {
                                 Text(
                                     modifier = Modifier.fillMaxWidth(),
-                                    text = LocalStrings.current.dialogRawContentUrl,
+                                    text = stringResource(CoreRes.string.dialog_raw_content_url),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = fullColor,
                                 )
@@ -170,7 +187,7 @@ fun RawContentDialog(
                             Column {
                                 Text(
                                     modifier = Modifier.fillMaxWidth(),
-                                    text = LocalStrings.current.dialogRawContentText,
+                                    text = stringResource(CoreRes.string.dialog_raw_content_text),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = fullColor,
                                 )
@@ -200,8 +217,8 @@ fun RawContentDialog(
                                 ) {
                                     Icon(
                                         modifier = Modifier.size(IconSize.m).padding(1.5.dp),
-                                        imageVector = LocalResources.current.schedule,
-                                        contentDescription = LocalStrings.current.creationDate,
+                                        imageVector = vectorResource(CoreRes.drawable.schedule),
+                                        contentDescription = stringResource(CoreRes.string.creation_date),
                                         tint = fullColor,
                                     )
                                     Text(
@@ -225,8 +242,8 @@ fun RawContentDialog(
                             ) {
                                 Icon(
                                     modifier = Modifier.size(IconSize.m).padding(0.25.dp),
-                                    imageVector = LocalResources.current.update,
-                                    contentDescription = LocalStrings.current.updateDate,
+                                    imageVector = vectorResource(CoreRes.drawable.update),
+                                    contentDescription = stringResource(CoreRes.string.update_date),
                                     tint = fullColor,
                                 )
                                 Text(
@@ -254,7 +271,7 @@ fun RawContentDialog(
                                         .padding(end = 3.5.dp)
                                         .then(VoteAction.UpVote.toModifier()),
                                     imageVector = VoteAction.UpVote.toIcon(),
-                                    contentDescription = LocalStrings.current.actionUpvote,
+                                    contentDescription = stringResource(CoreRes.string.action_upvote),
                                     tint = fullColor,
                                 )
                                 Text(
@@ -272,7 +289,7 @@ fun RawContentDialog(
                                         .padding(end = 3.5.dp)
                                         .then(VoteAction.DownVote.toModifier()),
                                     imageVector = VoteAction.DownVote.toIcon(),
-                                    contentDescription = LocalStrings.current.actionDownvote,
+                                    contentDescription = stringResource(CoreRes.string.action_downvote),
                                     tint = fullColor,
                                 )
                                 Text(
@@ -289,8 +306,8 @@ fun RawContentDialog(
                                 val percentage = "${(percVote * 100).toInt()}"
                                 Icon(
                                     modifier = Modifier.size(IconSize.m).padding(end = 3.5.dp),
-                                    imageVector = LocalResources.current.percent,
-                                    contentDescription = LocalStrings.current.settingsVoteFormatPercentage,
+                                    imageVector = vectorResource(CoreRes.drawable.percent),
+                                    contentDescription = stringResource(CoreRes.string.settings_vote_format_percentage),
                                     tint = fullColor,
                                 )
                                 Text(
@@ -307,7 +324,7 @@ fun RawContentDialog(
                         onDismiss?.invoke()
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonClose)
+                    Text(text = stringResource(CoreRes.string.button_close))
                 }
             }
         }

@@ -64,14 +64,24 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_listing_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
@@ -89,6 +99,8 @@ import com.livefast.eattrash.raccoonforlemmy.unit.explore.di.ExploreMviModelPara
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,7 +142,7 @@ fun ExploreScreen(
     val isOnOtherInstance = remember { otherInstance.isNotEmpty() }
     val otherInstanceName = remember { otherInstance }
     val snackbarHostState = remember { SnackbarHostState() }
-    val errorMessage = LocalStrings.current.messageGenericError
+    val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val searchFocusRequester = remember { FocusRequester() }
     var listingTypeBottomSheetOpened by remember { mutableStateOf(false) }
     var resultTypeBottomSheetOpened by remember { mutableStateOf(false) }
@@ -231,7 +243,7 @@ fun ExploreScreen(
                         horizontal = Spacing.s,
                         vertical = Spacing.s,
                     ).fillMaxWidth(),
-                hint = LocalStrings.current.exploreSearchPlaceholder,
+                hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
                     model.reduce(ExploreMviModel.Intent.SetSearch(value))
@@ -318,7 +330,9 @@ fun ExploreScreen(
                                                             VoteAction.UpVote.toModifier(),
                                                         ),
                                                         imageVector = VoteAction.UpVote.toIcon(),
-                                                        contentDescription = LocalStrings.current.actionUpvote,
+                                                        contentDescription = stringResource(
+                                                            CoreRes.string.action_upvote,
+                                                        ),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -340,7 +354,9 @@ fun ExploreScreen(
                                                     Icon(
                                                         modifier = VoteAction.DownVote.toModifier(),
                                                         imageVector = VoteAction.DownVote.toIcon(),
-                                                        contentDescription = LocalStrings.current.actionDownvote,
+                                                        contentDescription = stringResource(
+                                                            CoreRes.string.action_downvote,
+                                                        ),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -360,8 +376,10 @@ fun ExploreScreen(
                                             SwipeAction(
                                                 swipeContent = {
                                                     Icon(
-                                                        imageVector = LocalResources.current.reply,
-                                                        contentDescription = LocalStrings.current.actionReply,
+                                                        imageVector = vectorResource(CoreRes.drawable.reply),
+                                                        contentDescription = stringResource(
+                                                            CoreRes.string.action_reply,
+                                                        ),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -379,9 +397,9 @@ fun ExploreScreen(
                                             SwipeAction(
                                                 swipeContent = {
                                                     Icon(
-                                                        imageVector = LocalResources.current.bookmark,
+                                                        imageVector = vectorResource(CoreRes.drawable.bookmark),
                                                         contentDescription =
-                                                        LocalStrings.current.actionAddToBookmarks,
+                                                        stringResource(CoreRes.string.action_add_to_bookmarks),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -529,7 +547,9 @@ fun ExploreScreen(
                                                     Icon(
                                                         modifier = VoteAction.UpVote.toModifier(),
                                                         imageVector = VoteAction.UpVote.toIcon(),
-                                                        contentDescription = LocalStrings.current.actionUpvote,
+                                                        contentDescription = stringResource(
+                                                            CoreRes.string.action_upvote,
+                                                        ),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -552,7 +572,7 @@ fun ExploreScreen(
                                                         modifier = VoteAction.DownVote.toModifier(),
                                                         imageVector = VoteAction.DownVote.toIcon(),
                                                         contentDescription =
-                                                        LocalStrings.current.actionDownvote,
+                                                        stringResource(CoreRes.string.action_downvote),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -572,8 +592,10 @@ fun ExploreScreen(
                                             SwipeAction(
                                                 swipeContent = {
                                                     Icon(
-                                                        imageVector = LocalResources.current.reply,
-                                                        contentDescription = LocalStrings.current.actionReply,
+                                                        imageVector = vectorResource(CoreRes.drawable.reply),
+                                                        contentDescription = stringResource(
+                                                            CoreRes.string.action_reply,
+                                                        ),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -593,9 +615,9 @@ fun ExploreScreen(
                                             SwipeAction(
                                                 swipeContent = {
                                                     Icon(
-                                                        imageVector = LocalResources.current.bookmark,
+                                                        imageVector = vectorResource(CoreRes.drawable.bookmark),
                                                         contentDescription =
-                                                        LocalStrings.current.actionAddToBookmarks,
+                                                        stringResource(CoreRes.string.action_add_to_bookmarks),
                                                         tint = Color.White,
                                                     )
                                                 },
@@ -754,7 +776,7 @@ fun ExploreScreen(
                             Text(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                 textAlign = TextAlign.Center,
-                                text = LocalStrings.current.messageEmptyList,
+                                text = stringResource(CoreRes.string.message_empty_list),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -779,7 +801,7 @@ fun ExploreScreen(
                 this += ListingType.Local
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.homeListingTitle,
+            title = stringResource(CoreRes.string.home_listing_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
@@ -815,7 +837,7 @@ fun ExploreScreen(
                 SearchResultType.Urls,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.exploreResultTypeTitle,
+            title = stringResource(CoreRes.string.explore_result_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(

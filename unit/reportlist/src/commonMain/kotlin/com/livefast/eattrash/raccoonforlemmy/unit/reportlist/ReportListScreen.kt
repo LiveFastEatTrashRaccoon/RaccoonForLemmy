@@ -54,11 +54,25 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_mark_as_resolved
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report_action_resolve
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report_action_unresolve
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report_list_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report_list_type_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report_list_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report_list_type_unresolved
+import com.livefast.eattrash.raccoonforlemmy.core.resources.report_off
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentReportModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostReportModel
@@ -69,6 +83,8 @@ import com.livefast.eattrash.raccoonforlemmy.unit.reportlist.components.ReportCa
 import com.livefast.eattrash.raccoonforlemmy.unit.reportlist.di.ReportListMviModelParams
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,8 +131,8 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -124,13 +140,13 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                     Column(modifier = Modifier) {
                         Text(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s),
-                            text = LocalStrings.current.reportListTitle,
+                            text = stringResource(CoreRes.string.report_list_title),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         val text =
                             when (uiState.unresolvedOnly) {
-                                true -> LocalStrings.current.reportListTypeUnresolved
-                                else -> LocalStrings.current.reportListTypeAll
+                                true -> stringResource(CoreRes.string.report_list_type_unresolved)
+                                else -> stringResource(CoreRes.string.report_list_type_all)
                             }
                         Text(
                             modifier =
@@ -165,8 +181,8 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
             SectionSelector(
                 titles =
                 listOf(
-                    LocalStrings.current.profileSectionPosts,
-                    LocalStrings.current.profileSectionComments,
+                    stringResource(CoreRes.string.profile_section_posts),
+                    stringResource(CoreRes.string.profile_section_comments),
                 ),
                 currentSection =
                 when (uiState.section) {
@@ -218,7 +234,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -245,12 +261,14 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                             swipeContent = {
                                                 val icon =
                                                     when {
-                                                        report.resolved -> LocalResources.current.report
-                                                        else -> LocalResources.current.reportOff
+                                                        report.resolved -> vectorResource(CoreRes.drawable.report)
+                                                        else -> vectorResource(CoreRes.drawable.report_off)
                                                     }
                                                 Icon(
                                                     imageVector = icon,
-                                                    contentDescription = LocalStrings.current.actionMarkAsResolved,
+                                                    contentDescription = stringResource(
+                                                        CoreRes.string.action_mark_as_resolved,
+                                                    ),
                                                     tint = Color.White,
                                                 )
                                             },
@@ -279,15 +297,15 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                             this +=
                                                 Option(
                                                     OptionId.SeeRaw,
-                                                    LocalStrings.current.postActionSeeRaw,
+                                                    stringResource(CoreRes.string.post_action_see_raw),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.ResolveReport,
                                                     if (report.resolved) {
-                                                        LocalStrings.current.reportActionUnresolve
+                                                        stringResource(CoreRes.string.report_action_unresolve)
                                                     } else {
-                                                        LocalStrings.current.reportActionResolve
+                                                        stringResource(CoreRes.string.report_action_resolve)
                                                     },
                                                 )
                                         },
@@ -333,7 +351,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -360,12 +378,14 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                             swipeContent = {
                                                 val icon =
                                                     when {
-                                                        report.resolved -> LocalResources.current.report
-                                                        else -> LocalResources.current.reportOff
+                                                        report.resolved -> vectorResource(CoreRes.drawable.report)
+                                                        else -> vectorResource(CoreRes.drawable.report_off)
                                                     }
                                                 Icon(
                                                     imageVector = icon,
-                                                    contentDescription = LocalStrings.current.actionMarkAsResolved,
+                                                    contentDescription = stringResource(
+                                                        CoreRes.string.action_mark_as_resolved,
+                                                    ),
                                                     tint = Color.White,
                                                 )
                                             },
@@ -395,15 +415,15 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                             this +=
                                                 Option(
                                                     OptionId.SeeRaw,
-                                                    LocalStrings.current.postActionSeeRaw,
+                                                    stringResource(CoreRes.string.post_action_see_raw),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.ResolveReport,
                                                     if (report.resolved) {
-                                                        LocalStrings.current.reportActionUnresolve
+                                                        stringResource(CoreRes.string.report_action_unresolve)
                                                     } else {
-                                                        LocalStrings.current.reportActionResolve
+                                                        stringResource(CoreRes.string.report_action_resolve)
                                                     },
                                                 )
                                         },
@@ -494,11 +514,11 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
     if (reportTypeBottomSheetOpened) {
         val values =
             listOf(
-                LocalStrings.current.reportListTypeUnresolved,
-                LocalStrings.current.reportListTypeAll,
+                stringResource(CoreRes.string.report_list_type_unresolved),
+                stringResource(CoreRes.string.report_list_type_all),
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.reportListTypeTitle,
+            title = stringResource(CoreRes.string.report_list_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)

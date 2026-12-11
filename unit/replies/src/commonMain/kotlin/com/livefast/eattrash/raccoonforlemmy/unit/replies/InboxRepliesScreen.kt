@@ -35,18 +35,25 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SwipeActio
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCardPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCardType
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_mark_as_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mark_chat_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mark_chat_unread
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,7 +134,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                     Text(
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                         textAlign = TextAlign.Center,
-                        text = LocalStrings.current.messageEmptyList,
+                        text = stringResource(CoreRes.string.message_empty_list),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
@@ -147,7 +154,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                                     Icon(
                                         modifier = VoteAction.UpVote.toModifier(),
                                         imageVector = VoteAction.UpVote.toIcon(),
-                                        contentDescription = LocalStrings.current.actionUpvote,
+                                        contentDescription = stringResource(CoreRes.string.action_upvote),
                                         tint = Color.White,
                                     )
                                 },
@@ -167,7 +174,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                                     Icon(
                                         modifier = VoteAction.DownVote.toModifier(),
                                         imageVector = VoteAction.DownVote.toIcon(),
-                                        contentDescription = LocalStrings.current.actionDownvote,
+                                        contentDescription = stringResource(CoreRes.string.action_downvote),
                                         tint = Color.White,
                                     )
                                 },
@@ -186,12 +193,12 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                                 swipeContent = {
                                     val icon =
                                         when {
-                                            reply.read -> LocalResources.current.markChatUnread
-                                            else -> LocalResources.current.markChatRead
+                                            reply.read -> vectorResource(CoreRes.drawable.mark_chat_unread)
+                                            else -> vectorResource(CoreRes.drawable.mark_chat_read)
                                         }
                                     Icon(
                                         imageVector = icon,
-                                        contentDescription = LocalStrings.current.actionMarkAsRead,
+                                        contentDescription = stringResource(CoreRes.string.action_mark_as_read),
                                         tint = Color.White,
                                     )
                                 },

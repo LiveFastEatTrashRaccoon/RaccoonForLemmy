@@ -148,5 +148,5 @@ sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 
 [bundles]
 
-compose-ui = ["compose-runtime", "compose-foundation", "compose-ui", "compose-ui-tooling-preview", "compose-m3"]
+compose-ui = ["compose-runtime", "compose-foundation", "compose-ui", "compose-ui-tooling-preview", "compose-m3", "compose-components-resources"]
 coroutines-test = ["kotlinx-coroutines-test", "turbine"]

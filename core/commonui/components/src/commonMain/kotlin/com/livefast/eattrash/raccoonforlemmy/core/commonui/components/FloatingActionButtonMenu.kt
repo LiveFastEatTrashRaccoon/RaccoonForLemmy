@@ -39,9 +39,12 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberColorSch
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_action_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 data class FloatingActionButtonMenuItem(val icon: ImageVector, val text: String, val onSelected: (() -> Unit)? = null)
 
@@ -171,8 +174,8 @@ fun FloatingActionButtonMenu(modifier: Modifier = Modifier, items: List<Floating
             content = {
                 Icon(
                     modifier = Modifier.rotate(fabRotation),
-                    imageVector = LocalResources.current.add,
-                    contentDescription = LocalStrings.current.actionOpenActionMenu,
+                    imageVector = vectorResource(CoreRes.drawable.add),
+                    contentDescription = stringResource(CoreRes.string.action_open_action_menu),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             },

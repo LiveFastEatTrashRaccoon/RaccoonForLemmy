@@ -21,14 +21,20 @@ import androidx.compose.ui.draw.clip
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_search
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.getAdditionalLabel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,8 +65,8 @@ internal fun ExploreTopBar(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 }
@@ -72,8 +78,8 @@ internal fun ExploreTopBar(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.menu,
-                            contentDescription = LocalStrings.current.actionOpenSideMenu,
+                            imageVector = vectorResource(CoreRes.drawable.menu),
+                            contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                         )
                     }
                 }
@@ -111,7 +117,7 @@ internal fun ExploreTopBar(
                 Text(
                     text =
                     buildString {
-                        append(LocalStrings.current.navigationSearch)
+                        append(stringResource(CoreRes.string.navigation_search))
                         if (otherInstance.isNotEmpty()) {
                             append(" (")
                             append(otherInstance)

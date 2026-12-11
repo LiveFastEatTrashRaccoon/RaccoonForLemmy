@@ -36,13 +36,27 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAl
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.PlaceholderImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_collapse
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_expand
+import com.livefast.eattrash.raccoonforlemmy.core.resources.award_star
+import com.livefast.eattrash.raccoonforlemmy.core.resources.item_distinguished
+import com.livefast.eattrash.raccoonforlemmy.core.resources.item_featured_community
+import com.livefast.eattrash.raccoonforlemmy.core.resources.item_featured_instance
+import com.livefast.eattrash.raccoonforlemmy.core.resources.item_from_moderator
+import com.livefast.eattrash.raccoonforlemmy.core.resources.local_police
+import com.livefast.eattrash.raccoonforlemmy.core.resources.lock
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_more
+import com.livefast.eattrash.raccoonforlemmy.core.resources.verified
+import com.livefast.eattrash.raccoonforlemmy.core.resources.workspace_premium
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.populateSpecialTags
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun CommunityAndCreatorInfo(
@@ -268,35 +282,35 @@ fun CommunityAndCreatorInfo(
             if (isFromModerator) {
                 Icon(
                     modifier = buttonModifier,
-                    imageVector = LocalResources.current.localPolice,
-                    contentDescription = LocalStrings.current.itemFromModerator,
+                    imageVector = vectorResource(CoreRes.drawable.local_police),
+                    contentDescription = stringResource(CoreRes.string.item_from_moderator),
                 )
             }
             if (distinguished) {
                 Icon(
                     modifier = buttonModifier,
-                    imageVector = LocalResources.current.workspacePremium,
-                    contentDescription = LocalStrings.current.itemDistinguished,
+                    imageVector = vectorResource(CoreRes.drawable.workspace_premium),
+                    contentDescription = stringResource(CoreRes.string.item_distinguished),
                 )
             } else if (featuredLocal) {
                 Icon(
                     modifier = buttonModifier,
-                    imageVector = LocalResources.current.verified,
-                    contentDescription = LocalStrings.current.itemFeaturedInstance,
+                    imageVector = vectorResource(CoreRes.drawable.verified),
+                    contentDescription = stringResource(CoreRes.string.item_featured_instance),
                 )
             } else if (featuredCommunity) {
                 Icon(
                     modifier = buttonModifier,
-                    imageVector = LocalResources.current.awardStar,
-                    contentDescription = LocalStrings.current.itemFeaturedCommunity,
+                    imageVector = vectorResource(CoreRes.drawable.award_star),
+                    contentDescription = stringResource(CoreRes.string.item_featured_community),
                 )
             }
 
             if (locked) {
                 Icon(
                     modifier = buttonModifier,
-                    imageVector = LocalResources.current.lock,
-                    contentDescription = LocalStrings.current.itemFeaturedInstance,
+                    imageVector = vectorResource(CoreRes.drawable.lock),
+                    contentDescription = stringResource(CoreRes.string.item_featured_instance),
                 )
             }
             if (indicatorExpanded != null) {
@@ -308,13 +322,13 @@ fun CommunityAndCreatorInfo(
                 ) {
                     if (indicatorExpanded) {
                         Icon(
-                            imageVector = LocalResources.current.unfoldLess,
-                            contentDescription = LocalStrings.current.actionCollapse,
+                            imageVector = vectorResource(CoreRes.drawable.unfold_less),
+                            contentDescription = stringResource(CoreRes.string.action_collapse),
                         )
                     } else {
                         Icon(
-                            imageVector = LocalResources.current.unfoldMore,
-                            contentDescription = LocalStrings.current.actionExpand,
+                            imageVector = vectorResource(CoreRes.drawable.unfold_more),
+                            contentDescription = stringResource(CoreRes.string.action_expand),
                         )
                     }
                 }

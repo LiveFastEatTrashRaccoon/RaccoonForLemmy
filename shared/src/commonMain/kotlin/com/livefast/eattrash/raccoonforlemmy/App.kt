@@ -19,12 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.toSize
@@ -44,8 +46,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRep
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.AppTheme
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.DraggableSideMenu
 import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.ProvideStrings
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.di.rememberL10nManager
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.ComposeEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DefaultNavigationAdapter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.Destination
@@ -59,7 +59,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.navigation.toInts
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberAccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.di.rememberAppConfigStore
-import com.livefast.eattrash.raccoonforlemmy.core.resources.ProvideResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.di.rememberL10nManager
+import com.livefast.eattrash.raccoonforlemmy.core.resources.toLanguageDirection
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.di.rememberApiConfigurationRepository
@@ -77,6 +78,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.kodein.di.compose.withDI
 import kotlin.time.Duration.Companion.milliseconds
+
+// Forces in-place recomposition of the subtree when the app language changes so Compose
+// stringResource() re-reads Locale.current without resetting ViewModels or remember state.
+private val LocalAppLang = staticCompositionLocalOf<String?> { null }
 
 @OptIn(FlowPreview::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -257,18 +262,16 @@ fun App(onLoadingFinished: () -> Unit = {}) = withDI(RootDI.di) {
         useDynamicColors = useDynamicColors,
         barTheme = settings.systemBarTheme.toUiBarTheme(),
     ) {
-        ProvideStrings(
-            lang = langState,
-        ) {
-            ProvideResources {
-                ProvideCustomUriHandler {
-                    CompositionLocalProvider(
-                        LocalDensity provides
-                            Density(
-                                density = LocalDensity.current.density,
-                                fontScale = uiFontScale,
-                            ),
-                    ) {
+        ProvideCustomUriHandler {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides langState.toLanguageDirection(),
+                LocalAppLang provides langState,
+                LocalDensity provides
+                    Density(
+                        density = LocalDensity.current.density,
+                        fontScale = uiFontScale,
+                    ),
+            ) {
 
                         ModalNavigationDrawer(
                             modifier =
@@ -333,8 +336,6 @@ fun App(onLoadingFinished: () -> Unit = {}) = withDI(RootDI.di) {
                                 sideMenuContent?.invoke()
                             },
                         )
-                    }
-                }
             }
         }
     }

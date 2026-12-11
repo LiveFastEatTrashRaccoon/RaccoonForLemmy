@@ -36,12 +36,21 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.manage_accounts_button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.manage_accounts_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,7 +94,7 @@ fun ManageAccountsBottomSheet(
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
-                text = LocalStrings.current.manageAccountsTitle,
+                text = stringResource(CoreRes.string.manage_accounts_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -108,7 +117,7 @@ fun ManageAccountsBottomSheet(
                             this +=
                                 Option(
                                     OptionId.Delete,
-                                    LocalStrings.current.commentActionDelete,
+                                    stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -143,10 +152,10 @@ fun ManageAccountsBottomSheet(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.add,
-                        contentDescription = LocalStrings.current.buttonAdd,
+                        imageVector = vectorResource(CoreRes.drawable.add),
+                        contentDescription = stringResource(CoreRes.string.button_add),
                     )
-                    Text(LocalStrings.current.manageAccountsButtonAdd)
+                    Text(stringResource(CoreRes.string.manage_accounts_button_add))
                 }
             }
         }
@@ -162,7 +171,7 @@ fun ManageAccountsBottomSheet(
                             indexToDelete = null
                         },
                     ) {
-                        Text(text = LocalStrings.current.buttonCancel)
+                        Text(text = stringResource(CoreRes.string.button_cancel))
                     }
                 },
                 confirmButton = {
@@ -172,11 +181,11 @@ fun ManageAccountsBottomSheet(
                             indexToDelete = null
                         },
                     ) {
-                        Text(text = LocalStrings.current.buttonConfirm)
+                        Text(text = stringResource(CoreRes.string.button_confirm))
                     }
                 },
                 text = {
-                    Text(text = LocalStrings.current.messageAreYouSure)
+                    Text(text = stringResource(CoreRes.string.message_are_you_sure))
                 },
             )
         }

@@ -1,7 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.core.appearance.data
 
 import androidx.compose.runtime.Composable
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_font_family_default
+import org.jetbrains.compose.resources.stringResource
 
 enum class UiFontFamily {
     Default,
@@ -32,5 +34,5 @@ fun UiFontFamily.toReadableName() =
         UiFontFamily.Poppins -> "Poppins"
         UiFontFamily.NotoSans -> "Noto Sans"
         UiFontFamily.AtkinsonHyperlegible -> "Atkinson Hyperlegible"
-        UiFontFamily.Default -> LocalStrings.current.settingsFontFamilyDefault
+        UiFontFamily.Default -> stringResource(CoreRes.string.settings_font_family_default)
     }

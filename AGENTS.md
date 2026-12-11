@@ -27,7 +27,7 @@ For full verification, run:
   Both depend on `:shared` (provides `App`, navigation host, iOS `main.ios.kt`, and the iOS umbrella
   framework).
 - **Core (`:core:*`)**: infrastructure layer (API V3/V4 with Ktor, SQLDelight + SQLCipher persistence,
-  appearance, architecture, common UI, navigation, notifications, preferences, resources/l10n, utils).
+  appearance, architecture, common UI, navigation, notifications, preferences, resources, utils).
 - **Domain (`:domain:*`)**: business logic and models (`identity`, `inbox`, `lemmy:data`,
   `lemmy:pagination`, `lemmy:repository`, `lemmy:usecase`).
 - **Feature (`:feature:*`) & Unit (`:unit:*`)**: screens and `ViewModel`s organized by tab/feature
@@ -40,7 +40,8 @@ For full verification, run:
 - **DI**: **Kodein** (`RootDI.di`, `DI.Module`).
 - **Navigation**: **Compose Navigation** (`NavHost` + `NavController` wrapped by
   `NavigationCoordinator`).
-- **Resources & L10n**: `:core:l10n`, `:core:resources`, and `shared/composeResources`.
+- **Resources & L10n**: unified `:core:resources` module exposing Compose Multiplatform Resources
+  (`CoreRes`) and `L10nManager`.
 - **Persistence**: **SQLDelight** + **SQLCipher** (Android encrypted DB).
 
 ## Testing & Code Conventions

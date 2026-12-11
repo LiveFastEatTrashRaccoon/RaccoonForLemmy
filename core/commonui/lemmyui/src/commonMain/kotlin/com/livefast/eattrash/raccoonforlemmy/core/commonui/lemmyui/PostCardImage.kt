@@ -33,9 +33,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_toggle_visibility
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_image_loading_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility
+import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility_off
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun PostCardImage(
@@ -87,7 +92,7 @@ fun PostCardImage(
                 Text(
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
-                    text = LocalStrings.current.messageImageLoadingError,
+                    text = stringResource(CoreRes.string.message_image_loading_error),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             },
@@ -138,11 +143,11 @@ fun PostCardImage(
                         modifier = iconModifier,
                         imageVector =
                         if (revealing) {
-                            LocalResources.current.visibilityOff
+                            vectorResource(CoreRes.drawable.visibility_off)
                         } else {
-                            LocalResources.current.visibility
+                            vectorResource(CoreRes.drawable.visibility)
                         },
-                        contentDescription = LocalStrings.current.actionToggleVisibility,
+                        contentDescription = stringResource(CoreRes.string.action_toggle_visibility),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }

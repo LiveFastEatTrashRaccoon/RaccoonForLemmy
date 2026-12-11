@@ -23,10 +23,26 @@ import androidx.compose.ui.unit.Dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_image
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_link
+import com.livefast.eattrash.raccoonforlemmy.core.resources.code
+import com.livefast.eattrash.raccoonforlemmy.core.resources.format_bold
+import com.livefast.eattrash.raccoonforlemmy.core.resources.format_italic
+import com.livefast.eattrash.raccoonforlemmy.core.resources.format_list_bulleted
+import com.livefast.eattrash.raccoonforlemmy.core.resources.format_list_numbered
+import com.livefast.eattrash.raccoonforlemmy.core.resources.format_monospace
+import com.livefast.eattrash.raccoonforlemmy.core.resources.format_quote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.format_strikethrough
+import com.livefast.eattrash.raccoonforlemmy.core.resources.image
+import com.livefast.eattrash.raccoonforlemmy.core.resources.insert_bulleted_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.insert_numbered_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.link
+import com.livefast.eattrash.raccoonforlemmy.core.resources.strikethrough_s
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.LanguageModel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun TextFormattingBar(
@@ -92,8 +108,8 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.formatBold,
-                contentDescription = LocalStrings.current.formatBold,
+                imageVector = vectorResource(CoreRes.drawable.format_bold),
+                contentDescription = stringResource(CoreRes.string.format_bold),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -143,8 +159,8 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.formatItalic,
-                contentDescription = LocalStrings.current.formatItalic,
+                imageVector = vectorResource(CoreRes.drawable.format_italic),
+                contentDescription = stringResource(CoreRes.string.format_italic),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -194,9 +210,9 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.strikethroughS,
+                imageVector = vectorResource(CoreRes.drawable.strikethrough_s),
                 tint = MaterialTheme.colorScheme.onBackground,
-                contentDescription = LocalStrings.current.formatStrikethrough,
+                contentDescription = stringResource(CoreRes.string.format_strikethrough),
             )
         }
 
@@ -210,8 +226,8 @@ fun TextFormattingBar(
                             onSelectImage.invoke()
                         },
                     ),
-                    imageVector = LocalResources.current.image,
-                    contentDescription = LocalStrings.current.actionAddImage,
+                    imageVector = vectorResource(CoreRes.drawable.image),
+                    contentDescription = stringResource(CoreRes.string.action_add_image),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
@@ -264,8 +280,8 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.link,
-                contentDescription = LocalStrings.current.actionAddLink,
+                imageVector = vectorResource(CoreRes.drawable.link),
+                contentDescription = stringResource(CoreRes.string.action_add_link),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -315,8 +331,8 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.code,
-                contentDescription = LocalStrings.current.formatMonospace,
+                imageVector = vectorResource(CoreRes.drawable.code),
+                contentDescription = stringResource(CoreRes.string.format_monospace),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -347,8 +363,8 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.formatQuote,
-                contentDescription = LocalStrings.current.formatQuote,
+                imageVector = vectorResource(CoreRes.drawable.format_quote),
+                contentDescription = stringResource(CoreRes.string.format_quote),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -379,8 +395,8 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.formatListBulleted,
-                contentDescription = LocalStrings.current.insertBulletedList,
+                imageVector = vectorResource(CoreRes.drawable.format_list_bulleted),
+                contentDescription = stringResource(CoreRes.string.insert_bulleted_list),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -411,8 +427,8 @@ fun TextFormattingBar(
                         onChangeTextFieldValue(newValue)
                     },
                 ),
-                imageVector = LocalResources.current.formatListNumbered,
-                contentDescription = LocalStrings.current.insertNumberedList,
+                imageVector = vectorResource(CoreRes.drawable.format_list_numbered),
+                contentDescription = stringResource(CoreRes.string.insert_numbered_list),
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }

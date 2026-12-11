@@ -29,16 +29,36 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.DetailInfoItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.alternate_email
+import com.livefast.eattrash.raccoonforlemmy.core.resources.article
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.cake
+import com.livefast.eattrash.raccoonforlemmy.core.resources.calendar_month_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.calendar_view_day_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_daily_active_users
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_moderators
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_monthly_active_users
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_subscribers
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_weekly_active_users
+import com.livefast.eattrash.raccoonforlemmy.core.resources.group
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_million_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_thousand_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.view_week_fill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.getPrettyNumber
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
 import com.livefast.eattrash.raccoonforlemmy.unit.communityinfo.components.ModeratorCell
 import com.livefast.eattrash.raccoonforlemmy.unit.communityinfo.di.CommunityInfoMviModelParams
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,8 +105,8 @@ fun CommunityInfoScreen(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.close,
-                            contentDescription = LocalStrings.current.buttonClose,
+                            imageVector = vectorResource(CoreRes.drawable.close),
+                            contentDescription = stringResource(CoreRes.string.button_close),
                         )
                     }
                 },
@@ -112,13 +132,13 @@ fun CommunityInfoScreen(
                     SelectionContainer {
                         DetailInfoItem(
                             modifier = Modifier.fillMaxWidth(),
-                            icon = LocalResources.current.alternateEmail,
+                            icon = vectorResource(CoreRes.drawable.alternate_email),
                             title = uiState.community.readableHandle,
                         )
                     }
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.cake,
+                        icon = vectorResource(CoreRes.drawable.cake),
                         title =
                         uiState.community.creationDate
                             ?.prettifyDate()
@@ -126,62 +146,62 @@ fun CommunityInfoScreen(
                     )
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.article,
-                        title = LocalStrings.current.communityInfoPosts,
+                        icon = vectorResource(CoreRes.drawable.article),
+                        title = stringResource(CoreRes.string.community_info_posts),
                         value =
                         uiState.community.posts.getPrettyNumber(
-                            thousandLabel = LocalStrings.current.profileThousandShort,
-                            millionLabel = LocalStrings.current.profileMillionShort,
+                            thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                            millionLabel = stringResource(CoreRes.string.profile_million_short),
                         ),
                     )
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.reply,
-                        title = LocalStrings.current.communityInfoComments,
+                        icon = vectorResource(CoreRes.drawable.reply),
+                        title = stringResource(CoreRes.string.community_info_comments),
                         value =
                         uiState.community.comments.getPrettyNumber(
-                            thousandLabel = LocalStrings.current.profileThousandShort,
-                            millionLabel = LocalStrings.current.profileMillionShort,
+                            thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                            millionLabel = stringResource(CoreRes.string.profile_million_short),
                         ),
                     )
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.group,
-                        title = LocalStrings.current.communityInfoSubscribers,
+                        icon = vectorResource(CoreRes.drawable.group),
+                        title = stringResource(CoreRes.string.community_info_subscribers),
                         value =
                         uiState.community.subscribers.getPrettyNumber(
-                            thousandLabel = LocalStrings.current.profileThousandShort,
-                            millionLabel = LocalStrings.current.profileMillionShort,
+                            thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                            millionLabel = stringResource(CoreRes.string.profile_million_short),
                         ),
                     )
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.calendarMonthFill,
-                        title = LocalStrings.current.communityInfoMonthlyActiveUsers,
+                        icon = vectorResource(CoreRes.drawable.calendar_month_fill),
+                        title = stringResource(CoreRes.string.community_info_monthly_active_users),
                         value =
                         uiState.community.monthlyActiveUsers.getPrettyNumber(
-                            thousandLabel = LocalStrings.current.profileThousandShort,
-                            millionLabel = LocalStrings.current.profileMillionShort,
+                            thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                            millionLabel = stringResource(CoreRes.string.profile_million_short),
                         ),
                     )
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.viewWeekFill,
-                        title = LocalStrings.current.communityInfoWeeklyActiveUsers,
+                        icon = vectorResource(CoreRes.drawable.view_week_fill),
+                        title = stringResource(CoreRes.string.community_info_weekly_active_users),
                         value =
                         uiState.community.weeklyActiveUsers.getPrettyNumber(
-                            thousandLabel = LocalStrings.current.profileThousandShort,
-                            millionLabel = LocalStrings.current.profileMillionShort,
+                            thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                            millionLabel = stringResource(CoreRes.string.profile_million_short),
                         ),
                     )
                     DetailInfoItem(
                         modifier = Modifier.fillMaxWidth(),
-                        icon = LocalResources.current.calendarViewDayFill,
-                        title = LocalStrings.current.communityInfoDailyActiveUsers,
+                        icon = vectorResource(CoreRes.drawable.calendar_view_day_fill),
+                        title = stringResource(CoreRes.string.community_info_daily_active_users),
                         value =
                         uiState.community.dailyActiveUsers.getPrettyNumber(
-                            thousandLabel = LocalStrings.current.profileThousandShort,
-                            millionLabel = LocalStrings.current.profileMillionShort,
+                            thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                            millionLabel = stringResource(CoreRes.string.profile_million_short),
                         ),
                     )
                 }
@@ -196,7 +216,7 @@ fun CommunityInfoScreen(
                                 top = Spacing.s,
                                 bottom = Spacing.xs,
                             ),
-                        text = LocalStrings.current.communityInfoModerators,
+                        text = stringResource(CoreRes.string.community_info_moderators),
                     )
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.s),

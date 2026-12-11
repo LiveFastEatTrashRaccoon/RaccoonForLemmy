@@ -9,10 +9,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_community_transfer
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ModTransferCommunityItem(
@@ -39,7 +41,7 @@ internal fun ModTransferCommunityItem(
             Text(
                 text =
                 buildAnnotatedString {
-                    append(LocalStrings.current.modlogItemCommunityTransfer)
+                    append(stringResource(CoreRes.string.modlog_item_community_transfer))
                     append(" ")
                     withStyle(style = SpanStyle(fontWeight = FontWeight.SemiBold)) {
                         val name = item.user?.readableName(preferNicknames).orEmpty()

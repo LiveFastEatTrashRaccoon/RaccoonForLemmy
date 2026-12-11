@@ -11,15 +11,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.appearanceModule
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.lemmyUiModule
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.testutils.MockStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.MainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.navigationModule
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.notificationsModule
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.persistenceModule
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.di.preferencesModule
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
-import com.livefast.eattrash.raccoonforlemmy.core.resources.testutils.MockResources
 import com.livefast.eattrash.raccoonforlemmy.core.testutils.KodeinTestRule
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.utilsModule
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
@@ -84,9 +80,7 @@ class PostListScreenTest {
 
         composeTestRule.setContent {
             CompositionLocalProvider(
-                LocalStrings provides MockStrings(),
                 LocalUriHandler provides uriHandler,
-                LocalResources provides MockResources,
             ) {
                 PostListScreen(model = mockModel)
             }

@@ -67,10 +67,47 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditFormattedInfoDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditTextualInfoDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.account_circle_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_delete_account
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_save
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.article
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_no_stay
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_yes_quit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_unsaved_changes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.notifications
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_listing_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_post_sort_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_show_scores
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format_percentage
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_avatar
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_banner
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_bio
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_bot
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_display_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_email
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_email_notifications
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_header_contents
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_header_notifications
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_header_personal
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_matrix
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_preferences
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_show_bot
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_show_nsfw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_show_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.sync
+import com.livefast.eattrash.raccoonforlemmy.core.resources.thumbs_up_down_fill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberGalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
@@ -79,6 +116,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.unit.accountsettings.components.DeleteAccountDialog
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -99,8 +138,8 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
     var openEmailEditDialog by remember { mutableStateOf(false) }
     var openMatrixUserIdEditDialog by remember { mutableStateOf(false) }
     var openBioEditDialog by remember { mutableStateOf(false) }
-    val successMessage = LocalStrings.current.messageOperationSuccessful
-    val errorMessage = LocalStrings.current.messageGenericError
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
+    val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val snackbarHostState = remember { SnackbarHostState() }
     val galleryHelper = rememberGalleryHelper()
     var openAvatarPicker by remember { mutableStateOf(false) }
@@ -151,7 +190,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.settingsWebPreferences,
+                        text = stringResource(CoreRes.string.settings_web_preferences),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -167,8 +206,8 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -194,7 +233,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                                     Modifier.rotate(iconRotate)
                                 },
                             ),
-                        imageVector = LocalResources.current.sync,
+                        imageVector = vectorResource(CoreRes.drawable.sync),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
@@ -210,7 +249,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                         model.reduce(AccountSettingsMviModel.Intent.Submit)
                     },
                 ) {
-                    Text(text = LocalStrings.current.actionSave)
+                    Text(text = stringResource(CoreRes.string.action_save))
                 }
                 Spacer(modifier = Modifier.weight(1f))
             }
@@ -242,14 +281,14 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f).verticalScroll(scrollState),
             ) {
                 SettingsHeader(
-                    icon = LocalResources.current.accountCircleFill,
-                    title = LocalStrings.current.settingsWebHeaderPersonal,
+                    icon = vectorResource(CoreRes.drawable.account_circle_fill),
+                    title = stringResource(CoreRes.string.settings_web_header_personal),
                 )
 
                 // avatar
                 val avatarSize = IconSize.xxl
                 SettingsImageInfo(
-                    title = LocalStrings.current.settingsWebAvatar,
+                    title = stringResource(CoreRes.string.settings_web_avatar),
                     imageModifier =
                     Modifier
                         .size(avatarSize)
@@ -262,7 +301,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // banner
                 SettingsImageInfo(
-                    title = LocalStrings.current.settingsWebBanner,
+                    title = stringResource(CoreRes.string.settings_web_banner),
                     imageModifier = Modifier.fillMaxWidth().aspectRatio(3.5f),
                     contentScale = ContentScale.Crop,
                     url = uiState.banner,
@@ -273,7 +312,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // display name
                 SettingsTextualInfo(
-                    title = LocalStrings.current.settingsWebDisplayName,
+                    title = stringResource(CoreRes.string.settings_web_display_name),
                     value = uiState.displayName,
                     valueStyle = contentTypography.bodyMedium,
                     onEdit = {
@@ -283,7 +322,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // email
                 SettingsTextualInfo(
-                    title = LocalStrings.current.settingsWebEmail,
+                    title = stringResource(CoreRes.string.settings_web_email),
                     value = uiState.email,
                     valueStyle = contentTypography.bodyMedium,
                     onEdit = {
@@ -293,7 +332,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // Matrix user ID
                 SettingsTextualInfo(
-                    title = LocalStrings.current.settingsWebMatrix,
+                    title = stringResource(CoreRes.string.settings_web_matrix),
                     value = uiState.matrixUserId,
                     valueStyle =
                     contentTypography.bodyMedium.copy(
@@ -306,7 +345,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // bio
                 SettingsFormattedInfo(
-                    title = LocalStrings.current.settingsWebBio,
+                    title = stringResource(CoreRes.string.settings_web_bio),
                     value = uiState.bio,
                     onEdit = {
                         openBioEditDialog = true
@@ -315,7 +354,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // bots account
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsWebBot,
+                    title = stringResource(CoreRes.string.settings_web_bot),
                     value = uiState.bot,
                     onChangeValue = { value ->
                         model.reduce(AccountSettingsMviModel.Intent.ChangeBot(value))
@@ -323,13 +362,13 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.article,
-                    title = LocalStrings.current.settingsWebHeaderContents,
+                    icon = vectorResource(CoreRes.drawable.article),
+                    title = stringResource(CoreRes.string.settings_web_header_contents),
                 )
 
                 // default listing type
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultListingType,
+                    title = stringResource(CoreRes.string.settings_default_listing_type),
                     value = uiState.defaultListingType.toReadableName(),
                     onTap = {
                         defaultListingTypeBottomSheetOpened = true
@@ -338,7 +377,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // default sort type
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultPostSortType,
+                    title = stringResource(CoreRes.string.settings_default_post_sort_type),
                     value = uiState.defaultSortType.toReadableName(),
                     onTap = {
                         sortBottomSheetOpened = true
@@ -347,7 +386,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // show bots
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsWebShowBot,
+                    title = stringResource(CoreRes.string.settings_web_show_bot),
                     value = uiState.showBotAccounts,
                     onChangeValue = { value ->
                         model.reduce(AccountSettingsMviModel.Intent.ChangeShowBotAccounts(value))
@@ -356,7 +395,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // show NSFW
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsWebShowNsfw,
+                    title = stringResource(CoreRes.string.settings_web_show_nsfw),
                     value = uiState.showNsfw,
                     onChangeValue = { value ->
                         model.reduce(AccountSettingsMviModel.Intent.ChangeShowNsfw(value))
@@ -365,7 +404,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // show read posts
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsWebShowRead,
+                    title = stringResource(CoreRes.string.settings_web_show_read),
                     value = uiState.showReadPosts,
                     onChangeValue = { value ->
                         model.reduce(AccountSettingsMviModel.Intent.ChangeShowReadPosts(value))
@@ -373,13 +412,13 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.thumbsUpDownFill,
-                    title = LocalStrings.current.settingsVoteFormat,
+                    icon = vectorResource(CoreRes.drawable.thumbs_up_down_fill),
+                    title = stringResource(CoreRes.string.settings_vote_format),
                 )
 
                 // show scores
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsShowScores,
+                    title = stringResource(CoreRes.string.settings_show_scores),
                     value = uiState.showScores,
                     onChangeValue = { value ->
                         model.reduce(AccountSettingsMviModel.Intent.ChangeShowScores(value))
@@ -388,7 +427,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // show positive votes
                 SettingsSwitchRow(
-                    title = LocalStrings.current.actionUpvote,
+                    title = stringResource(CoreRes.string.action_upvote),
                     value = uiState.showUpVotes,
                     onChangeValue = { value ->
                         model.reduce(AccountSettingsMviModel.Intent.ChangeShowUpVotes(value))
@@ -397,7 +436,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // show negative votes
                 SettingsSwitchRow(
-                    title = LocalStrings.current.actionDownvote,
+                    title = stringResource(CoreRes.string.action_downvote),
                     value = uiState.showDownVotes,
                     onChangeValue = { value ->
                         model.reduce(AccountSettingsMviModel.Intent.ChangeShowDownVotes(value))
@@ -406,7 +445,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
                 // show vote percentage
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsVoteFormatPercentage,
+                    title = stringResource(CoreRes.string.settings_vote_format_percentage),
                     value = uiState.showUpVotePercentage,
                     onChangeValue = { value ->
                         model.reduce(
@@ -418,13 +457,13 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.notifications,
-                    title = LocalStrings.current.settingsWebHeaderNotifications,
+                    icon = vectorResource(CoreRes.drawable.notifications),
+                    title = stringResource(CoreRes.string.settings_web_header_notifications),
                 )
 
                 // email notifications
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsWebEmailNotifications,
+                    title = stringResource(CoreRes.string.settings_web_email_notifications),
                     value = uiState.sendNotificationsToEmail,
                     onChangeValue = { value ->
                         model.reduce(
@@ -446,7 +485,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                             deleteAccountDialogOpen = true
                         },
                     ) {
-                        Text(text = LocalStrings.current.actionDeleteAccount)
+                        Text(text = stringResource(CoreRes.string.action_delete_account))
                     }
                 }
 
@@ -461,8 +500,8 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
     if (openDisplayNameEditDialog) {
         EditTextualInfoDialog(
-            title = LocalStrings.current.postActionEdit,
-            label = LocalStrings.current.settingsWebDisplayName,
+            title = stringResource(CoreRes.string.post_action_edit),
+            label = stringResource(CoreRes.string.settings_web_display_name),
             value = uiState.displayName,
             onClose = { newValue ->
                 openDisplayNameEditDialog = false
@@ -475,8 +514,8 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
     if (openEmailEditDialog) {
         EditTextualInfoDialog(
-            title = LocalStrings.current.postActionEdit,
-            label = LocalStrings.current.settingsWebEmail,
+            title = stringResource(CoreRes.string.post_action_edit),
+            label = stringResource(CoreRes.string.settings_web_email),
             value = uiState.email,
             onClose = { newValue ->
                 openEmailEditDialog = false
@@ -489,8 +528,8 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
     if (openMatrixUserIdEditDialog) {
         EditTextualInfoDialog(
-            title = LocalStrings.current.postActionEdit,
-            label = LocalStrings.current.settingsWebMatrix,
+            title = stringResource(CoreRes.string.post_action_edit),
+            label = stringResource(CoreRes.string.settings_web_matrix),
             value = uiState.matrixUserId,
             onClose = { newValue ->
                 openMatrixUserIdEditDialog = false
@@ -503,7 +542,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
 
     if (openBioEditDialog) {
         EditFormattedInfoDialog(
-            title = LocalStrings.current.settingsWebBio,
+            title = stringResource(CoreRes.string.settings_web_bio),
             value = uiState.bio,
             onClose = { newValue ->
                 openBioEditDialog = false
@@ -542,7 +581,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                         confirmBackWithUnsavedChangesDialog = false
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonNoStay)
+                    Text(text = stringResource(CoreRes.string.button_no_stay))
                 }
             },
             confirmButton = {
@@ -552,11 +591,11 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                         navigationCoordinator.pop()
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonYesQuit)
+                    Text(text = stringResource(CoreRes.string.button_yes_quit))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageUnsavedChanges)
+                Text(text = stringResource(CoreRes.string.message_unsaved_changes))
             },
         )
     }
@@ -569,7 +608,7 @@ fun AccountSettingsScreen(modifier: Modifier = Modifier) {
                 this += ListingType.Local
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(

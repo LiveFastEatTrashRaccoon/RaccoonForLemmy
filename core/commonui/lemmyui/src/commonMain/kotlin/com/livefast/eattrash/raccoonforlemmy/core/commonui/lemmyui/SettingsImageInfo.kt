@@ -20,8 +20,11 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open
+import com.livefast.eattrash.raccoonforlemmy.core.resources.file_open
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun SettingsImageInfo(
@@ -74,8 +77,8 @@ fun SettingsImageInfo(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.fileOpen,
-                        contentDescription = LocalStrings.current.actionOpen,
+                        imageVector = vectorResource(CoreRes.drawable.file_open),
+                        contentDescription = stringResource(CoreRes.string.action_open),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }

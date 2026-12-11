@@ -51,10 +51,73 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguageDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectNumberBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SliderBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.advanced_settings_default_language
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.article
+import com.livefast.eattrash.raccoonforlemmy.core.resources.display_settings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_6_hours
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ic_classical
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ic_default
+import com.livefast.eattrash.raccoonforlemmy.core.resources.image
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_unread
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.never
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_hour_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_minute_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_second_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_day_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.requires_restart
+import com.livefast.eattrash.raccoonforlemmy.core.resources.science
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_advanced
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_app_icon
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_auto_expand_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_auto_load_images
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_bar_theme
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_explore_result_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_explore_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_default_inbox_type
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_enable_buttons_to_scroll_between_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_enable_double_tap
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_enable_toggle_favorite_in_nav_drawer
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_export
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_fade_read_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_hide_navigation_bar
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_import
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_inbox_background_check_period
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_inbox_preview_max_lines
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_infinite_scroll_disabled
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_alternate_markdown_rendering
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_configure_bottom_navigation_bar
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_image_source_path
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_open_post_web_page_on_image_click
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_mark_as_read_on_interaction
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_mark_as_read_on_interaction_subtitle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_mark_as_read_while_scrolling
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_navigation_bar_titles_visible
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_points_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_body_max_lines_unlimited
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_search_posts_restrict_local_user_search
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_search_posts_restrict_local_user_search_subtitle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_search_posts_title_only
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_search_posts_title_only_subtitle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_show_unread_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_subtitle_image_source_path
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_subtitle_open_post_web_page_on_image_click
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_title_display
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_title_experimental
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_title_pictures
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_title_reading
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_use_avatar_as_profile_navigation_icon
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_zombie_mode_interval
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_zombie_mode_scroll_amount
+import com.livefast.eattrash.raccoonforlemmy.core.resources.undetermined
 import com.livefast.eattrash.raccoonforlemmy.core.utils.appicon.AppIconVariant
 import com.livefast.eattrash.raccoonforlemmy.core.utils.appicon.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.getPrettyDuration
@@ -67,6 +130,9 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -88,8 +154,8 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
     var screenWidth by remember { mutableFloatStateOf(0f) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val successMessage = LocalStrings.current.messageOperationSuccessful
-    val errorMessage = LocalStrings.current.messageGenericError
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
+    val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val scope = rememberCoroutineScope()
     val fileSystemManager = rememberFileSystemManager()
     var languageDialogOpened by remember { mutableStateOf(false) }
@@ -130,7 +196,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.settingsAdvanced,
+                        text = stringResource(CoreRes.string.settings_advanced),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -142,8 +208,8 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -172,12 +238,12 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
             ) {
                 SettingsHeader(
-                    title = LocalStrings.current.settingsTitleDisplay,
-                    icon = LocalResources.current.displaySettings,
+                    title = stringResource(CoreRes.string.settings_title_display),
+                    icon = vectorResource(CoreRes.drawable.display_settings),
                 )
                 // navigation bar titles
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsNavigationBarTitlesVisible,
+                    title = stringResource(CoreRes.string.settings_navigation_bar_titles_visible),
                     value = uiState.navBarTitlesVisible,
                     onChangeValue = { value ->
                         model.reduce(
@@ -189,7 +255,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 // system bar theme
                 if (uiState.isBarThemeSupported) {
                     SettingsRow(
-                        title = LocalStrings.current.settingsBarTheme,
+                        title = stringResource(CoreRes.string.settings_bar_theme),
                         value = uiState.systemBarTheme.toReadableName(),
                         onTap = {
                             barThemeBottomSheetOpened = true
@@ -199,7 +265,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // bottom navigation hiding
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsHideNavigationBar,
+                    title = stringResource(CoreRes.string.settings_hide_navigation_bar),
                     value = uiState.hideNavigationBarWhileScrolling,
                     onChangeValue = { value ->
                         model.reduce(
@@ -211,13 +277,13 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 )
 
                 SettingsHeader(
-                    title = LocalStrings.current.settingsTitleReading,
-                    icon = LocalResources.current.article,
+                    title = stringResource(CoreRes.string.settings_title_reading),
+                    icon = vectorResource(CoreRes.drawable.article),
                 )
                 if (uiState.isLogged) {
                     // visually differentiate read posts
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsFadeReadPosts,
+                        title = stringResource(CoreRes.string.settings_fade_read_posts),
                         value = uiState.fadeReadPosts,
                         onChangeValue = { value ->
                             model.reduce(
@@ -228,7 +294,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                     // show unread comment number
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsShowUnreadComments,
+                        title = stringResource(CoreRes.string.settings_show_unread_comments),
                         value = uiState.showUnreadComments,
                         onChangeValue = { value ->
                             model.reduce(
@@ -240,7 +306,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // default explore result type
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultExploreResultType,
+                    title = stringResource(CoreRes.string.settings_default_explore_result_type),
                     value = uiState.defaultExploreResultType.toReadableName(),
                     onTap = {
                         exploreResultTypeBottomSheetOpened = true
@@ -249,7 +315,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // default explore listing type
                 SettingsRow(
-                    title = LocalStrings.current.settingsDefaultExploreType,
+                    title = stringResource(CoreRes.string.settings_default_explore_type),
                     value = uiState.defaultExploreType.toReadableName(),
                     onTap = {
                         exploreListingTypeBottomSheetOpened = true
@@ -258,12 +324,12 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 if (uiState.isLogged) {
                     // default inbox type
                     SettingsRow(
-                        title = LocalStrings.current.settingsDefaultInboxType,
+                        title = stringResource(CoreRes.string.settings_default_inbox_type),
                         value =
                         if (uiState.defaultInboxUnreadOnly) {
-                            LocalStrings.current.inboxListingTypeUnread
+                            stringResource(CoreRes.string.inbox_listing_type_unread)
                         } else {
-                            LocalStrings.current.inboxListingTypeAll
+                            stringResource(CoreRes.string.inbox_listing_type_all)
                         },
                         onTap = {
                             inboxTypeBottomSheetOpened = true
@@ -272,10 +338,10 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                     // inbox preview max lines
                     SettingsRow(
-                        title = LocalStrings.current.settingsInboxPreviewMaxLines,
+                        title = stringResource(CoreRes.string.settings_inbox_preview_max_lines),
                         value =
                         if (uiState.inboxPreviewMaxLines == null) {
-                            LocalStrings.current.settingsPostBodyMaxLinesUnlimited
+                            stringResource(CoreRes.string.settings_post_body_max_lines_unlimited)
                         } else {
                             uiState.inboxPreviewMaxLines.toString()
                         },
@@ -292,9 +358,9 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                             l.id == uiState.defaultLanguageId
                         }?.takeIf { l ->
                             l.id > 0 // undetermined language
-                        }?.name ?: LocalStrings.current.undetermined
+                        }?.name ?: stringResource(CoreRes.string.undetermined)
                 SettingsRow(
-                    title = LocalStrings.current.advancedSettingsDefaultLanguage,
+                    title = stringResource(CoreRes.string.advanced_settings_default_language),
                     value = languageValue,
                     onTap = {
                         languageDialogOpened = true
@@ -303,8 +369,8 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // open post web page on image click
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsItemOpenPostWebPageOnImageClick,
-                    subtitle = LocalStrings.current.settingsSubtitleOpenPostWebPageOnImageClick,
+                    title = stringResource(CoreRes.string.settings_item_open_post_web_page_on_image_click),
+                    subtitle = stringResource(CoreRes.string.settings_subtitle_open_post_web_page_on_image_click),
                     value = uiState.openPostWebPageOnImageClick,
                     onChangeValue = { value ->
                         model.reduce(
@@ -317,7 +383,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // infinite scrolling
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsInfiniteScrollDisabled,
+                    title = stringResource(CoreRes.string.settings_infinite_scroll_disabled),
                     value = uiState.infiniteScrollDisabled,
                     onChangeValue = { value ->
                         model.reduce(
@@ -328,7 +394,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // auto-expand comments
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsAutoExpandComments,
+                    title = stringResource(CoreRes.string.settings_auto_expand_comments),
                     value = uiState.autoExpandComments,
                     onChangeValue = { value ->
                         model.reduce(
@@ -340,7 +406,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 if (uiState.isLogged) {
                     // mark as read while scrolling
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsMarkAsReadWhileScrolling,
+                        title = stringResource(CoreRes.string.settings_mark_as_read_while_scrolling),
                         value = uiState.markAsReadWhileScrolling,
                         onChangeValue = { value ->
                             model.reduce(
@@ -352,8 +418,8 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                     )
                     // mark as read on vote or save
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsMarkAsReadOnInteraction,
-                        subtitle = LocalStrings.current.settingsMarkAsReadOnInteractionSubtitle,
+                        title = stringResource(CoreRes.string.settings_mark_as_read_on_interaction),
+                        subtitle = stringResource(CoreRes.string.settings_mark_as_read_on_interaction_subtitle),
                         value = uiState.markAsReadOnInteraction,
                         onChangeValue = { value ->
                             model.reduce(
@@ -367,13 +433,13 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // zombie mode interval
                 SettingsRow(
-                    title = LocalStrings.current.settingsZombieModeInterval,
+                    title = stringResource(CoreRes.string.settings_zombie_mode_interval),
                     value =
                     uiState.zombieModeInterval.getPrettyDuration(
-                        secondsLabel = LocalStrings.current.postSecondShort,
-                        minutesLabel = LocalStrings.current.postMinuteShort,
-                        hoursLabel = LocalStrings.current.homeSortTypeTop6Hours,
-                        daysLabel = LocalStrings.current.profileDayShort,
+                        secondsLabel = stringResource(CoreRes.string.post_second_short),
+                        minutesLabel = stringResource(CoreRes.string.post_minute_short),
+                        hoursLabel = stringResource(CoreRes.string.home_sort_type_top_6_hours),
+                        daysLabel = stringResource(CoreRes.string.profile_day_short),
                     ),
                     onTap = {
                         zombieModeDurationBottomSheetOpened = true
@@ -382,7 +448,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // zombie scroll amount
                 SettingsRow(
-                    title = LocalStrings.current.settingsZombieModeScrollAmount,
+                    title = stringResource(CoreRes.string.settings_zombie_mode_scroll_amount),
                     value =
                     buildString {
                         val pt =
@@ -391,7 +457,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                                 .value
                                 .roundToInt()
                         append(pt)
-                        append(LocalStrings.current.settingsPointsShort)
+                        append(stringResource(CoreRes.string.settings_points_short))
                     },
                     onTap = {
                         selectZombieModeAmount = true
@@ -400,7 +466,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 // enable buttons to scroll between comments
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsEnableButtonsToScrollBetweenComments,
+                    title = stringResource(CoreRes.string.settings_enable_buttons_to_scroll_between_comments),
                     value = uiState.enableButtonsToScrollBetweenComments,
                     onChangeValue = { value ->
                         model.reduce(
@@ -412,12 +478,12 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 )
 
                 SettingsHeader(
-                    title = LocalStrings.current.settingsTitlePictures,
-                    icon = LocalResources.current.image,
+                    title = stringResource(CoreRes.string.settings_title_pictures),
+                    icon = vectorResource(CoreRes.drawable.image),
                 )
                 // image loading
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsAutoLoadImages,
+                    title = stringResource(CoreRes.string.settings_auto_load_images),
                     value = uiState.autoLoadImages,
                     onChangeValue = { value ->
                         model.reduce(
@@ -429,8 +495,8 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 if (uiState.imageSourceSupported) {
                     // image source path
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsItemImageSourcePath,
-                        subtitle = LocalStrings.current.settingsSubtitleImageSourcePath,
+                        title = stringResource(CoreRes.string.settings_item_image_source_path),
+                        subtitle = stringResource(CoreRes.string.settings_subtitle_image_source_path),
                         value = uiState.imageSourcePath,
                         onChangeValue = { value ->
                             model.reduce(
@@ -441,11 +507,11 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 }
 
                 SettingsHeader(
-                    title = LocalStrings.current.settingsTitleExperimental,
-                    icon = LocalResources.current.science,
+                    title = stringResource(CoreRes.string.settings_title_experimental),
+                    icon = vectorResource(CoreRes.drawable.science),
                 )
                 SettingsRow(
-                    title = LocalStrings.current.settingsItemConfigureBottomNavigationBar,
+                    title = stringResource(CoreRes.string.settings_item_configure_bottom_navigation_bar),
                     disclosureIndicator = true,
                     onTap = {
                         mainRouter.openConfigureNavBar()
@@ -454,7 +520,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 if (uiState.alternateMarkdownRenderingItemVisible) {
                     // alternate Markdown rendering
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsItemAlternateMarkdownRendering,
+                        title = stringResource(CoreRes.string.settings_item_alternate_markdown_rendering),
                         value = uiState.enableAlternateMarkdownRendering,
                         onChangeValue = { value ->
                             model.reduce(
@@ -468,7 +534,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 if (uiState.isLogged) {
                     // edit favorites in navigation drawer
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsEnableToggleFavoriteInNavDrawer,
+                        title = stringResource(CoreRes.string.settings_enable_toggle_favorite_in_nav_drawer),
                         value = uiState.enableToggleFavoriteInNavDrawer,
                         onChangeValue = { value ->
                             model.reduce(
@@ -481,7 +547,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                     // double tap
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsEnableDoubleTap,
+                        title = stringResource(CoreRes.string.settings_enable_double_tap),
                         value = uiState.enableDoubleTapAction,
                         onChangeValue = { value ->
                             model.reduce(
@@ -494,8 +560,8 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 }
                 // search posts only in title
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsSearchPostsTitleOnly,
-                    subtitle = LocalStrings.current.settingsSearchPostsTitleOnlySubtitle,
+                    title = stringResource(CoreRes.string.settings_search_posts_title_only),
+                    subtitle = stringResource(CoreRes.string.settings_search_posts_title_only_subtitle),
                     value = uiState.searchPostTitleOnly,
                     onChangeValue = { value ->
                         model.reduce(
@@ -505,8 +571,8 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 )
                 // restrict local user search to results
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsSearchRestrictLocalUserSearch,
-                    subtitle = LocalStrings.current.settingsSearchRestrictLocalUserSearchSubtitle,
+                    title = stringResource(CoreRes.string.settings_search_posts_restrict_local_user_search),
+                    subtitle = stringResource(CoreRes.string.settings_search_posts_restrict_local_user_search_subtitle),
                     value = uiState.restrictLocalUserSearch,
                     onChangeValue = { value ->
                         model.reduce(
@@ -520,16 +586,16 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                     SettingsRow(
                         title =
                         buildString {
-                            append(LocalStrings.current.settingsInboxBackgroundCheckPeriod)
+                            append(stringResource(CoreRes.string.settings_inbox_background_check_period))
                         },
                         value =
                         uiState.inboxBackgroundCheckPeriod.let { value ->
                             value?.getPrettyDuration(
-                                secondsLabel = LocalStrings.current.postSecondShort,
-                                minutesLabel = LocalStrings.current.postMinuteShort,
-                                hoursLabel = LocalStrings.current.postHourShort,
-                                daysLabel = LocalStrings.current.profileDayShort,
-                            ) ?: LocalStrings.current.never
+                                secondsLabel = stringResource(CoreRes.string.post_second_short),
+                                minutesLabel = stringResource(CoreRes.string.post_minute_short),
+                                hoursLabel = stringResource(CoreRes.string.post_hour_short),
+                                daysLabel = stringResource(CoreRes.string.profile_day_short),
+                            ) ?: stringResource(CoreRes.string.never)
                         },
                         onTap = {
                             inboxCheckDurationBottomSheetOpened = true
@@ -542,9 +608,9 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                     SettingsRow(
                         title =
                         buildString {
-                            append(LocalStrings.current.settingsAppIcon)
+                            append(stringResource(CoreRes.string.settings_app_icon))
                             append(" ")
-                            append(LocalStrings.current.requiresRestart)
+                            append(stringResource(CoreRes.string.requires_restart))
                         },
                         onTap = {
                             appIconBottomSheetOpened = true
@@ -554,13 +620,13 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
                 if (uiState.supportSettingsImportExport) {
                     SettingsRow(
-                        title = LocalStrings.current.settingsExport,
+                        title = stringResource(CoreRes.string.settings_export),
                         onTap = {
                             model.reduce(AdvancedSettingsMviModel.Intent.ExportSettings)
                         },
                     )
                     SettingsRow(
-                        title = LocalStrings.current.settingsImport,
+                        title = stringResource(CoreRes.string.settings_import),
                         onTap = {
                             fileInputOpened = true
                         },
@@ -570,7 +636,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 if (uiState.isLogged) {
                     // use avatar as profile navigation icon
                     SettingsSwitchRow(
-                        title = LocalStrings.current.settingsUseAvatarAsProfileNavigationIcon,
+                        title = stringResource(CoreRes.string.settings_use_avatar_as_profile_navigation_icon),
                         value = uiState.useAvatarAsProfileNavigationIcon,
                         onChangeValue = { value ->
                             model.reduce(
@@ -620,15 +686,15 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 AppIconVariant.Classical,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsAppIcon,
+            title = stringResource(CoreRes.string.settings_app_icon),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
                     leadingContent = {
                         val painter =
                             when (value) {
-                                AppIconVariant.Classical -> LocalResources.current.appIconClassical
-                                else -> LocalResources.current.appIconDefault
+                                AppIconVariant.Classical -> painterResource(CoreRes.drawable.ic_classical)
+                                else -> painterResource(CoreRes.drawable.ic_default)
                             }
                         Image(
                             modifier = Modifier.size(IconSize.m),
@@ -658,7 +724,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 this += UiBarTheme.Solid
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsBarTheme,
+            title = stringResource(CoreRes.string.settings_bar_theme),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value.toReadableName())
@@ -682,16 +748,16 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 10.seconds,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsZombieModeInterval,
+            title = stringResource(CoreRes.string.settings_zombie_mode_interval),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
                     label =
                     value.getPrettyDuration(
-                        secondsLabel = LocalStrings.current.postSecondShort,
-                        minutesLabel = LocalStrings.current.postMinuteShort,
-                        hoursLabel = LocalStrings.current.postHourShort,
-                        daysLabel = LocalStrings.current.profileDayShort,
+                        secondsLabel = stringResource(CoreRes.string.post_second_short),
+                        minutesLabel = stringResource(CoreRes.string.post_minute_short),
+                        hoursLabel = stringResource(CoreRes.string.post_hour_short),
+                        daysLabel = stringResource(CoreRes.string.profile_day_short),
                     ),
                 )
             },
@@ -715,17 +781,17 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 5.hours,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsInboxBackgroundCheckPeriod,
+            title = stringResource(CoreRes.string.settings_inbox_background_check_period),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
                     label =
                     value?.getPrettyDuration(
-                        secondsLabel = LocalStrings.current.postSecondShort,
-                        minutesLabel = LocalStrings.current.postMinuteShort,
-                        hoursLabel = LocalStrings.current.postHourShort,
-                        daysLabel = LocalStrings.current.profileDayShort,
-                    ) ?: LocalStrings.current.never,
+                        secondsLabel = stringResource(CoreRes.string.post_second_short),
+                        minutesLabel = stringResource(CoreRes.string.post_minute_short),
+                        hoursLabel = stringResource(CoreRes.string.post_hour_short),
+                        daysLabel = stringResource(CoreRes.string.profile_day_short),
+                    ) ?: stringResource(CoreRes.string.never),
                 )
             },
             onSelect = { index ->
@@ -741,11 +807,11 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
     if (inboxTypeBottomSheetOpened) {
         val values =
             listOf(
-                LocalStrings.current.inboxListingTypeUnread,
-                LocalStrings.current.inboxListingTypeAll,
+                stringResource(CoreRes.string.inbox_listing_type_unread),
+                stringResource(CoreRes.string.inbox_listing_type_all),
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)
@@ -769,7 +835,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 this += ListingType.Local
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
@@ -803,7 +869,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
                 SearchResultType.Urls,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
@@ -848,7 +914,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
     if (selectInboxPreviewMaxLinesBottomSheetOpened) {
         SelectNumberBottomSheet(
-            title = LocalStrings.current.settingsInboxPreviewMaxLines,
+            title = stringResource(CoreRes.string.settings_inbox_preview_max_lines),
             initialValue = uiState.inboxPreviewMaxLines,
             onSelect = { value ->
                 selectInboxPreviewMaxLinesBottomSheetOpened = false
@@ -863,7 +929,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
 
     if (selectZombieModeAmount) {
         SliderBottomSheet(
-            title = LocalStrings.current.settingsZombieModeScrollAmount,
+            title = stringResource(CoreRes.string.settings_zombie_mode_scroll_amount),
             min = 0f,
             max = screenWidth,
             initial = uiState.zombieModeScrollAmount,

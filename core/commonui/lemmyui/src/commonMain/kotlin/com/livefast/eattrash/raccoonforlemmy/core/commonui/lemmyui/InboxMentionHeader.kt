@@ -16,9 +16,15 @@ import androidx.compose.ui.text.withStyle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_item_mention
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_item_reply_comment
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_item_reply_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.item_unread
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionModel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun InboxCardHeader(mention: PersonMentionModel, type: InboxCardType, modifier: Modifier = Modifier) {
@@ -33,14 +39,14 @@ fun InboxCardHeader(mention: PersonMentionModel, type: InboxCardType, modifier: 
             withStyle(SpanStyle(color = ancillaryColor)) {
                 when (type) {
                     InboxCardType.Mention -> {
-                        append(LocalStrings.current.inboxItemMention)
+                        append(stringResource(CoreRes.string.inbox_item_mention))
                     }
 
                     InboxCardType.Reply -> {
                         if (mention.isCommentReply) {
-                            append(LocalStrings.current.inboxItemReplyComment)
+                            append(stringResource(CoreRes.string.inbox_item_reply_comment))
                         } else {
-                            append(LocalStrings.current.inboxItemReplyPost)
+                            append(stringResource(CoreRes.string.inbox_item_reply_post))
                         }
                     }
                 }
@@ -73,8 +79,8 @@ fun InboxCardHeader(mention: PersonMentionModel, type: InboxCardType, modifier: 
                 Modifier
                     .padding(end = Spacing.s)
                     .size(IconSize.xs),
-                imageVector = LocalResources.current.circle,
-                contentDescription = LocalStrings.current.itemUnread,
+                imageVector = vectorResource(CoreRes.drawable.circle),
+                contentDescription = stringResource(CoreRes.string.item_unread),
                 tint = ancillaryColor,
             )
         }

@@ -42,14 +42,19 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.Placeholde
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_horiz
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ellipsize
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun ChatCard(
@@ -70,16 +75,16 @@ internal fun ChatCard(
     val creatorAvatar = user?.avatar.orEmpty()
     val iconSize = IconSize.xl
     val ancillaryColor = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha)
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
     val openUserActionLabel =
         buildString {
-            append(LocalStrings.current.postReplySourceAccount)
+            append(stringResource(CoreRes.string.post_reply_source_account))
             append(" ")
             append(user?.name.orEmpty())
         }
     val openActionLabel =
         buildString {
-            append(LocalStrings.current.actionOpen)
+            append(stringResource(CoreRes.string.action_open))
         }
 
     Row(
@@ -213,8 +218,8 @@ internal fun ChatCard(
                                 },
                             ) {
                                 Icon(
-                                    imageVector = LocalResources.current.moreHoriz,
-                                    contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                                    imageVector = vectorResource(CoreRes.drawable.more_horiz),
+                                    contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                                     tint = ancillaryColor,
                                 )
                             }
