@@ -32,6 +32,7 @@ class EditCommunityViewModel(
                 }
 
             is EditCommunityMviModel.Intent.IconSelected -> loadImageIcon(intent.value)
+
             is EditCommunityMviModel.Intent.BannerSelected -> loadImageBanner(intent.value)
 
             is EditCommunityMviModel.Intent.ChangeDescription -> {
@@ -90,6 +91,7 @@ class EditCommunityViewModel(
             }
 
             EditCommunityMviModel.Intent.Submit -> submit()
+
             is EditCommunityMviModel.Intent.ChangeVisibility -> updateVisibility(intent.value)
         }
     }

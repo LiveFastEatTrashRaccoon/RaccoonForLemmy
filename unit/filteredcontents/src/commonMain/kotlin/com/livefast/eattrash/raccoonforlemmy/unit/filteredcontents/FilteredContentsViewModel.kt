@@ -117,12 +117,14 @@ class FilteredContentsViewModel(
     override fun reduce(intent: FilteredContentsMviModel.Intent) {
         when (intent) {
             is FilteredContentsMviModel.Intent.ChangeSection -> changeSection(intent.value)
+
             FilteredContentsMviModel.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
             FilteredContentsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             FilteredContentsMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()

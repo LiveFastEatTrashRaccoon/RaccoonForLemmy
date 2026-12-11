@@ -112,13 +112,16 @@ class ConfigureContentViewViewModel(
             }
 
             is ConfigureContentViewMviModel.Intent.ChangeContentFontFamily -> changeContentFontFamily(intent.value)
+
             is ConfigureContentViewMviModel.Intent.ChangeContentFontSize -> changeContentFontScale(
                 value = intent.value,
                 contentClass = intent.contentClass,
             )
 
             is ConfigureContentViewMviModel.Intent.ChangePostLayout -> changePostLayout(intent.value)
+
             is ConfigureContentViewMviModel.Intent.ChangeVoteFormat -> changeVoteFormat(intent.value)
+
             is ConfigureContentViewMviModel.Intent.SelectPostBodyMaxLines -> changePostBodyMaxLines(intent.value)
         }
     }

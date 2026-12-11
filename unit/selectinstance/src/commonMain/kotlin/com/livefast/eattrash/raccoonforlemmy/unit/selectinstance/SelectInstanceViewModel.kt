@@ -65,8 +65,11 @@ class SelectInstanceViewModel(
             }
 
             is SelectInstanceMviModel.Intent.SubmitChangeInstanceDialog -> submitChangeInstance()
+
             is SelectInstanceMviModel.Intent.DeleteInstance -> deleteInstance(intent.value)
+
             is SelectInstanceMviModel.Intent.SwapIntances -> swapInstances(intent.from, intent.to)
+
             SelectInstanceMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
         }
     }

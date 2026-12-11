@@ -214,6 +214,7 @@ class PostListViewModel(
                 }
 
             is PostListMviModel.Intent.ChangeListing -> applyListingType(intent.value)
+
             is PostListMviModel.Intent.DownVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
@@ -239,7 +240,9 @@ class PostListViewModel(
                 }
 
             PostListMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             is PostListMviModel.Intent.DeletePost -> deletePost(intent.id)
+
             is PostListMviModel.Intent.Share -> shareHelper.share(intent.url)
 
             is PostListMviModel.Intent.MarkAsRead ->
@@ -250,6 +253,7 @@ class PostListViewModel(
                 }
 
             PostListMviModel.Intent.ClearRead -> clearRead()
+
             is PostListMviModel.Intent.Hide ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     hide(post)
@@ -297,7 +301,9 @@ class PostListViewModel(
                     instanceId != null -> blockInstance(instanceId)
                 }
             }
+
             is PostListMviModel.Intent.ChangeFeedType -> applyListingType(intent.value)
+
             is PostListMviModel.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }

@@ -55,6 +55,7 @@ class DraftsViewModel(
                 }
 
             is DraftsMviModel.Intent.Delete -> deleteDraft(intent.model)
+
             DraftsMviModel.Intent.Refresh -> refresh()
         }
     }

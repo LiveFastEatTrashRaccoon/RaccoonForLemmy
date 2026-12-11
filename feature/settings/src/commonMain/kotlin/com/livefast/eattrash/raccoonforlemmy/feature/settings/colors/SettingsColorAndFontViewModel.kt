@@ -95,12 +95,19 @@ class SettingsColorAndFontViewModel(
     override fun reduce(intent: Intent) {
         when (intent) {
             is Intent.ChangeDynamicColors -> changeDynamicColors(intent.value)
+
             is Intent.ChangeRandomColor -> changeRandomColor(intent.value)
+
             is Intent.ChangeCommentBarTheme -> changeCommentBarTheme(intent.value)
+
             is Intent.ChangeFontFamily -> changeFontFamily(intent.value)
+
             is Intent.ChangeFontSize -> changeUiFontScale(intent.value)
+
             is Intent.ChangeTheme -> changeTheme(intent.value)
+
             is Intent.ChangeThemeColor -> changeCustomSeedColor(intent.value)
+
             is Intent.ChangeActionColor -> {
                 when (intent.type) {
                     CustomColorType.SaveColor -> changeSaveColor(intent.value)

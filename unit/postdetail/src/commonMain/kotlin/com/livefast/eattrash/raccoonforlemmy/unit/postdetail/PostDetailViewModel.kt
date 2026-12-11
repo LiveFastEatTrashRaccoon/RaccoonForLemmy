@@ -347,6 +347,7 @@ class PostDetailViewModel(
                 }
 
             PostDetailMviModel.Intent.RefreshPost -> refreshPost()
+
             PostDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
             is PostDetailMviModel.Intent.DownVoteComment -> {
@@ -386,6 +387,7 @@ class PostDetailViewModel(
             }
 
             is PostDetailMviModel.Intent.Share -> shareHelper.share(intent.url)
+
             is PostDetailMviModel.Intent.UpVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
@@ -405,7 +407,9 @@ class PostDetailViewModel(
             }
 
             is PostDetailMviModel.Intent.FetchMoreComments -> loadMoreComments(intent.parentId)
+
             is PostDetailMviModel.Intent.DeleteComment -> deleteComment(intent.commentId)
+
             PostDetailMviModel.Intent.DeletePost -> deletePost()
 
             is PostDetailMviModel.Intent.ToggleExpandComment -> {
@@ -417,8 +421,11 @@ class PostDetailViewModel(
             }
 
             PostDetailMviModel.Intent.ModFeaturePost -> feature(uiState.value.post)
+
             PostDetailMviModel.Intent.AdminFeaturePost -> featureLocal(uiState.value.post)
+
             PostDetailMviModel.Intent.ModLockPost -> lock(uiState.value.post)
+
             is PostDetailMviModel.Intent.ModDistinguishComment ->
                 uiState.value.comments
                     .firstOrNull {
@@ -428,6 +435,7 @@ class PostDetailViewModel(
                     }
 
             is PostDetailMviModel.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
+
             is PostDetailMviModel.Intent.ChangeSearching -> {
                 viewModelScope.launch {
                     updateState { it.copy(searching = intent.value) }
@@ -438,12 +446,19 @@ class PostDetailViewModel(
             }
 
             is PostDetailMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+
             PostDetailMviModel.Intent.NavigatePrevious -> navigateToPreviousPost()
+
             PostDetailMviModel.Intent.NavigateNext -> navigateToNextPost()
+
             is PostDetailMviModel.Intent.NavigatePreviousComment -> navigateToPreviousComment(intent.currentIndex)
+
             is PostDetailMviModel.Intent.NavigateNextComment -> navigateToNextComment(intent.currentIndex)
+
             PostDetailMviModel.Intent.RestorePost -> restorePost()
+
             is PostDetailMviModel.Intent.RestoreComment -> restoreComment(intent.commentId)
+
             is PostDetailMviModel.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }

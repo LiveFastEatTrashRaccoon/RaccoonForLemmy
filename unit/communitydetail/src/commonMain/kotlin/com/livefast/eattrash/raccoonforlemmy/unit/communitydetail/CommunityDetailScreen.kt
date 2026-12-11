@@ -205,6 +205,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                     }
 
                     CommunityDetailMviModel.Effect.Back -> navigationCoordinator.pop()
+
                     is CommunityDetailMviModel.Effect.OpenDetail ->
                         mainRouter.openPostDetail(effect.post)
                 }
@@ -249,6 +250,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                             onClick = {
                                 when (uiState.community.subscribed) {
                                     false -> model.reduce(CommunityDetailMviModel.Intent.Subscribe)
+
                                     else -> {
                                         unsubscribeConfirmDialogOpen = true
                                     }

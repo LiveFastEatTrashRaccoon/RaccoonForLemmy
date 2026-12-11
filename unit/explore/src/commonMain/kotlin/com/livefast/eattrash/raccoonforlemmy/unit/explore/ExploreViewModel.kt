@@ -222,7 +222,9 @@ class ExploreViewModel(
             }
 
             ExploreMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             is ExploreMviModel.Intent.SetSearch -> setSearch(intent.value)
+
             is ExploreMviModel.Intent.DownVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
@@ -308,8 +310,11 @@ class ExploreViewModel(
             }
 
             is ExploreMviModel.Intent.ToggleSubscription -> toggleSubscription(intent.communityId)
+
             is ExploreMviModel.Intent.ChangeFeedType -> changeListingType(intent.value)
+
             is ExploreMviModel.Intent.ChangeSearchResultType -> changeResultType(intent.value)
+
             is ExploreMviModel.Intent.ChangeSortType -> changeSortType(intent.value)
         }
     }

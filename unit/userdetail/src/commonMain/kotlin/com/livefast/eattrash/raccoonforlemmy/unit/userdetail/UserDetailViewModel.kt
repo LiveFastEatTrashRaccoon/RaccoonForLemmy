@@ -206,6 +206,7 @@ class UserDetailViewModel(
     override fun reduce(intent: UserDetailMviModel.Intent) {
         when (intent) {
             is UserDetailMviModel.Intent.ChangeSection -> changeSection(intent.section)
+
             is UserDetailMviModel.Intent.DownVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
@@ -225,6 +226,7 @@ class UserDetailViewModel(
             }
 
             UserDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             UserDetailMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
@@ -276,6 +278,7 @@ class UserDetailViewModel(
             }
 
             UserDetailMviModel.Intent.Block -> blockUser()
+
             UserDetailMviModel.Intent.BlockInstance -> blockInstance()
 
             is UserDetailMviModel.Intent.WillOpenDetail ->
@@ -294,7 +297,9 @@ class UserDetailViewModel(
 
             is UserDetailMviModel.Intent.AddUserTag ->
                 addUserTag(name = intent.name, color = intent.color)
+
             is UserDetailMviModel.Intent.UpdateTags -> updateTags(intent.ids)
+
             is UserDetailMviModel.Intent.ChangeSortType -> viewModelScope.launch {
                 val userHandle = uiState.value.user.readableHandle
                 val section = uiState.value.section

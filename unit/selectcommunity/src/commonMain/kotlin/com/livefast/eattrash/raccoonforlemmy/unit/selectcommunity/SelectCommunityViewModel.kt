@@ -56,6 +56,7 @@ class SelectCommunityViewModel(
     override fun reduce(intent: SelectCommunityMviModel.Intent) {
         when (intent) {
             is SelectCommunityMviModel.Intent.SetSearch -> setSearch(intent.value)
+
             SelectCommunityMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()

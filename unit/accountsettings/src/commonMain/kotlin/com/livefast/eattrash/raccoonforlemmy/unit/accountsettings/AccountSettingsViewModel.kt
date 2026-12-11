@@ -184,9 +184,11 @@ class AccountSettingsViewModel(
                 )
 
             AccountSettingsMviModel.Intent.Submit -> submit()
+
             is AccountSettingsMviModel.Intent.ChangeFeedType -> viewModelScope.launch {
                 updateState { it.copy(defaultListingType = intent.value) }
             }
+
             is AccountSettingsMviModel.Intent.ChangeSortType -> viewModelScope.launch {
                 updateState { it.copy(defaultSortType = intent.value) }
             }

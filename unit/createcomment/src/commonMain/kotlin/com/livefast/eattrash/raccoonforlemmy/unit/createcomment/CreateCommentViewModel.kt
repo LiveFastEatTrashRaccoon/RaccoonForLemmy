@@ -147,6 +147,7 @@ class CreateCommentViewModel(
             }
 
             is CreateCommentMviModel.Intent.Send -> submit()
+
             is CreateCommentMviModel.Intent.SaveDraft -> saveDraft()
         }
     }

@@ -95,12 +95,19 @@ class ManageBanViewModel(
             }
 
             is ManageBanMviModel.Intent.UnblockCommunity -> unbanCommunity(intent.id)
+
             is ManageBanMviModel.Intent.UnblockInstance -> unbanInstance(intent.id)
+
             is ManageBanMviModel.Intent.UnblockUser -> unbanUser(intent.id)
+
             is ManageBanMviModel.Intent.BlockDomain -> blockDomain(intent.value)
+
             is ManageBanMviModel.Intent.UnblockDomain -> unblockDomain(intent.value)
+
             is ManageBanMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+
             is ManageBanMviModel.Intent.AddStopWord -> addStopWord(intent.value)
+
             is ManageBanMviModel.Intent.RemoveStopWord -> removeStopWord(intent.value)
         }
     }

@@ -32,6 +32,7 @@ internal class UserTagsViewModel(
     override fun reduce(intent: UserTagsMviModel.Intent) {
         when (intent) {
             UserTagsMviModel.Intent.Refresh -> viewModelScope.launch { refresh() }
+
             is UserTagsMviModel.Intent.Add ->
                 addTag(name = intent.name, color = intent.color)
 

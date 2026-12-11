@@ -40,7 +40,9 @@ class ZoomableImageViewModel(
     override fun reduce(intent: ZoomableImageMviModel.Intent) {
         when (intent) {
             is ZoomableImageMviModel.Intent.SaveToGallery -> downloadAndSave(intent.source)
+
             is ZoomableImageMviModel.Intent.ChangeContentScale -> changeContentScale(intent.contentScale)
+
             is ZoomableImageMviModel.Intent.ShareImageModeSelected.ModeFile ->
                 shareFile(
                     url = intent.url,

@@ -114,6 +114,7 @@ class InboxMentionsViewModel(
                 }
 
             InboxMentionsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             is InboxMentionsMviModel.Intent.DownVoteComment -> {
                 val mention = uiState.value.mentions.first { it.id == intent.id }
                 toggleDownVoteComment(mention)
