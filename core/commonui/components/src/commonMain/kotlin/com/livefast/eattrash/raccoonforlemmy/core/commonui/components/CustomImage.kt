@@ -21,8 +21,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberImageLoaderProvider
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_load
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CustomImage(
@@ -84,7 +86,7 @@ fun CustomImage(
                         loadButtonContent.invoke()
                     } else {
                         Text(
-                            text = LocalStrings.current.buttonLoad,
+                            text = stringResource(CoreRes.string.button_load),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

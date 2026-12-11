@@ -33,13 +33,21 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryText
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.PlaceholderImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.do_not_disturb_on
+import com.livefast.eattrash.raccoonforlemmy.core.resources.group
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_vert
+import com.livefast.eattrash.raccoonforlemmy.core.resources.pending
+import com.livefast.eattrash.raccoonforlemmy.core.resources.star_fill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.buildAnnotatedStringWithHighlights
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun CommunityItem(
@@ -139,7 +147,7 @@ fun CommunityItem(
                         color = ancillaryColor,
                     )
                     Icon(
-                        imageVector = LocalResources.current.group,
+                        imageVector = vectorResource(CoreRes.drawable.group),
                         contentDescription = "",
                         tint = ancillaryColor,
                     )
@@ -149,7 +157,7 @@ fun CommunityItem(
                 if (community.favorite) {
                     Icon(
                         modifier = Modifier.size(IconSize.s),
-                        imageVector = LocalResources.current.starFill,
+                        imageVector = vectorResource(CoreRes.drawable.star_fill),
                         contentDescription = "",
                         tint = ancillaryColor,
                     )
@@ -167,15 +175,15 @@ fun CommunityItem(
                         imageVector =
                         when (community.subscribed) {
                             true -> {
-                                LocalResources.current.doNotDisturbOn
+                                vectorResource(CoreRes.drawable.do_not_disturb_on)
                             }
 
                             false -> {
-                                LocalResources.current.addCircle
+                                vectorResource(CoreRes.drawable.add_circle)
                             }
 
                             else -> {
-                                LocalResources.current.pending
+                                vectorResource(CoreRes.drawable.pending)
                             }
                         },
                         contentDescription = "",
@@ -200,8 +208,8 @@ fun CommunityItem(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.moreVert,
-                        contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                        imageVector = vectorResource(CoreRes.drawable.more_vert),
+                        contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                         tint = ancillaryColor,
                     )
                 }

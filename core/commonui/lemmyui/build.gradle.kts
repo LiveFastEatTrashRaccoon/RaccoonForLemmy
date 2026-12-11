@@ -21,7 +21,6 @@ kotlin {
                 implementation(projects.core.di)
                 implementation(projects.core.commonui.components)
                 implementation(projects.core.markdown)
-                implementation(projects.core.l10n)
                 implementation(projects.core.navigation)
                 implementation(projects.core.persistence)
                 implementation(projects.core.resources)

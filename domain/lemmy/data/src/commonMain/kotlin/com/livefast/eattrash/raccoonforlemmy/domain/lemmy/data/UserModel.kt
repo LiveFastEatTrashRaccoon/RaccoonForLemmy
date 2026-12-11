@@ -1,9 +1,15 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data
 
 import androidx.compose.runtime.Composable
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_admin
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_bot
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_current_user
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_moderator
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_original_poster
+import org.jetbrains.compose.resources.stringResource
 import kotlin.jvm.Transient
 
 data class UserModel(
@@ -62,7 +68,7 @@ fun UserModel.populateSpecialTags(
                 add(
                     UserTagModel(
                         type = UserTagType.Admin,
-                        name = LocalStrings.current.defaultTagAdmin,
+                        name = stringResource(CoreRes.string.default_tag_admin),
                         color = adminColor,
                     ),
                 )
@@ -71,7 +77,7 @@ fun UserModel.populateSpecialTags(
                 add(
                     UserTagModel(
                         type = UserTagType.Bot,
-                        name = LocalStrings.current.defaultTagBot,
+                        name = stringResource(CoreRes.string.default_tag_bot),
                         color = botColor,
                     ),
                 )
@@ -80,7 +86,7 @@ fun UserModel.populateSpecialTags(
                 add(
                     UserTagModel(
                         type = UserTagType.Me,
-                        name = LocalStrings.current.defaultTagCurrentUser,
+                        name = stringResource(CoreRes.string.default_tag_current_user),
                         color = meColor,
                     ),
                 )
@@ -89,7 +95,7 @@ fun UserModel.populateSpecialTags(
                 add(
                     UserTagModel(
                         type = UserTagType.Moderator,
-                        name = LocalStrings.current.defaultTagModerator,
+                        name = stringResource(CoreRes.string.default_tag_moderator),
                         color = modColor,
                     ),
                 )
@@ -98,7 +104,7 @@ fun UserModel.populateSpecialTags(
                 add(
                     UserTagModel(
                         type = UserTagType.OriginalPoster,
-                        name = LocalStrings.current.defaultTagOriginalPoster,
+                        name = stringResource(CoreRes.string.default_tag_original_poster),
                         color = opColor,
                     ),
                 )

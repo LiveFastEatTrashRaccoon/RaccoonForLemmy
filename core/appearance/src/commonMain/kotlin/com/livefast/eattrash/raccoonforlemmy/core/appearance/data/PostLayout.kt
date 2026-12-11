@@ -1,7 +1,11 @@
 package com.livefast.eattrash.raccoonforlemmy.core.appearance.data
 
 import androidx.compose.runtime.Composable
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_layout_card
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_layout_compact
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_layout_full
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface PostLayout {
     data object Card : PostLayout
@@ -14,9 +18,9 @@ sealed interface PostLayout {
 @Composable
 fun PostLayout.toReadableName(): String =
     when (this) {
-        PostLayout.Full -> LocalStrings.current.settingsPostLayoutFull
-        PostLayout.Compact -> LocalStrings.current.settingsPostLayoutCompact
-        else -> LocalStrings.current.settingsPostLayoutCard
+        PostLayout.Full -> stringResource(CoreRes.string.settings_post_layout_full)
+        PostLayout.Compact -> stringResource(CoreRes.string.settings_post_layout_compact)
+        else -> stringResource(CoreRes.string.settings_post_layout_card)
     }
 
 fun Int.toPostLayout(): PostLayout =

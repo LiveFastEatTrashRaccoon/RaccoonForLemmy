@@ -30,11 +30,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserTagItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagModel
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.manage_user_tag_title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +74,7 @@ fun AssignUserTagBottomSheet(
                 Text(
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
-                    text = LocalStrings.current.manageUserTagsTitle,
+                    text = stringResource(CoreRes.string.manage_user_tag_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -81,8 +86,8 @@ fun AssignUserTagBottomSheet(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.addCircle,
-                            contentDescription = LocalStrings.current.buttonAdd,
+                            imageVector = vectorResource(CoreRes.drawable.add_circle),
+                            contentDescription = stringResource(CoreRes.string.button_add),
                         )
                     }
                 }
@@ -119,7 +124,7 @@ fun AssignUserTagBottomSheet(
                         }
                 },
             ) {
-                Text(text = LocalStrings.current.buttonConfirm)
+                Text(text = stringResource(CoreRes.string.button_confirm))
             }
         }
     }

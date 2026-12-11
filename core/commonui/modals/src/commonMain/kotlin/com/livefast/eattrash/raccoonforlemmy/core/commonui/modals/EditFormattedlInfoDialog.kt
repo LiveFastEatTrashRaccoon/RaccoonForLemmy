@@ -38,7 +38,12 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CreatePostSection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.TextFormattingBar
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_post_tab_editor
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_post_tab_preview
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,7 +78,7 @@ fun EditFormattedInfoDialog(
             verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
             Text(
-                text = LocalStrings.current.postActionEdit,
+                text = stringResource(CoreRes.string.post_action_edit),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -85,8 +90,8 @@ fun EditFormattedInfoDialog(
                 SectionSelector(
                     titles =
                     listOf(
-                        LocalStrings.current.createPostTabEditor,
-                        LocalStrings.current.createPostTabPreview,
+                        stringResource(CoreRes.string.create_post_tab_editor),
+                        stringResource(CoreRes.string.create_post_tab_preview),
                     ),
                     currentSection =
                     when (currentSection) {
@@ -169,7 +174,7 @@ fun EditFormattedInfoDialog(
                     onClose?.invoke(textFieldValue.text)
                 },
             ) {
-                Text(text = LocalStrings.current.buttonConfirm)
+                Text(text = stringResource(CoreRes.string.button_confirm))
             }
         }
     }

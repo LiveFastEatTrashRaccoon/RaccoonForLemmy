@@ -35,13 +35,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chevron_forward
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_title
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 internal sealed interface SortBottomSheetLevel {
     data object Main : SortBottomSheetLevel
@@ -121,7 +126,7 @@ private fun SortBottomSheetMain(
         Text(
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
-            text = LocalStrings.current.homeSortTitle,
+            text = stringResource(CoreRes.string.home_sort_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -191,8 +196,8 @@ private fun SortBottomSheetTop(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.arrowBack,
-                        contentDescription = LocalStrings.current.actionGoBack,
+                        imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                        contentDescription = stringResource(CoreRes.string.action_go_back),
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
@@ -253,7 +258,7 @@ private fun SortBottomSheetValueRow(
         Icon(
             imageVector =
             if (value == SortType.Top.Generic && expandTop) {
-                LocalResources.current.chevronForward
+                vectorResource(CoreRes.drawable.chevron_forward)
             } else {
                 value.toIcon()
             },

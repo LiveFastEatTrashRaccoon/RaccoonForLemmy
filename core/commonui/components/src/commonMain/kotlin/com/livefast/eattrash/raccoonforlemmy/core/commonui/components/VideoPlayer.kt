@@ -8,9 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import chaintech.videoplayer.host.MediaPlayerHost
 import chaintech.videoplayer.model.ScreenResize
+import chaintech.videoplayer.model.VideoPlayerConfig
 import chaintech.videoplayer.ui.preview.VideoPreviewComposable
 import chaintech.videoplayer.ui.video.VideoPlayerComposable
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
 
 @Composable
 fun VideoPlayer(
@@ -32,10 +32,14 @@ fun VideoPlayer(
                 },
             )
         }
+    val playerConfig =
+        remember {
+            VideoPlayerConfig(isFullScreenEnabled = false)
+        }
     VideoPlayerComposable(
         modifier = modifier,
         playerHost = playerHost,
-        playerConfig = LocalResources.current.videoPlayerConfig,
+        playerConfig = playerConfig,
     )
 }
 

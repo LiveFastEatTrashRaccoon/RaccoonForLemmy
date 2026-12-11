@@ -2,8 +2,42 @@ package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment
+import com.livefast.eattrash.raccoonforlemmy.core.resources.elderly_woman
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_listing_type_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_active
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_controversial
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_hot
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_most_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_new
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_new_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_old
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_scaled
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_12_hours
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_12_hours_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_6_hours
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_6_hours_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_day
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_day_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_hour
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_hour_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_month
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_month_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_week
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_week_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_year
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_sort_type_top_year_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.local_fire_department
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mark_chat_unread
+import com.livefast.eattrash.raccoonforlemmy.core.resources.rocket_launch
+import com.livefast.eattrash.raccoonforlemmy.core.resources.scale
+import com.livefast.eattrash.raccoonforlemmy.core.resources.thunderstorm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.trending_up
+import com.livefast.eattrash.raccoonforlemmy.core.resources.workspace_premium
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 sealed interface SortType {
     data object Active : SortType
@@ -83,46 +117,46 @@ fun Int.toSortType() = when (this) {
 
 @Composable
 fun SortType.toIcon(): ImageVector = when (this) {
-    SortType.Active -> LocalResources.current.rocketLaunch
-    SortType.Hot -> LocalResources.current.localFireDepartment
-    SortType.MostComments -> LocalResources.current.comment
-    SortType.New -> LocalResources.current.trendingUp
-    SortType.NewComments -> LocalResources.current.markChatUnread
-    SortType.Old -> LocalResources.current.elderlyWoman
-    SortType.Controversial -> LocalResources.current.thunderstorm
-    SortType.Scaled -> LocalResources.current.scale
-    else -> LocalResources.current.workspacePremium
+    SortType.Active -> vectorResource(CoreRes.drawable.rocket_launch)
+    SortType.Hot -> vectorResource(CoreRes.drawable.local_fire_department)
+    SortType.MostComments -> vectorResource(CoreRes.drawable.comment)
+    SortType.New -> vectorResource(CoreRes.drawable.trending_up)
+    SortType.NewComments -> vectorResource(CoreRes.drawable.mark_chat_unread)
+    SortType.Old -> vectorResource(CoreRes.drawable.elderly_woman)
+    SortType.Controversial -> vectorResource(CoreRes.drawable.thunderstorm)
+    SortType.Scaled -> vectorResource(CoreRes.drawable.scale)
+    else -> vectorResource(CoreRes.drawable.workspace_premium)
 }
 
 @Composable
 fun SortType.toReadableName(): String = when (this) {
-    SortType.Active -> LocalStrings.current.homeSortTypeActive
-    SortType.Hot -> LocalStrings.current.homeSortTypeHot
-    SortType.MostComments -> LocalStrings.current.homeSortTypeMostComments
-    SortType.New -> LocalStrings.current.homeSortTypeNew
-    SortType.NewComments -> LocalStrings.current.homeSortTypeNewComments
-    SortType.Top.All -> LocalStrings.current.homeListingTypeAll
-    SortType.Top.Day -> LocalStrings.current.homeSortTypeTopDay
-    SortType.Top.Month -> LocalStrings.current.homeSortTypeTopMonth
-    SortType.Top.Past12Hours -> LocalStrings.current.homeSortTypeTop12Hours
-    SortType.Top.Past6Hours -> LocalStrings.current.homeSortTypeTop6Hours
-    SortType.Top.PastHour -> LocalStrings.current.homeSortTypeTopHour
-    SortType.Top.Week -> LocalStrings.current.homeSortTypeTopWeek
-    SortType.Top.Year -> LocalStrings.current.homeSortTypeTopYear
-    SortType.Old -> LocalStrings.current.homeSortTypeOld
-    SortType.Controversial -> LocalStrings.current.homeSortTypeControversial
-    SortType.Scaled -> LocalStrings.current.homeSortTypeScaled
-    else -> LocalStrings.current.homeSortTypeTop
+    SortType.Active -> stringResource(CoreRes.string.home_sort_type_active)
+    SortType.Hot -> stringResource(CoreRes.string.home_sort_type_hot)
+    SortType.MostComments -> stringResource(CoreRes.string.home_sort_type_most_comments)
+    SortType.New -> stringResource(CoreRes.string.home_sort_type_new)
+    SortType.NewComments -> stringResource(CoreRes.string.home_sort_type_new_comments)
+    SortType.Top.All -> stringResource(CoreRes.string.home_listing_type_all)
+    SortType.Top.Day -> stringResource(CoreRes.string.home_sort_type_top_day)
+    SortType.Top.Month -> stringResource(CoreRes.string.home_sort_type_top_month)
+    SortType.Top.Past12Hours -> stringResource(CoreRes.string.home_sort_type_top_12_hours)
+    SortType.Top.Past6Hours -> stringResource(CoreRes.string.home_sort_type_top_6_hours)
+    SortType.Top.PastHour -> stringResource(CoreRes.string.home_sort_type_top_hour)
+    SortType.Top.Week -> stringResource(CoreRes.string.home_sort_type_top_week)
+    SortType.Top.Year -> stringResource(CoreRes.string.home_sort_type_top_year)
+    SortType.Old -> stringResource(CoreRes.string.home_sort_type_old)
+    SortType.Controversial -> stringResource(CoreRes.string.home_sort_type_controversial)
+    SortType.Scaled -> stringResource(CoreRes.string.home_sort_type_scaled)
+    else -> stringResource(CoreRes.string.home_sort_type_top)
 }
 
 @Composable
 fun SortType?.getAdditionalLabel(): String = when (this) {
-    SortType.Top.Day -> LocalStrings.current.homeSortTypeTopDayShort
-    SortType.Top.Month -> LocalStrings.current.homeSortTypeTopMonthShort
-    SortType.Top.Past12Hours -> LocalStrings.current.homeSortTypeTop12HoursShort
-    SortType.Top.Past6Hours -> LocalStrings.current.homeSortTypeTop6HoursShort
-    SortType.Top.PastHour -> LocalStrings.current.homeSortTypeTopHourShort
-    SortType.Top.Week -> LocalStrings.current.homeSortTypeTopWeekShort
-    SortType.Top.Year -> LocalStrings.current.homeSortTypeTopYearShort
+    SortType.Top.Day -> stringResource(CoreRes.string.home_sort_type_top_day_short)
+    SortType.Top.Month -> stringResource(CoreRes.string.home_sort_type_top_month_short)
+    SortType.Top.Past12Hours -> stringResource(CoreRes.string.home_sort_type_top_12_hours_short)
+    SortType.Top.Past6Hours -> stringResource(CoreRes.string.home_sort_type_top_6_hours_short)
+    SortType.Top.PastHour -> stringResource(CoreRes.string.home_sort_type_top_hour_short)
+    SortType.Top.Week -> stringResource(CoreRes.string.home_sort_type_top_week_short)
+    SortType.Top.Year -> stringResource(CoreRes.string.home_sort_type_top_year_short)
     else -> ""
 }

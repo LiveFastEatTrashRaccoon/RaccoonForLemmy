@@ -24,9 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_language
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.LanguageModel
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +52,7 @@ fun SelectLanguageDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = LocalStrings.current.settingsLanguage,
+                text = stringResource(CoreRes.string.settings_language),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -73,7 +76,7 @@ fun SelectLanguageDialog(
                     onDismiss?.invoke()
                 },
             ) {
-                Text(text = LocalStrings.current.buttonClose)
+                Text(text = stringResource(CoreRes.string.button_close))
             }
         }
     }

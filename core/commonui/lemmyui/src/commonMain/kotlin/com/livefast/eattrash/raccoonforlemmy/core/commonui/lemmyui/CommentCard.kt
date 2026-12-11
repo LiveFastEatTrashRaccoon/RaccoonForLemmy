@@ -41,7 +41,21 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_collapse
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_expand
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_remove_from_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_communities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_deleted
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_removed
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
@@ -51,6 +65,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 private val BAR_BASE_WIDTH_UNIT = 1.25.dp
 private const val COMMENT_TEXT_SCALE_FACTOR = 0.97f
@@ -120,53 +135,53 @@ fun CommentCard(
             shareHelper.share(query)
         }
     }
-    val shareActionLabel = LocalStrings.current.postActionShare
-    val cancelActionLabel = LocalStrings.current.buttonCancel
+    val shareActionLabel = stringResource(CoreRes.string.post_action_share)
+    val cancelActionLabel = stringResource(CoreRes.string.button_cancel)
     var optionsMenuOpen by remember { mutableStateOf(false) }
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
     val openCommunityActionLabel =
         buildString {
-            append(LocalStrings.current.exploreResultTypeCommunities)
+            append(stringResource(CoreRes.string.explore_result_type_communities))
             append(": ")
             append(comment.community?.name.orEmpty())
         }
     val openUserActionLabel =
         buildString {
-            append(LocalStrings.current.postReplySourceAccount)
+            append(stringResource(CoreRes.string.post_reply_source_account))
             append(" ")
             append(comment.creator?.name.orEmpty())
         }
     val upVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionUpvote)
+            append(stringResource(CoreRes.string.action_upvote))
             append(": ")
             append(comment.upvotes)
         }
     val downVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionDownvote)
+            append(stringResource(CoreRes.string.action_downvote))
             append(": ")
             append(comment.downvotes)
         }
     val saveActionLabel =
         buildString {
             if (comment.saved) {
-                append(LocalStrings.current.actionRemoveFromBookmarks)
+                append(stringResource(CoreRes.string.action_remove_from_bookmarks))
             } else {
-                append(LocalStrings.current.actionAddToBookmarks)
+                append(stringResource(CoreRes.string.action_add_to_bookmarks))
             }
         }
     val toggleExpandedActionLabel =
         buildString {
             if (comment.expanded) {
-                append(LocalStrings.current.actionCollapse)
+                append(stringResource(CoreRes.string.action_collapse))
             } else {
-                append(LocalStrings.current.actionExpand)
+                append(stringResource(CoreRes.string.action_expand))
             }
         }
     val replyActionLabel =
         buildString {
-            append(LocalStrings.current.actionReply)
+            append(stringResource(CoreRes.string.action_reply))
         }
 
     CompositionLocalProvider(
@@ -323,14 +338,14 @@ fun CommentCard(
                     )
                     if (comment.removed) {
                         Text(
-                            text = LocalStrings.current.messageContentRemoved,
+                            text = stringResource(CoreRes.string.message_content_removed),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
                         )
                     } else if (comment.deleted) {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = LocalStrings.current.messageContentDeleted,
+                            text = stringResource(CoreRes.string.message_content_deleted),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),

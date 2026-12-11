@@ -29,10 +29,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_image_loading_error
+import org.jetbrains.compose.resources.stringResource
 
 private const val LOADING_ANIMATION_DURATION = 1000
 
@@ -114,7 +116,7 @@ fun ZoomableImage(
                     Text(
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center,
-                        text = LocalStrings.current.messageImageLoadingError,
+                        text = stringResource(CoreRes.string.message_image_loading_error),
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                 },

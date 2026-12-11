@@ -23,9 +23,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear
+import com.livefast.eattrash.raccoonforlemmy.core.resources.cancel
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun SettingsColorRow(
@@ -71,8 +74,8 @@ fun SettingsColorRow(
                 },
             ) {
                 Icon(
-                    imageVector = LocalResources.current.cancel,
-                    contentDescription = LocalStrings.current.actionClear,
+                    imageVector = vectorResource(CoreRes.drawable.cancel),
+                    contentDescription = stringResource(CoreRes.string.action_clear),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }

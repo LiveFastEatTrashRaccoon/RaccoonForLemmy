@@ -30,9 +30,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRep
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsColorRow
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tag_color
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +78,7 @@ fun EditUserTagDialog(
             Spacer(modifier = Modifier.height(Spacing.s))
 
             SettingsColorRow(
-                title = LocalStrings.current.userTagColor,
+                title = stringResource(CoreRes.string.user_tag_color),
                 value = selectedColor,
                 onTap = {
                     selectCustomColorDialogOpen = true
@@ -95,7 +99,7 @@ fun EditUserTagDialog(
                     ),
                     label = {
                         Text(
-                            text = LocalStrings.current.multiCommunityEditorName,
+                            text = stringResource(CoreRes.string.multi_community_editor_name),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     },
@@ -130,7 +134,7 @@ fun EditUserTagDialog(
                     )
                 },
             ) {
-                Text(text = LocalStrings.current.buttonConfirm)
+                Text(text = stringResource(CoreRes.string.button_confirm))
             }
         }
     }

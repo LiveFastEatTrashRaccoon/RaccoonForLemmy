@@ -34,7 +34,16 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_communities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_removed
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
@@ -44,6 +53,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionMode
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface InboxCardType {
     data object Mention : InboxCardType
@@ -88,37 +98,37 @@ fun InboxCard(
             shareHelper.share(query)
         }
     }
-    val shareActionLabel = LocalStrings.current.postActionShare
-    val cancelActionLabel = LocalStrings.current.buttonCancel
+    val shareActionLabel = stringResource(CoreRes.string.post_action_share)
+    val cancelActionLabel = stringResource(CoreRes.string.button_cancel)
     var optionsMenuOpen by remember { mutableStateOf(false) }
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
     val openCommunityActionLabel =
         buildString {
-            append(LocalStrings.current.exploreResultTypeCommunities)
+            append(stringResource(CoreRes.string.explore_result_type_communities))
             append(": ")
             append(mention.community.name)
         }
     val openUserActionLabel =
         buildString {
-            append(LocalStrings.current.postReplySourceAccount)
+            append(stringResource(CoreRes.string.post_reply_source_account))
             append(" ")
             append(mention.creator.name)
         }
     val upVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionUpvote)
+            append(stringResource(CoreRes.string.action_upvote))
             append(": ")
             append(mention.upvotes)
         }
     val downVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionDownvote)
+            append(stringResource(CoreRes.string.action_downvote))
             append(": ")
             append(mention.downvotes)
         }
     val replyActionLabel =
         buildString {
-            append(LocalStrings.current.actionReply)
+            append(stringResource(CoreRes.string.action_reply))
         }
 
     Box(
@@ -224,7 +234,7 @@ fun InboxCard(
                 if (mention.comment.removed) {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.messageContentRemoved,
+                        text = stringResource(CoreRes.string.message_content_removed),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
                     )

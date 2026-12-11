@@ -15,7 +15,6 @@ kotlin {
             implementation(libs.androidx.navigation.compose)
 
             implementation(projects.core.di)
-            implementation(projects.core.l10n)
             implementation(projects.core.persistence)
             implementation(projects.core.preferences)
             implementation(projects.core.resources)

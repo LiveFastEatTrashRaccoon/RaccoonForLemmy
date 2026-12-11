@@ -1,9 +1,16 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.datetime
 
 import androidx.compose.runtime.Composable
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import kotlin.math.round
 import kotlin.time.Duration
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_hour_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_minute_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_second_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_day_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_month_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_year_short
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun String.prettifyDate(): String =
@@ -13,24 +20,24 @@ fun String.prettifyDate(): String =
             !it.endsWith("Z") -> {
                 getPrettyDate(
                     iso8601Timestamp = it + "Z",
-                    yearLabel = LocalStrings.current.profileYearShort,
-                    monthLabel = LocalStrings.current.profileMonthShort,
-                    dayLabel = LocalStrings.current.profileDayShort,
-                    hourLabel = LocalStrings.current.postHourShort,
-                    minuteLabel = LocalStrings.current.postMinuteShort,
-                    secondLabel = LocalStrings.current.postSecondShort,
+                    yearLabel = stringResource(CoreRes.string.profile_year_short),
+                    monthLabel = stringResource(CoreRes.string.profile_month_short),
+                    dayLabel = stringResource(CoreRes.string.profile_day_short),
+                    hourLabel = stringResource(CoreRes.string.post_hour_short),
+                    minuteLabel = stringResource(CoreRes.string.post_minute_short),
+                    secondLabel = stringResource(CoreRes.string.post_second_short),
                 )
             }
 
             else -> {
                 getPrettyDate(
                     iso8601Timestamp = it,
-                    yearLabel = LocalStrings.current.profileYearShort,
-                    monthLabel = LocalStrings.current.profileMonthShort,
-                    dayLabel = LocalStrings.current.profileDayShort,
-                    hourLabel = LocalStrings.current.postHourShort,
-                    minuteLabel = LocalStrings.current.postMinuteShort,
-                    secondLabel = LocalStrings.current.postSecondShort,
+                    yearLabel = stringResource(CoreRes.string.profile_year_short),
+                    monthLabel = stringResource(CoreRes.string.profile_month_short),
+                    dayLabel = stringResource(CoreRes.string.profile_day_short),
+                    hourLabel = stringResource(CoreRes.string.post_hour_short),
+                    minuteLabel = stringResource(CoreRes.string.post_minute_short),
+                    secondLabel = stringResource(CoreRes.string.post_second_short),
                 )
             }
         }
