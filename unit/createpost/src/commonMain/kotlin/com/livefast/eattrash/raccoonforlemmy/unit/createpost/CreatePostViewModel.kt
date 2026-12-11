@@ -166,6 +166,7 @@ class CreatePostViewModel(
             CreatePostMviModel.Intent.Send -> submit()
 
             CreatePostMviModel.Intent.SaveDraft -> saveDraft()
+
             CreatePostMviModel.Intent.AutoFillTitle -> autofillTitle()
         }
     }

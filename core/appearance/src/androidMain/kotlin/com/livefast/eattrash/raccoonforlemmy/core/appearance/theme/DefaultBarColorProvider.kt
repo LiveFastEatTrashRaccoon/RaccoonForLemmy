@@ -1,7 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.appearance.theme
 
 import android.app.Activity
-import android.content.res.Configuration
 import android.os.Build
 import android.view.WindowManager
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -14,23 +13,17 @@ import androidx.core.view.WindowCompat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiBarTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
 
-internal class DefaultBarColorProvider :
-    BarColorProvider,
-    SolidBarColorWorkaround {
-    override val isBarThemeSupported = true
+internal class DefaultBarColorProvider : BarColorProvider {
+    override val isBarThemeSupported: Boolean
+        get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
     override val isOpaqueThemeSupported: Boolean
-        get() {
-            return Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
-        }
+        get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
 
     @Composable
-    override fun setBarColorAccordingToTheme(
-        theme: UiTheme,
-        barTheme: UiBarTheme,
-    ) {
+    override fun setBarColorAccordingToTheme(theme: UiTheme, barTheme: UiBarTheme) {
         val view = LocalView.current
         val isSystemInDarkTheme = isSystemInDarkTheme()
-        LaunchedEffect(theme, barTheme) {
+        LaunchedEffect(theme, barTheme, isSystemInDarkTheme) {
             (view.context as? Activity)?.window?.apply {
                 val baseColor = theme.getBaseColor(isSystemInDarkTheme)
                 val barColor = barTheme.getBarColor(baseColor).toArgb()
@@ -41,7 +34,7 @@ internal class DefaultBarColorProvider :
 
                 WindowCompat.setDecorFitsSystemWindows(this, false)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    if (isBarThemeSupported) {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                         isStatusBarContrastEnforced = true
                     }
                     isNavigationBarContrastEnforced = true
@@ -53,59 +46,31 @@ internal class DefaultBarColorProvider :
                     )
                 }
 
+                val forceLight = baseColor == Color.White
                 WindowCompat.getInsetsController(this, decorView).apply {
-                    isAppearanceLightStatusBars =
-                        when (theme) {
-                            UiTheme.Light -> true
-                            UiTheme.Default -> !isSystemInDarkTheme
-                            else -> false
-                        }
-                    isAppearanceLightNavigationBars =
-                        when (theme) {
-                            UiTheme.Light -> true
-                            UiTheme.Default -> !isSystemInDarkTheme
-                            else -> false
-                        }
+                    isAppearanceLightStatusBars = forceLight
+                    isAppearanceLightNavigationBars = forceLight
                 }
             }
         }
     }
-
-    override fun apply(
-        activity: Activity,
-        theme: UiTheme,
-        barTheme: UiBarTheme,
-    ) {
-        val decorView = activity.window.decorView
-        val uiMode = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        val isSystemInDarkTheme = uiMode == Configuration.UI_MODE_NIGHT_YES
-        val baseColor = theme.getBaseColor(isSystemInDarkTheme)
-        val barColor = barTheme.getBarColor(baseColor).toArgb()
-
-        decorView.setOnApplyWindowInsetsListener { view, insets ->
-            view.setBackgroundColor(barColor)
-            insets
-        }
-    }
 }
 
-private fun UiTheme.getBaseColor(isSystemInDarkTheme: Boolean): Color =
-    when (this) {
-        UiTheme.Light -> Color.White
-        UiTheme.Black, UiTheme.Dark -> Color.Black
-        UiTheme.Default ->
-            if (isSystemInDarkTheme) {
-                Color.Black
-            } else {
-                Color.White
-            }
+private fun UiTheme.getBaseColor(isSystemInDarkTheme: Boolean): Color = when (this) {
+    UiTheme.Light -> Color.White
+    UiTheme.Black, UiTheme.Dark -> Color.Black
+    UiTheme.Default ->
+        if (isSystemInDarkTheme) {
+            Color.Black
+        } else {
+            Color.White
+        }
 
-        else -> Color.Black
-    }
+    else -> Color.Black
+}
 
-private fun UiBarTheme.getBarColor(baseColor: Color): Color =
-    when (this) {
-        UiBarTheme.Opaque -> baseColor.copy(alpha = 0.25f)
-        UiBarTheme.Transparent -> baseColor.copy(alpha = 0.01f)
-        else -> baseColor
-    }
+private fun UiBarTheme.getBarColor(baseColor: Color): Color = when (this) {
+    UiBarTheme.Opaque -> baseColor.copy(alpha = 0.25f)
+    UiBarTheme.Transparent -> baseColor.copy(alpha = 0.01f)
+    else -> baseColor
+}

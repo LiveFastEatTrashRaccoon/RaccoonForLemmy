@@ -255,6 +255,7 @@ class CommunityDetailViewModel(
                 }
 
             is CommunityDetailMviModel.Intent.Share -> shareHelper.share(intent.url)
+
             is CommunityDetailMviModel.Intent.SavePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
@@ -272,17 +273,24 @@ class CommunityDetailViewModel(
                 }
 
             CommunityDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             CommunityDetailMviModel.Intent.Subscribe -> subscribe()
+
             CommunityDetailMviModel.Intent.Unsubscribe -> unsubscribe()
+
             is CommunityDetailMviModel.Intent.DeletePost -> handlePostDelete(intent.id)
+
             CommunityDetailMviModel.Intent.Block -> blockCommunity()
+
             CommunityDetailMviModel.Intent.BlockInstance -> blockInstance()
+
             is CommunityDetailMviModel.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     markAsRead(uiState.value.posts.first { it.id == intent.id })
                 }
 
             CommunityDetailMviModel.Intent.ClearRead -> clearRead()
+
             is CommunityDetailMviModel.Intent.Hide ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     hide(post)
@@ -325,7 +333,9 @@ class CommunityDetailViewModel(
                     }
 
             is CommunityDetailMviModel.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
+
             CommunityDetailMviModel.Intent.ToggleFavorite -> toggleFavorite()
+
             is CommunityDetailMviModel.Intent.ChangeSearching ->
                 viewModelScope.launch {
                     updateState { it.copy(searching = intent.value) }
@@ -335,6 +345,7 @@ class CommunityDetailViewModel(
                 }
 
             is CommunityDetailMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+
             is CommunityDetailMviModel.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     uiState.value.posts
@@ -347,11 +358,14 @@ class CommunityDetailViewModel(
                 }
 
             CommunityDetailMviModel.Intent.UnhideCommunity -> unhideCommunity()
+
             is CommunityDetailMviModel.Intent.SelectPreferredLanguage ->
                 updatePreferredLanguage(intent.languageId)
 
             CommunityDetailMviModel.Intent.DeleteCommunity -> deleteCommunity()
+
             is CommunityDetailMviModel.Intent.RestorePost -> restorePost(intent.id)
+
             is CommunityDetailMviModel.Intent.ToggleRead ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->

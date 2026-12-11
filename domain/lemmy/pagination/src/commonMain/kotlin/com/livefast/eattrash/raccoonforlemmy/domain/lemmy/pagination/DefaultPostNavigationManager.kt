@@ -48,7 +48,9 @@ internal class DefaultPostNavigationManager(private val postPaginationManager: P
                 .takeIf { it >= 0 } ?: return null
         return when {
             index < history.lastIndex -> history[index + 1]
+
             !postPaginationManager.canFetchMore -> null
+
             else ->
                 run {
                     val newPosts = postPaginationManager.loadNextPage()

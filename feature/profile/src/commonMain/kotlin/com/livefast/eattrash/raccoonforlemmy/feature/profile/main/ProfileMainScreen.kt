@@ -185,6 +185,7 @@ fun ProfileMainScreen(
                         manageAccountsBottomSheetOpened = true
                     },
                 )
+
                 else -> Unit
             }
         }

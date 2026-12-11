@@ -142,8 +142,11 @@ class ProfileLoggedViewModel(
     override fun reduce(intent: ProfileLoggedMviModel.Intent) {
         when (intent) {
             is ProfileLoggedMviModel.Intent.ChangeSection -> changeSection(intent.section)
+
             is ProfileLoggedMviModel.Intent.DeleteComment -> deleteComment(intent.id)
+
             is ProfileLoggedMviModel.Intent.DeletePost -> deletePost(intent.id)
+
             ProfileLoggedMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()

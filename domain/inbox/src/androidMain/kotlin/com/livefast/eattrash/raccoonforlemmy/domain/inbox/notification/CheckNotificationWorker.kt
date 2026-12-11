@@ -7,10 +7,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.livefaast.eattrash.raccoonforlemmy.domain.inbox.R
 import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
 import com.livefast.eattrash.raccoonforlemmy.core.l10n.L10nManager
 import com.livefast.eattrash.raccoonforlemmy.core.l10n.di.getStrings
+import com.livefast.eattrash.raccoonforlemmy.domain.inbox.R
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoordinator
 import org.kodein.di.instance
 import java.util.Collections.max

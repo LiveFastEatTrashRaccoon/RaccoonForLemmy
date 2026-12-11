@@ -98,7 +98,9 @@ kotlin {
 }
 
 customKotlinMultiplatformExtension {
-    baseName = "shared"
+    iosFramework(
+        baseName = "shared",
+    )
 }
 
 dependencies {

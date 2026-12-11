@@ -108,12 +108,19 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
                     val title =
                         when (uiState.action) {
                             is ModerateWithReasonAction.HideCommunity -> LocalStrings.current.postActionHide
+
                             is ModerateWithReasonAction.PurgeComment -> LocalStrings.current.adminActionPurge
+
                             is ModerateWithReasonAction.PurgeCommunity -> LocalStrings.current.adminActionPurge
+
                             is ModerateWithReasonAction.PurgePost -> LocalStrings.current.adminActionPurge
+
                             is ModerateWithReasonAction.PurgeUser -> LocalStrings.current.adminActionPurge
+
                             is ModerateWithReasonAction.RemoveComment -> LocalStrings.current.modActionRemove
+
                             is ModerateWithReasonAction.RemovePost -> LocalStrings.current.modActionRemove
+
                             is ModerateWithReasonAction.ReportComment ->
                                 LocalStrings.current.createReportTitleComment
 

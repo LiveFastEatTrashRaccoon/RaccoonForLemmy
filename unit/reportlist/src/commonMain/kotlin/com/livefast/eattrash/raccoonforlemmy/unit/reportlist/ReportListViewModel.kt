@@ -61,7 +61,9 @@ class ReportListViewModel(
     override fun reduce(intent: ReportListMviModel.Intent) {
         when (intent) {
             is ReportListMviModel.Intent.ChangeSection -> changeSection(intent.value)
+
             is ReportListMviModel.Intent.ChangeUnresolvedOnly -> changeUnresolvedOnly(intent.value)
+
             ReportListMviModel.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
@@ -87,6 +89,7 @@ class ReportListViewModel(
                     }
 
             ReportListMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             is ReportListMviModel.Intent.ChangeType -> changeUnresolvedOnly(intent.unresolvedOnly)
         }
     }

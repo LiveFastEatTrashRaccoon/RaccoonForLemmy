@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.livefaast.eattrash.raccoonforlemmy.buildlogic"
+group = "com.livefast.eattrash.raccoonforlemmy.buildlogic"
 
 repositories {
     google()

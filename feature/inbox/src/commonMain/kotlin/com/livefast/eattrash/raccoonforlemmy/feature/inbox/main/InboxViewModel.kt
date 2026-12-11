@@ -73,6 +73,7 @@ class InboxViewModel(
                 }
 
             InboxMviModel.Intent.ReadAll -> markAllRead()
+
             is InboxMviModel.Intent.ChangeInboxType -> changeUnreadOnly(unreadOnly = intent.unreadOnly)
         }
     }

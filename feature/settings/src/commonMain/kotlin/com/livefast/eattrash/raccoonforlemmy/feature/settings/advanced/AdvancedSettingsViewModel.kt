@@ -130,6 +130,7 @@ class AdvancedSettingsViewModel(
                 changeEnableDoubleTapAction(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeAutoLoadImages -> changeAutoLoadImages(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeAutoExpandComments ->
                 changeAutoExpandComments(intent.value)
 
@@ -149,15 +150,19 @@ class AdvancedSettingsViewModel(
                 changeInfiniteScrollDisabled(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeImageSourcePath -> changeImageSourcePath(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeDefaultLanguage ->
                 changeDefaultLanguageId(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeFadeReadPosts -> changeFadeReadPosts(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeShowUnreadComments ->
                 changeShowUnreadPosts(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ExportSettings -> handleExportSettings()
+
             is AdvancedSettingsMviModel.Intent.ImportSettings -> handleImportSettings(intent.content)
+
             is AdvancedSettingsMviModel.Intent.ChangeEnableButtonsToScrollBetweenComments ->
                 changeEnableButtonsToScrollBetweenComments(intent.value)
 
@@ -177,15 +182,22 @@ class AdvancedSettingsViewModel(
                 changeRestrictLocalUserSearch(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeAppIconVariant -> changeAppIconVariant(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeExploreFeedType -> changeExploreType(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeExploreResultType -> changeExploreResultType(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeInboxBackgroundCheckPeriod ->
                 changeInboxBackgroundCheckPeriod(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeInboxType -> changeDefaultInboxUnreadOnly(intent.unreadOnly)
+
             is AdvancedSettingsMviModel.Intent.ChangeSystemBarTheme -> changeSystemBarTheme(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeZombieInterval -> changeZombieModeInterval(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeZombieScrollAmount -> changeZombieModeScrollAmount(intent.value)
+
             is AdvancedSettingsMviModel.Intent.SelectInboxPreviewMaxLines -> changeInboxPreviewMaxLines(intent.value)
         }
     }

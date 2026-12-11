@@ -150,6 +150,7 @@ class MultiCommunityViewModel(
                 }
 
             MultiCommunityMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             MultiCommunityMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
@@ -179,6 +180,7 @@ class MultiCommunityViewModel(
                 }
 
             MultiCommunityMviModel.Intent.ClearRead -> clearRead()
+
             is MultiCommunityMviModel.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     markAsRead(post = uiState.value.posts.first { it.id == intent.id })

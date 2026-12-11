@@ -57,6 +57,7 @@ class InstanceInfoViewModel(
     override fun reduce(intent: InstanceInfoMviModel.Intent) {
         when (intent) {
             InstanceInfoMviModel.Intent.LoadNextPage -> loadNextPage()
+
             InstanceInfoMviModel.Intent.Refresh -> viewModelScope.launch {
                 refresh()
             }

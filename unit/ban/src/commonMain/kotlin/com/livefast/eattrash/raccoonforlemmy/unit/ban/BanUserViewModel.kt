@@ -34,7 +34,9 @@ class BanUserViewModel(
     override fun reduce(intent: BanUserMviModel.Intent) {
         when (intent) {
             BanUserMviModel.Intent.IncrementDays -> incrementDays()
+
             BanUserMviModel.Intent.DecrementDays -> decrementDays()
+
             is BanUserMviModel.Intent.ChangePermanent ->
                 viewModelScope.launch {
                     updateState { it.copy(permanent = intent.value) }

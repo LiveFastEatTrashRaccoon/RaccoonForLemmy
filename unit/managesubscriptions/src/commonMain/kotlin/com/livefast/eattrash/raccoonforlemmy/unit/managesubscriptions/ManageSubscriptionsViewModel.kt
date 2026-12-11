@@ -89,7 +89,9 @@ class ManageSubscriptionsViewModel(
     override fun reduce(intent: ManageSubscriptionsMviModel.Intent) {
         when (intent) {
             ManageSubscriptionsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             ManageSubscriptionsMviModel.Intent.Refresh -> viewModelScope.launch { refresh() }
+
             is ManageSubscriptionsMviModel.Intent.Unsubscribe -> {
                 uiState.value.communities.firstOrNull { it.id == intent.id }?.also { community ->
                     unsubscribe(community)

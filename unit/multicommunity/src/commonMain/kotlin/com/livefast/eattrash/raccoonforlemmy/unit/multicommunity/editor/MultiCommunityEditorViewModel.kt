@@ -75,13 +75,16 @@ class MultiCommunityEditorViewModel(
     override fun reduce(intent: MultiCommunityEditorMviModel.Intent) {
         when (intent) {
             is MultiCommunityEditorMviModel.Intent.SelectImage -> selectImage(intent.index)
+
             is MultiCommunityEditorMviModel.Intent.SetName ->
                 viewModelScope.launch {
                     updateState { it.copy(name = intent.value) }
                 }
 
             is MultiCommunityEditorMviModel.Intent.ToggleCommunity -> toggleCommunity(intent.id)
+
             is MultiCommunityEditorMviModel.Intent.SetSearch -> setSearch(intent.value)
+
             MultiCommunityEditorMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()

@@ -207,6 +207,7 @@ fun FilteredContentsScreen(
                                     LocalStrings.current.moderatorZoneActionContents
 
                                 FilteredContentsType.Votes -> LocalStrings.current.profileUpvotesDownvotes
+
                                 FilteredContentsType.Bookmarks ->
                                     LocalStrings.current.navigationDrawerTitleBookmarks
 

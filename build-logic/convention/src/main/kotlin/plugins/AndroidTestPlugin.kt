@@ -7,8 +7,8 @@ import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import utils.getPluginId
 import utils.libs
-import utils.pluginId
 
 class AndroidTestPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit =
@@ -21,7 +21,7 @@ class AndroidTestPlugin : Plugin<Project> {
                 }
             }
 
-            pluginManager.withPlugin(libs.findPlugin("kotlinx-kover").pluginId) {
+            pluginManager.withPlugin(libs.getPluginId("kotlinx-kover")) {
                 afterEvaluate {
                     extensions.configure<KoverProjectExtension>("kover") {
                         currentProject {

@@ -12,6 +12,8 @@ xcuserdata
 Pods/
 release/
 .kotlin/
+.agents/skills/
+modernization/
 
 androidApp/google-services.json
 iosApp/GoogleService-Info.plist

@@ -60,8 +60,11 @@ class ConfigureSwipeActionsViewModel(
                 )
 
             ConfigureSwipeActionsMviModel.Intent.ResetActionsComments -> resetActionsComments()
+
             ConfigureSwipeActionsMviModel.Intent.ResetActionsInbox -> resetActionsInbox()
+
             ConfigureSwipeActionsMviModel.Intent.ResetActionsPosts -> resetActionsPosts()
+
             is ConfigureSwipeActionsMviModel.Intent.ActionSelected -> handleActionSelected(
                 action = intent.value,
                 direction = intent.direction,
