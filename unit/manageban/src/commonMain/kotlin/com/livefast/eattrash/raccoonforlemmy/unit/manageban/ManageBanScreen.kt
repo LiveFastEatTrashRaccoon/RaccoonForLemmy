@@ -54,15 +54,35 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditTextualInfoDialog
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_communities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_users
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_action_unban
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_domain_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_section_domains
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_section_instances
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_section_stop_words
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_stop_word_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.unit.manageban.components.ManageBanItem
 import com.livefast.eattrash.raccoonforlemmy.unit.manageban.components.ManageBanItemPlaceholder
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,8 +109,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-    val successMessage = LocalStrings.current.messageOperationSuccessful
-    val errorMessage = LocalStrings.current.messageGenericError
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
+    val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val scope = rememberCoroutineScope()
     var addDomainDialogOpen by remember { mutableStateOf(false) }
     var addStopWordDialogOpen by remember { mutableStateOf(false) }
@@ -128,7 +148,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.settingsManageBan,
+                        text = stringResource(CoreRes.string.settings_manage_ban),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -140,8 +160,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -174,8 +194,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                     buildList {
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
                                         runCatching {
@@ -190,8 +210,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                             ManageBanSection.Domains ->
                                 this +=
                                     FloatingActionButtonMenuItem(
-                                        icon = LocalResources.current.addCircle,
-                                        text = LocalStrings.current.buttonAdd,
+                                        icon = vectorResource(CoreRes.drawable.add_circle),
+                                        text = stringResource(CoreRes.string.button_add),
                                         onSelected = {
                                             addDomainDialogOpen = true
                                         },
@@ -200,8 +220,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                             ManageBanSection.StopWords ->
                                 this +=
                                     FloatingActionButtonMenuItem(
-                                        icon = LocalResources.current.addCircle,
-                                        text = LocalStrings.current.buttonAdd,
+                                        icon = vectorResource(CoreRes.drawable.add_circle),
+                                        text = stringResource(CoreRes.string.button_add),
                                         onSelected = {
                                             addStopWordDialogOpen = true
                                         },
@@ -235,7 +255,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                         horizontal = Spacing.xs,
                         vertical = Spacing.s,
                     ).fillMaxWidth(),
-                hint = LocalStrings.current.exploreSearchPlaceholder,
+                hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
                     model.reduce(ManageBanMviModel.Intent.SetSearch(value))
@@ -249,11 +269,11 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(vertical = Spacing.xs),
                 titles =
                 listOf(
-                    LocalStrings.current.exploreResultTypeUsers,
-                    LocalStrings.current.exploreResultTypeCommunities,
-                    LocalStrings.current.settingsManageBanSectionInstances,
-                    LocalStrings.current.settingsManageBanSectionDomains,
-                    LocalStrings.current.settingsManageBanSectionStopWords,
+                    stringResource(CoreRes.string.explore_result_type_users),
+                    stringResource(CoreRes.string.explore_result_type_communities),
+                    stringResource(CoreRes.string.settings_manage_ban_section_instances),
+                    stringResource(CoreRes.string.settings_manage_ban_section_domains),
+                    stringResource(CoreRes.string.settings_manage_ban_section_stop_words),
                 ),
                 scrollable = true,
                 currentSection = uiState.section.toInt(),
@@ -298,7 +318,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageEmptyList,
+                                            text = stringResource(CoreRes.string.message_empty_list),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -318,7 +338,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                             this +=
                                                 Option(
                                                     OptionId.Unban,
-                                                    LocalStrings.current.settingsManageBanActionUnban,
+                                                    stringResource(CoreRes.string.settings_manage_ban_action_unban),
                                                 )
                                         },
                                         onSelectOption = { optionId ->
@@ -353,7 +373,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageEmptyList,
+                                            text = stringResource(CoreRes.string.message_empty_list),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -373,7 +393,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                             this +=
                                                 Option(
                                                     OptionId.Unban,
-                                                    LocalStrings.current.settingsManageBanActionUnban,
+                                                    stringResource(CoreRes.string.settings_manage_ban_action_unban),
                                                 )
                                         },
                                         onSelectOption = { optionId ->
@@ -408,7 +428,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageEmptyList,
+                                            text = stringResource(CoreRes.string.message_empty_list),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -426,7 +446,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                             this +=
                                                 Option(
                                                     OptionId.Unban,
-                                                    LocalStrings.current.settingsManageBanActionUnban,
+                                                    stringResource(CoreRes.string.settings_manage_ban_action_unban),
                                                 )
                                         },
                                         onSelectOption = { optionId ->
@@ -461,7 +481,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageEmptyList,
+                                            text = stringResource(CoreRes.string.message_empty_list),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -479,7 +499,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                             this +=
                                                 Option(
                                                     OptionId.Unban,
-                                                    LocalStrings.current.settingsManageBanActionUnban,
+                                                    stringResource(CoreRes.string.settings_manage_ban_action_unban),
                                                 )
                                         },
                                         onSelectOption = { optionId ->
@@ -514,7 +534,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageEmptyList,
+                                            text = stringResource(CoreRes.string.message_empty_list),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -532,7 +552,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
                                             this +=
                                                 Option(
                                                     OptionId.Unban,
-                                                    LocalStrings.current.settingsManageBanActionUnban,
+                                                    stringResource(CoreRes.string.settings_manage_ban_action_unban),
                                                 )
                                         },
                                         onSelectOption = { optionId ->
@@ -560,8 +580,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
 
     if (addDomainDialogOpen) {
         EditTextualInfoDialog(
-            title = LocalStrings.current.buttonAdd,
-            label = LocalStrings.current.settingsManageBanDomainPlaceholder,
+            title = stringResource(CoreRes.string.button_add),
+            label = stringResource(CoreRes.string.settings_manage_ban_domain_placeholder),
             value = "",
             onClose = { newValue ->
                 addDomainDialogOpen = false
@@ -573,8 +593,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier) {
     }
     if (addStopWordDialogOpen) {
         EditTextualInfoDialog(
-            title = LocalStrings.current.buttonAdd,
-            label = LocalStrings.current.settingsManageBanStopWordPlaceholder,
+            title = stringResource(CoreRes.string.button_add),
+            label = stringResource(CoreRes.string.settings_manage_ban_stop_word_placeholder),
             value = "",
             onClose = { newValue ->
                 addStopWordDialogOpen = false

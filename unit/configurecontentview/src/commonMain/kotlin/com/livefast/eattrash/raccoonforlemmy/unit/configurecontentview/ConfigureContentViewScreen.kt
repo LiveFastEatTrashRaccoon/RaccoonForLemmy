@@ -47,9 +47,35 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitc
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectNumberBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.abc
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_post_tab_preview
+import com.livefast.eattrash.raccoonforlemmy.core.resources.preview
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ancillary_font_scale
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_comment_bar_thickness
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_comment_font_scale
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_comment_indent_amount
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_configure_content
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_configure_customizations
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_configure_text
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_family
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_scale
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_full_height_images
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_full_width_images
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_body_max_lines
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_body_max_lines_unlimited
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_layout
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_prefer_user_nicknames
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_title_font_scale
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_font_family
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_font_scale
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format
+import com.livefast.eattrash.raccoonforlemmy.core.resources.style_fill
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +103,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.settingsConfigureContent,
+                        text = stringResource(CoreRes.string.settings_configure_content),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -89,8 +115,8 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -109,13 +135,13 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
             ) {
                 SettingsHeader(
-                    icon = LocalResources.current.abc,
-                    title = LocalStrings.current.settingsConfigureText,
+                    icon = vectorResource(CoreRes.drawable.abc),
+                    title = stringResource(CoreRes.string.settings_configure_text),
                 )
 
                 // content font family
                 SettingsRow(
-                    title = LocalStrings.current.settingsContentFontFamily,
+                    title = stringResource(CoreRes.string.settings_content_font_family),
                     value = uiState.contentFontFamily.toReadableName(),
                     onTap = {
                         fontFamilyBottomSheetOpened = true
@@ -124,7 +150,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
                 // content font scale
                 SettingsRow(
-                    title = LocalStrings.current.settingsTitleFontScale,
+                    title = stringResource(CoreRes.string.settings_title_font_scale),
                     value =
                     uiState.contentFontScale.title
                         .toFontScale()
@@ -134,7 +160,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                     },
                 )
                 SettingsRow(
-                    title = LocalStrings.current.settingsContentFontScale,
+                    title = stringResource(CoreRes.string.settings_content_font_scale),
                     value =
                     uiState.contentFontScale.body
                         .toFontScale()
@@ -144,7 +170,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                     },
                 )
                 SettingsRow(
-                    title = LocalStrings.current.settingsCommentFontScale,
+                    title = stringResource(CoreRes.string.settings_comment_font_scale),
                     value =
                     uiState.contentFontScale.comment
                         .toFontScale()
@@ -154,7 +180,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                     },
                 )
                 SettingsRow(
-                    title = LocalStrings.current.settingsAncillaryFontScale,
+                    title = stringResource(CoreRes.string.settings_ancillary_font_scale),
                     value =
                     uiState.contentFontScale.ancillary
                         .toFontScale()
@@ -165,13 +191,13 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.styleFill,
-                    title = LocalStrings.current.settingsConfigureCustomizations,
+                    icon = vectorResource(CoreRes.drawable.style_fill),
+                    title = stringResource(CoreRes.string.settings_configure_customizations),
                 )
 
                 // post layout
                 SettingsRow(
-                    title = LocalStrings.current.settingsPostLayout,
+                    title = stringResource(CoreRes.string.settings_post_layout),
                     value = uiState.postLayout.toReadableName(),
                     onTap = {
                         postLayoutBottomSheetOpened = true
@@ -181,10 +207,10 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 // body max lines in full layout
                 if (uiState.postLayout == PostLayout.Full) {
                     SettingsRow(
-                        title = LocalStrings.current.settingsPostBodyMaxLines,
+                        title = stringResource(CoreRes.string.settings_post_body_max_lines),
                         value =
                         if (uiState.postBodyMaxLines == null) {
-                            LocalStrings.current.settingsPostBodyMaxLinesUnlimited
+                            stringResource(CoreRes.string.settings_post_body_max_lines_unlimited)
                         } else {
                             uiState.postBodyMaxLines.toString()
                         },
@@ -196,7 +222,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
                 // prefer user nicknames
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsPreferUserNicknames,
+                    title = stringResource(CoreRes.string.settings_prefer_user_nicknames),
                     value = uiState.preferUserNicknames,
                     onChangeValue = { value ->
                         model.reduce(
@@ -207,7 +233,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
                 // full height images
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsFullHeightImages,
+                    title = stringResource(CoreRes.string.settings_full_height_images),
                     value = uiState.fullHeightImages,
                     onChangeValue = { value ->
                         model.reduce(
@@ -218,7 +244,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
                 // full width images
                 SettingsSwitchRow(
-                    title = LocalStrings.current.settingsFullWidthImages,
+                    title = stringResource(CoreRes.string.settings_full_width_images),
                     value = uiState.fullWidthImages,
                     onChangeValue = { value ->
                         model.reduce(
@@ -229,7 +255,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
                 // vote format
                 SettingsRow(
-                    title = LocalStrings.current.settingsVoteFormat,
+                    title = stringResource(CoreRes.string.settings_vote_format),
                     value = uiState.voteFormat.toReadableName(),
                     onTap = {
                         voteFormatBottomSheetOpened = true
@@ -238,7 +264,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
                 // comment bar thickness
                 SettingsIntValueRow(
-                    title = LocalStrings.current.settingsCommentBarThickness,
+                    title = stringResource(CoreRes.string.settings_comment_bar_thickness),
                     value = uiState.commentBarThickness,
                     onIncrement = {
                         model.reduce(ConfigureContentViewMviModel.Intent.IncrementCommentBarThickness)
@@ -250,7 +276,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
                 // comment indent amount
                 SettingsIntValueRow(
-                    title = LocalStrings.current.settingsCommentIndentAmount,
+                    title = stringResource(CoreRes.string.settings_comment_indent_amount),
                     value = uiState.commentIndentAmount,
                     onIncrement = {
                         model.reduce(ConfigureContentViewMviModel.Intent.IncrementCommentIndentAmount)
@@ -261,8 +287,8 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.preview,
-                    title = LocalStrings.current.createPostTabPreview,
+                    icon = vectorResource(CoreRes.drawable.preview),
+                    title = stringResource(CoreRes.string.create_post_tab_preview),
                 )
                 // preview
                 ContentPreview(
@@ -292,7 +318,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 VoteFormat.Hidden,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsVoteFormat,
+            title = stringResource(CoreRes.string.settings_vote_format),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value.toReadableName())
@@ -314,7 +340,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 PostLayout.Full,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsPostLayout,
+            title = stringResource(CoreRes.string.settings_post_layout),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value.toReadableName())
@@ -337,7 +363,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 UiFontFamily.Default,
             ).map { it.toInt() }
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsUiFontFamily,
+            title = stringResource(CoreRes.string.settings_ui_font_family),
             items =
             items.map { fontFamily ->
                 CustomModalBottomSheetItem(
@@ -374,7 +400,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
                 FontScale.Smallest,
             ).map { it.scaleFactor }
         CustomModalBottomSheet(
-            title = LocalStrings.current.settingsUiFontScale,
+            title = stringResource(CoreRes.string.settings_ui_font_scale),
             items =
             items.map { font ->
                 CustomModalBottomSheetItem(
@@ -401,7 +427,7 @@ fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
 
     if (selectPostBodyMaxLinesBottomSheetOpened) {
         SelectNumberBottomSheet(
-            title = LocalStrings.current.settingsPostBodyMaxLines,
+            title = stringResource(CoreRes.string.settings_post_body_max_lines),
             initialValue = uiState.postBodyMaxLines,
             onSelect = { value ->
                 selectPostBodyMaxLinesBottomSheetOpened = false

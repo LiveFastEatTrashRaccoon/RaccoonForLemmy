@@ -45,16 +45,27 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_drawer_title_drafts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_posts
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.unit.drafts.components.DraftCard
 import com.livefast.eattrash.raccoonforlemmy.unit.drafts.components.DraftCardPlaceHolder
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,14 +95,14 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = LocalStrings.current.navigationDrawerTitleDrafts,
+                        text = stringResource(CoreRes.string.navigation_drawer_title_drafts),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -116,8 +127,8 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(vertical = Spacing.xs),
                 titles =
                 listOf(
-                    LocalStrings.current.profileSectionPosts,
-                    LocalStrings.current.profileSectionComments,
+                    stringResource(CoreRes.string.profile_section_posts),
+                    stringResource(CoreRes.string.profile_section_comments),
                 ),
                 currentSection =
                 when (uiState.section) {
@@ -170,7 +181,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -199,7 +210,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                     this +=
                                         Option(
                                             OptionId.Delete,
-                                            LocalStrings.current.commentActionDelete,
+                                            stringResource(CoreRes.string.comment_action_delete),
                                         )
                                 },
                                 onSelectOption = { optionId ->
@@ -236,7 +247,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -268,7 +279,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                     this +=
                                         Option(
                                             OptionId.Delete,
-                                            LocalStrings.current.commentActionDelete,
+                                            stringResource(CoreRes.string.comment_action_delete),
                                         )
                                 },
                                 onSelectOption = { optionId ->
@@ -323,7 +334,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                         itemToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -333,11 +344,11 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                         itemToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }

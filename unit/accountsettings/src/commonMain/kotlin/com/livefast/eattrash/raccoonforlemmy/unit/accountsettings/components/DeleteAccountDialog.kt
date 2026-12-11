@@ -32,10 +32,20 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitchRow
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_delete_account
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_toggle_visibility
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.delete_account_body
+import com.livefast.eattrash.raccoonforlemmy.core.resources.delete_account_remove_content
+import com.livefast.eattrash.raccoonforlemmy.core.resources.login_field_password
+import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility
+import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility_off
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,19 +76,19 @@ internal fun DeleteAccountDialog(
             verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
             Text(
-                text = LocalStrings.current.actionDeleteAccount,
+                text = stringResource(CoreRes.string.action_delete_account),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.height(Spacing.s))
             Text(
-                text = LocalStrings.current.deleteAccountBody,
+                text = stringResource(CoreRes.string.delete_account_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
 
             SettingsSwitchRow(
-                title = LocalStrings.current.deleteAccountRemoveContent,
+                title = stringResource(CoreRes.string.delete_account_remove_content),
                 value = deleteContent,
                 onChangeValue = {
                     deleteContent = it
@@ -98,7 +108,7 @@ internal fun DeleteAccountDialog(
                 singleLine = true,
                 label = {
                     Text(
-                        text = LocalStrings.current.loginFieldPassword,
+                        text = stringResource(CoreRes.string.login_field_password),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -135,11 +145,11 @@ internal fun DeleteAccountDialog(
                         Icon(
                             imageVector =
                             if (transformation == VisualTransformation.None) {
-                                LocalResources.current.visibilityOff
+                                vectorResource(CoreRes.drawable.visibility_off)
                             } else {
-                                LocalResources.current.visibility
+                                vectorResource(CoreRes.drawable.visibility)
                             },
-                            contentDescription = LocalStrings.current.actionToggleVisibility,
+                            contentDescription = stringResource(CoreRes.string.action_toggle_visibility),
                         )
                     }
                 },
@@ -156,14 +166,14 @@ internal fun DeleteAccountDialog(
                         onDismiss?.invoke()
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
                 Button(
                     onClick = {
                         onConfirm?.invoke(textFieldValue.text, deleteContent)
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             }
         }

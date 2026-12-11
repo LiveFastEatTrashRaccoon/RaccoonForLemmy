@@ -50,13 +50,21 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.Customized
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.creation_date
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_horiz
+import com.livefast.eattrash.raccoonforlemmy.core.resources.open_in_browser
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
+import com.livefast.eattrash.raccoonforlemmy.core.resources.schedule
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun InnerModlogItem(
@@ -74,16 +82,16 @@ internal fun InnerModlogItem(
     onSelectOption: ((OptionId) -> Unit)? = null,
 ) {
     var optionsMenuOpen by remember { mutableStateOf(false) }
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
     val openUserActionLabel =
         buildString {
-            append(LocalStrings.current.postReplySourceAccount)
+            append(stringResource(CoreRes.string.post_reply_source_account))
             append(" ")
             append(creator?.name.orEmpty())
         }
     val openActionLabel =
         buildString {
-            append(LocalStrings.current.actionOpen)
+            append(stringResource(CoreRes.string.action_open))
         }
 
     Box(
@@ -263,8 +271,8 @@ private fun ModlogFooter(
             ) {
                 Icon(
                     modifier = Modifier.size(IconSize.m).padding(1.5.dp),
-                    imageVector = LocalResources.current.schedule,
-                    contentDescription = LocalStrings.current.creationDate,
+                    imageVector = vectorResource(CoreRes.drawable.schedule),
+                    contentDescription = stringResource(CoreRes.string.creation_date),
                     tint = ancillaryColor,
                 )
                 Text(
@@ -289,8 +297,8 @@ private fun ModlogFooter(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.moreHoriz,
-                        contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                        imageVector = vectorResource(CoreRes.drawable.more_horiz),
+                        contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                         tint = ancillaryColor,
                     )
                 }
@@ -304,8 +312,8 @@ private fun ModlogFooter(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.openInBrowser,
-                        contentDescription = LocalStrings.current.actionOpen,
+                        imageVector = vectorResource(CoreRes.drawable.open_in_browser),
+                        contentDescription = stringResource(CoreRes.string.action_open),
                     )
                 }
             }

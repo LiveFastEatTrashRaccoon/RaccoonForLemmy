@@ -19,9 +19,12 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun ConfigureAddAction(onAdd: () -> Unit) {
@@ -41,14 +44,14 @@ internal fun ConfigureAddAction(onAdd: () -> Unit) {
     ) {
         Icon(
             modifier = Modifier.size(IconSize.m),
-            imageVector = LocalResources.current.add,
+            imageVector = vectorResource(CoreRes.drawable.add),
             contentDescription = null,
             tint = ancillaryColor,
         )
         Spacer(modifier = Modifier.width(Spacing.xs))
         Text(
             modifier = Modifier.weight(1f),
-            text = LocalStrings.current.buttonAdd,
+            text = stringResource(CoreRes.string.button_add),
             style = MaterialTheme.typography.labelMedium,
         )
     }

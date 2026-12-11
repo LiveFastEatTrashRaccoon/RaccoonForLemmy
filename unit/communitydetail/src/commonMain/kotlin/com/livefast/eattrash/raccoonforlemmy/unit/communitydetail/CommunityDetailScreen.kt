@@ -82,12 +82,88 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguageDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_activate_zombie_mode
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_copy_clipboard
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_create_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_deactivate_zombie_mode
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_exit_search
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_restore
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_search_in_community
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_toggle_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_mark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_purge
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_unmark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.beta
+import com.livefast.eattrash.raccoonforlemmy.core.resources.block_action_community
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.check_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.clear_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_add_favorite
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_remove_favorite
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_unsubscribe
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_view_modlog
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_detail_block_instance
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_detail_instance_info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_set_custom_sort
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_set_preferred_language
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_status_not_subscribed
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_status_pending
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_status_subscribed
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_both
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_text
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_add_mod
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_allow
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_ban
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_lock
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_mark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_open_reports
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_remove
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_remove_mod
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unlock
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unmark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_vert
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_search
+import com.livefast.eattrash.raccoonforlemmy.core.resources.notice_banned_user
+import com.livefast.eattrash.raccoonforlemmy.core.resources.notice_community_local_only
+import com.livefast.eattrash.raccoonforlemmy.core.resources.pending
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_cross_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_hide
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_unhide
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_list_load_more_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.sync
+import com.livefast.eattrash.raccoonforlemmy.core.resources.sync_disabled
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.keepscreenon.rememberKeepScreenOn
@@ -109,6 +185,8 @@ import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,8 +202,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val genericError = LocalStrings.current.messageGenericError
-    val successMessage = LocalStrings.current.messageOperationSuccessful
+    val genericError = stringResource(CoreRes.string.message_generic_error)
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
     val isOnOtherInstance = remember { otherInstance.isNotEmpty() }
     val otherInstanceName = remember { otherInstance }
     val topAppBarState = rememberTopAppBarState()
@@ -260,15 +338,15 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                             Icon(
                                 imageVector =
                                 when (uiState.community.subscribed) {
-                                    true -> LocalResources.current.checkCircle
-                                    false -> LocalResources.current.addCircle
-                                    else -> LocalResources.current.pending
+                                    true -> vectorResource(CoreRes.drawable.check_circle)
+                                    false -> vectorResource(CoreRes.drawable.add_circle)
+                                    else -> vectorResource(CoreRes.drawable.pending)
                                 },
                                 contentDescription =
                                 when (uiState.community.subscribed) {
-                                    true -> LocalStrings.current.communityStatusSubscribed
-                                    false -> LocalStrings.current.communityStatusNotSubscribed
-                                    else -> LocalStrings.current.communityStatusPending
+                                    true -> stringResource(CoreRes.string.community_status_subscribed)
+                                    false -> stringResource(CoreRes.string.community_status_not_subscribed)
+                                    else -> stringResource(CoreRes.string.community_status_pending)
                                 },
                             )
                         }
@@ -295,10 +373,10 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         Option(
                                             OptionId.Search,
                                             if (uiState.searching) {
-                                                LocalStrings.current.actionExitSearch
+                                                stringResource(CoreRes.string.action_exit_search)
                                             } else {
                                                 buildString {
-                                                    append(LocalStrings.current.actionSearchInCommunity)
+                                                    append(stringResource(CoreRes.string.action_search_in_community))
                                                 }
                                             },
                                         )
@@ -306,47 +384,47 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 this +=
                                     Option(
                                         OptionId.SetCustomSort,
-                                        LocalStrings.current.communitySetCustomSort,
+                                        stringResource(CoreRes.string.community_set_custom_sort),
                                     )
                                 if (uiState.isLogged) {
                                     this +=
                                         Option(
                                             OptionId.SetPreferredLanguage,
-                                            LocalStrings.current.communitySetPreferredLanguage,
+                                            stringResource(CoreRes.string.community_set_preferred_language),
                                         )
                                 }
                                 this +=
                                     Option(
                                         OptionId.InfoInstance,
-                                        LocalStrings.current.communityDetailInstanceInfo,
+                                        stringResource(CoreRes.string.community_detail_instance_info),
                                     )
                                 this +=
                                     Option(
                                         OptionId.ExploreInstance,
                                         buildString {
-                                            append(LocalStrings.current.navigationSearch)
+                                            append(stringResource(CoreRes.string.navigation_search))
                                             append(" ")
                                             append(uiState.community.host)
                                             append(" (")
-                                            append(LocalStrings.current.beta)
+                                            append(stringResource(CoreRes.string.beta))
                                             append(")")
                                         },
                                     )
                                 this +=
                                     Option(
                                         OptionId.Share,
-                                        LocalStrings.current.postActionShare,
+                                        stringResource(CoreRes.string.post_action_share),
                                     )
                                 if (uiState.isLogged) {
                                     this +=
                                         Option(
                                             OptionId.Block,
-                                            LocalStrings.current.blockActionCommunity,
+                                            stringResource(CoreRes.string.block_action_community),
                                         )
                                     this +=
                                         Option(
                                             OptionId.BlockInstance,
-                                            LocalStrings.current.communityDetailBlockInstance,
+                                            stringResource(CoreRes.string.community_detail_block_instance),
                                         )
                                 }
                                 if (uiState.currentUserId != null && otherInstanceName.isEmpty()) {
@@ -354,9 +432,9 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         Option(
                                             OptionId.Favorite,
                                             if (uiState.community.favorite) {
-                                                LocalStrings.current.communityActionRemoveFavorite
+                                                stringResource(CoreRes.string.community_action_remove_favorite)
                                             } else {
-                                                LocalStrings.current.communityActionAddFavorite
+                                                stringResource(CoreRes.string.community_action_add_favorite)
                                             },
                                         )
                                 }
@@ -364,24 +442,24 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 this +=
                                     Option(
                                         OptionId.ViewModlog,
-                                        LocalStrings.current.communityActionViewModlog,
+                                        stringResource(CoreRes.string.community_action_view_modlog),
                                     )
 
                                 if (uiState.moderators.containsId(uiState.currentUserId)) {
                                     this +=
                                         Option(
                                             OptionId.OpenReports,
-                                            LocalStrings.current.modActionOpenReports,
+                                            stringResource(CoreRes.string.mod_action_open_reports),
                                         )
                                     this +=
                                         Option(
                                             OptionId.Edit,
-                                            LocalStrings.current.communityActionEdit,
+                                            stringResource(CoreRes.string.community_action_edit),
                                         )
                                     this +=
                                         Option(
                                             OptionId.Delete,
-                                            LocalStrings.current.commentActionDelete,
+                                            stringResource(CoreRes.string.comment_action_delete),
                                         )
                                 }
                                 if (uiState.isAdmin) {
@@ -389,19 +467,19 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         this +=
                                             Option(
                                                 OptionId.Hide,
-                                                LocalStrings.current.postActionUnhide,
+                                                stringResource(CoreRes.string.post_action_unhide),
                                             )
                                     } else {
                                         this +=
                                             Option(
                                                 OptionId.Hide,
-                                                LocalStrings.current.postActionHide,
+                                                stringResource(CoreRes.string.post_action_hide),
                                             )
                                     }
                                     this +=
                                         Option(
                                             OptionId.Purge,
-                                            LocalStrings.current.adminActionPurge,
+                                            stringResource(CoreRes.string.admin_action_purge),
                                         )
                                 }
                             }
@@ -418,8 +496,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.moreVert,
-                                contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                                imageVector = vectorResource(CoreRes.drawable.more_vert),
+                                contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                             )
                         }
 
@@ -555,8 +633,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -581,8 +659,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         if (uiState.zombieModeActive) {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.syncDisabled,
-                                    text = LocalStrings.current.actionDeactivateZombieMode,
+                                    icon = vectorResource(CoreRes.drawable.sync_disabled),
+                                    text = stringResource(CoreRes.string.action_deactivate_zombie_mode),
                                     onSelected = {
                                         model.reduce(CommunityDetailMviModel.Intent.PauseZombieMode)
                                     },
@@ -590,8 +668,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         } else {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.sync,
-                                    text = LocalStrings.current.actionActivateZombieMode,
+                                    icon = vectorResource(CoreRes.drawable.sync),
+                                    text = stringResource(CoreRes.string.action_activate_zombie_mode),
                                     onSelected = {
                                         model.reduce(
                                             CommunityDetailMviModel.Intent.StartZombieMode(-1),
@@ -601,8 +679,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         }
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
                                         runCatching {
@@ -616,8 +694,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         if (uiState.isLogged && !isOnOtherInstance) {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.clearAll,
-                                    text = LocalStrings.current.actionClearRead,
+                                    icon = vectorResource(CoreRes.drawable.clear_all),
+                                    text = stringResource(CoreRes.string.action_clear_read),
                                     onSelected = {
                                         model.reduce(CommunityDetailMviModel.Intent.ClearRead)
                                         scope.launch {
@@ -631,8 +709,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 )
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.add,
-                                    text = LocalStrings.current.actionCreatePost,
+                                    icon = vectorResource(CoreRes.drawable.add),
+                                    text = stringResource(CoreRes.string.action_create_post),
                                     onSelected = {
                                         mainRouter.openCreatePost(
                                             communityId = uiState.community.id,
@@ -669,7 +747,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 horizontal = Spacing.xs,
                                 vertical = Spacing.s,
                             ).fillMaxWidth(),
-                        hint = LocalStrings.current.exploreSearchPlaceholder,
+                        hint = stringResource(CoreRes.string.explore_search_placeholder),
                         value = uiState.searchText,
                         onValueChange = { value ->
                             model.reduce(CommunityDetailMviModel.Intent.SetSearch(value))
@@ -743,10 +821,10 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                             text =
                                             when (notice) {
                                                 CommunityNotices.LocalOnlyVisibility ->
-                                                    LocalStrings.current.noticeCommunityLocalOnly
+                                                    stringResource(CoreRes.string.notice_community_local_only)
 
                                                 CommunityNotices.BannedUser ->
-                                                    LocalStrings.current.noticeBannedUser
+                                                    stringResource(CoreRes.string.notice_banned_user)
                                             },
                                         )
                                     }
@@ -787,7 +865,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 Icon(
                                                     modifier = VoteAction.UpVote.toModifier(),
                                                     imageVector = VoteAction.UpVote.toIcon(),
-                                                    contentDescription = LocalStrings.current.actionUpvote,
+                                                    contentDescription = stringResource(CoreRes.string.action_upvote),
                                                     tint = Color.White,
                                                 )
                                             },
@@ -809,7 +887,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 Icon(
                                                     modifier = VoteAction.DownVote.toModifier(),
                                                     imageVector = VoteAction.DownVote.toIcon(),
-                                                    contentDescription = LocalStrings.current.actionDownvote,
+                                                    contentDescription = stringResource(CoreRes.string.action_downvote),
                                                     tint = Color.White,
                                                 )
                                             },
@@ -829,8 +907,8 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         SwipeAction(
                                             swipeContent = {
                                                 Icon(
-                                                    imageVector = LocalResources.current.reply,
-                                                    contentDescription = LocalStrings.current.actionReply,
+                                                    imageVector = vectorResource(CoreRes.drawable.reply),
+                                                    contentDescription = stringResource(CoreRes.string.action_reply),
                                                     tint = Color.White,
                                                 )
                                             },
@@ -846,9 +924,9 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         SwipeAction(
                                             swipeContent = {
                                                 Icon(
-                                                    imageVector = LocalResources.current.bookmark,
+                                                    imageVector = vectorResource(CoreRes.drawable.bookmark),
                                                     contentDescription =
-                                                    LocalStrings.current.actionAddToBookmarks,
+                                                    stringResource(CoreRes.string.action_add_to_bookmarks),
                                                     tint = Color.White,
                                                 )
                                             },
@@ -866,8 +944,10 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         SwipeAction(
                                             swipeContent = {
                                                 Icon(
-                                                    imageVector = LocalResources.current.edit,
-                                                    contentDescription = LocalStrings.current.postActionEdit,
+                                                    imageVector = vectorResource(CoreRes.drawable.edit),
+                                                    contentDescription = stringResource(
+                                                        CoreRes.string.post_action_edit,
+                                                    ),
                                                     tint = Color.White,
                                                 )
                                             },
@@ -982,40 +1062,40 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                             this +=
                                                 Option(
                                                     OptionId.Share,
-                                                    LocalStrings.current.postActionShare,
+                                                    stringResource(CoreRes.string.post_action_share),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Copy,
-                                                    LocalStrings.current.actionCopyClipboard,
+                                                    stringResource(CoreRes.string.action_copy_clipboard),
                                                 )
                                             if (uiState.isLogged && !isOnOtherInstance) {
                                                 this +=
                                                     Option(
                                                         OptionId.ToggleRead,
-                                                        LocalStrings.current.actionToggleRead,
+                                                        stringResource(CoreRes.string.action_toggle_read),
                                                     )
                                                 this +=
                                                     Option(
                                                         OptionId.Hide,
-                                                        LocalStrings.current.postActionHide,
+                                                        stringResource(CoreRes.string.post_action_hide),
                                                     )
                                             }
                                             this +=
                                                 Option(
                                                     OptionId.SeeRaw,
-                                                    LocalStrings.current.postActionSeeRaw,
+                                                    stringResource(CoreRes.string.post_action_see_raw),
                                                 )
                                             if (uiState.isLogged && !isOnOtherInstance) {
                                                 this +=
                                                     Option(
                                                         OptionId.CrossPost,
-                                                        LocalStrings.current.postActionCrossPost,
+                                                        stringResource(CoreRes.string.post_action_cross_post),
                                                     )
                                                 this +=
                                                     Option(
                                                         OptionId.Report,
-                                                        LocalStrings.current.postActionReport,
+                                                        stringResource(CoreRes.string.post_action_report),
                                                     )
                                             }
                                             if (post.creator?.id == uiState.currentUserId &&
@@ -1024,19 +1104,19 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 this +=
                                                     Option(
                                                         OptionId.Edit,
-                                                        LocalStrings.current.postActionEdit,
+                                                        stringResource(CoreRes.string.post_action_edit),
                                                     )
                                                 if (post.deleted) {
                                                     this +=
                                                         Option(
                                                             OptionId.Restore,
-                                                            LocalStrings.current.actionRestore,
+                                                            stringResource(CoreRes.string.action_restore),
                                                         )
                                                 } else {
                                                     this +=
                                                         Option(
                                                             OptionId.Delete,
-                                                            LocalStrings.current.commentActionDelete,
+                                                            stringResource(CoreRes.string.comment_action_delete),
                                                         )
                                                 }
                                             }
@@ -1045,32 +1125,32 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                     Option(
                                                         OptionId.FeaturePost,
                                                         if (post.featuredCommunity) {
-                                                            LocalStrings.current.modActionUnmarkAsFeatured
+                                                            stringResource(CoreRes.string.mod_action_unmark_as_featured)
                                                         } else {
-                                                            LocalStrings.current.modActionMarkAsFeatured
+                                                            stringResource(CoreRes.string.mod_action_mark_as_featured)
                                                         },
                                                     )
                                                 this +=
                                                     Option(
                                                         OptionId.LockPost,
                                                         if (post.locked) {
-                                                            LocalStrings.current.modActionUnlock
+                                                            stringResource(CoreRes.string.mod_action_unlock)
                                                         } else {
-                                                            LocalStrings.current.modActionLock
+                                                            stringResource(CoreRes.string.mod_action_lock)
                                                         },
                                                     )
                                                 this +=
                                                     Option(
                                                         OptionId.Remove,
-                                                        LocalStrings.current.modActionRemove,
+                                                        stringResource(CoreRes.string.mod_action_remove),
                                                     )
                                                 this +=
                                                     Option(
                                                         OptionId.BanUser,
                                                         if (post.creator?.banned == true) {
-                                                            LocalStrings.current.modActionAllow
+                                                            stringResource(CoreRes.string.mod_action_allow)
                                                         } else {
-                                                            LocalStrings.current.modActionBan
+                                                            stringResource(CoreRes.string.mod_action_ban)
                                                         },
                                                     )
                                                 post.creator?.id?.also { creatorId ->
@@ -1082,9 +1162,9 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                                         creatorId,
                                                                     )
                                                                 ) {
-                                                                    LocalStrings.current.modActionRemoveMod
+                                                                    stringResource(CoreRes.string.mod_action_remove_mod)
                                                                 } else {
-                                                                    LocalStrings.current.modActionAddMod
+                                                                    stringResource(CoreRes.string.mod_action_add_mod)
                                                                 },
                                                             )
                                                     }
@@ -1094,14 +1174,16 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 this +=
                                                     Option(
                                                         OptionId.Purge,
-                                                        LocalStrings.current.adminActionPurge,
+                                                        stringResource(CoreRes.string.admin_action_purge),
                                                     )
                                                 post.creator?.also { creator ->
                                                     this +=
                                                         Option(
                                                             OptionId.PurgeCreator,
                                                             buildString {
-                                                                append(LocalStrings.current.adminActionPurge)
+                                                                append(
+                                                                    stringResource(CoreRes.string.admin_action_purge),
+                                                                )
                                                                 append(" ")
                                                                 append(
                                                                     creator.readableName(
@@ -1115,9 +1197,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                     Option(
                                                         OptionId.AdminFeaturePost,
                                                         if (post.featuredLocal) {
-                                                            LocalStrings.current.adminActionUnmarkAsFeatured
+                                                            stringResource(
+                                                                CoreRes.string.admin_action_unmark_as_featured,
+                                                            )
                                                         } else {
-                                                            LocalStrings.current.adminActionMarkAsFeatured
+                                                            stringResource(CoreRes.string.admin_action_mark_as_featured)
                                                         },
                                                     )
                                             }
@@ -1293,7 +1377,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                             },
                                         ) {
                                             Text(
-                                                text = LocalStrings.current.postListLoadMorePosts,
+                                                text = stringResource(CoreRes.string.post_list_load_more_posts),
                                                 style = MaterialTheme.typography.labelSmall,
                                             )
                                         }
@@ -1399,7 +1483,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         itemIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -1409,11 +1493,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         itemIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }
@@ -1439,12 +1523,12 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
             },
             title = {
                 Text(
-                    text = LocalStrings.current.communityActionUnsubscribe,
+                    text = stringResource(CoreRes.string.community_action_unsubscribe),
                     style = MaterialTheme.typography.titleMedium,
                 )
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
             dismissButton = {
                 Button(
@@ -1452,7 +1536,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         unsubscribeConfirmDialogOpen = false
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -1462,7 +1546,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         model.reduce(CommunityDetailMviModel.Intent.Unsubscribe)
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
         )
@@ -1475,12 +1559,12 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
             },
             title = {
                 Text(
-                    text = LocalStrings.current.commentActionDelete,
+                    text = stringResource(CoreRes.string.comment_action_delete),
                     style = MaterialTheme.typography.titleMedium,
                 )
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
             dismissButton = {
                 Button(
@@ -1488,7 +1572,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         deleteConfirmDialogOpen = false
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -1498,7 +1582,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         model.reduce(CommunityDetailMviModel.Intent.DeleteCommunity)
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
         )
@@ -1506,7 +1590,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
 
     shareBottomSheetUrls?.also { values ->
         CustomModalBottomSheet(
-            title = LocalStrings.current.postActionShare,
+            title = stringResource(CoreRes.string.post_action_share),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)
@@ -1547,11 +1631,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
         val values = mutableListOf<CustomModalBottomSheetItem>()
         if (titleCanBeCopied) {
             texts += post.title
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyTitle)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_title))
         }
         if (textCanBeCopied) {
             texts += post.text
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyText)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_text))
             if (titleCanBeCopied) {
                 texts +=
                     buildString {
@@ -1559,11 +1643,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         append("\n")
                         append(post.text)
                     }
-                values += CustomModalBottomSheetItem(label = LocalStrings.current.copyBoth)
+                values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_both))
             }
         }
         CustomModalBottomSheet(
-            title = LocalStrings.current.actionCopyClipboard,
+            title = stringResource(CoreRes.string.action_copy_clipboard),
             items = values,
             onSelect = { index ->
                 copyPostBottomSheet = null

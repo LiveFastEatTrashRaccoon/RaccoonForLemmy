@@ -27,9 +27,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_vert
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 
 @Composable
@@ -84,8 +88,8 @@ internal fun ConfigureNavBarItem(
                 },
             ) {
                 Icon(
-                    imageVector = LocalResources.current.moreVert,
-                    contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                    imageVector = vectorResource(CoreRes.drawable.more_vert),
+                    contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                     tint = ancillaryColor,
                 )
             }
@@ -103,7 +107,7 @@ internal fun ConfigureNavBarItem(
             ) {
                 DropdownMenuItem(
                     text = {
-                        Text(LocalStrings.current.commentActionDelete)
+                        Text(stringResource(CoreRes.string.comment_action_delete))
                     },
                     onClick = {
                         optionsMenuOpen = false

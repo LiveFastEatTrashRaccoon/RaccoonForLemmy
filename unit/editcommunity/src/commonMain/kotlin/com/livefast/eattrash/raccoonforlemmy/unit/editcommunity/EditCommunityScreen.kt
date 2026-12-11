@@ -62,10 +62,37 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditFormattedInfoDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditTextualInfoDialog
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.abc
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_create_community
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_save
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_no_stay
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_yes_quit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_detail_info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_post_nsfw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit_community_header_textual
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit_community_item_posting_restricted_to_mods
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit_community_item_sidebar
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit_community_item_visibility
+import com.livefast.eattrash.raccoonforlemmy.core.resources.image
+import com.livefast.eattrash.raccoonforlemmy.core.resources.info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_unsaved_changes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_icon
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_settings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_applications
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_title_pictures
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_banner
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_bio
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_display_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.sync
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberGalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityVisibilityType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
@@ -73,6 +100,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.unit.editcommunity.di.EditCommunityMviModelParams
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -93,8 +122,8 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
     var openNameEditDialog by remember { mutableStateOf(false) }
     var openTitleEditDialog by remember { mutableStateOf(false) }
     var openDescriptionEditDialog by remember { mutableStateOf(false) }
-    val successMessage = LocalStrings.current.messageOperationSuccessful
-    val errorMessage = LocalStrings.current.messageGenericError
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
+    val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val snackbarHostState = remember { SnackbarHostState() }
     val galleryHelper = rememberGalleryHelper()
     var openIconPicker by remember { mutableStateOf(false) }
@@ -140,10 +169,10 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                         modifier = Modifier.padding(horizontal = Spacing.s),
                         text =
                         if (communityId == null) {
-                            LocalStrings.current.actionCreateCommunity
+                            stringResource(CoreRes.string.action_create_community)
                         } else {
                             buildString {
-                                append(LocalStrings.current.postActionEdit)
+                                append(stringResource(CoreRes.string.post_action_edit))
                                 append(" ")
                                 append(uiState.title)
                             }
@@ -163,8 +192,8 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -190,7 +219,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                                     Modifier.rotate(iconRotate)
                                 },
                             ),
-                        imageVector = LocalResources.current.sync,
+                        imageVector = vectorResource(CoreRes.drawable.sync),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
@@ -206,7 +235,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                         model.reduce(EditCommunityMviModel.Intent.Submit)
                     },
                 ) {
-                    Text(text = LocalStrings.current.actionSave)
+                    Text(text = stringResource(CoreRes.string.action_save))
                 }
                 Spacer(modifier = Modifier.weight(1f))
             }
@@ -243,13 +272,13 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
             ) {
                 if (communityId == null) {
                     SettingsHeader(
-                        icon = LocalResources.current.info,
-                        title = LocalStrings.current.communityDetailInfo,
+                        icon = vectorResource(CoreRes.drawable.info),
+                        title = stringResource(CoreRes.string.community_detail_info),
                     )
 
                     // name (handle prefix)
                     SettingsTextualInfo(
-                        title = LocalStrings.current.multiCommunityEditorName,
+                        title = stringResource(CoreRes.string.multi_community_editor_name),
                         value = uiState.name,
                         valueStyle = contentTypography.bodyMedium,
                         onEdit = {
@@ -259,14 +288,14 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                 }
 
                 SettingsHeader(
-                    icon = LocalResources.current.image,
-                    title = LocalStrings.current.settingsTitlePictures,
+                    icon = vectorResource(CoreRes.drawable.image),
+                    title = stringResource(CoreRes.string.settings_title_pictures),
                 )
 
                 // icon
                 val avatarSize = IconSize.xxl
                 SettingsImageInfo(
-                    title = LocalStrings.current.multiCommunityEditorIcon,
+                    title = stringResource(CoreRes.string.multi_community_editor_icon),
                     imageModifier =
                     Modifier
                         .size(avatarSize)
@@ -279,7 +308,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
 
                 // banner
                 SettingsImageInfo(
-                    title = LocalStrings.current.settingsWebBanner,
+                    title = stringResource(CoreRes.string.settings_web_banner),
                     imageModifier = Modifier.fillMaxWidth().aspectRatio(3.5f),
                     contentScale = ContentScale.Crop,
                     url = uiState.banner,
@@ -289,13 +318,13 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.abc,
-                    title = LocalStrings.current.editCommunityHeaderTextual,
+                    icon = vectorResource(CoreRes.drawable.abc),
+                    title = stringResource(CoreRes.string.edit_community_header_textual),
                 )
 
                 // display name
                 SettingsTextualInfo(
-                    title = LocalStrings.current.settingsWebDisplayName,
+                    title = stringResource(CoreRes.string.settings_web_display_name),
                     value = uiState.title,
                     valueStyle = contentTypography.bodyMedium,
                     onEdit = {
@@ -304,7 +333,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                 )
                 // sidebar
                 SettingsFormattedInfo(
-                    title = LocalStrings.current.editCommunityItemSidebar,
+                    title = stringResource(CoreRes.string.edit_community_item_sidebar),
                     value = uiState.description,
                     onEdit = {
                         openDescriptionEditDialog = true
@@ -312,19 +341,19 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                 )
 
                 SettingsHeader(
-                    icon = LocalResources.current.settingsApplications,
-                    title = LocalStrings.current.navigationSettings,
+                    icon = vectorResource(CoreRes.drawable.settings_applications),
+                    title = stringResource(CoreRes.string.navigation_settings),
                 )
 
                 SettingsSwitchRow(
-                    title = LocalStrings.current.createPostNsfw,
+                    title = stringResource(CoreRes.string.create_post_nsfw),
                     value = uiState.nsfw,
                     onChangeValue = { value ->
                         model.reduce(EditCommunityMviModel.Intent.ChangeNsfw(value))
                     },
                 )
                 SettingsSwitchRow(
-                    title = LocalStrings.current.editCommunityItemPostingRestrictedToMods,
+                    title = stringResource(CoreRes.string.edit_community_item_posting_restricted_to_mods),
                     value = uiState.postingRestrictedToMods,
                     onChangeValue = { value ->
                         model.reduce(
@@ -336,7 +365,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                 )
 
                 SettingsRow(
-                    title = LocalStrings.current.editCommunityItemVisibility,
+                    title = stringResource(CoreRes.string.edit_community_item_visibility),
                     value = uiState.visibilityType.toReadableName(),
                     onTap = {
                         visibilityBottomSheetOpened = true
@@ -350,8 +379,8 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
 
     if (openNameEditDialog) {
         EditTextualInfoDialog(
-            title = LocalStrings.current.postActionEdit,
-            label = LocalStrings.current.multiCommunityEditorName,
+            title = stringResource(CoreRes.string.post_action_edit),
+            label = stringResource(CoreRes.string.multi_community_editor_name),
             value = uiState.title,
             onClose = { newValue ->
                 openNameEditDialog = false
@@ -364,8 +393,8 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
 
     if (openTitleEditDialog) {
         EditTextualInfoDialog(
-            title = LocalStrings.current.postActionEdit,
-            label = LocalStrings.current.settingsWebDisplayName,
+            title = stringResource(CoreRes.string.post_action_edit),
+            label = stringResource(CoreRes.string.settings_web_display_name),
             value = uiState.title,
             onClose = { newValue ->
                 openTitleEditDialog = false
@@ -378,7 +407,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
 
     if (openDescriptionEditDialog) {
         EditFormattedInfoDialog(
-            title = LocalStrings.current.settingsWebBio,
+            title = stringResource(CoreRes.string.settings_web_bio),
             value = uiState.description,
             onClose = { newValue ->
                 openDescriptionEditDialog = false
@@ -417,7 +446,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                         confirmBackWithUnsavedChangesDialogOpened = false
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonNoStay)
+                    Text(text = stringResource(CoreRes.string.button_no_stay))
                 }
             },
             confirmButton = {
@@ -427,11 +456,11 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                         navigationCoordinator.pop()
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonYesQuit)
+                    Text(text = stringResource(CoreRes.string.button_yes_quit))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageUnsavedChanges)
+                Text(text = stringResource(CoreRes.string.message_unsaved_changes))
             },
         )
     }
@@ -443,7 +472,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                 CommunityVisibilityType.Public,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.editCommunityItemVisibility,
+            title = stringResource(CoreRes.string.edit_community_item_visibility),
             items =
             values.map {
                 CustomModalBottomSheetItem(

@@ -9,10 +9,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_post_removed
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun RemoveCommunityItem(
@@ -45,7 +47,7 @@ internal fun RemoveCommunityItem(
                         append(name)
                     }
                     append(" ")
-                    append(LocalStrings.current.modlogItemPostRemoved)
+                    append(stringResource(CoreRes.string.modlog_item_post_removed))
                 },
                 style = MaterialTheme.typography.bodySmall,
             )

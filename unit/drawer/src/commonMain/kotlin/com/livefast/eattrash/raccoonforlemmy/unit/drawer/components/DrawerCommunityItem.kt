@@ -34,8 +34,11 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImag
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.PlaceholderImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.star
+import com.livefast.eattrash.raccoonforlemmy.core.resources.star_fill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun DrawerCommunityItem(
@@ -126,7 +129,13 @@ internal fun DrawerCommunityItem(
                         .size(IconSize.s)
                         .padding(start = 1.dp)
                         .onClick(onClick = { onToggleFavorite?.invoke() }),
-                    imageVector = if (favorite) LocalResources.current.starFill else LocalResources.current.star,
+                    imageVector = if (favorite) {
+                        vectorResource(
+                            CoreRes.drawable.star_fill,
+                        )
+                    } else {
+                        vectorResource(CoreRes.drawable.star)
+                    },
                     contentDescription = "",
                     tint =
                     MaterialTheme.colorScheme.onBackground.let {

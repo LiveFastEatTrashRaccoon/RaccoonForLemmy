@@ -69,7 +69,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toReadableNam
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
@@ -78,7 +77,45 @@ import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCent
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_activate_zombie_mode
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_copy_clipboard
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_create_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_deactivate_zombie_mode
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_toggle_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_retry
+import com.livefast.eattrash.raccoonforlemmy.core.resources.clear_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_detail_block
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_both
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_text
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_cross_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_hide
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_list_load_more_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.sync
+import com.livefast.eattrash.raccoonforlemmy.core.resources.sync_disabled
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.keepscreenon.rememberKeepScreenOn
@@ -98,6 +135,8 @@ import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.SelectInstanceB
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -245,8 +284,8 @@ fun PostListScreen(
                         if (uiState.zombieModeActive) {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.syncDisabled,
-                                    text = LocalStrings.current.actionDeactivateZombieMode,
+                                    icon = vectorResource(CoreRes.drawable.sync_disabled),
+                                    text = stringResource(CoreRes.string.action_deactivate_zombie_mode),
                                     onSelected = {
                                         model.reduce(PostListMviModel.Intent.PauseZombieMode)
                                     },
@@ -254,8 +293,8 @@ fun PostListScreen(
                         } else {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.sync,
-                                    text = LocalStrings.current.actionActivateZombieMode,
+                                    icon = vectorResource(CoreRes.drawable.sync),
+                                    text = stringResource(CoreRes.string.action_activate_zombie_mode),
                                     onSelected = {
                                         model.reduce(
                                             PostListMviModel.Intent.StartZombieMode(
@@ -267,8 +306,8 @@ fun PostListScreen(
                         }
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
                                         runCatching {
@@ -283,8 +322,8 @@ fun PostListScreen(
                         if (uiState.isLogged) {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.clearAll,
-                                    text = LocalStrings.current.actionClearRead,
+                                    icon = vectorResource(CoreRes.drawable.clear_all),
+                                    text = stringResource(CoreRes.string.action_clear_read),
                                     onSelected = {
                                         model.reduce(PostListMviModel.Intent.ClearRead)
                                         scope.launch {
@@ -300,8 +339,8 @@ fun PostListScreen(
 
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.add,
-                                    text = LocalStrings.current.actionCreatePost,
+                                    icon = vectorResource(CoreRes.drawable.add),
+                                    text = stringResource(CoreRes.string.action_create_post),
                                     onSelected = {
                                         mainRouter.openCreatePost(
                                             forceCommunitySelection = true,
@@ -379,7 +418,7 @@ fun PostListScreen(
                                             Icon(
                                                 modifier = VoteAction.UpVote.toModifier(),
                                                 imageVector = VoteAction.UpVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionUpvote,
+                                                contentDescription = stringResource(CoreRes.string.action_upvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -399,7 +438,7 @@ fun PostListScreen(
                                             Icon(
                                                 modifier = VoteAction.DownVote.toModifier(),
                                                 imageVector = VoteAction.DownVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionDownvote,
+                                                contentDescription = stringResource(CoreRes.string.action_downvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -419,8 +458,8 @@ fun PostListScreen(
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.reply,
-                                                contentDescription = LocalStrings.current.actionReply,
+                                                imageVector = vectorResource(CoreRes.drawable.reply),
+                                                contentDescription = stringResource(CoreRes.string.action_reply),
                                                 tint = Color.White,
                                             )
                                         },
@@ -434,8 +473,10 @@ fun PostListScreen(
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.bookmark,
-                                                contentDescription = LocalStrings.current.actionAddToBookmarks,
+                                                imageVector = vectorResource(CoreRes.drawable.bookmark),
+                                                contentDescription = stringResource(
+                                                    CoreRes.string.action_add_to_bookmarks,
+                                                ),
                                                 tint = Color.White,
                                             )
                                         },
@@ -453,8 +494,8 @@ fun PostListScreen(
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.edit,
-                                                contentDescription = LocalStrings.current.postActionEdit,
+                                                imageVector = vectorResource(CoreRes.drawable.edit),
+                                                contentDescription = stringResource(CoreRes.string.post_action_edit),
                                                 tint = Color.White,
                                             )
                                         },
@@ -570,57 +611,57 @@ fun PostListScreen(
                                         this +=
                                             Option(
                                                 OptionId.Share,
-                                                LocalStrings.current.postActionShare,
+                                                stringResource(CoreRes.string.post_action_share),
                                             )
                                         this +=
                                             Option(
                                                 OptionId.Copy,
-                                                LocalStrings.current.actionCopyClipboard,
+                                                stringResource(CoreRes.string.action_copy_clipboard),
                                             )
                                         if (uiState.isLogged) {
                                             this +=
                                                 Option(
                                                     OptionId.ToggleRead,
-                                                    LocalStrings.current.actionToggleRead,
+                                                    stringResource(CoreRes.string.action_toggle_read),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Hide,
-                                                    LocalStrings.current.postActionHide,
+                                                    stringResource(CoreRes.string.post_action_hide),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Block,
-                                                    LocalStrings.current.communityDetailBlock,
+                                                    stringResource(CoreRes.string.community_detail_block),
                                                 )
                                         }
                                         this +=
                                             Option(
                                                 OptionId.SeeRaw,
-                                                LocalStrings.current.postActionSeeRaw,
+                                                stringResource(CoreRes.string.post_action_see_raw),
                                             )
                                         if (uiState.isLogged) {
                                             this +=
                                                 Option(
                                                     OptionId.CrossPost,
-                                                    LocalStrings.current.postActionCrossPost,
+                                                    stringResource(CoreRes.string.post_action_cross_post),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Report,
-                                                    LocalStrings.current.postActionReport,
+                                                    stringResource(CoreRes.string.post_action_report),
                                                 )
                                         }
                                         if (post.creator?.id == uiState.currentUserId) {
                                             this +=
                                                 Option(
                                                     OptionId.Edit,
-                                                    LocalStrings.current.postActionEdit,
+                                                    stringResource(CoreRes.string.post_action_edit),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Delete,
-                                                    LocalStrings.current.commentActionDelete,
+                                                    stringResource(CoreRes.string.comment_action_delete),
                                                 )
                                         }
                                     },
@@ -779,7 +820,7 @@ fun PostListScreen(
                                         },
                                     ) {
                                         Text(
-                                            text = LocalStrings.current.postListLoadMorePosts,
+                                            text = stringResource(CoreRes.string.post_list_load_more_posts),
                                             style = MaterialTheme.typography.labelSmall,
                                         )
                                     }
@@ -803,7 +844,7 @@ fun PostListScreen(
                             Text(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                 textAlign = TextAlign.Center,
-                                text = LocalStrings.current.messageEmptyList,
+                                text = stringResource(CoreRes.string.message_empty_list),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -825,7 +866,7 @@ fun PostListScreen(
                         .fillMaxWidth()
                         .padding(top = Spacing.xs),
                     textAlign = TextAlign.Center,
-                    text = LocalStrings.current.messageGenericError,
+                    text = stringResource(CoreRes.string.message_generic_error),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -835,7 +876,7 @@ fun PostListScreen(
                         model.reduce(PostListMviModel.Intent.Refresh(hardReset = true))
                     },
                 ) {
-                    Text(LocalStrings.current.buttonRetry)
+                    Text(stringResource(CoreRes.string.button_retry))
                 }
             }
         }
@@ -886,7 +927,7 @@ fun PostListScreen(
                         itemIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -896,11 +937,11 @@ fun PostListScreen(
                         itemIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }
@@ -915,7 +956,7 @@ fun PostListScreen(
                 this += ListingType.Local
             }
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
@@ -941,7 +982,7 @@ fun PostListScreen(
 
     shareBottomSheetUrls?.also { values ->
         CustomModalBottomSheet(
-            title = LocalStrings.current.postActionShare,
+            title = stringResource(CoreRes.string.post_action_share),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)
@@ -957,7 +998,7 @@ fun PostListScreen(
 
     blockBottomSheetItems?.also { values ->
         CustomModalBottomSheet(
-            title = LocalStrings.current.communityDetailBlock,
+            title = stringResource(CoreRes.string.community_detail_block),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(
@@ -1021,11 +1062,11 @@ fun PostListScreen(
         val values = mutableListOf<CustomModalBottomSheetItem>()
         if (titleCanBeCopied) {
             texts += post.title
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyTitle)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_title))
         }
         if (textCanBeCopied) {
             texts += post.text
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyText)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_text))
             if (titleCanBeCopied) {
                 texts +=
                     buildString {
@@ -1033,11 +1074,11 @@ fun PostListScreen(
                         append("\n")
                         append(post.text)
                     }
-                values += CustomModalBottomSheetItem(label = LocalStrings.current.copyBoth)
+                values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_both))
             }
         }
         CustomModalBottomSheet(
-            title = LocalStrings.current.actionCopyClipboard,
+            title = stringResource(CoreRes.string.action_copy_clipboard),
             items = values,
             onSelect = { index ->
                 copyPostBottomSheet = null

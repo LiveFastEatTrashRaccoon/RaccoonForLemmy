@@ -23,9 +23,14 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.PlaceholderImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_switch_account
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_switch_instance
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_drop_down
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_drawer_anonymous
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun DrawerHeader(
@@ -108,14 +113,14 @@ internal fun DrawerHeader(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.arrowDropDown,
-                        contentDescription = LocalStrings.current.actionSwitchAccount,
+                        imageVector = vectorResource(CoreRes.drawable.arrow_drop_down),
+                        contentDescription = stringResource(CoreRes.string.action_switch_account),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }
             }
         } else {
-            val anonymousTitle = LocalStrings.current.navigationDrawerAnonymous
+            val anonymousTitle = stringResource(CoreRes.string.navigation_drawer_anonymous)
             PlaceholderImage(
                 size = avatarSize,
                 title = anonymousTitle,
@@ -141,8 +146,8 @@ internal fun DrawerHeader(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowDropDown,
-                            contentDescription = LocalStrings.current.actionSwitchInstance,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_drop_down),
+                            contentDescription = stringResource(CoreRes.string.action_switch_instance),
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }

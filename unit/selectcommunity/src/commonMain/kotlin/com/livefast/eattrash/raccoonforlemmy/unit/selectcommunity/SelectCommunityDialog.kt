@@ -30,9 +30,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_title_select_community
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,7 +60,7 @@ fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifie
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = LocalStrings.current.dialogTitleSelectCommunity,
+                text = stringResource(CoreRes.string.dialog_title_select_community),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -64,7 +68,7 @@ fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifie
 
             SearchField(
                 modifier = Modifier.fillMaxWidth(),
-                hint = LocalStrings.current.exploreSearchPlaceholder,
+                hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
                     model.reduce(SelectCommunityMviModel.Intent.SetSearch(value))
@@ -132,7 +136,7 @@ fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifie
                     onSelect(null)
                 },
             ) {
-                Text(text = LocalStrings.current.buttonClose)
+                Text(text = stringResource(CoreRes.string.button_close))
             }
         }
     }

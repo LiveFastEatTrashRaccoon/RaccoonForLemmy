@@ -46,14 +46,25 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInset
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_save
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_no_stay
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_reset
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_yes_quit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_unsaved_changes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_configure_bottom_navigation_bar
 import com.livefast.eattrash.raccoonforlemmy.unit.configurenavbar.composable.ConfigureAddAction
 import com.livefast.eattrash.raccoonforlemmy.unit.configurenavbar.composable.ConfigureNavBarItem
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -100,7 +111,7 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.settingsItemConfigureBottomNavigationBar,
+                        text = stringResource(CoreRes.string.settings_item_configure_bottom_navigation_bar),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -116,8 +127,8 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -134,7 +145,7 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Text(
-                            text = LocalStrings.current.buttonReset,
+                            text = stringResource(CoreRes.string.button_reset),
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }
@@ -150,7 +161,7 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
                         model.reduce(ConfigureNavBarMviModel.Intent.Save)
                     },
                 ) {
-                    Text(text = LocalStrings.current.actionSave)
+                    Text(text = stringResource(CoreRes.string.action_save))
                 }
                 Spacer(modifier = Modifier.weight(1f))
             }
@@ -179,7 +190,7 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
                         Text(
                             modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                             textAlign = TextAlign.Center,
-                            text = LocalStrings.current.messageEmptyList,
+                            text = stringResource(CoreRes.string.message_empty_list),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -244,7 +255,7 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
                         confirmBackWithUnsavedChangesDialogOpened = false
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonNoStay)
+                    Text(text = stringResource(CoreRes.string.button_no_stay))
                 }
             },
             confirmButton = {
@@ -254,11 +265,11 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
                         navigationCoordinator.pop()
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonYesQuit)
+                    Text(text = stringResource(CoreRes.string.button_yes_quit))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageUnsavedChanges)
+                Text(text = stringResource(CoreRes.string.message_unsaved_changes))
             },
         )
     }
@@ -266,7 +277,7 @@ fun ConfigureNavBarScreen(modifier: Modifier = Modifier) {
     if (selectTabNavigationSectionBottomSheetOpened) {
         val values = model.uiState.value.availableSections
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value.toReadableName())

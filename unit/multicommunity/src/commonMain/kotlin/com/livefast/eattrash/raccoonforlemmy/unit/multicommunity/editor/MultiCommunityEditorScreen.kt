@@ -54,14 +54,24 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.check_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_communities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_icon
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_title
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
 import com.livefast.eattrash.raccoonforlemmy.unit.multicommunity.di.MultiCommunityEditorMviModelParams
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,7 +100,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                 windowInsets = topAppBarState.toWindowInsets(),
                 title = {
                     Text(
-                        text = LocalStrings.current.multiCommunityEditorTitle,
+                        text = stringResource(CoreRes.string.multi_community_editor_title),
                         color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.titleMedium,
                     )
@@ -102,8 +112,8 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -115,8 +125,8 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.checkCircle,
-                            contentDescription = LocalStrings.current.buttonConfirm,
+                            imageVector = vectorResource(CoreRes.drawable.check_circle),
+                            contentDescription = stringResource(CoreRes.string.button_confirm),
                         )
                     }
                 },
@@ -151,7 +161,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                 ),
                 maxLines = 1,
                 label = {
-                    Text(text = LocalStrings.current.multiCommunityEditorName)
+                    Text(text = stringResource(CoreRes.string.multi_community_editor_name))
                 },
                 textStyle = MaterialTheme.typography.bodyMedium,
                 value = uiState.name,
@@ -180,7 +190,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
             Column(
                 modifier = Modifier.padding(horizontal = Spacing.m),
             ) {
-                Text(text = LocalStrings.current.multiCommunityEditorIcon)
+                Text(text = stringResource(CoreRes.string.multi_community_editor_icon))
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
@@ -294,13 +304,13 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                     .padding(horizontal = Spacing.s),
             ) {
                 Text(
-                    text = LocalStrings.current.multiCommunityEditorCommunities,
+                    text = stringResource(CoreRes.string.multi_community_editor_communities),
                 )
 
                 // search field
                 SearchField(
                     modifier = Modifier.fillMaxWidth(),
-                    hint = LocalStrings.current.exploreSearchPlaceholder,
+                    hint = stringResource(CoreRes.string.explore_search_placeholder),
                     value = uiState.searchText,
                     onValueChange = { value ->
                         model.reduce(MultiCommunityEditorMviModel.Intent.SetSearch(value))
