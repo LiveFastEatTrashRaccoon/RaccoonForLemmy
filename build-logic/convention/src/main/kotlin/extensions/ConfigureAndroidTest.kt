@@ -1,10 +1,10 @@
 package extensions
 
-import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import utils.dependency
+import utils.getBundle
+import utils.getLibrary
 import utils.libs
 
 internal fun Project.configureTestAndroid(extension: KotlinMultiplatformExtension) {
@@ -13,8 +13,7 @@ internal fun Project.configureTestAndroid(extension: KotlinMultiplatformExtensio
             commonTest {
                 dependencies {
                     implementation(kotlin("test"))
-                    implementation(libs.findLibrary("kotlinx-coroutines-test").dependency)
-                    implementation(libs.findLibrary("turbine").dependency)
+                    implementation(libs.getBundle("coroutines-test"))
                 }
             }
 
@@ -23,7 +22,7 @@ internal fun Project.configureTestAndroid(extension: KotlinMultiplatformExtensio
                     "androidHostTest", "androidDeviceTest" -> {
                         dependencies {
                             implementation(kotlin("test-junit"))
-                            implementation(libs.findLibrary("mockk").dependency)
+                            implementation(libs.getLibrary("mockk"))
                             implementation(project(":core:testutils"))
                         }
                     }
@@ -31,18 +30,18 @@ internal fun Project.configureTestAndroid(extension: KotlinMultiplatformExtensio
             }
 
             maybeCreate("androidDeviceTest").dependencies {
-                implementation(libs.findLibrary("compose-ui-test").dependency)
-                implementation(libs.findLibrary("compose-ui-test-manifest").dependency)
-                implementation(libs.findLibrary("androidx-test-ext-junit").dependency)
-                implementation(libs.findLibrary("androidx-test-runner").dependency)
-                implementation(libs.findLibrary("mockk-android").dependency)
+                implementation(libs.getLibrary("compose-ui-test"))
+                implementation(libs.getLibrary("compose-ui-test-manifest"))
+                implementation(libs.getLibrary("androidx-test-ext-junit"))
+                implementation(libs.getLibrary("androidx-test-runner"))
+                implementation(libs.getLibrary("mockk-android"))
             }
         }
     }
 }
 
-internal fun Project.configureTestAndroidLibrary(extension: KotlinMultiplatformAndroidLibraryExtension) {
-    extension.apply {
+internal fun Project.configureTestAndroidLibrary(target: KotlinMultiplatformAndroidLibraryTarget) {
+    target.apply {
         withHostTest { }
         withDeviceTest {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

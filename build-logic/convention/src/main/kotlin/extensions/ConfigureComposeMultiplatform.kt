@@ -1,9 +1,9 @@
 package extensions
 
 import org.gradle.api.Project
-import org.jetbrains.compose.ComposePlugin
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import utils.dependency
+import utils.getBundle
+import utils.getLibrary
 import utils.libs
 
 internal fun Project.configureComposeMultiplatform(extension: KotlinMultiplatformExtension) =
@@ -11,11 +11,9 @@ internal fun Project.configureComposeMultiplatform(extension: KotlinMultiplatfor
         sourceSets.apply {
             commonMain {
                 dependencies {
-                    implementation(libs.findLibrary("compose-runtime").dependency)
-                    implementation(libs.findLibrary("compose-foundation").dependency)
-                    implementation(libs.findLibrary("compose-m3").dependency)
-                    implementation(libs.findLibrary("androidx-lifecycle-viewmodel-compose").dependency)
-                    implementation(libs.findLibrary("compose-navigationevent").dependency)
+                    implementation(libs.getBundle("compose-ui"))
+                    implementation(libs.getLibrary("androidx-lifecycle-viewmodel-compose"))
+                    implementation(libs.getLibrary("compose-navigationevent"))
                 }
             }
         }

@@ -8,20 +8,20 @@ plugins {
 
 android {
     namespace = "com.livefast.eattrash.raccoonforlemmy.android"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
+    compileSdk {
+        version =
+            release(project.findProperty("android.compileSdk").toString().toInt()) {
+                minorApiLevel = project.findProperty("android.compileSdkMinor").toString().toInt()
+            }
+    }
     defaultConfig {
         applicationId = "com.livefast.eattrash.raccoonforlemmy.android"
-        minSdk =
-            libs.versions.android.minSdk
-                .get()
-                .toInt()
-        targetSdk =
-            libs.versions.android.targetSdk
-                .get()
-                .toInt()
+        minSdk {
+            version = release(project.findProperty("android.minSdk").toString().toInt())
+        }
+        targetSdk {
+            release(project.findProperty("android.targetSdk").toString().toInt())
+        }
         versionCode = (project.findProperty("buildNumber") as? String)?.toInt() ?: 1
         versionName = project.findProperty("versionName") as? String ?: "1.0.0"
     }
@@ -91,6 +91,6 @@ dependencies {
     implementation(projects.core.persistence)
     implementation(projects.core.resources)
 
-    debugImplementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 }
