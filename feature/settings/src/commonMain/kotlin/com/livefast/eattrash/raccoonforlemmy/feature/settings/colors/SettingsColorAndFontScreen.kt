@@ -47,14 +47,10 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toReplyColor
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toSaveColor
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUpVoteColor
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberAppColorRepository
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberColorSchemeProvider
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.MultiColorPreview
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsColorRow
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsMultiColorRow
@@ -63,8 +59,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitc
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomColorPickerDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
@@ -83,6 +78,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_font_fam
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_font_scale
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_theme
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_upvote_color
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -101,18 +97,21 @@ enum class CustomColorType {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsColorAndFontScreen(modifier: Modifier = Modifier) {
-    val model: SettingsColorAndFontMviModel = getViewModel<SettingsColorAndFontViewModel>()
+fun SettingsColorAndFontScreen(
+    modifier: Modifier = Modifier,
+    model: SettingsColorAndFontMviModel = metroViewModel<SettingsColorAndFontViewModel>(),
+) {
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val canPopState by navigationCoordinator.canPop.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val settingsRepository = rememberSettingsRepository()
-    val themeRepository = rememberThemeRepository()
-    val appColorRepository = rememberAppColorRepository()
+    val settingsRepository = uiDeps.settingsRepository
+    val themeRepository = uiDeps.themeRepository
+    val appColorRepository = uiDeps.appColorRepository
     val scrollState = rememberScrollState()
-    val colorSchemeProvider = rememberColorSchemeProvider()
+    val colorSchemeProvider = uiDeps.colorSchemeProvider
     val defaultTheme =
         if (isSystemInDarkTheme()) {
             UiTheme.Dark

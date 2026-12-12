@@ -41,7 +41,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsRow
@@ -51,8 +50,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguageDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectNumberBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SliderBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.advanced_settings_default_language
@@ -121,12 +119,12 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.undetermined
 import com.livefast.eattrash.raccoonforlemmy.core.utils.appicon.AppIconVariant
 import com.livefast.eattrash.raccoonforlemmy.core.utils.appicon.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.getPrettyDuration
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberFileSystemManager
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -143,12 +141,15 @@ private const val SETTINGS_FILE_NAME = "raccoon4lemmy_settings.json"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
-    val model: AdvancedSettingsMviModel = getViewModel<AdvancedSettingsViewModel>()
+fun AdvancedSettingsScreen(
+    modifier: Modifier = Modifier,
+    model: AdvancedSettingsMviModel = metroViewModel<AdvancedSettingsViewModel>(),
+) {
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val canPopState by navigationCoordinator.canPop.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val scrollState = rememberScrollState()
@@ -157,7 +158,7 @@ fun AdvancedSettingsScreen(modifier: Modifier = Modifier) {
     val successMessage = stringResource(CoreRes.string.message_operation_successful)
     val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val scope = rememberCoroutineScope()
-    val fileSystemManager = rememberFileSystemManager()
+    val fileSystemManager = uiDeps.fileSystemManager
     var languageDialogOpened by remember { mutableStateOf(false) }
     var fileInputOpened by remember { mutableStateOf(false) }
     var settingsContent by remember { mutableStateOf<String?>(null) }

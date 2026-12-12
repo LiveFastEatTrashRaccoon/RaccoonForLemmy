@@ -16,11 +16,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
 import com.livefast.eattrash.raccoonforlemmy.core.resources.close
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -36,9 +36,9 @@ fun ProfileSideMenu(
     onCreateCommunity: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    model: ProfileSideMenuMviModel = metroViewModel<ProfileSideMenuViewModel>(),
 ) {
-    val model: ProfileSideMenuMviModel = getViewModel<ProfileSideMenuViewModel>()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
     val uiState by model.uiState.collectAsState()
 
     Scaffold(

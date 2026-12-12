@@ -30,13 +30,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_mark_all_as_read
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
@@ -54,6 +51,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_inbox
 import com.livefast.eattrash.raccoonforlemmy.unit.mentions.InboxMentionsScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.InboxMessagesScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.replies.InboxRepliesScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -62,13 +60,14 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewModel<InboxViewModel>()) {
+fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewModel<InboxViewModel>()) {
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val settingsRepository = rememberSettingsRepository()
+    val uiDeps = LocalUiDeps.current
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val scope = rememberCoroutineScope()
     val connection = navigationCoordinator.getBottomBarScrollConnection()

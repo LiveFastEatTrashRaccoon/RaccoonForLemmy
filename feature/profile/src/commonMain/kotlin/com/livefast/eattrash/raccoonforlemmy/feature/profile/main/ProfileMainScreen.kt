@@ -32,17 +32,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ModeratorZoneAction
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_logout
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
@@ -60,6 +55,7 @@ import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsB
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMviModel
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -68,21 +64,22 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun ProfileMainScreen(
     modifier: Modifier = Modifier,
-    model: ProfileMainMviModel = getViewModel<ProfileMainViewModel>(),
-    loggedModel: ProfileLoggedMviModel = getViewModel<ProfileLoggedViewModel>(),
+    model: ProfileMainMviModel = metroViewModel<ProfileMainViewModel>(),
+    loggedModel: ProfileLoggedMviModel = metroViewModel<ProfileLoggedViewModel>(),
     loggedLazyListState: LazyListState = rememberLazyListState(),
 ) {
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val settingsRepository = rememberSettingsRepository()
+    val uiDeps = LocalUiDeps.current
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val connection = navigationCoordinator.getBottomBarScrollConnection()
     val scope = rememberCoroutineScope()
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
     var logoutConfirmDialogOpened by remember { mutableStateOf(false) }
     var moderatorZoneBottomSheetOpened by remember { mutableStateOf(false) }
     var manageAccountsBottomSheetOpened by remember { mutableStateOf(false) }
