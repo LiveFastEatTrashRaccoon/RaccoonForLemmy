@@ -1,71 +1,53 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
-import androidx.navigation.NavController
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
-class DefaultNavigationAdapter(
-    private val navController: NavController,
-    dispatcher: CoroutineDispatcher = Dispatchers.Main,
-) : NavigationAdapter {
+@AssistedInject
+class DefaultNavigationAdapter(@Assisted private val backStack: NavBackStack<NavKey>) : NavigationAdapter {
     override val canPop = MutableStateFlow(false)
-    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
-    private var job: Job? = null
 
     init {
-        navController.currentBackStack
-            .onEach { backStack -> canPop.update { backStack.size > 2 } }
-            .launchIn(scope)
+        updateCanPop()
     }
 
     override fun navigate(destination: Destination, replaceTop: Boolean) {
-        if (job?.isActive == true) {
-            return
+        if (replaceTop && backStack.isNotEmpty()) {
+            backStack[backStack.lastIndex] = destination
+        } else {
+            backStack.add(destination)
         }
-        perform {
-            if (replaceTop && canPop.value) {
-                navController.popBackStack()
-            }
-            navController.navigate(destination)
-        }
+        updateCanPop()
     }
 
     override fun pop() {
-        if (job?.isActive == true) {
-            return
+        if (backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
         }
-        perform {
-            if (canPop.value) {
-                navController.popBackStack()
-            }
-        }
+        updateCanPop()
     }
 
     override fun popUntilRoot() {
-        if (job?.isActive == true) {
-            return
+        while (backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
         }
-        perform {
-            navController.popBackStack(route = Destination.Main, inclusive = false)
-        }
+        updateCanPop()
     }
 
-    private fun perform(interval: Duration = 250.milliseconds, action: () -> Unit) {
-        job = scope.launch {
-            action()
-            delay(interval)
-            job = null
-        }
+    private fun updateCanPop() {
+        canPop.update { backStack.size > 1 }
     }
+}
+
+@ContributesBinding(AppScope::class)
+@AssistedFactory
+fun interface DefaultNavigationAdapterFactory : NavigationAdapterFactory {
+    override fun create(@Assisted backStack: NavBackStack<NavKey>): DefaultNavigationAdapter
 }

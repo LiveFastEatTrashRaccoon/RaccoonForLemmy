@@ -1,8 +1,16 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
+import androidx.compose.runtime.saveable.Saver
+import androidx.navigation3.runtime.NavKey
+import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
 
-sealed interface Destination {
+@Serializable
+sealed interface Destination : NavKey {
     @Serializable
     data object AccountSettings : Destination
 
@@ -74,7 +82,7 @@ sealed interface Destination {
     data class Explore(val otherInstance: String) : Destination
 
     @Serializable
-    data class FilteredContents(val type: Int) : Destination
+    data class FilteredContents(@SerialName("contentsType") val type: Int) : Destination
 
     @Serializable
     data class InstanceInfo(val url: String) : Destination
@@ -137,4 +145,57 @@ sealed interface Destination {
 
     @Serializable
     data class ZoomableImage(val url: String, val source: String = "", val isVideo: Boolean = false) : Destination
+
+    companion object {
+        val SavedStateConfiguration =
+            SavedStateConfiguration {
+                serializersModule =
+                    SerializersModule {
+                        polymorphic(NavKey::class) {
+                            subclass(AccountSettings::class, AccountSettings.serializer())
+                            subclass(Acknowledgements::class, Acknowledgements.serializer())
+                            subclass(AdvancedSettings::class, AdvancedSettings.serializer())
+                            subclass(BanUser::class, BanUser.serializer())
+                            subclass(Chat::class, Chat.serializer())
+                            subclass(ColorAndFont::class, ColorAndFont.serializer())
+                            subclass(CommunityDetail::class, CommunityDetail.serializer())
+                            subclass(CommunityInfo::class, CommunityInfo.serializer())
+                            subclass(ConfigureContentView::class, ConfigureContentView.serializer())
+                            subclass(ConfigureNavBar::class, ConfigureNavBar.serializer())
+                            subclass(ConfigureSwipeActions::class, ConfigureSwipeActions.serializer())
+                            subclass(CreateComment::class, CreateComment.serializer())
+                            subclass(CreatePost::class, CreatePost.serializer())
+                            subclass(Drafts::class, Drafts.serializer())
+                            subclass(EditCommunity::class, EditCommunity.serializer())
+                            subclass(Explore::class, Explore.serializer())
+                            subclass(FilteredContents::class, FilteredContents.serializer())
+                            subclass(InstanceInfo::class, InstanceInfo.serializer())
+                            subclass(Licences::class, Licences.serializer())
+                            subclass(Login::class, Login.serializer())
+                            subclass(Main::class, Main.serializer())
+                            subclass(ManageBans::class, ManageBans.serializer())
+                            subclass(ManageSubscriptions::class, ManageSubscriptions.serializer())
+                            subclass(MediaList::class, MediaList.serializer())
+                            subclass(ModerateWithReason::class, ModerateWithReason.serializer())
+                            subclass(Modlog::class, Modlog.serializer())
+                            subclass(MultiCommunity::class, MultiCommunity.serializer())
+                            subclass(MultiCommunityEditor::class, MultiCommunityEditor.serializer())
+                            subclass(PostDetail::class, PostDetail.serializer())
+                            subclass(ReportList::class, ReportList.serializer())
+                            subclass(Settings::class, Settings.serializer())
+                            subclass(UserDetail::class, UserDetail.serializer())
+                            subclass(UserTagDetail::class, UserTagDetail.serializer())
+                            subclass(UserTags::class, UserTags.serializer())
+                            subclass(WebInternal::class, WebInternal.serializer())
+                            subclass(ZoomableImage::class, ZoomableImage.serializer())
+                        }
+                    }
+            }
+
+        val Saver =
+            Saver<Destination, String>(
+                save = { Json.encodeToString(it) },
+                restore = { Json.decodeFromString<Destination>(it) },
+            )
+    }
 }

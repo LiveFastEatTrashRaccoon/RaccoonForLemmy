@@ -2,6 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -15,7 +17,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -26,7 +27,11 @@ import kotlin.time.Duration.Companion.milliseconds
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
-class DefaultNavigationCoordinator(dispatcher: CoroutineDispatcher = Dispatchers.Main) : NavigationCoordinator {
+class DefaultNavigationCoordinator(
+    private val navigationAdapterFactory: NavigationAdapterFactory,
+    private val bottomNavigationAdapterFactory: BottomNavigationAdapterFactory,
+    dispatcher: CoroutineDispatcher = Dispatchers.Main,
+) : NavigationCoordinator {
     override val currentSection = MutableStateFlow<TabNavigationSection?>(null)
     override val onDoubleTabSelection = MutableSharedFlow<TabNavigationSection>()
     override val deepLinkUrl = MutableSharedFlow<String>()
@@ -40,22 +45,38 @@ class DefaultNavigationCoordinator(dispatcher: CoroutineDispatcher = Dispatchers
     override val showBottomBarRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private var connection: NestedScrollConnection? = null
-    private var rootNavController: NavigationAdapter? = null
-    private var bottomNavController: BottomNavigationAdapter? = null
+    private var rootNavAdapter: NavigationAdapter? = null
+    private var bottomNavAdapter: BottomNavigationAdapter? = null
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
-    private var updateBottomNavigationSection: Job? = null
+    private var updateBottomNavigationSectionJob: Job? = null
     private var updateCanPopJob: Job? = null
 
     companion object {
         private val DEEP_LINK_DELAY = 500.milliseconds
     }
 
-    override fun setRootNavigator(adapter: NavigationAdapter) {
-        rootNavController = adapter
+    override fun setupRootNavigationAdapter(backStack: NavBackStack<NavKey>) {
+        val adapter = navigationAdapterFactory.create(backStack)
+        rootNavAdapter = adapter
+        canPop.update { adapter.canPop.value }
         updateCanPopJob?.cancel()
-        updateCanPopJob = adapter.canPop.onEach { newValue ->
-            canPop.update { newValue }
-        }.launchIn(scope)
+        updateCanPopJob =
+            adapter.canPop
+                .onEach { newValue ->
+                    canPop.update { newValue }
+                }.launchIn(scope)
+    }
+
+    override fun setupBottomNavigationAdapter(backStack: NavBackStack<NavKey>) {
+        val adapter = bottomNavigationAdapterFactory.create(backStack)
+        bottomNavAdapter = adapter
+        currentSection.update { adapter.currentSection.value }
+        updateBottomNavigationSectionJob?.cancel()
+        updateBottomNavigationSectionJob =
+            adapter.currentSection
+                .onEach { newValue ->
+                    currentSection.update { newValue }
+                }.launchIn(scope)
     }
 
     override fun setBottomBarScrollConnection(value: NestedScrollConnection?) {
@@ -68,23 +89,14 @@ class DefaultNavigationCoordinator(dispatcher: CoroutineDispatcher = Dispatchers
         showBottomBarRequests.tryEmit(Unit)
     }
 
-    override fun setBottomNavigator(adapter: BottomNavigationAdapter) {
-        bottomNavController = adapter
-        updateBottomNavigationSection?.cancel()
-        updateBottomNavigationSection = adapter.currentSection.onEach { newValue ->
-            currentSection.update { newValue }
-        }.launchIn(scope)
-    }
-
     override fun setBottomNavigationSection(section: TabNavigationSection) {
-        bottomNavController?.navigate(section)
-        currentSection.getAndUpdate { oldValue ->
-            if (section == oldValue) {
-                scope.launch {
-                    onDoubleTabSelection.emit(section)
-                }
+        val old = currentSection.value
+        if (old == section) {
+            scope.launch {
+                onDoubleTabSelection.emit(section)
             }
-            section
+        } else {
+            bottomNavAdapter?.navigate(section)
         }
     }
 
@@ -112,13 +124,18 @@ class DefaultNavigationCoordinator(dispatcher: CoroutineDispatcher = Dispatchers
         inboxUnread.value = count
     }
 
+    override fun replace(destination: Destination) {
+        closeSideMenu()
+        rootNavAdapter?.navigate(destination, replaceTop = true)
+    }
+
     override fun push(destination: Destination) {
         closeSideMenu()
-        rootNavController?.navigate(destination)
+        rootNavAdapter?.navigate(destination)
     }
 
     override fun pop() {
-        rootNavController?.pop()
+        rootNavAdapter?.pop()
     }
 
     override fun setExitMessageVisible(value: Boolean) {
@@ -151,6 +168,6 @@ class DefaultNavigationCoordinator(dispatcher: CoroutineDispatcher = Dispatchers
     }
 
     override fun popUntilRoot() {
-        rootNavController?.popUntilRoot()
+        rootNavAdapter?.popUntilRoot()
     }
 }

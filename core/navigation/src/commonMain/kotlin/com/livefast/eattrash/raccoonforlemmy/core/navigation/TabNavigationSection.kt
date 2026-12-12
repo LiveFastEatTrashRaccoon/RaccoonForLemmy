@@ -1,7 +1,10 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation3.runtime.NavKey
+import androidx.savedstate.serialization.SavedStateConfiguration
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.account_circle_fill
 import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmarks_fill
@@ -16,10 +19,14 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_search
 import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_settings
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_fill
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-sealed interface TabNavigationSection {
+@Serializable
+sealed interface TabNavigationSection : NavKey {
     @Serializable
     data object Home : TabNavigationSection
 
@@ -37,6 +44,29 @@ sealed interface TabNavigationSection {
 
     @Serializable
     data object Bookmarks : TabNavigationSection
+
+    companion object {
+        val SavedStateConfiguration =
+            SavedStateConfiguration {
+                serializersModule =
+                    SerializersModule {
+                        polymorphic(NavKey::class) {
+                            subclass(Home::class, Home.serializer())
+                            subclass(Explore::class, Explore.serializer())
+                            subclass(Profile::class, Profile.serializer())
+                            subclass(Inbox::class, Inbox.serializer())
+                            subclass(Settings::class, Settings.serializer())
+                            subclass(Bookmarks::class, Bookmarks.serializer())
+                        }
+                    }
+            }
+
+        val Saver =
+            Saver<TabNavigationSection, String>(
+                save = { Json.encodeToString(it) },
+                restore = { Json.decodeFromString<TabNavigationSection>(it) },
+            )
+    }
 }
 
 @Composable
