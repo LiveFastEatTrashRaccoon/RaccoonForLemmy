@@ -12,6 +12,7 @@ kotlin {
         androidMain {
             dependencies {
                 implementation(libs.multiplatform.settings)
+                // Kept solely for one-shot migration from legacy EncryptedSharedPreferences ("secret_shared_prefs")
                 implementation(libs.androidx.security.crypto)
             }
         }

@@ -221,7 +221,7 @@ class DefaultSettingsRepository(private val dao: SettingsDao, private val keySto
             keyStore
                 .get(
                     KeyStoreKeys.ZOMBIE_MODE_INTERVAL,
-                    1000,
+                    1000L,
                 ).milliseconds,
             zombieModeScrollAmount = keyStore.get(KeyStoreKeys.ZOMBIE_MODE_SCROLL_AMOUNT, 55f),
             markAsReadWhileScrolling =
