@@ -1,0 +1,69 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:CollapsedCommentCard.kt:@Composable fun CollapsedCommentCard</ID>
+    <ID>CyclomaticComplexMethod:CommentCard.kt:@Composable fun CommentCard</ID>
+    <ID>CyclomaticComplexMethod:CommunityAndCreatorInfo.kt:@Composable fun CommunityAndCreatorInfo</ID>
+    <ID>CyclomaticComplexMethod:InboxReplySubtitle.kt:@Composable fun InboxReplySubtitle</ID>
+    <ID>CyclomaticComplexMethod:PostCard.kt:@Composable fun PostCard</ID>
+    <ID>CyclomaticComplexMethod:PostCard.kt:@Composable private fun ExtendedPost</ID>
+    <ID>CyclomaticComplexMethod:PostCardFooter.kt:@Composable fun PostCardFooter</ID>
+    <ID>CyclomaticComplexMethod:TextFormattingBar.kt:@Composable fun TextFormattingBar</ID>
+    <ID>CyclomaticComplexMethod:UserHeader.kt:@Composable fun UserHeader</ID>
+    <ID>LongMethod:CollapsedCommentCard.kt:@Composable fun CollapsedCommentCard</ID>
+    <ID>LongMethod:CommentCard.kt:@Composable fun CommentCard</ID>
+    <ID>LongMethod:CommunityAndCreatorInfo.kt:@Composable fun CommunityAndCreatorInfo</ID>
+    <ID>LongMethod:CommunityHeader.kt:@Composable fun CommunityHeader</ID>
+    <ID>LongMethod:CommunityItem.kt:@Composable fun CommunityItem</ID>
+    <ID>LongMethod:InboxCard.kt:@Composable fun InboxCard</ID>
+    <ID>LongMethod:InboxReplySubtitle.kt:@Composable fun InboxReplySubtitle</ID>
+    <ID>LongMethod:PostCard.kt:@Composable fun PostCard</ID>
+    <ID>LongMethod:PostCard.kt:@Composable private fun CompactPost</ID>
+    <ID>LongMethod:PostCard.kt:@Composable private fun ExtendedPost</ID>
+    <ID>LongMethod:PostCardFooter.kt:@Composable fun PostCardFooter</ID>
+    <ID>LongMethod:PostCardPlaceholder.kt:@Composable fun PostCardPlaceholder</ID>
+    <ID>LongMethod:TextFormattingBar.kt:@Composable fun TextFormattingBar</ID>
+    <ID>LongMethod:UserHeader.kt:@Composable fun UserHeader</ID>
+    <ID>LongMethod:UserItem.kt:@Composable fun UserItem</ID>
+    <ID>MagicNumber:Options.kt:OptionId.AddMod$20</ID>
+    <ID>MagicNumber:Options.kt:OptionId.AdminFeaturePost$11</ID>
+    <ID>MagicNumber:Options.kt:OptionId.BanUser$19</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Block$9</ID>
+    <ID>MagicNumber:Options.kt:OptionId.BlockInstance$10</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Copy$26</ID>
+    <ID>MagicNumber:Options.kt:OptionId.CrossPost$3</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Delete$6</ID>
+    <ID>MagicNumber:Options.kt:OptionId.DistinguishComment$16</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Edit$5</ID>
+    <ID>MagicNumber:Options.kt:OptionId.ExploreInstance$27</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Favorite$21</ID>
+    <ID>MagicNumber:Options.kt:OptionId.FeaturePost$13</ID>
+    <ID>MagicNumber:Options.kt:OptionId.InfoInstance$8</ID>
+    <ID>MagicNumber:Options.kt:OptionId.LockPost$14</ID>
+    <ID>MagicNumber:Options.kt:OptionId.ManageTags$31</ID>
+    <ID>MagicNumber:Options.kt:OptionId.OpenReports$17</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Purge$7</ID>
+    <ID>MagicNumber:Options.kt:OptionId.PurgeCreator$29</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Remove$15</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Report$4</ID>
+    <ID>MagicNumber:Options.kt:OptionId.ResolveReport$18</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Restore$30</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Search$25</ID>
+    <ID>MagicNumber:Options.kt:OptionId.SetCustomSort$24</ID>
+    <ID>MagicNumber:Options.kt:OptionId.SetPreferredLanguage$12</ID>
+    <ID>MagicNumber:Options.kt:OptionId.ToggleRead$32</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Unban$23</ID>
+    <ID>MagicNumber:Options.kt:OptionId.Unsubscribe$28</ID>
+    <ID>MagicNumber:Options.kt:OptionId.ViewModlog$22</ID>
+    <ID>MagicNumber:PostCardEmbeddedWebView.kt:16f</ID>
+    <ID>MagicNumber:PostCardEmbeddedWebView.kt:9f</ID>
+    <ID>MagicNumber:PostCardPlaceholder.kt:0.2f</ID>
+    <ID>MagicNumber:PostCardPlaceholder.kt:1.33f</ID>
+    <ID>MagicNumber:PostCardVideo.kt:16</ID>
+    <ID>MagicNumber:PostCardVideo.kt:9f</ID>
+    <ID>MatchingDeclarationName:InboxCard.kt:InboxCardType</ID>
+    <ID>NoNameShadowing:PostCardFooter.kt:publishDate</ID>
+    <ID>UseOrEmpty:InboxReplySubtitle.kt:date?.prettifyDate() ?: ""</ID>
+  </CurrentIssues>
+</SmellBaseline>

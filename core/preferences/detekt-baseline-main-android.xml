@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DefaultPreferencesMigrationHelper.kt:DefaultPreferencesMigrationHelper$@SuppressLint("UseKtx") internal fun migrateIfNeeded</ID>
+    <ID>InjectDispatcher:DefaultTemporaryKeyStore.kt:DefaultTemporaryKeyStore$IO</ID>
+    <ID>ReturnCount:DefaultPreferencesMigrationHelper.kt:DefaultPreferencesMigrationHelper$@SuppressLint("UseKtx") internal fun migrateIfNeeded</ID>
+    <ID>TooManyFunctions:TemporaryKeyStore.kt:TemporaryKeyStore</ID>
+    <ID>UnusedImport:DefaultAppConfigStore.kt:import kotlinx.coroutines.IO</ID>
+    <ID>UnusedImport:DefaultTemporaryKeyStore.kt:import kotlinx.coroutines.IO</ID>
+    <ID>UnusedPrivateFunction:LocalAppConfigDataSource.kt:LocalAppConfigDataSource$private suspend fun read: String</ID>
+    <ID>UnusedPrivateFunction:LocalAppConfigDataSource.kt:LocalAppConfigDataSource$private suspend fun write</ID>
+  </CurrentIssues>
+</SmellBaseline>

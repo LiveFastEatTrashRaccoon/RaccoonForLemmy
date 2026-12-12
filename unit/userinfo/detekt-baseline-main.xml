@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:UserInfoScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun UserInfoScreen</ID>
+    <ID>NoNameShadowing:UserInfoViewModel.kt:UserInfoViewModel${ it.copy(autoLoadImages = it.autoLoadImages) }</ID>
+  </CurrentIssues>
+</SmellBaseline>

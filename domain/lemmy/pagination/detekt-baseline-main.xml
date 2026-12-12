@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DefaultCommentPaginationManager.kt:DefaultCommentPaginationManager$override suspend fun loadNextPage: List&lt;CommentModel&gt;</ID>
+    <ID>CyclomaticComplexMethod:DefaultExplorePaginationManager.kt:DefaultExplorePaginationManager$override suspend fun loadNextPage: List&lt;SearchResult&gt;</ID>
+    <ID>CyclomaticComplexMethod:DefaultPostPaginationManager.kt:DefaultPostPaginationManager$override suspend fun loadNextPage: List&lt;PostModel&gt;</ID>
+    <ID>DoubleMutabilityForCollection:DefaultPostNavigationManager.kt:DefaultPostNavigationManager$private var states: MutableList&lt;PostPaginationManagerState&gt; = mutableListOf()</ID>
+    <ID>LongMethod:DefaultExplorePaginationManager.kt:DefaultExplorePaginationManager$override suspend fun loadNextPage: List&lt;SearchResult&gt;</ID>
+    <ID>LongMethod:DefaultPostPaginationManager.kt:DefaultPostPaginationManager$override suspend fun loadNextPage: List&lt;PostModel&gt;</ID>
+    <ID>RedundantHigherOrderMapUsage:DefaultCommentPaginationManager.kt:DefaultCommentPaginationManager$map</ID>
+    <ID>RedundantHigherOrderMapUsage:DefaultCommunityPaginationManager.kt:DefaultCommunityPaginationManager$map</ID>
+    <ID>RedundantHigherOrderMapUsage:DefaultExplorePaginationManager.kt:DefaultExplorePaginationManager$map</ID>
+    <ID>RedundantHigherOrderMapUsage:DefaultPostPaginationManager.kt:DefaultPostPaginationManager$map</ID>
+    <ID>UnusedImport:DefaultCommentPaginationManager.kt:import kotlinx.coroutines.IO</ID>
+    <ID>UnusedImport:DefaultPostPaginationManager.kt:import kotlinx.coroutines.IO</ID>
+    <ID>UselessCallOnNotNull:DefaultPostPaginationManager.kt:DefaultPostPaginationManager$specification.query.orEmpty()</ID>
+  </CurrentIssues>
+</SmellBaseline>

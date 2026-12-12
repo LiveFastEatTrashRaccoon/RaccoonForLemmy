@@ -27,6 +27,8 @@ jobs:
       - name: Spotless check
         run: ./gradlew spotlessCheck
 
+      - name: Detekt check
+        run: ./gradlew detekt
 
       - name: Run unit tests
         run: ./gradlew testAndroidHostTest

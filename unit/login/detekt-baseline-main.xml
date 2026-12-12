@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:LoginScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun LoginScreen</ID>
+  </CurrentIssues>
+</SmellBaseline>

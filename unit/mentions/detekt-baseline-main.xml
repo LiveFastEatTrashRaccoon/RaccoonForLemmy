@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:InboxMentionsScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
+    <ID>CyclomaticComplexMethod:InboxMentionsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxMentionsScreen</ID>
+    <ID>LongMethod:InboxMentionsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxMentionsScreen</ID>
+    <ID>MagicNumber:InboxMentionsScreen.kt:3</ID>
+    <ID>SwallowedException:InboxMentionsViewModel.kt:InboxMentionsViewModel$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:InboxMentionsViewModel.kt:InboxMentionsViewModel$e: Throwable</ID>
+  </CurrentIssues>
+</SmellBaseline>

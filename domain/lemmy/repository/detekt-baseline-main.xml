@@ -1,0 +1,35 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Mappings.kt:internal fun ModlogItemType.toDto: ModlogActionType</ID>
+    <ID>CyclomaticComplexMethod:Mappings.kt:internal fun SortType.toDto</ID>
+    <ID>CyclomaticComplexMethod:Mappings.kt:internal fun com.livefast.eattrash.raccoonforlemmy.core.api.dto.SortType.toModel: SortType?</ID>
+    <ID>LongParameterList:CommentRepository.kt:CommentRepository$suspend fun getAll: List&lt;CommentModel&gt;?</ID>
+    <ID>LongParameterList:CommentRepository.kt:CommentRepository$suspend fun getChildren: List&lt;CommentModel&gt;?</ID>
+    <ID>LongParameterList:CommunityRepository.kt:CommunityRepository$suspend fun banUser: UserModel?</ID>
+    <ID>LongParameterList:CommunityRepository.kt:CommunityRepository$suspend fun search: List&lt;SearchResult&gt;</ID>
+    <ID>LongParameterList:PostRepository.kt:PostRepository$suspend fun create</ID>
+    <ID>LongParameterList:PostRepository.kt:PostRepository$suspend fun edit</ID>
+    <ID>LongParameterList:PostRepository.kt:PostRepository$suspend fun getAll: Pair&lt;List&lt;PostModel&gt;, String?&gt;?</ID>
+    <ID>LongParameterList:UserRepository.kt:UserRepository$suspend fun getComments: List&lt;CommentModel&gt;?</ID>
+    <ID>LongParameterList:UserRepository.kt:UserRepository$suspend fun getLikedPosts: Pair&lt;List&lt;PostModel&gt;, String?&gt;?</ID>
+    <ID>LongParameterList:UserRepository.kt:UserRepository$suspend fun getPosts: List&lt;PostModel&gt;?</ID>
+    <ID>MagicNumber:DefaultUserTagHelper.kt:DefaultUserTagHelper$100</ID>
+    <ID>NoNameShadowing:DefaultLemmyValueCache.kt:DefaultLemmyValueCache${ it.person.id == currentUserId }</ID>
+    <ID>StringShouldBeRawString:DefaultSiteVersionDataSource.kt:DefaultSiteVersionDataSource.Companion$"(?&lt;major&gt;\\d+).(?&lt;minor&gt;\\d+)(.(?&lt;patch&gt;\\d+))?"</ID>
+    <ID>TooGenericExceptionCaught:DefaultCommentRepository.kt:DefaultCommentRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DefaultCommunityRepository.kt:DefaultCommunityRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DefaultMediaRepository.kt:DefaultMediaRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DefaultModlogRepository.kt:DefaultModlogRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DefaultPostRepository.kt:DefaultPostRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DefaultPrivateMessageRepository.kt:DefaultPrivateMessageRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DefaultSiteRepository.kt:DefaultSiteRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DefaultUserRepository.kt:DefaultUserRepository$e: Exception</ID>
+    <ID>TooManyFunctions:CommentRepository.kt:CommentRepository</ID>
+    <ID>TooManyFunctions:CommunityRepository.kt:CommunityRepository</ID>
+    <ID>TooManyFunctions:Mappings.kt:com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.Mappings.kt</ID>
+    <ID>TooManyFunctions:PostRepository.kt:PostRepository</ID>
+    <ID>TooManyFunctions:UserRepository.kt:UserRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

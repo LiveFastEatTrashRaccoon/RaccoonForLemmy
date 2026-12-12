@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DefaultSettingsRepository.kt:DefaultSettingsRepository$override suspend fun createSettings</ID>
+    <ID>CyclomaticComplexMethod:DefaultSettingsRepository.kt:DefaultSettingsRepository$override suspend fun updateSettings</ID>
+    <ID>LongMethod:DefaultSettingsRepository.kt:DefaultSettingsRepository$override suspend fun getSettings: SettingsModel</ID>
+    <ID>LongMethod:DefaultSettingsRepository.kt:DefaultSettingsRepository$override suspend fun updateSettings</ID>
+    <ID>LongParameterList:DraftDao.kt:DraftDao$fun create</ID>
+    <ID>LongParameterList:DraftDao.kt:DraftDao$fun update</ID>
+    <ID>LongParameterList:SettingsDao.kt:SettingsDao$fun create</ID>
+    <ID>LongParameterList:SettingsDao.kt:SettingsDao$fun update</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:3</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:4</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:5</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:6</ID>
+    <ID>MagicNumber:DefaultSettingsRepository.kt:DefaultSettingsRepository$1000L</ID>
+    <ID>MagicNumber:DefaultSettingsRepository.kt:DefaultSettingsRepository$3</ID>
+    <ID>MagicNumber:DefaultSettingsRepository.kt:DefaultSettingsRepository$55f</ID>
+    <ID>MagicNumber:UserTagType.kt:3</ID>
+    <ID>MagicNumber:UserTagType.kt:4</ID>
+    <ID>MagicNumber:UserTagType.kt:5</ID>
+    <ID>ObjectLiteralToLambda:Extensions.kt:object : Query.Listener { override fun queryResultsChanged() { fetchResult() } }</ID>
+    <ID>UseEmptyCounterpart:DefaultCommunityPreferredLanguageRepository.kt:DefaultCommunityPreferredLanguageRepository$listOf()</ID>
+    <ID>UseEmptyCounterpart:DefaultCommunitySortRepository.kt:DefaultCommunitySortRepository$listOf()</ID>
+    <ID>UseEmptyCounterpart:DefaultInstanceSelectionRepository.kt:DefaultInstanceSelectionRepository$listOf()</ID>
+    <ID>UseEmptyCounterpart:DefaultPostLastSeenDateRepository.kt:DefaultPostLastSeenDateRepository$listOf()</ID>
+    <ID>UseEmptyCounterpart:DefaultUserSortRepository.kt:DefaultUserSortRepository$listOf()</ID>
+    <ID>UseEmptyCounterpart:SerializableSettings.kt:SerializableSettings$listOf()</ID>
+  </CurrentIssues>
+</SmellBaseline>

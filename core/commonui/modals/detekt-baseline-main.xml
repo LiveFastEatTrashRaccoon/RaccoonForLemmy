@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:CustomColorPickerDialog.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun CustomColorPickerDialog</ID>
+    <ID>LongMethod:EditFormattedlInfoDialog.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun EditFormattedInfoDialog</ID>
+    <ID>MagicNumber:CustomColorPickerDialog.kt:16</ID>
+    <ID>MagicNumber:CustomColorPickerDialog.kt:6</ID>
+    <ID>MagicNumber:CustomColorPickerDialog.kt:8</ID>
+    <ID>MagicNumber:SelectLanguageDialog.kt:0.6f</ID>
+    <ID>MagicNumber:SelectNumberBottomSheet.kt:10</ID>
+    <ID>MagicNumber:SelectNumberBottomSheet.kt:50</ID>
+    <ID>MatchingDeclarationName:CustomModalBottomSheet.kt:CustomModalBottomSheetItem</ID>
+    <ID>MatchingDeclarationName:SortBottomSheet.kt:SortBottomSheetLevel</ID>
+    <ID>NoNameShadowing:EditFormattedlInfoDialog.kt:value</ID>
+    <ID>NoNameShadowing:EditTextualInfoDialog.kt:value</ID>
+    <ID>NoNameShadowing:EditUserTagDialog.kt:value</ID>
+  </CurrentIssues>
+</SmellBaseline>

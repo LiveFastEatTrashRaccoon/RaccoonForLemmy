@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:CommentServiceV3.kt:CommentServiceV3$suspend fun getAll: GetCommentsResponse</ID>
+    <ID>LongParameterList:CommentServiceV3.kt:CommentServiceV3$suspend fun listReports: ListCommentReportsResponse</ID>
+    <ID>LongParameterList:CommunityServiceV3.kt:CommunityServiceV3$suspend fun getAll: ListCommunitiesResponse</ID>
+    <ID>LongParameterList:ModlogServiceV3.kt:ModlogServiceV3$suspend fun getItems: GetModlogResponse</ID>
+    <ID>LongParameterList:PostServiceV3.kt:PostServiceV3$suspend fun getAll: GetPostsResponse</ID>
+    <ID>LongParameterList:PostServiceV3.kt:PostServiceV3$suspend fun listReports: ListPostReportsResponse</ID>
+    <ID>LongParameterList:PrivateMessageServiceV3.kt:PrivateMessageServiceV3$suspend fun getAll: PrivateMessagesResponse</ID>
+    <ID>LongParameterList:SearchServiceV3.kt:SearchServiceV3$suspend fun search: SearchResponse</ID>
+    <ID>LongParameterList:UserServiceV3.kt:UserServiceV3$suspend fun getDetails: GetPersonDetailsResponse</ID>
+    <ID>LongParameterList:UserServiceV3.kt:UserServiceV3$suspend fun getMentions: GetPersonMentionsResponse</ID>
+    <ID>LongParameterList:UserServiceV3.kt:UserServiceV3$suspend fun getReplies: GetRepliesResponse</ID>
+    <ID>TooManyFunctions:CommentServiceV3.kt:CommentServiceV3</ID>
+    <ID>TooManyFunctions:PostServiceV3.kt:PostServiceV3</ID>
+  </CurrentIssues>
+</SmellBaseline>

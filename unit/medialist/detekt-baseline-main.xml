@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:MediaListScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
+    <ID>CyclomaticComplexMethod:MediaListScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun MediaListScreen</ID>
+    <ID>LongMethod:MediaItem.kt:@Composable internal fun MediaItem</ID>
+    <ID>LongMethod:MediaListScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun MediaListScreen</ID>
+    <ID>MagicNumber:MediaListScreen.kt:5</ID>
+    <ID>TooGenericExceptionCaught:MediaListViewModel.kt:MediaListViewModel$e: Exception</ID>
+    <ID>UseOrEmpty:MediaItem.kt:date?.prettifyDate() ?: ""</ID>
+  </CurrentIssues>
+</SmellBaseline>
