@@ -13,7 +13,7 @@ class DefaultCommunitySortRepository(private val keyStore: TemporaryKeyStore, pr
     CommunitySortRepository {
     override suspend fun get(handle: String): Int? {
         val map =
-            keyStore.get(SETTINGS_KEY, listOf()).let {
+            keyStore.get(SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         return map[handle]
@@ -21,7 +21,7 @@ class DefaultCommunitySortRepository(private val keyStore: TemporaryKeyStore, pr
 
     override suspend fun save(handle: String, value: Int) {
         val map =
-            keyStore.get(SETTINGS_KEY, listOf()).let {
+            keyStore.get(SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         map[handle] = value

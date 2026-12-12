@@ -12,8 +12,5 @@
     <ID>MagicNumber:SelectNumberBottomSheet.kt:50</ID>
     <ID>MatchingDeclarationName:CustomModalBottomSheet.kt:CustomModalBottomSheetItem</ID>
     <ID>MatchingDeclarationName:SortBottomSheet.kt:SortBottomSheetLevel</ID>
-    <ID>NoNameShadowing:EditFormattedlInfoDialog.kt:value</ID>
-    <ID>NoNameShadowing:EditTextualInfoDialog.kt:value</ID>
-    <ID>NoNameShadowing:EditUserTagDialog.kt:value</ID>
   </CurrentIssues>
 </SmellBaseline>

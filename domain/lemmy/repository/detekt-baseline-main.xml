@@ -16,8 +16,6 @@
     <ID>LongParameterList:UserRepository.kt:UserRepository$suspend fun getLikedPosts: Pair&lt;List&lt;PostModel&gt;, String?&gt;?</ID>
     <ID>LongParameterList:UserRepository.kt:UserRepository$suspend fun getPosts: List&lt;PostModel&gt;?</ID>
     <ID>MagicNumber:DefaultUserTagHelper.kt:DefaultUserTagHelper$100</ID>
-    <ID>NoNameShadowing:DefaultLemmyValueCache.kt:DefaultLemmyValueCache${ it.person.id == currentUserId }</ID>
-    <ID>StringShouldBeRawString:DefaultSiteVersionDataSource.kt:DefaultSiteVersionDataSource.Companion$"(?&lt;major&gt;\\d+).(?&lt;minor&gt;\\d+)(.(?&lt;patch&gt;\\d+))?"</ID>
     <ID>TooGenericExceptionCaught:DefaultCommentRepository.kt:DefaultCommentRepository$e: Exception</ID>
     <ID>TooGenericExceptionCaught:DefaultCommunityRepository.kt:DefaultCommunityRepository$e: Exception</ID>
     <ID>TooGenericExceptionCaught:DefaultMediaRepository.kt:DefaultMediaRepository$e: Exception</ID>

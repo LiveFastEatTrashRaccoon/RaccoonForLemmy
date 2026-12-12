@@ -14,8 +14,6 @@
     <ID>MagicNumber:Extensions.kt:1_000</ID>
     <ID>MagicNumber:Extensions.kt:1_000_000</ID>
     <ID>MagicNumber:ImageUtils.kt:28</ID>
-    <ID>TooGenericExceptionThrown:DefaultShareHelper.kt:DefaultShareHelper$throw Exception("Path must be an Uri")</ID>
-    <ID>UnnecessaryApply:DefaultCrashReportConfiguration.kt:DefaultCrashReportConfiguration$apply { edit().putBoolean(KEY, value).apply() }</ID>
     <ID>UnusedImport:Download.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>

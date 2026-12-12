@@ -8,18 +8,5 @@
     <ID>LongParameterList:DefaultAccountRepositoryTest.kt:DefaultAccountRepositoryTest$private fun createFakeEntity</ID>
     <ID>LongParameterList:DefaultDraftRepositoryTest.kt:DefaultDraftRepositoryTest$private fun createFakeDraftEntity</ID>
     <ID>LongParameterList:DefaultSettingsRepositoryTest.kt:DefaultSettingsRepositoryTest$private fun createFake</ID>
-    <ID>UseEmptyCounterpart:DefaultAccountRepositoryTest.kt:DefaultAccountRepositoryTest$listOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultCommunityPreferredLanguageRepositoryTest.kt:DefaultCommunityPreferredLanguageRepositoryTest$listOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultCommunitySortRepositoryTest.kt:DefaultCommunitySortRepositoryTest$listOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultInstanceSelectionRepositoryTest.kt:DefaultInstanceSelectionRepositoryTest$listOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultLongToLongMapSerializerTest.kt:DefaultLongToLongMapSerializerTest$listOf&lt;String&gt;()</ID>
-    <ID>UseEmptyCounterpart:DefaultLongToLongMapSerializerTest.kt:DefaultLongToLongMapSerializerTest$mapOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultLongToLongMapSerializerTest.kt:DefaultLongToLongMapSerializerTest$mapOf&lt;Long, Long&gt;()</ID>
-    <ID>UseEmptyCounterpart:DefaultMultiCommunityRepositoryTest.kt:DefaultMultiCommunityRepositoryTest$listOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultPostLastSeenDateRepositoryTest.kt:DefaultPostLastSeenDateRepositoryTest$listOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultSortSerializerTest.kt:DefaultSortSerializerTest$listOf&lt;String&gt;()</ID>
-    <ID>UseEmptyCounterpart:DefaultSortSerializerTest.kt:DefaultSortSerializerTest$mapOf()</ID>
-    <ID>UseEmptyCounterpart:DefaultSortSerializerTest.kt:DefaultSortSerializerTest$mapOf&lt;String, Int&gt;()</ID>
-    <ID>UseEmptyCounterpart:DefaultUserSortRepositoryTest.kt:DefaultUserSortRepositoryTest$listOf()</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -33,7 +33,7 @@ private val DEFAULT_INSTANCES =
 @Inject
 class DefaultInstanceSelectionRepository(private val keyStore: TemporaryKeyStore) : InstanceSelectionRepository {
     override suspend fun getAll(): List<String> {
-        val isVersion1 = keyStore.get(CUSTOM_INSTANCES_KEY, listOf()).contains("feddit.de")
+        val isVersion1 = keyStore.get(CUSTOM_INSTANCES_KEY, emptyList()).contains("feddit.de")
         if (!keyStore.containsKey(CUSTOM_INSTANCES_KEY) || isVersion1) {
             keyStore.save(key = CUSTOM_INSTANCES_KEY, value = DEFAULT_INSTANCES)
         }

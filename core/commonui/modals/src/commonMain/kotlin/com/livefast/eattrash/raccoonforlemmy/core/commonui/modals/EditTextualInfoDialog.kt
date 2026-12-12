@@ -95,8 +95,8 @@ fun EditTextualInfoDialog(
                     keyboardType = KeyboardType.Text,
                     autoCorrectEnabled = true,
                 ),
-                onValueChange = { value ->
-                    textFieldValue = value
+                onValueChange = { newValue ->
+                    textFieldValue = newValue
                 },
             )
 

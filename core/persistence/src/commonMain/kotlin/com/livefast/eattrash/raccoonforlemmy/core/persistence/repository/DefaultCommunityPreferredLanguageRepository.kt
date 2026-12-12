@@ -30,7 +30,7 @@ class DefaultCommunityPreferredLanguageRepository(private val keyStore: Temporar
     }
 
     private suspend fun deserializeMap(): MutableMap<String, Long> = keyStore
-        .get(SETTINGS_KEY, listOf())
+        .get(SETTINGS_KEY, emptyList())
         .mapNotNull {
             it.split(":").takeIf { e -> e.size == 2 }?.let { e -> e[0] to e[1] }
         }.let { pairs ->

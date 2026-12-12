@@ -7,6 +7,5 @@
     <ID>LongMethod:InnerReportCard.kt:@Composable internal fun InnerReportCard</ID>
     <ID>LongMethod:ReportListScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ReportListScreen</ID>
     <ID>MagicNumber:ReportListScreen.kt:5</ID>
-    <ID>UseOrEmpty:InnerReportCard.kt:date?.prettifyDate() ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

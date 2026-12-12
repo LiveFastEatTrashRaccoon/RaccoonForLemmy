@@ -14,11 +14,7 @@ internal fun <T : Any> Query<T>.observeMany(): Flow<List<T>> = callbackFlow {
         trySend(result)
     }
 
-    val resultListener = object : Query.Listener {
-        override fun queryResultsChanged() {
-            fetchResult()
-        }
-    }
+    val resultListener = Query.Listener { fetchResult() }
     fetchResult()
     addListener(resultListener)
 
@@ -36,11 +32,7 @@ internal fun <T : Any> Query<T>.observeOne(): Flow<T?> = callbackFlow {
         trySend(result)
     }
 
-    val resultListener = object : Query.Listener {
-        override fun queryResultsChanged() {
-            fetchResult()
-        }
-    }
+    val resultListener = Query.Listener { fetchResult() }
     fetchResult()
     addListener(resultListener)
 

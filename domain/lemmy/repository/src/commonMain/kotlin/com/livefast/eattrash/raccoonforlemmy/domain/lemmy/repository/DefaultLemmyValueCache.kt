@@ -40,7 +40,7 @@ class DefaultLemmyValueCache(@Named("default") private val services: ServiceProv
                 ?.person
                 ?.id
         isCurrentUserAdmin.update {
-            response.admins.any { it.person.id == currentUserId }
+            response.admins.any { admin -> admin.person.id == currentUserId }
         }
         isCurrentUserModerator.update {
             response.myUser?.moderates?.isNotEmpty() == true

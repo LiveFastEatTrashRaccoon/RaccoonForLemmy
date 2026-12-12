@@ -41,8 +41,8 @@ class UserInfoViewModel(
                 it.copy(user = user)
             }
             settingsRepository.currentSettings
-                .onEach {
-                    updateState { it.copy(autoLoadImages = it.autoLoadImages) }
+                .onEach { settings ->
+                    updateState { it.copy(autoLoadImages = settings.autoLoadImages) }
                 }.launchIn(this)
 
             if (uiState.value.moderatedCommunities.isEmpty()) {

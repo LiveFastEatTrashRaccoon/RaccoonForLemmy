@@ -43,7 +43,7 @@ class DefaultUserSortRepositoryTest {
     // region Posts
     @Test
     fun givenEmptyInitialState_whenSaveForPosts_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY_POSTS, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY_POSTS, emptyList()) } returns emptyList()
         sut.saveForPosts(HANDLE, 1)
 
         coVerify {
@@ -56,7 +56,7 @@ class DefaultUserSortRepositoryTest {
         coEvery {
             keyStore.get(
                 KEY_POSTS,
-                listOf(),
+                emptyList(),
             )
         } returns listOf("$HANDLE:0")
 
@@ -69,7 +69,7 @@ class DefaultUserSortRepositoryTest {
 
     @Test
     fun givenOtherUserAlreadyExisting_whenSaveForPosts_thenBothValuesAreStored() = runTest {
-        coEvery { keyStore.get(KEY_POSTS, listOf()) } returns listOf("test@lemmy.world:1")
+        coEvery { keyStore.get(KEY_POSTS, emptyList()) } returns listOf("test@lemmy.world:1")
 
         sut.saveForPosts(HANDLE, 1)
 
@@ -83,7 +83,7 @@ class DefaultUserSortRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenGetForPosts_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY_POSTS, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY_POSTS, emptyList()) } returns emptyList()
 
         val res = sut.getForPosts(HANDLE)
 
@@ -95,7 +95,7 @@ class DefaultUserSortRepositoryTest {
         coEvery {
             keyStore.get(
                 KEY_POSTS,
-                listOf(),
+                emptyList(),
             )
         } returns listOf("$HANDLE:2")
 
@@ -106,7 +106,7 @@ class DefaultUserSortRepositoryTest {
 
     @Test
     fun givenUserDoesNotExist_whenGetForPosts_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY_POSTS, listOf()) } returns listOf("test@lemmy.world:2")
+        coEvery { keyStore.get(KEY_POSTS, emptyList()) } returns listOf("test@lemmy.world:2")
 
         val res = sut.getForPosts(HANDLE)
 
@@ -117,7 +117,7 @@ class DefaultUserSortRepositoryTest {
     // region Comments
     @Test
     fun givenEmptyInitialState_whenSaveForComments_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY_COMMENTS, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY_COMMENTS, emptyList()) } returns emptyList()
         sut.saveForComments(HANDLE, 1)
 
         coVerify {
@@ -130,7 +130,7 @@ class DefaultUserSortRepositoryTest {
         coEvery {
             keyStore.get(
                 KEY_COMMENTS,
-                listOf(),
+                emptyList(),
             )
         } returns listOf("$HANDLE:0")
 
@@ -143,7 +143,7 @@ class DefaultUserSortRepositoryTest {
 
     @Test
     fun givenOtherUserAlreadyExisting_whenSaveForComments_thenBothValuesAreStored() = runTest {
-        coEvery { keyStore.get(KEY_COMMENTS, listOf()) } returns listOf("test@lemmy.world:1")
+        coEvery { keyStore.get(KEY_COMMENTS, emptyList()) } returns listOf("test@lemmy.world:1")
 
         sut.saveForComments(HANDLE, 1)
 
@@ -157,7 +157,7 @@ class DefaultUserSortRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenGetForComments_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY_COMMENTS, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY_COMMENTS, emptyList()) } returns emptyList()
 
         val res = sut.getForComments(HANDLE)
 
@@ -169,7 +169,7 @@ class DefaultUserSortRepositoryTest {
         coEvery {
             keyStore.get(
                 KEY_COMMENTS,
-                listOf(),
+                emptyList(),
             )
         } returns listOf("$HANDLE:2")
 
@@ -180,7 +180,7 @@ class DefaultUserSortRepositoryTest {
 
     @Test
     fun givenUserDoesNotExist_whenGetForComments_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY_COMMENTS, listOf()) } returns listOf("test@lemmy.world:2")
+        coEvery { keyStore.get(KEY_COMMENTS, emptyList()) } returns listOf("test@lemmy.world:2")
 
         val res = sut.getForComments(HANDLE)
 

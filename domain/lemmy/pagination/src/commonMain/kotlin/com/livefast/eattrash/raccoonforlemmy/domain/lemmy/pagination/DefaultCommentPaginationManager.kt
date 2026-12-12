@@ -149,7 +149,7 @@ class DefaultCommentPaginationManager(
 
         history.addAll(result)
         // returns a copy of the whole history
-        return history.map { it }
+        return history.toList()
     }
 
     private fun List<CommentModel>.deduplicate(): List<CommentModel> = filter { c1 ->

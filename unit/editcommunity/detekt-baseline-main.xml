@@ -6,8 +6,6 @@
     <ID>InjectDispatcher:EditCommunityViewModel.kt:EditCommunityViewModel$IO</ID>
     <ID>LongMethod:EditCommunityScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class) @Composable fun EditCommunityScreen</ID>
     <ID>MagicNumber:EditCommunityScreen.kt:3.5f</ID>
-    <ID>SwallowedException:EditCommunityViewModel.kt:EditCommunityViewModel$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:EditCommunityViewModel.kt:EditCommunityViewModel$e: Exception</ID>
     <ID>UnusedImport:EditCommunityViewModel.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>

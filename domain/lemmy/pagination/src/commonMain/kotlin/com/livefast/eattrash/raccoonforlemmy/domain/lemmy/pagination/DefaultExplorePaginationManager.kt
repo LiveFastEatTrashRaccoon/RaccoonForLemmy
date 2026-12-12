@@ -166,7 +166,7 @@ class DefaultExplorePaginationManager(
 
         history.addAll(result)
         // returns a copy of the whole history
-        return history.map { it }
+        return history.toList()
     }
 
     private fun List<SearchResult>.deduplicate(): List<SearchResult> = filter { c1 ->

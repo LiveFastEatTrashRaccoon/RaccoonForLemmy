@@ -4,6 +4,5 @@
   <CurrentIssues>
     <ID>LargeClass:DefaultPostRepositoryTest.kt:DefaultPostRepositoryTest</ID>
     <ID>LargeClass:DefaultUserRepositoryTest.kt:DefaultUserRepositoryTest</ID>
-    <ID>UseEmptyCounterpart:DefaultCommentRepositoryTest.kt:DefaultCommentRepositoryTest$listOf()</ID>
   </CurrentIssues>
 </SmellBaseline>

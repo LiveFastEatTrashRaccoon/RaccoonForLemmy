@@ -164,10 +164,10 @@ fun CreatePostScreen(
     var selectLanguageDialogOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(editedPost, crossPost) {
-        editedPost?.community?.id?.also { communityId ->
+        editedPost?.community?.id?.also { id ->
             model.reduce(
                 CreatePostMviModel.Intent.SetCommunity(
-                    CommunityModel(id = communityId),
+                    CommunityModel(id = id),
                 ),
             )
         }
@@ -213,8 +213,8 @@ fun CreatePostScreen(
     }
 
     LaunchedEffect(model, communityId) {
-        communityId?.also { communityId ->
-            model.reduce(CreatePostMviModel.Intent.SetCommunity(CommunityModel(id = communityId)))
+        communityId?.also { id ->
+            model.reduce(CreatePostMviModel.Intent.SetCommunity(CommunityModel(id = id)))
         }
     }
     LaunchedEffect(model) {

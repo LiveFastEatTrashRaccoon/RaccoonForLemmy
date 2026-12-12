@@ -13,7 +13,7 @@ class DefaultUserSortRepository(private val keyStore: TemporaryKeyStore, private
     UserSortRepository {
     override suspend fun getForPosts(handle: String): Int? {
         val map =
-            keyStore.get(POST_SETTINGS_KEY, listOf()).let {
+            keyStore.get(POST_SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         return map[handle]
@@ -21,7 +21,7 @@ class DefaultUserSortRepository(private val keyStore: TemporaryKeyStore, private
 
     override suspend fun getForComments(handle: String): Int? {
         val map =
-            keyStore.get(COMMENT_SETTINGS_KEY, listOf()).let {
+            keyStore.get(COMMENT_SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         return map[handle]
@@ -29,7 +29,7 @@ class DefaultUserSortRepository(private val keyStore: TemporaryKeyStore, private
 
     override suspend fun saveForPosts(handle: String, value: Int) {
         val map =
-            keyStore.get(POST_SETTINGS_KEY, listOf()).let {
+            keyStore.get(POST_SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         map[handle] = value
@@ -39,7 +39,7 @@ class DefaultUserSortRepository(private val keyStore: TemporaryKeyStore, private
 
     override suspend fun saveForComments(handle: String, value: Int) {
         val map =
-            keyStore.get(COMMENT_SETTINGS_KEY, listOf()).let {
+            keyStore.get(COMMENT_SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         map[handle] = value

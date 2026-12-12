@@ -4,6 +4,5 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ConfigureContentViewScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ConfigureContentViewScreen</ID>
     <ID>LongMethod:ConfigureContentViewScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ConfigureContentViewScreen</ID>
-    <ID>MaxLineLength:ConfigureContentViewMviModel.kt:ConfigureContentViewMviModel$MviModel&lt;ConfigureContentViewMviModel.Intent, ConfigureContentViewMviModel.UiState, ConfigureContentViewMviModel.Effect&gt;</ID>
   </CurrentIssues>
 </SmellBaseline>

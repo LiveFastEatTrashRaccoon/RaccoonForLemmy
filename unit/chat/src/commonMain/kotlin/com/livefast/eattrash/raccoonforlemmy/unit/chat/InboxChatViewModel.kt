@@ -266,7 +266,7 @@ class InboxChatViewModel(
                             }
                         }
                     } else {
-                        (newMessage?.let { listOf(it) } ?: emptyList()) + uiState.value.messages
+                        listOfNotNull(newMessage) + uiState.value.messages
                     }
                 updateState {
                     it.copy(

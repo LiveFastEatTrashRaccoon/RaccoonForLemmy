@@ -197,7 +197,7 @@ class PostDetailViewModel(
                 .distinctUntilChanged()
                 .drop(1)
                 .debounce(1_000)
-                .onEach {
+                .onEach { _ ->
                     if (!uiState.value.initial) {
                         updateState { it.copy(loading = false) }
                         emitEffect(PostDetailMviModel.Effect.BackToTop)

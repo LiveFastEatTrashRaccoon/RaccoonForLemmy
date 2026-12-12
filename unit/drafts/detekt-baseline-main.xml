@@ -5,6 +5,5 @@
     <ID>CyclomaticComplexMethod:DraftsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun DraftsScreen</ID>
     <ID>LongMethod:DraftsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun DraftsScreen</ID>
     <ID>MagicNumber:DraftsScreen.kt:5</ID>
-    <ID>UseOrEmpty:DraftCard.kt:date?.prettifyDate() ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

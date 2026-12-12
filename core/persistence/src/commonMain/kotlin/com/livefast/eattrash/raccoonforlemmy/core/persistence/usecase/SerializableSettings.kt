@@ -22,7 +22,7 @@ internal data class SerializableSettings(
     val theme: Int = 0,
     val uiFontFamily: Int = 0,
     val uiFontScale: Float = 1f,
-    val contentFontScale: List<Float> = listOf(),
+    val contentFontScale: List<Float> = emptyList(),
     val contentFontFamily: Int = 0,
     val locale: String? = null,
     val defaultListingType: Int = 2,

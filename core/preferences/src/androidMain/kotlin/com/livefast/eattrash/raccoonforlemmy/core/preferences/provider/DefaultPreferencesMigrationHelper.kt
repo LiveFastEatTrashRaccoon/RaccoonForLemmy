@@ -51,34 +51,8 @@ class DefaultPreferencesMigrationHelper(private val context: Context) : Preferen
 
             val editor = target.edit()
             for ((key, value) in entries) {
-                if (target.contains(key)) {
-                    continue
-                }
-                when (value) {
-                    is String -> {
-                        val encryptedBytes = encryptionHelper.encrypt(value)
-                        if (encryptedBytes == null || encryptedBytes.isEmpty()) {
-                            return
-                        }
-                        val encoded = encryptionHelper.encodeToString(encryptedBytes)
-                        if (encoded.isEmpty()) {
-                            return
-                        }
-                        editor.putString(key, encoded)
-                    }
-
-                    is Boolean -> editor.putBoolean(key, value)
-
-                    is Int -> editor.putInt(key, value)
-
-                    is Long -> editor.putLong(key, value)
-
-                    is Float -> editor.putFloat(key, value)
-
-                    is Set<*> -> {
-                        val stringSet = value.filterIsInstance<String>().toSet()
-                        editor.putStringSet(key, stringSet)
-                    }
+                if (!target.contains(key) && !copyEntry(editor, key, value, encryptionHelper)) {
+                    return
                 }
             }
 
@@ -88,6 +62,38 @@ class DefaultPreferencesMigrationHelper(private val context: Context) : Preferen
         } catch (_: Throwable) {
             // Keep legacy preferences untouched on failure so no data is lost
         }
+    }
+
+    private fun copyEntry(
+        editor: SharedPreferences.Editor,
+        key: String,
+        value: Any?,
+        encryptionHelper: EncryptionHelper,
+    ): Boolean {
+        when (value) {
+            is String -> {
+                val encryptedBytes = encryptionHelper.encrypt(value)
+                val encoded = encryptedBytes?.takeIf { it.isNotEmpty() }?.let { encryptionHelper.encodeToString(it) }
+                if (encoded.isNullOrEmpty()) {
+                    return false
+                }
+                editor.putString(key, encoded)
+            }
+
+            is Boolean -> editor.putBoolean(key, value)
+
+            is Int -> editor.putInt(key, value)
+
+            is Long -> editor.putLong(key, value)
+
+            is Float -> editor.putFloat(key, value)
+
+            is Set<*> -> {
+                val stringSet = value.filterIsInstance<String>().toSet()
+                editor.putStringSet(key, stringSet)
+            }
+        }
+        return true
     }
 
     @Suppress("DEPRECATION")

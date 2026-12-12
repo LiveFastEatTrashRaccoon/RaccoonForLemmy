@@ -8,6 +8,5 @@
     <ID>LongMethod:MediaListScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun MediaListScreen</ID>
     <ID>MagicNumber:MediaListScreen.kt:5</ID>
     <ID>TooGenericExceptionCaught:MediaListViewModel.kt:MediaListViewModel$e: Exception</ID>
-    <ID>UseOrEmpty:MediaItem.kt:date?.prettifyDate() ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

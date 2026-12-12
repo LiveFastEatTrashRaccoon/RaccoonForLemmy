@@ -7,6 +7,5 @@
     <ID>LongMethod:InboxChatScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxChatScreen</ID>
     <ID>LongMethod:MessageCard.kt:@Composable internal fun MessageCard</ID>
     <ID>MagicNumber:InboxChatScreen.kt:5</ID>
-    <ID>UseOrEmpty:InboxChatViewModel.kt:InboxChatViewModel$newMessage?.let { listOf(it) } ?: emptyList()</ID>
   </CurrentIssues>
 </SmellBaseline>

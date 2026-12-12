@@ -6,6 +6,5 @@
     <ID>LongMethod:UserTagsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun UserTagsScreen</ID>
     <ID>MagicNumber:UserTagDetailScreen.kt:5</ID>
     <ID>MagicNumber:UserTagsScreen.kt:5</ID>
-    <ID>UnusedPrivateProperty:UserTagsViewModel.kt:private val UserTagModel.sortKey: Int get() = if (isSpecial) 0 else 1</ID>
   </CurrentIssues>
 </SmellBaseline>

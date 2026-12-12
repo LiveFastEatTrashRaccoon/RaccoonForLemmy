@@ -230,7 +230,7 @@ fun InboxReplySubtitle(
                             )
                             Text(
                                 modifier = Modifier.padding(start = Spacing.xxs),
-                                text = date?.prettifyDate() ?: "",
+                                text = date?.prettifyDate().orEmpty(),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = ancillaryColor,
                             )

@@ -8,7 +8,7 @@ class DefaultLongToLongMapSerializerTest {
 
     @Test
     fun givenEmpty_whenSerializeMap_thenResultIsAsExpected() {
-        val map = mapOf<Long, Long>()
+        val map = emptyMap<Long, Long>()
 
         val res = sut.serializeMap(map)
 
@@ -26,11 +26,11 @@ class DefaultLongToLongMapSerializerTest {
 
     @Test
     fun givenEmpty_whenDeserializeMap_thenResultIsAsExpected() {
-        val list = listOf<String>()
+        val list = emptyList<String>()
 
         val res = sut.deserializeMap(list)
 
-        assertEquals(mapOf(), res)
+        assertEquals(emptyMap(), res)
     }
 
     @Test

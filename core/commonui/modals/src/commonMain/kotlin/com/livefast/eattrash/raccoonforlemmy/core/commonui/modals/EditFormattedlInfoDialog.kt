@@ -134,8 +134,8 @@ fun EditFormattedInfoDialog(
                             autoCorrectEnabled = true,
                             capitalization = KeyboardCapitalization.Sentences,
                         ),
-                        onValueChange = { value ->
-                            textFieldValue = value
+                        onValueChange = { newValue ->
+                            textFieldValue = newValue
                         },
                     )
                     TextFormattingBar(

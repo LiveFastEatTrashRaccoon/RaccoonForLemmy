@@ -937,8 +937,8 @@ fun PostDetailScreen(
                                 ) {
                                     @Composable
                                     fun List<ActionOnSwipe>.toSwipeActions(canEdit: Boolean): List<SwipeAction> =
-                                        mapNotNull {
-                                            when (it) {
+                                        mapNotNull { action ->
+                                            when (action) {
                                                 ActionOnSwipe.UpVote ->
                                                     SwipeAction(
                                                         swipeContent = {

@@ -2,15 +2,13 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:DefaultSwitchAccountUseCase.kt:DefaultSwitchAccountUseCase$accountId == null || jwt.isEmpty() || instance.isEmpty() || oldActiveAccountId == null</ID>
     <ID>CyclomaticComplexMethod:DefaultLoginUseCase.kt:DefaultLoginUseCase$override suspend operator fun invoke: Result&lt;Unit&gt;</ID>
     <ID>MagicNumber:DefaultCommentProcessor.kt:DefaultCommentProcessor$2500</ID>
     <ID>MagicNumber:DefaultCommunityProcessor.kt:DefaultCommunityProcessor$2500</ID>
     <ID>MagicNumber:DefaultPostProcessor.kt:DefaultPostProcessor$2500</ID>
     <ID>MagicNumber:DefaultUserProcessor.kt:DefaultUserProcessor$2500</ID>
-    <ID>ReturnCount:DefaultSwitchAccountUseCase.kt:DefaultSwitchAccountUseCase$override suspend fun invoke</ID>
     <ID>TooGenericExceptionCaught:DefaultAuthRepository.kt:DefaultAuthRepository$e: Exception</ID>
-    <ID>TooGenericExceptionThrown:DefaultLoginUseCase.kt:DefaultLoginUseCase$throw Exception("$instance says: ${it.error}")</ID>
-    <ID>TooGenericExceptionThrown:DefaultLoginUseCase.kt:DefaultLoginUseCase$throw Exception("Unable to log in")</ID>
     <ID>UnusedImport:DefaultCustomUriHandler.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>

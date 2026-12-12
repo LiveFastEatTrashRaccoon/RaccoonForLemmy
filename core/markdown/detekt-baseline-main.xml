@@ -4,13 +4,6 @@
   <CurrentIssues>
     <ID>LongMethod:CustomMarkdownWrapper.kt:@Composable fun CustomMarkdownWrapper</ID>
     <ID>LongMethod:CustomMarkdownWrapper.kt:@Composable private fun MarkdownSpoilerBlock</ID>
-    <ID>MaxLineLength:Utils.kt:// due to a bug in the library, markdown escapes are NOT recognized, quick workaround to replace them with similar characters</ID>
-    <ID>NestedBlockDepth:Utils.kt:private fun String.spoilerFixUp: String</ID>
-    <ID>StringShouldBeRawString:Regexes.kt:ImageRegex$"!\\[[^]]*]\\((?&lt;url&gt;.*?)\\)"</ID>
-    <ID>StringShouldBeRawString:Regexes.kt:ImageRegex$"(?&lt;before&gt;[^\n])\n(?&lt;image&gt;!\\[[^]]*]\\(.*?\\))"</ID>
-    <ID>StringShouldBeRawString:Regexes.kt:ImageRegex$"(?&lt;image&gt;!\\[[^]]*]\\(.*?\\))(?&lt;newline&gt;\n?)(?&lt;after&gt;.+)"</ID>
-    <ID>StringShouldBeRawString:Regexes.kt:SpoilerRegex$":{3,}\\s?spoiler\\s.*(?=\\n)(.|\\n)+?(:{3,}\\v|\\Z)"</ID>
-    <ID>StringShouldBeRawString:Utils.kt:"^\\s*?\\d?\\.\\s*?"</ID>
     <ID>UnusedParameter:CustomMarkdownWrapper.kt:enableAlternateRendering: Boolean = false</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -14,7 +14,7 @@ class DefaultPostNavigationManager(private val postPaginationManager: PostPagina
     PostNavigationManager {
     override val canNavigate = MutableStateFlow(false)
 
-    private var states: MutableList<PostPaginationManagerState> = mutableListOf()
+    private val states: MutableList<PostPaginationManagerState> = mutableListOf()
 
     override fun push(state: PostPaginationManagerState) {
         states += state

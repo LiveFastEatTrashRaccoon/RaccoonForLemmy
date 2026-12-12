@@ -6,7 +6,5 @@
     <ID>CyclomaticComplexMethod:InboxRepliesScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxRepliesScreen</ID>
     <ID>LongMethod:InboxRepliesScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxRepliesScreen</ID>
     <ID>MagicNumber:InboxRepliesScreen.kt:3</ID>
-    <ID>SwallowedException:InboxRepliesViewModel.kt:InboxRepliesViewModel$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:InboxRepliesViewModel.kt:InboxRepliesViewModel$e: Throwable</ID>
   </CurrentIssues>
 </SmellBaseline>

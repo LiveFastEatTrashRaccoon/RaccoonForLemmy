@@ -24,7 +24,7 @@ class DefaultInstanceSelectionRepositoryTest {
 
     @Test
     fun givenEmpty_whenGetAll_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get("customInstances", any<List<String>>()) } returns listOf()
+        coEvery { keyStore.get("customInstances", any<List<String>>()) } returns emptyList()
 
         val res = sut.getAll()
 

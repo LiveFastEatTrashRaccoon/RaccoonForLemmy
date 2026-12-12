@@ -63,7 +63,5 @@
     <ID>MagicNumber:PostCardVideo.kt:16</ID>
     <ID>MagicNumber:PostCardVideo.kt:9f</ID>
     <ID>MatchingDeclarationName:InboxCard.kt:InboxCardType</ID>
-    <ID>NoNameShadowing:PostCardFooter.kt:publishDate</ID>
-    <ID>UseOrEmpty:InboxReplySubtitle.kt:date?.prettifyDate() ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

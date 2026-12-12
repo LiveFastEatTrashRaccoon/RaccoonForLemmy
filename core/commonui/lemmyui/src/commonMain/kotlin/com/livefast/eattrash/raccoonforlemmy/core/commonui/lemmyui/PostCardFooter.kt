@@ -169,7 +169,7 @@ fun PostCardFooter(
                     publishDate.orEmpty(),
                 ).firstOrNull {
                     it.isNotBlank()
-                }?.also { publishDate ->
+                }?.also { date ->
                     Row(
                         modifier = Modifier.padding(start = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
@@ -195,7 +195,7 @@ fun PostCardFooter(
                         )
                         Text(
                             modifier = Modifier.padding(start = Spacing.xxs),
-                            text = publishDate.prettifyDate(),
+                            text = date.prettifyDate(),
                             style = MaterialTheme.typography.labelMedium,
                             color = ancillaryColor,
                         )
