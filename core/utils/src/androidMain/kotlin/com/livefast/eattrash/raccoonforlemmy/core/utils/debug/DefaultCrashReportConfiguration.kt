@@ -2,8 +2,15 @@ package com.livefast.eattrash.raccoonforlemmy.core.utils.debug
 
 import android.content.Context
 import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.CrashReportConfiguration.Companion.PREFERENCES_NAME
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultCrashReportConfiguration(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultCrashReportConfiguration(
     private val context: Context,
 ) : CrashReportConfiguration {
     companion object {

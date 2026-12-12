@@ -1,8 +1,15 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultBottomNavItemsRepository(private val keyStore: TemporaryKeyStore) : BottomNavItemsRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultBottomNavItemsRepository(private val keyStore: TemporaryKeyStore) : BottomNavItemsRepository {
     override suspend fun get(accountId: Long?): List<TabNavigationSection> {
         val key = getKey(accountId)
         val itemIds = keyStore.get(key, emptyList()).mapNotNull { it.toIntOrNull() }

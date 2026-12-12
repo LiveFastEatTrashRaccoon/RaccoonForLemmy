@@ -1,9 +1,13 @@
-package com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui
+package com.livefast.eattrash.raccoonforlemmy.core.utils.compose
 
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,8 +22,12 @@ interface FabNestedScrollConnection : NestedScrollConnection {
     val isFabVisible: StateFlow<Boolean>
 }
 
-internal class DefaultFabNestedScrollConnection(private val scope: CoroutineScope = CoroutineScope(SupervisorJob())) :
-    FabNestedScrollConnection {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultFabNestedScrollConnection(
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob()),
+) : FabNestedScrollConnection {
     private val fabVisible = MutableStateFlow(true)
 
     override val isFabVisible: StateFlow<Boolean>

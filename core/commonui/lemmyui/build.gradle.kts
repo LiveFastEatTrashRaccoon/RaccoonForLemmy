@@ -15,10 +15,9 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.calf)
-                implementation(libs.kodein)
 
                 implementation(projects.core.appearance)
-                implementation(projects.core.di)
+                implementation(projects.core.di.utils)
                 implementation(projects.core.commonui.components)
                 implementation(projects.core.markdown)
                 implementation(projects.core.navigation)

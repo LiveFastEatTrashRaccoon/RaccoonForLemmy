@@ -18,6 +18,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ListCommunitiesRespons
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.PurgeCommunityForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SortType
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SuccessResponse
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -29,7 +32,13 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
-internal class DefaultCommunityServiceV3(val baseUrl: String, val client: HttpClient) : CommunityServiceV3 {
+@AssistedFactory
+fun interface CommunityServiceV3Factory {
+    fun create(@Assisted baseUrl: String, @Assisted client: HttpClient): DefaultCommunityServiceV3
+}
+
+@AssistedInject
+class DefaultCommunityServiceV3(@Assisted val baseUrl: String, @Assisted val client: HttpClient) : CommunityServiceV3 {
     override suspend fun get(
         authHeader: String?,
         auth: String?,

@@ -1,6 +1,7 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
+    id("com.livefast.eattrash.di")
     id("com.livefast.eattrash.androidTest")
     id("com.livefast.eattrash.serialization")
     id("com.livefast.eattrash.spotless")
@@ -17,12 +18,10 @@ kotlin {
         }
         commonMain {
             dependencies {
-                implementation(libs.kodein)
                 implementation(libs.kotlinx.coroutines)
                 implementation(libs.ktor.client.core)
                 implementation(libs.multiplatform.settings)
 
-                implementation(projects.core.di)
                 implementation(projects.core.utils)
             }
         }

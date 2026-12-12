@@ -7,13 +7,22 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ResolveObjectResponse
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SearchResponse
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SearchType
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SortType
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 
-internal class DefaultSearchServiceV3(val baseUrl: String, val client: HttpClient) : SearchServiceV3 {
+@AssistedFactory
+fun interface SearchServiceV3Factory {
+    fun create(@Assisted baseUrl: String, @Assisted client: HttpClient): DefaultSearchServiceV3
+}
+
+@AssistedInject
+class DefaultSearchServiceV3(@Assisted val baseUrl: String, @Assisted val client: HttpClient) : SearchServiceV3 {
     override suspend fun search(
         authHeader: String?,
         q: String,

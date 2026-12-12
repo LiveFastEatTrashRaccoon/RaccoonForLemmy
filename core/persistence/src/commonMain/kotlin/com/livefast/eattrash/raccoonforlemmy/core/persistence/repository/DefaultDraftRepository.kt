@@ -4,7 +4,14 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.DraftEntity
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.DraftDao
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftType
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
 class DefaultDraftRepository(private val dao: DraftDao) : DraftRepository {
     override suspend fun getAll(type: DraftType, accountId: Long): List<DraftModel> = dao
         .getAllBy(type = type.toLong(), accountId = accountId)

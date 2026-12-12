@@ -1,6 +1,14 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
-internal class DefaultSortSerializer : SortSerializer {
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultSortSerializer : SortSerializer {
     override fun deserializeMap(list: List<String>): MutableMap<String, Int> = list
         .mapNotNull {
             it.split(":").takeIf { e -> e.size == 2 }?.let { e -> e[0] to e[1] }

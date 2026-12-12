@@ -3,9 +3,15 @@ package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.FavoriteCommunityEntity
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.FavoriteCommunityDao
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FavoriteCommunityModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultFavoriteCommunityRepository(private val dao: FavoriteCommunityDao) :
-    FavoriteCommunityRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultFavoriteCommunityRepository(private val dao: FavoriteCommunityDao) : FavoriteCommunityRepository {
     override suspend fun getAll(accountId: Long?): List<FavoriteCommunityModel> = dao
         .getAll(accountId)
         .executeAsList()

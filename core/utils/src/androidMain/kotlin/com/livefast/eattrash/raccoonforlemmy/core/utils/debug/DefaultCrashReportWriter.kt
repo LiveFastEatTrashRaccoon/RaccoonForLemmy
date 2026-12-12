@@ -2,10 +2,17 @@ package com.livefast.eattrash.raccoonforlemmy.core.utils.debug
 
 import android.content.Context
 import android.os.Environment
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.io.File
 import java.io.FileWriter
 
-internal class DefaultCrashReportWriter(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultCrashReportWriter(
     private val context: Context,
 ) : CrashReportWriter {
     companion object {

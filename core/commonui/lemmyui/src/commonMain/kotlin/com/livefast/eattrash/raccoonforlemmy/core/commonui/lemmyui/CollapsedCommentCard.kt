@@ -23,9 +23,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_collapse
@@ -74,7 +74,7 @@ fun CollapsedCommentCard(
     onSelectOption: ((OptionId) -> Unit)? = null,
     onToggleExpand: (() -> Unit)? = null,
 ) {
-    val themeRepository = rememberThemeRepository()
+    val themeRepository = LocalUiDeps.current.themeRepository
     val commentBarTheme by themeRepository.commentBarTheme.collectAsState()
     var commentHeight by remember { mutableFloatStateOf(0f) }
     val barColor =

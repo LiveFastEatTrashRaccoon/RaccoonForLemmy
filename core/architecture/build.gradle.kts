@@ -9,8 +9,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlinx.coroutines)
-                implementation(libs.kodein)
-                implementation(libs.kodein.compose)
             }
         }
     }

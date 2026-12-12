@@ -10,6 +10,10 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toActionOnSwi
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.settings.GetBy
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration.Companion.milliseconds
@@ -70,7 +74,10 @@ private object KeyStoreKeys {
     const val RESTRICT_LOCAL_USER_SEARCH = "restrictLocalUserSearch"
 }
 
-internal class DefaultSettingsRepository(private val dao: SettingsDao, private val keyStore: TemporaryKeyStore) :
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultSettingsRepository(private val dao: SettingsDao, private val keyStore: TemporaryKeyStore) :
     SettingsRepository {
     override val currentSettings = MutableStateFlow(SettingsModel())
     override val currentBottomBarSections = MutableStateFlow<List<Int>>(emptyList())

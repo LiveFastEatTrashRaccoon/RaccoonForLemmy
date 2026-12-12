@@ -1,9 +1,16 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.debug
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import platform.Foundation.NSBundle
 import kotlin.experimental.ExperimentalNativeApi
 
-internal class DefaultAppInfoRepository : AppInfoRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultAppInfoRepository : AppInfoRepository {
     @OptIn(ExperimentalNativeApi::class)
     override fun geInfo(): AppInfo {
         val versionCode =
