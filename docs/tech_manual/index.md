@@ -97,9 +97,11 @@ been completely migrated.
 <dt>Preference storage</dt>
 <dd>
 Here the choice was the <a href="https://github.com/russhwolf/multiplatform-settings">Multiplatform settings</a>
-library which not only works great but also offers support for a lot of customization (if you are wondering,
-I am aware that <code>EncryptedSharedPreferences</code> is going to be deprecated in the next version
-of <code>androidx.security:security-crypto</code> and I am working on a replacement for it).
+library which not only works great but also offers support for a lot of customization. Sensitive values are
+encrypted through a custom multiplatform encryption layer (backed by <code>AndroidKeyStore</code> on Android
+and Keychain on iOS), while the deprecated <code>EncryptedSharedPreferences</code> from
+<code>androidx.security:security-crypto</code> is kept temporarily solely for one-shot migration of existing
+installations and will be removed soon.
 </dd>
 
 <dt>Primary persistence</dt>
