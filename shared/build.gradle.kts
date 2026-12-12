@@ -13,7 +13,6 @@ kotlin {
             dependencies {
                 implementation(libs.compose.material)
                 implementation(libs.compose.ui)
-                implementation(libs.androidx.navigation.compose)
 
                 api(projects.core.api)
                 api(projects.core.appearance)

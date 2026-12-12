@@ -1,42 +1,31 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
-import androidx.navigation.NavController
-import androidx.navigation.NavDestination.Companion.hasRoute
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
-class DefaultBottomNavigationAdapter(
-    private val navController: NavController,
-    dispatcher: CoroutineDispatcher = Dispatchers.Main,
-) : BottomNavigationAdapter {
-    override val currentSection = MutableStateFlow<TabNavigationSection?>(null)
-
-    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
-
-    init {
-        navController.currentBackStackEntryFlow.onEach { entry ->
-            val destination = entry.destination
-            currentSection.update { old ->
-                when {
-                    destination.hasRoute<TabNavigationSection.Bookmarks>() -> TabNavigationSection.Bookmarks
-                    destination.hasRoute<TabNavigationSection.Explore>() -> TabNavigationSection.Explore
-                    destination.hasRoute<TabNavigationSection.Home>() -> TabNavigationSection.Home
-                    destination.hasRoute<TabNavigationSection.Inbox>() -> TabNavigationSection.Inbox
-                    destination.hasRoute<TabNavigationSection.Profile>() -> TabNavigationSection.Profile
-                    destination.hasRoute<TabNavigationSection.Settings>() -> TabNavigationSection.Settings
-                    else -> TabNavigationSection.Home
-                }
-            }
-        }.launchIn(scope)
-    }
+@AssistedInject
+class DefaultBottomNavigationAdapter(@Assisted private val backStack: NavBackStack<NavKey>) : BottomNavigationAdapter {
+    override val currentSection = MutableStateFlow(backStack.lastOrNull() as? TabNavigationSection)
 
     override fun navigate(section: TabNavigationSection) {
-        navController.navigate(section)
+        if (backStack.isNotEmpty()) {
+            backStack[0] = section
+        } else {
+            backStack.add(section)
+        }
+        currentSection.update { section }
     }
+}
+
+@ContributesBinding(AppScope::class)
+@AssistedFactory
+fun interface DefaultBottomNavigationAdapterFactory : BottomNavigationAdapterFactory {
+    override fun create(@Assisted backStack: NavBackStack<NavKey>): DefaultBottomNavigationAdapter
 }

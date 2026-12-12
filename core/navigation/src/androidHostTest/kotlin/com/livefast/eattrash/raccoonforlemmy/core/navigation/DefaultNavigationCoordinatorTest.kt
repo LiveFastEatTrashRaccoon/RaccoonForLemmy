@@ -1,6 +1,8 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import app.cash.turbine.test
 import com.livefast.eattrash.raccoonforlemmy.core.testutils.DispatcherTestRule
 import io.mockk.every
@@ -24,31 +26,46 @@ class DefaultNavigationCoordinatorTest {
     @get:Rule
     val dispatcherRule = DispatcherTestRule()
 
+    private val rootAdapter =
+        mockk<NavigationAdapter>(relaxUnitFun = true) {
+            every { canPop } returns MutableStateFlow(false)
+        }
+    private val bottomAdapter =
+        mockk<BottomNavigationAdapter>(relaxUnitFun = true) {
+            every { currentSection } returns MutableStateFlow(TabNavigationSection.Home)
+        }
+    private val navigationAdapterFactory =
+        mockk<NavigationAdapterFactory> {
+            every { create(any()) } returns rootAdapter
+        }
+    private val bottomNavigationAdapterFactory =
+        mockk<BottomNavigationAdapterFactory> {
+            every { create(any()) } returns bottomAdapter
+        }
+
     private val sut =
         DefaultNavigationCoordinator(
+            navigationAdapterFactory = navigationAdapterFactory,
+            bottomNavigationAdapterFactory = bottomNavigationAdapterFactory,
             dispatcher = dispatcherRule.dispatcher,
         )
 
     @Test
     fun whenSetBottomNavigationSection_thenValueIsUpdated() = runTest {
-        val navigator =
-            mockk<BottomNavigationAdapter>(relaxUnitFun = true) {
-                every { currentSection } returns MutableStateFlow(TabNavigationSection.Home)
-            }
-        sut.setBottomNavigator(navigator)
+        every { bottomAdapter.currentSection } returns MutableStateFlow(TabNavigationSection.Home)
+        val backStack = NavBackStack<NavKey>(TabNavigationSection.Home)
+        sut.setupBottomNavigationAdapter(backStack)
 
         sut.setBottomNavigationSection(TabNavigationSection.Profile)
 
-        verify { navigator.navigate(TabNavigationSection.Profile) }
+        verify { bottomAdapter.navigate(TabNavigationSection.Profile) }
     }
 
     @Test
     fun whenSetBottomNavigationSectionTwice_thenOnDoubleTabSelectionTriggered() = runTest {
-        val navigator =
-            mockk<BottomNavigationAdapter>(relaxUnitFun = true) {
-                every { currentSection } returns MutableStateFlow(TabNavigationSection.Profile)
-            }
-        sut.setBottomNavigator(navigator)
+        every { bottomAdapter.currentSection } returns MutableStateFlow(TabNavigationSection.Profile)
+        val backStack = NavBackStack<NavKey>(TabNavigationSection.Profile)
+        sut.setupBottomNavigationAdapter(backStack)
 
         launch {
             delay(DELAY)
@@ -59,18 +76,17 @@ class DefaultNavigationCoordinatorTest {
             val section = awaitItem()
             assertEquals(TabNavigationSection.Profile, section)
         }
+        verify(exactly = 0) { bottomAdapter.navigate(any()) }
     }
 
     @Test
     fun givenNavigatorCanPop_whenRootNavigatorSet_thenCanPopIsUpdated() = runTest {
         val initial = sut.canPop.value
         assertFalse(initial)
-        val navigator =
-            mockk<NavigationAdapter> {
-                every { canPop } returns MutableStateFlow(true)
-            }
+        every { rootAdapter.canPop } returns MutableStateFlow(true)
+        val backStack = NavBackStack<NavKey>(Destination.Main, Destination.Settings)
 
-        sut.setRootNavigator(navigator)
+        sut.setupRootNavigationAdapter(backStack)
 
         val value = sut.canPop.value
         assertTrue(value)
@@ -108,11 +124,9 @@ class DefaultNavigationCoordinatorTest {
     @Test
     fun whenPushScreen_thenInteractionsAreAsExpected() = runTest {
         val destination = Destination.WebInternal(url = "www.example.com")
-        val navigator =
-            mockk<NavigationAdapter>(relaxUnitFun = true) {
-                every { canPop } returns MutableStateFlow(true)
-            }
-        sut.setRootNavigator(navigator)
+        every { rootAdapter.canPop } returns MutableStateFlow(true)
+        val backStack = NavBackStack<NavKey>(Destination.Main)
+        sut.setupRootNavigationAdapter(backStack)
 
         launch {
             sut.push(destination)
@@ -122,17 +136,28 @@ class DefaultNavigationCoordinatorTest {
         val canPop = sut.canPop.value
         assertTrue(canPop)
         verify {
-            navigator.navigate(destination)
+            rootAdapter.navigate(destination)
+        }
+    }
+
+    @Test
+    fun whenReplaceScreen_thenInteractionsAreAsExpected() = runTest {
+        val destination = Destination.WebInternal(url = "www.example.com")
+        val backStack = NavBackStack<NavKey>(Destination.Main)
+        sut.setupRootNavigationAdapter(backStack)
+
+        sut.replace(destination)
+
+        verify {
+            rootAdapter.navigate(destination, replaceTop = true)
         }
     }
 
     @Test
     fun whenPopScreen_thenInteractionsAreAsExpected() = runTest {
-        val navigator =
-            mockk<NavigationAdapter>(relaxUnitFun = true) {
-                every { canPop } returns MutableStateFlow(false)
-            }
-        sut.setRootNavigator(navigator)
+        every { rootAdapter.canPop } returns MutableStateFlow(false)
+        val backStack = NavBackStack<NavKey>(Destination.Main)
+        sut.setupRootNavigationAdapter(backStack)
 
         launch {
             sut.pop()
@@ -142,7 +167,7 @@ class DefaultNavigationCoordinatorTest {
         val canPop = sut.canPop.value
         assertFalse(canPop)
         verify {
-            navigator.pop()
+            rootAdapter.pop()
         }
     }
 
@@ -220,16 +245,13 @@ class DefaultNavigationCoordinatorTest {
 
     @Test
     fun whenPopUntilRoot_thenInteractionsAreAsExpected() = runTest {
-        val navigator =
-            mockk<NavigationAdapter>(relaxUnitFun = true) {
-                every { canPop } returns MutableStateFlow(false)
-            }
-        sut.setRootNavigator(navigator)
+        val backStack = NavBackStack<NavKey>(Destination.Main)
+        sut.setupRootNavigationAdapter(backStack)
 
         sut.popUntilRoot()
 
         verify {
-            navigator.popUntilRoot()
+            rootAdapter.popUntilRoot()
         }
     }
 
