@@ -142,11 +142,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
             .onEach { effect ->
                 when (effect) {
                     MultiCommunityMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     is MultiCommunityMviModel.Effect.OpenDetail ->
@@ -232,11 +232,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )
@@ -247,11 +247,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 onSelected = {
                                     model.reduce(MultiCommunityMviModel.Intent.ClearRead)
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )

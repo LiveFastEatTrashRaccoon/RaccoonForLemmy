@@ -171,12 +171,12 @@ fun FilteredContentsScreen(
             .onEach { effect ->
                 when (effect) {
                     FilteredContentsMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     is FilteredContentsMviModel.Effect.OpenDetail ->
@@ -300,12 +300,12 @@ fun FilteredContentsScreen(
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             navigationCoordinator.showBottomBar()
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )

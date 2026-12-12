@@ -108,11 +108,11 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
             .onEach { effect ->
                 when (effect) {
                     ReportListMviModel.Effect.BackToTop ->
-                        kotlin.runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                 }
             }.launchIn(this)
     }

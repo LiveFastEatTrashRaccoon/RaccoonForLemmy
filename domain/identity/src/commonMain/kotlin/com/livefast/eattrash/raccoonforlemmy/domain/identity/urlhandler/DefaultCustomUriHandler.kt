@@ -60,7 +60,9 @@ class DefaultCustomUriHandler(
                         mainRouter.openWebInternal(uri)
 
                     openingMode == UrlOpeningMode.CustomTabs && allowOpenExternal ->
-                        runCatching { customTabsHelper.handle(uri) }
+                        try {
+                            customTabsHelper.handle(uri)
+                        } catch (_: Throwable) {}
 
                     allowOpenExternal -> fallbackHandler.openUri(uri)
 

@@ -127,9 +127,9 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                     }
 
                     InboxChatMviModel.Effect.ScrollToBottom -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
             }.launchIn(this)

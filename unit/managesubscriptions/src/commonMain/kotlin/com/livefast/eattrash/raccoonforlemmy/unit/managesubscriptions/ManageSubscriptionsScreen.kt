@@ -125,11 +125,11 @@ fun ManageSubscriptionsScreen(
             .onEach { event ->
                 when (event) {
                     ManageSubscriptionsMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     ManageSubscriptionsMviModel.Effect.Success -> {
@@ -187,11 +187,11 @@ fun ManageSubscriptionsScreen(
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )

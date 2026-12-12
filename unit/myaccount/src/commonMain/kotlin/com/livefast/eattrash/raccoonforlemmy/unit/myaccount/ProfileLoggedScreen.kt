@@ -116,12 +116,12 @@ fun ProfileLoggedScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                runCatching {
+                try {
                     if (section == TabNavigationSection.Profile) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                     }
-                }
+                } catch (_: Throwable) {}
             }.launchIn(this)
     }
     LaunchedEffect(notificationCenter) {

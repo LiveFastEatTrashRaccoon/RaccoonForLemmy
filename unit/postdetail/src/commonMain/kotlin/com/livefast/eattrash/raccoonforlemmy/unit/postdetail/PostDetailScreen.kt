@@ -277,17 +277,17 @@ fun PostDetailScreen(
                     }
 
                     is PostDetailMviModel.Effect.ScrollToComment -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(effect.index)
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     PostDetailMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
             }.launchIn(this)
@@ -675,11 +675,11 @@ fun PostDetailScreen(
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )

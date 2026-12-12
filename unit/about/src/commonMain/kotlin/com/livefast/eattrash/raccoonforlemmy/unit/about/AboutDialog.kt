@@ -116,9 +116,9 @@ fun AboutDialog(
                         }
                         Button(
                             onClick = {
-                                runCatching {
+                                try {
                                     uriHandler.openUri(AboutConstants.REPORT_EMAIL_ADDRESS)
-                                }
+                                } catch (_: Throwable) {}
                             },
                         ) {
                             Text(

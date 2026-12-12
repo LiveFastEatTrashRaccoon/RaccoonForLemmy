@@ -90,9 +90,9 @@ class ZoomableImageViewModel(
     }
 
     private fun shareUrl(url: String) {
-        runCatching {
+        try {
             shareHelper.share(url)
-        }
+        } catch (_: Throwable) {}
     }
 
     private fun shareFile(url: String, folder: String) {

@@ -151,14 +151,14 @@ fun ExploreScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                runCatching {
+                try {
                     if (section == TabNavigationSection.Explore) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                         topAppBarState.heightOffset = 0f
                         topAppBarState.contentOffset = 0f
                     }
-                }
+                } catch (_: Throwable) {}
             }.launchIn(this)
     }
     LaunchedEffect(model) {
@@ -166,12 +166,12 @@ fun ExploreScreen(
             .onEach {
                 when (it) {
                     ExploreMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     ExploreMviModel.Effect.OperationFailure -> {

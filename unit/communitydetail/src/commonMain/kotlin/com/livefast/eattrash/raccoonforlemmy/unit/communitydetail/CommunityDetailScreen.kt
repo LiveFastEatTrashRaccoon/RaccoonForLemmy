@@ -257,22 +257,22 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                     }
 
                     CommunityDetailMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     is CommunityDetailMviModel.Effect.ZombieModeTick -> {
-                        runCatching {
+                        try {
                             if (effect.index >= 0) {
                                 lazyListState.animateScrollBy(
                                     value = settings.zombieModeScrollAmount,
                                     animationSpec = tween(350),
                                 )
                             }
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     is CommunityDetailMviModel.Effect.Failure -> {
@@ -680,11 +680,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )
@@ -696,11 +696,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                     onSelected = {
                                         model.reduce(CommunityDetailMviModel.Intent.ClearRead)
                                         scope.launch {
-                                            runCatching {
+                                            try {
                                                 lazyListState.scrollToItem(0)
                                                 topAppBarState.heightOffset = 0f
                                                 topAppBarState.contentOffset = 0f
-                                            }
+                                            } catch (_: Throwable) {}
                                         }
                                     },
                                 )

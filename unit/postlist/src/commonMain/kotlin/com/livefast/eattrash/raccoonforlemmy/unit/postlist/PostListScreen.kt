@@ -183,12 +183,12 @@ fun PostListScreen(
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
                 if (section == TabNavigationSection.Home) {
-                    runCatching {
+                    try {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                         topAppBarState.heightOffset = 0f
                         topAppBarState.contentOffset = 0f
-                    }
+                    } catch (_: Throwable) {}
                 }
             }.launchIn(this)
     }
@@ -197,23 +197,23 @@ fun PostListScreen(
             .onEach { effect ->
                 when (effect) {
                     PostListMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     is PostListMviModel.Effect.ZombieModeTick -> {
-                        runCatching {
+                        try {
                             if (effect.index >= 0) {
                                 lazyListState.animateScrollBy(
                                     value = settings.zombieModeScrollAmount,
                                     animationSpec = tween(350),
                                 )
                             }
-                        }
+                        } catch (_: Throwable) {}
                     }
 
                     is PostListMviModel.Effect.OpenDetail ->
@@ -304,12 +304,12 @@ fun PostListScreen(
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             navigationCoordinator.showBottomBar()
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )
@@ -321,12 +321,12 @@ fun PostListScreen(
                                     onSelected = {
                                         model.reduce(PostListMviModel.Intent.ClearRead)
                                         scope.launch {
-                                            runCatching {
+                                            try {
                                                 lazyListState.scrollToItem(0)
                                                 navigationCoordinator.showBottomBar()
                                                 topAppBarState.heightOffset = 0f
                                                 topAppBarState.contentOffset = 0f
-                                            }
+                                            } catch (_: Throwable) {}
                                         }
                                     },
                                 )

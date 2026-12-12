@@ -126,11 +126,11 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                     }
 
                     ManageBanMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
             }.launchIn(this)
@@ -196,11 +196,11 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )

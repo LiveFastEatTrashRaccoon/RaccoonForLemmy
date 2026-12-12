@@ -208,11 +208,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
 
                     UserDetailMviModel.Effect.BackToTop -> {
                         scope.launch {
-                            runCatching {
+                            try {
                                 lazyListState.scrollToItem(0)
                                 topAppBarState.heightOffset = 0f
                                 topAppBarState.contentOffset = 0f
-                            }
+                            } catch (_: Throwable) {}
                         }
                     }
 
@@ -449,11 +449,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )

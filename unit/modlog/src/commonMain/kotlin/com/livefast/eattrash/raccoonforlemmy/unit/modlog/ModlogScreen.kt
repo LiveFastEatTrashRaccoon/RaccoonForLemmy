@@ -83,11 +83,11 @@ fun ModlogScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
             .onEach { effect ->
                 when (effect) {
                     ModlogMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
             }.launchIn(this)

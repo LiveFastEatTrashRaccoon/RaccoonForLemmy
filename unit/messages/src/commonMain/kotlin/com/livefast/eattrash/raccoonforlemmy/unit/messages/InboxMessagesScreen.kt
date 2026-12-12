@@ -51,12 +51,12 @@ fun InboxMessagesScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                runCatching {
+                try {
                     if (section == TabNavigationSection.Inbox) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                     }
-                }
+                } catch (_: Throwable) {}
             }.launchIn(this)
     }
     LaunchedEffect(model) {
@@ -68,10 +68,10 @@ fun InboxMessagesScreen(
                     }
 
                     InboxMessagesMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
             }.launchIn(this)

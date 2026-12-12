@@ -257,7 +257,7 @@ class ProfileLoggedViewModel(
         } else {
             var user = identityRepository.cachedUser
             withContext(Dispatchers.IO) {
-                runCatching {
+                try {
                     withTimeout(2000) {
                         while (user == null) {
                             // retry getting user if non-empty auth
@@ -267,7 +267,7 @@ class ProfileLoggedViewModel(
                             yield()
                         }
                     }
-                }
+                } catch (_: Throwable) {}
 
                 lemmyValueCache.refresh(auth)
             }

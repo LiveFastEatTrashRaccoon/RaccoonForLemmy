@@ -75,9 +75,9 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
             .onEach { effect ->
                 when (effect) {
                     InstanceInfoMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             listState.scrollToItem(0)
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
             }.launchIn(this)

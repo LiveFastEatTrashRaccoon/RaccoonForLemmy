@@ -604,40 +604,40 @@ class PostListViewModel(
 
     private fun blockUser(userId: Long) {
         viewModelScope.launch {
-            runCatching {
+            try {
                 val auth = identityRepository.authToken.value
                 userRepository.block(
                     id = userId,
                     blocked = true,
                     auth = auth,
                 )
-            }
+            } catch (_: Throwable) {}
         }
     }
 
     private fun blockCommunity(communityId: Long) {
         viewModelScope.launch {
-            runCatching {
+            try {
                 val auth = identityRepository.authToken.value
                 communityRepository.block(
                     id = communityId,
                     blocked = true,
                     auth = auth,
                 )
-            }
+            } catch (_: Throwable) {}
         }
     }
 
     private fun blockInstance(instanceId: Long) {
         viewModelScope.launch {
-            runCatching {
+            try {
                 val auth = identityRepository.authToken.value
                 siteRepository.block(
                     id = instanceId,
                     blocked = true,
                     auth = auth,
                 )
-            }
+            } catch (_: Throwable) {}
         }
     }
 }
