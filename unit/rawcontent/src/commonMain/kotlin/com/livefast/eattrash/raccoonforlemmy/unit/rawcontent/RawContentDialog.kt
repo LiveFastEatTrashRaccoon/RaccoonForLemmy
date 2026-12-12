@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_quote
@@ -48,8 +50,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format
 import com.livefast.eattrash.raccoonforlemmy.core.resources.update
 import com.livefast.eattrash.raccoonforlemmy.core.resources.update_date
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.texttoolbar.getCustomTextToolbar
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
@@ -72,9 +72,10 @@ fun RawContentDialog(
     upVotes: Int? = null,
     downVotes: Int? = null,
 ) {
+    val uiDeps = LocalUiDeps.current
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
-    val shareHelper = rememberShareHelper()
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
+    val shareHelper = uiDeps.shareHelper
     val scope = rememberCoroutineScope()
     val onShareLambda: () -> Unit = {
         scope.launch {

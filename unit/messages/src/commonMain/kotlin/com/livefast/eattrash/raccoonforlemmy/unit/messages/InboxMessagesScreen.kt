@@ -24,26 +24,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.otherUser
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.components.ChatCard
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.components.ChatCardPlaceholder
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboxMessagesScreen(modifier: Modifier = Modifier) {
-    val model: InboxMessagesMviModel = getViewModel<InboxMessagesViewModel>()
+fun InboxMessagesScreen(
+    modifier: Modifier = Modifier,
+    model: InboxMessagesMviModel = metroViewModel<InboxMessagesViewModel>(),
+) {
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
     val lazyListState = rememberLazyListState()
 
     LaunchedEffect(navigationCoordinator) {

@@ -1,6 +1,7 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
+    id("com.livefast.eattrash.di")
     id("com.livefast.eattrash.androidTest")
     id("com.livefast.eattrash.spotless")
 }
@@ -9,7 +10,6 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
                 implementation(libs.reorderable)
 
                 implementation(projects.core.appearance)
@@ -28,4 +28,8 @@ kotlin {
             }
         }
     }
+}
+
+customDiExtension {
+    useCompose(withViewModels = true)
 }

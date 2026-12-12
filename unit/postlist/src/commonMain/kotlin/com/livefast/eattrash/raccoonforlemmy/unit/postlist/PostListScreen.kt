@@ -51,10 +51,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SwipeAction
@@ -64,19 +62,14 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_activate_zombie_mode
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
@@ -117,7 +110,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.sync
 import com.livefast.eattrash.raccoonforlemmy.core.resources.sync_disabled
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.keepscreenon.rememberKeepScreenOn
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
@@ -132,6 +124,7 @@ import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.toInt
 import com.livefast.eattrash.raccoonforlemmy.unit.postlist.components.PostsTopBar
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.SelectInstanceBottomSheet
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -142,16 +135,17 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun PostListScreen(
     modifier: Modifier = Modifier,
-    model: PostListMviModel = getViewModel<PostListViewModel>(),
+    model: PostListMviModel = metroViewModel<PostListViewModel>(),
     lazyListState: LazyListState = rememberLazyListState(),
 ) {
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
+    val uiDeps = LocalUiDeps.current
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
     val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val themeRepository = rememberThemeRepository()
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val themeRepository = uiDeps.themeRepository
     val upVoteColor by themeRepository.upVoteColor.collectAsState()
     val downVoteColor by themeRepository.downVoteColor.collectAsState()
     val replyColor by themeRepository.replyColor.collectAsState()
@@ -160,21 +154,21 @@ fun PostListScreen(
     val defaultReplyColor = MaterialTheme.colorScheme.secondary
     val defaultSaveColor = MaterialTheme.colorScheme.secondaryContainer
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
-    val drawerCoordinator = rememberDrawerCoordinator()
+    val drawerCoordinator = uiDeps.drawerCoordinator
     val scope = rememberCoroutineScope()
-    val notificationCenter = rememberNotificationCenter()
+    val notificationCenter = uiDeps.notificationCenter
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val settingsRepository = rememberSettingsRepository()
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val keepScreenOn = rememberKeepScreenOn()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     val connection = navigationCoordinator.getBottomBarScrollConnection()
     val bottomNavigationInset =
         with(LocalDensity.current) {
             WindowInsets.navigationBars.getBottom(this).toDp()
         }
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     var itemIdToDelete by remember { mutableStateOf<Long?>(null) }
     var listingTypeBottomSheetOpened by remember { mutableStateOf(false) }
     var shareBottomSheetUrls by remember { mutableStateOf<List<String>?>(null) }

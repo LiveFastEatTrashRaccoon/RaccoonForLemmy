@@ -49,8 +49,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
@@ -73,6 +72,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.autofill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -80,13 +80,12 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(modifier: Modifier = Modifier) {
-    val model: LoginMviModel = getViewModel<LoginViewModel>()
+fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewModel<LoginViewModel>()) {
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
     val uriHandler = LocalUriHandler.current
     val instanceFocusRequester = remember { FocusRequester() }
     val usernameFocusRequester = remember { FocusRequester() }

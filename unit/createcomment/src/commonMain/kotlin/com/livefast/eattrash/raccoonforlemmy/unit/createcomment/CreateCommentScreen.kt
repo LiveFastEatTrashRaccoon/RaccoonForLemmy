@@ -44,11 +44,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommentCard
@@ -59,9 +57,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.TextFormattingBar
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguageDialog
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_save
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_send
@@ -77,13 +74,12 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.resources.save
 import com.livefast.eattrash.raccoonforlemmy.core.resources.send
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberGalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
-import com.livefast.eattrash.raccoonforlemmy.unit.createcomment.di.CreateCommentMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -100,8 +96,10 @@ fun CreateCommentScreen(
     initialText: String? = null,
 ) {
     val model: CreateCommentMviModel =
-        getViewModel<CreateCommentViewModel>(
-            CreateCommentMviModelParams(
+        assistedMetroViewModel<CreateCommentViewModel>(
+            key = "create_comment_${originalPostId}_${originalCommentId}_${editedCommentId}_$draftId",
+            extras =
+            CreateCommentViewModel.getExtras(
                 postId = originalPostId ?: 0L,
                 parentId = originalCommentId ?: 0L,
                 editedCommentId = editedCommentId ?: 0L,
@@ -111,14 +109,15 @@ fun CreateCommentScreen(
     val uiState by model.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val notificationCenter = rememberNotificationCenter()
-    val galleryHelper = rememberGalleryHelper()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val notificationCenter = uiDeps.notificationCenter
+    val galleryHelper = uiDeps.galleryHelper
     var openImagePicker by remember { mutableStateOf(false) }
     var rawContent by remember { mutableStateOf<Any?>(null) }
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
-    val themeRepository = rememberThemeRepository()
+    val themeRepository = uiDeps.themeRepository
     val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
     val typography = contentFontFamily.toTypography()
     var selectLanguageDialogOpen by remember { mutableStateOf(false) }

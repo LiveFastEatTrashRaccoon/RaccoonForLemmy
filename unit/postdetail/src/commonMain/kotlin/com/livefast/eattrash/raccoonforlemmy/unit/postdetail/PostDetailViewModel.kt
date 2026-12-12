@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.postdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -36,6 +37,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
 import com.livefast.eattrash.raccoonforlemmy.unit.postdetail.utils.populateLoadMoreComments
 import com.livefast.eattrash.raccoonforlemmy.unit.postdetail.utils.sortToNestedOrder
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -50,11 +58,12 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
+@AssistedInject
 class PostDetailViewModel(
-    postId: Long,
-    private val otherInstance: String,
-    private val highlightCommentId: Long,
-    private val isModerator: Boolean,
+    @Assisted postId: Long,
+    @Assisted private val otherInstance: String,
+    @Assisted private val highlightCommentId: Long,
+    @Assisted private val isModerator: Boolean,
     private val identityRepository: IdentityRepository,
     private val apiConfigurationRepository: ApiConfigurationRepository,
     private val postRepository: PostRepository,
@@ -1123,4 +1132,38 @@ class PostDetailViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(postId: Long, otherInstance: String, highlightCommentId: Long, isModerator: Boolean) =
+            CreationExtras {
+                this[KEY_POST_ID] = postId
+                this[KEY_OTHER_INSTANCE] = otherInstance
+                this[KEY_HIGHLIGHT_COMMENT_ID] = highlightCommentId
+                this[KEY_IS_MODERATOR] = isModerator
+            }
+    }
+}
+
+private val KEY_POST_ID = CreationExtras.Key<Long>()
+private val KEY_OTHER_INSTANCE = CreationExtras.Key<String>()
+private val KEY_HIGHLIGHT_COMMENT_ID = CreationExtras.Key<Long>()
+private val KEY_IS_MODERATOR = CreationExtras.Key<Boolean>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(PostDetailViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface PostDetailViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): PostDetailViewModel = create(
+        postId = extras[KEY_POST_ID] ?: error("postId argument not found"),
+        otherInstance = extras[KEY_OTHER_INSTANCE] ?: error("otherInstance argument not found"),
+        highlightCommentId = extras[KEY_HIGHLIGHT_COMMENT_ID] ?: error("highlightCommentId argument not found"),
+        isModerator = extras[KEY_IS_MODERATOR] ?: error("isModerator argument not found"),
+    )
+
+    fun create(
+        @Assisted postId: Long,
+        @Assisted otherInstance: String,
+        @Assisted highlightCommentId: Long,
+        @Assisted isModerator: Boolean,
+    ): PostDetailViewModel
 }

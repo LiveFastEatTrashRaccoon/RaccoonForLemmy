@@ -25,12 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.DetailInfoItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.alternate_email
 import com.livefast.eattrash.raccoonforlemmy.core.resources.article
@@ -56,7 +54,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.getPrettyNumber
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
 import com.livefast.eattrash.raccoonforlemmy.unit.communityinfo.components.ModeratorCell
-import com.livefast.eattrash.raccoonforlemmy.unit.communityinfo.di.CommunityInfoMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -69,16 +67,19 @@ fun CommunityInfoScreen(
     otherInstance: String = "",
 ) {
     val model: CommunityInfoMviModel =
-        getViewModel<CommunityInfoViewModel>(
-            CommunityInfoMviModelParams(
+        assistedMetroViewModel<CommunityInfoViewModel>(
+            key = "community_info_${communityId}_${communityName}_$otherInstance",
+            extras =
+            CommunityInfoViewModel.getExtras(
                 communityId = communityId,
                 communityName = communityName,
                 otherInstance = otherInstance,
             ),
         )
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
 
     Scaffold(
         modifier = modifier,

@@ -3,6 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.zoomableimage
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -11,6 +12,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.gallery.GalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.gallery.download
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.launchIn
@@ -18,8 +26,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@AssistedInject
 class ZoomableImageViewModel(
-    private val url: String,
+    @Assisted private val url: String,
     private val settingsRepository: SettingsRepository,
     private val shareHelper: ShareHelper,
     private val galleryHelper: GalleryHelper,
@@ -126,6 +135,25 @@ class ZoomableImageViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(url: String) = CreationExtras {
+            this[KEY_URL] = url
+        }
+    }
+}
+
+private val KEY_URL = CreationExtras.Key<String>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(ZoomableImageViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface ZoomableImageViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): ZoomableImageViewModel = create(
+        url = extras[KEY_URL] ?: error("url argument not found"),
+    )
+
+    fun create(@Assisted url: String): ZoomableImageViewModel
 }
 
 private fun String.extractExtension(): String = let { s ->

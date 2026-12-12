@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.editcommunity
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
@@ -9,12 +10,20 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityVisibilityType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.MediaRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class EditCommunityViewModel(
-    private val communityId: Long?,
+    @Assisted private val communityId: Long?,
     private val identityRepository: IdentityRepository,
     private val communityRepository: CommunityRepository,
     private val mediaRepository: MediaRepository,
@@ -226,4 +235,23 @@ class EditCommunityViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(communityId: Long?) = CreationExtras {
+            communityId?.let { this[KEY_COMMUNITY_ID] = it }
+        }
+    }
+}
+
+private val KEY_COMMUNITY_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(EditCommunityViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface EditCommunityViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): EditCommunityViewModel = create(
+        communityId = extras[KEY_COMMUNITY_ID],
+    )
+
+    fun create(@Assisted communityId: Long?): EditCommunityViewModel
 }

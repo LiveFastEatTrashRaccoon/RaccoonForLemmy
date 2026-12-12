@@ -9,9 +9,9 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
 
                 implementation(projects.core.appearance)
+                implementation(projects.core.di.utils)
                 implementation(projects.core.resources)
                 implementation(projects.core.utils)
             }

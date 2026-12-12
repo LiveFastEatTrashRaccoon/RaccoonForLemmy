@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.instanceinfo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -10,12 +11,20 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPa
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class InstanceInfoViewModel(
-    private val url: String,
+    @Assisted private val url: String,
     private val siteRepository: SiteRepository,
     private val settingsRepository: SettingsRepository,
     private val getSortTypesUseCase: GetSortTypesUseCase,
@@ -115,4 +124,23 @@ class InstanceInfoViewModel(
             refresh()
         }
     }
+
+    companion object {
+        fun getExtras(url: String) = CreationExtras {
+            this[KEY_URL] = url
+        }
+    }
+}
+
+private val KEY_URL = CreationExtras.Key<String>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(InstanceInfoViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface InstanceInfoViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): InstanceInfoViewModel = create(
+        url = extras[KEY_URL] ?: error("url argument not found"),
+    )
+
+    fun create(@Assisted url: String): InstanceInfoViewModel
 }

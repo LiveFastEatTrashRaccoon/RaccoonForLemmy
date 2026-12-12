@@ -31,14 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
@@ -48,7 +45,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.getAdditionalLabel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
-import com.livefast.eattrash.raccoonforlemmy.unit.instanceinfo.di.InstanceInfoMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -57,14 +54,19 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
-    val model: InstanceInfoMviModel = getViewModel<InstanceInfoViewModel>(InstanceInfoMviModelParams(url))
+    val model: InstanceInfoMviModel =
+        assistedMetroViewModel<InstanceInfoViewModel>(
+            key = "instance_info_$url",
+            extras = InstanceInfoViewModel.getExtras(url),
+        )
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val settingsRepository = rememberSettingsRepository()
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val listState = rememberLazyListState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     var sortBottomSheetOpened by remember { mutableStateOf(false) }
     val instanceName = url.replace("https://", "")
 

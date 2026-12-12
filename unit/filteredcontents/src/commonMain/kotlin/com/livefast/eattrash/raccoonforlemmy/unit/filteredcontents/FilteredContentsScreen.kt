@@ -48,10 +48,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
@@ -61,14 +59,10 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
@@ -113,10 +107,10 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.components.ModdedCommentCard
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.components.ModdedCommentPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.di.FilteredContentsMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.ModerateWithReasonAction
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.toInt
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -128,21 +122,26 @@ import org.jetbrains.compose.resources.vectorResource
 fun FilteredContentsScreen(
     type: Int,
     modifier: Modifier = Modifier,
-    model: FilteredContentsMviModel = getViewModel<FilteredContentsViewModel>(FilteredContentsMviModelParams(type)),
+    model: FilteredContentsMviModel =
+        assistedMetroViewModel<FilteredContentsViewModel>(
+            key = "filtered_$type",
+            extras = FilteredContentsViewModel.getExtras(type),
+        ),
     lazyListState: LazyListState = rememberLazyListState(),
 ) {
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
+    val uiDeps = LocalUiDeps.current
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
     val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val settingsRepository = rememberSettingsRepository()
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val themeRepository = rememberThemeRepository()
+    val themeRepository = uiDeps.themeRepository
     val upVoteColor by themeRepository.upVoteColor.collectAsState()
     val downVoteColor by themeRepository.downVoteColor.collectAsState()
     val replyColor by themeRepository.replyColor.collectAsState()

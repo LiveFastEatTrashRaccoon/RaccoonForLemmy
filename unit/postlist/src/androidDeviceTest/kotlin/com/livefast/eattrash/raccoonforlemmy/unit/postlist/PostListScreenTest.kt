@@ -1,23 +1,25 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.postlist
 
-import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.appearanceModule
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.lemmyUiModule
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.DefaultThemeRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.DummyUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.navigation.DefaultDrawerCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.navigation.DefaultNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.MainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.navigationModule
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.notificationsModule
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.persistenceModule
-import com.livefast.eattrash.raccoonforlemmy.core.preferences.di.preferencesModule
-import com.livefast.eattrash.raccoonforlemmy.core.testutils.KodeinTestRule
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.utilsModule
+import com.livefast.eattrash.raccoonforlemmy.core.notifications.DefaultNotificationCenter
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.clipboard.ClipboardHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.DefaultFabNestedScrollConnection
+import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import io.mockk.every
 import io.mockk.mockk
@@ -26,9 +28,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.kodein.di.DI
-import org.kodein.di.bind
-import org.kodein.di.singleton
 
 @RunWith(AndroidJUnit4::class)
 class PostListScreenTest {
@@ -38,27 +37,24 @@ class PostListScreenTest {
 
     private val uriHandler = mockk<UriHandler>(relaxUnitFun = true)
 
-    @get:Rule
-    val diRule =
-        KodeinTestRule(
-            listOf(
-                appearanceModule,
-                lemmyUiModule,
-                navigationModule,
-                notificationsModule,
-                persistenceModule,
-                preferencesModule,
-                utilsModule,
-                DI.Module("PostListScreenTestModule") {
-                    bind<Context> {
-                        singleton { InstrumentationRegistry.getInstrumentation().targetContext }
-                    }
-                    bind<MainRouter> {
-                        singleton { mockk<MainRouter>(relaxUnitFun = true) }
-                    }
-                },
-            ),
-        )
+    private val settingsRepository =
+        mockk<SettingsRepository>(relaxed = true) {
+            every { currentSettings } returns MutableStateFlow(SettingsModel())
+        }
+
+    private val uiDeps =
+        object : DummyUiDeps() {
+            override val themeRepository = DefaultThemeRepository()
+            override val navigationCoordinator = DefaultNavigationCoordinator()
+            override val drawerCoordinator = DefaultDrawerCoordinator()
+            override val notificationCenter = DefaultNotificationCenter()
+            override val fabNestedScrollConnection = DefaultFabNestedScrollConnection()
+            override val settingsRepository = this@PostListScreenTest.settingsRepository
+            override val mainRouter = mockk<MainRouter>(relaxUnitFun = true)
+            override val shareHelper = mockk<ShareHelper>(relaxUnitFun = true)
+
+            override fun getClipboardHelper(clipboard: Clipboard): ClipboardHelper = mockk(relaxUnitFun = true)
+        }
 
     @Test
     fun givenPosts_whenDisplayed_thenContentsAreShowing() {
@@ -80,6 +76,7 @@ class PostListScreenTest {
 
         composeTestRule.setContent {
             CompositionLocalProvider(
+                LocalUiDeps provides uiDeps,
                 LocalUriHandler provides uriHandler,
             ) {
                 PostListScreen(model = mockModel)

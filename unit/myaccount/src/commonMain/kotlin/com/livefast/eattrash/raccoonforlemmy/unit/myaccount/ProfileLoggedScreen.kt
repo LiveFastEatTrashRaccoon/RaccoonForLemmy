@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommentCard
@@ -57,12 +56,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ProfileLogged
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_restore
 import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
@@ -87,6 +83,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -100,16 +97,17 @@ private object AuthIssueAnnotations {
 @Composable
 fun ProfileLoggedScreen(
     modifier: Modifier = Modifier,
-    model: ProfileLoggedMviModel = getViewModel<ProfileLoggedViewModel>(),
+    model: ProfileLoggedMviModel = metroViewModel<ProfileLoggedViewModel>(),
     lazyListState: LazyListState = rememberLazyListState(),
     onLogout: (() -> Unit)? = null,
 ) {
     val uiState by model.uiState.collectAsState()
-    val notificationCenter = rememberNotificationCenter()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val notificationCenter = uiDeps.notificationCenter
+    val navigationCoordinator = uiDeps.navigationCoordinator
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val mainRouter = rememberMainRouter()
-    val settingsRepository = rememberSettingsRepository()
+    val mainRouter = uiDeps.mainRouter
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     var postIdToDelete by remember { mutableStateOf<Long?>(null) }
     var commentIdToDelete by remember { mutableStateOf<Long?>(null) }

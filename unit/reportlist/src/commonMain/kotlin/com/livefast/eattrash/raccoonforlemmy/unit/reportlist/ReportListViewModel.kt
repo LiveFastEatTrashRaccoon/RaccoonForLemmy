@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.reportlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -13,6 +14,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentReportMode
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostReportModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -21,8 +29,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+@AssistedInject
 class ReportListViewModel(
-    private val communityId: Long,
+    @Assisted private val communityId: Long,
     private val identityRepository: IdentityRepository,
     private val postRepository: PostRepository,
     private val commentRepository: CommentRepository,
@@ -315,4 +324,23 @@ class ReportListViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(communityId: Long) = CreationExtras {
+            this[KEY_COMMUNITY_ID] = communityId
+        }
+    }
+}
+
+private val KEY_COMMUNITY_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(ReportListViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface ReportListViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): ReportListViewModel = create(
+        communityId = extras[KEY_COMMUNITY_ID] ?: error("communityId argument not found"),
+    )
+
+    fun create(@Assisted communityId: Long): ReportListViewModel
 }

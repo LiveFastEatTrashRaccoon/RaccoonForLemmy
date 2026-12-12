@@ -39,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
@@ -53,6 +52,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
 import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.components.SelectInstanceItem
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.dialog.ChangeInstanceDialog
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -69,8 +69,8 @@ fun SelectInstanceBottomSheet(
     sheetScope: CoroutineScope = rememberCoroutineScope(),
     state: SheetState = rememberModalBottomSheetState(),
     onSelect: ((String?) -> Unit)? = null,
+    model: SelectInstanceMviModel = metroViewModel<SelectInstanceViewModel>(),
 ) {
-    val model: SelectInstanceMviModel = getViewModel<SelectInstanceViewModel>()
     val uiState by model.uiState.collectAsState()
     var changeInstanceDialogOpen by remember {
         mutableStateOf(false)

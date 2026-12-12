@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -28,14 +29,22 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostPaginat
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class FilteredContentsViewModel(
-    private val contentsType: Int,
+    @Assisted private val contentsType: Int,
     private val postPaginationManager: PostPaginationManager,
     private val commentPaginationManager: CommentPaginationManager,
     private val themeRepository: ThemeRepository,
@@ -619,4 +628,23 @@ class FilteredContentsViewModel(
             emitEffect(FilteredContentsMviModel.Effect.BackToTop)
         }
     }
+
+    companion object {
+        fun getExtras(contentsType: Int) = CreationExtras {
+            this[KEY_CONTENTS_TYPE] = contentsType
+        }
+    }
+}
+
+private val KEY_CONTENTS_TYPE = CreationExtras.Key<Int>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(FilteredContentsViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface FilteredContentsViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): FilteredContentsViewModel = create(
+        contentsType = extras[KEY_CONTENTS_TYPE] ?: error("contentsType argument not found"),
+    )
+
+    fun create(@Assisted contentsType: Int): FilteredContentsViewModel
 }

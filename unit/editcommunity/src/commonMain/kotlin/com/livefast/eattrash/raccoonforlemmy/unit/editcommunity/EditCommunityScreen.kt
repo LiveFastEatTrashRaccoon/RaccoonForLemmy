@@ -46,12 +46,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsFormattedInfo
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsImageInfo
@@ -62,8 +60,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditFormattedInfoDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditTextualInfoDialog
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.abc
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_create_community
@@ -93,11 +90,10 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_banner
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_bio
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_web_display_name
 import com.livefast.eattrash.raccoonforlemmy.core.resources.sync
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberGalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityVisibilityType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
-import com.livefast.eattrash.raccoonforlemmy.unit.editcommunity.di.EditCommunityMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -107,17 +103,20 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
     val model: EditCommunityMviModel =
-        getViewModel<EditCommunityViewModel>(EditCommunityMviModelParams(communityId ?: 0))
+        assistedMetroViewModel<EditCommunityViewModel>(
+            extras = EditCommunityViewModel.getExtras(communityId = communityId),
+        )
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val canPopState by navigationCoordinator.canPop.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val scrollState = rememberScrollState()
-    val themeRepository = rememberThemeRepository()
+    val themeRepository = uiDeps.themeRepository
     val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
     val contentTypography = contentFontFamily.toTypography()
-    val settingsRepository = rememberSettingsRepository()
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     var openNameEditDialog by remember { mutableStateOf(false) }
     var openTitleEditDialog by remember { mutableStateOf(false) }
@@ -125,7 +124,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
     val successMessage = stringResource(CoreRes.string.message_operation_successful)
     val errorMessage = stringResource(CoreRes.string.message_generic_error)
     val snackbarHostState = remember { SnackbarHostState() }
-    val galleryHelper = rememberGalleryHelper()
+    val galleryHelper = uiDeps.galleryHelper
     var openIconPicker by remember { mutableStateOf(false) }
     var openBannerPicker by remember { mutableStateOf(false) }
     var confirmBackWithUnsavedChangesDialogOpened by remember { mutableStateOf(false) }

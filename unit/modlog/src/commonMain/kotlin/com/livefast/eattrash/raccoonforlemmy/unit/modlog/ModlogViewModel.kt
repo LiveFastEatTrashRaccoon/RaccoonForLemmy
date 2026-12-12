@@ -2,18 +2,27 @@ package com.livefast.eattrash.raccoonforlemmy.unit.modlog
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.ModlogRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class ModlogViewModel(
-    private val communityId: Long,
+    @Assisted private val communityId: Long,
     private val themeRepository: ThemeRepository,
     private val identityRepository: IdentityRepository,
     private val modlogRepository: ModlogRepository,
@@ -111,4 +120,23 @@ class ModlogViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(communityId: Long) = CreationExtras {
+            this[KEY_COMMUNITY_ID] = communityId
+        }
+    }
+}
+
+private val KEY_COMMUNITY_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(ModlogViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface ModlogViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): ModlogViewModel = create(
+        communityId = extras[KEY_COMMUNITY_ID] ?: error("communityId argument not found"),
+    )
+
+    fun create(@Assisted communityId: Long): ModlogViewModel
 }

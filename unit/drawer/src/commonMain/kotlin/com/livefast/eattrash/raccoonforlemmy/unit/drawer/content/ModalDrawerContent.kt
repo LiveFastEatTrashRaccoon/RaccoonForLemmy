@@ -28,18 +28,13 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DrawerEvent
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_add_favorite
 import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_remove_favorite
@@ -59,6 +54,7 @@ import com.livefast.eattrash.raccoonforlemmy.unit.drawer.components.DrawerHeader
 import com.livefast.eattrash.raccoonforlemmy.unit.drawer.components.DrawerShortcut
 import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.SelectInstanceBottomSheet
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -70,15 +66,18 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModalDrawerContent(modifier: Modifier = Modifier) {
-    val model: ModalDrawerMviModel = getViewModel<ModalDrawerViewModel>()
+fun ModalDrawerContent(
+    modifier: Modifier = Modifier,
+    model: ModalDrawerMviModel = metroViewModel<ModalDrawerViewModel>(),
+) {
     val uiState by model.uiState.collectAsState()
-    val coordinator = rememberDrawerCoordinator()
-    val themeRepository = rememberThemeRepository()
+    val uiDeps = LocalUiDeps.current
+    val coordinator = uiDeps.drawerCoordinator
+    val themeRepository = uiDeps.themeRepository
     val scope = rememberCoroutineScope()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val notificationCenter = rememberNotificationCenter()
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val notificationCenter = uiDeps.notificationCenter
     val focusManager = LocalFocusManager.current
     val keyboardScrollConnection =
         remember {

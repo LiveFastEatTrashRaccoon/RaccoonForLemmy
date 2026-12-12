@@ -53,21 +53,18 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CreatePostSection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.TextFormattingBar
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguageDialog
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_save
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_send
@@ -91,13 +88,12 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_ac
 import com.livefast.eattrash.raccoonforlemmy.core.resources.save
 import com.livefast.eattrash.raccoonforlemmy.core.resources.send
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberGalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
-import com.livefast.eattrash.raccoonforlemmy.unit.createpost.di.CreatePostMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.selectcommunity.SelectCommunityDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -118,8 +114,9 @@ fun CreatePostScreen(
     forceCommunitySelection: Boolean = false,
 ) {
     val model: CreatePostMviModel =
-        getViewModel<CreatePostViewModel>(
-            CreatePostMviModelParams(
+        assistedMetroViewModel<CreatePostViewModel>(
+            extras =
+            CreatePostViewModel.getExtras(
                 editedPostId = editedPostId ?: 0L,
                 crossPostId = crossPostId ?: 0L,
                 draftId = draftId ?: 0L,
@@ -129,15 +126,16 @@ fun CreatePostScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
     val autofillEmpty = stringResource(CoreRes.string.message_no_result)
-    val notificationCenter = rememberNotificationCenter()
-    val galleryHelper = rememberGalleryHelper()
+    val uiDeps = LocalUiDeps.current
+    val notificationCenter = uiDeps.notificationCenter
+    val galleryHelper = uiDeps.galleryHelper
     val crossPostText = stringResource(CoreRes.string.create_post_cross_post_text)
     val crossPost = uiState.crossPost
     val editedPost = uiState.editedPost
     val bodyFocusRequester = remember { FocusRequester() }
     val urlFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val navigationCoordinator = uiDeps.navigationCoordinator
     var openImagePicker by remember { mutableStateOf(false) }
     var openImagePickerInBody by remember { mutableStateOf(false) }
     if (openImagePicker) {
@@ -160,7 +158,7 @@ fun CreatePostScreen(
     var openSelectCommunity by remember { mutableStateOf(false) }
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
-    val themeRepository = rememberThemeRepository()
+    val themeRepository = uiDeps.themeRepository
     val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
     val typography = contentFontFamily.toTypography()
     var selectLanguageDialogOpen by remember { mutableStateOf(false) }

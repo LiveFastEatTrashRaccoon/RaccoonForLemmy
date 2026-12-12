@@ -1,6 +1,7 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
+    id("com.livefast.eattrash.di")
     id("com.livefast.eattrash.androidTest")
     id("com.livefast.eattrash.serialization")
     id("com.livefast.eattrash.spotless")
@@ -10,10 +11,10 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
                 implementation(libs.ktor.client.core)
 
                 implementation(projects.core.appearance)
+                implementation(projects.core.di.utils)
                 implementation(projects.core.architecture)
                 implementation(projects.core.commonui.components)
                 implementation(projects.core.commonui.lemmyui)
@@ -26,4 +27,8 @@ kotlin {
             }
         }
     }
+}
+
+customDiExtension {
+    useCompose(withViewModels = true)
 }

@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.explore
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -34,6 +35,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRe
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -47,8 +55,9 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
+@AssistedInject
 class ExploreViewModel(
-    private val otherInstance: String,
+    @Assisted private val otherInstance: String,
     private val apiConfigRepository: ApiConfigurationRepository,
     private val identityRepository: IdentityRepository,
     private val communityRepository: CommunityRepository,
@@ -800,4 +809,23 @@ class ExploreViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(otherInstance: String) = CreationExtras {
+            this[KEY_OTHER_INSTANCE] = otherInstance
+        }
+    }
+}
+
+private val KEY_OTHER_INSTANCE = CreationExtras.Key<String>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(ExploreViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface ExploreViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): ExploreViewModel = create(
+        otherInstance = extras[KEY_OTHER_INSTANCE] ?: error("otherInstance argument not found"),
+    )
+
+    fun create(@Assisted otherInstance: String): ExploreViewModel
 }

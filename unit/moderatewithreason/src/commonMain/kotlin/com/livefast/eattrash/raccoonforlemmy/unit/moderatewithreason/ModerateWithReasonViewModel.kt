@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
@@ -9,11 +10,19 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepo
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class ModerateWithReasonViewModel(
-    private val actionId: Int,
-    private val contentId: Long,
+    @Assisted private val actionId: Int,
+    @Assisted private val contentId: Long,
     private val identityRepository: IdentityRepository,
     private val postRepository: PostRepository,
     private val commentRepository: CommentRepository,
@@ -142,4 +151,26 @@ class ModerateWithReasonViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(actionId: Int, contentId: Long) = CreationExtras {
+            this[KEY_ACTION_ID] = actionId
+            this[KEY_CONTENT_ID] = contentId
+        }
+    }
+}
+
+private val KEY_ACTION_ID = CreationExtras.Key<Int>()
+private val KEY_CONTENT_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(ModerateWithReasonViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface ModerateWithReasonViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): ModerateWithReasonViewModel = create(
+        actionId = extras[KEY_ACTION_ID] ?: error("actionId argument not found"),
+        contentId = extras[KEY_CONTENT_ID] ?: error("contentId argument not found"),
+    )
+
+    fun create(@Assisted actionId: Int, @Assisted contentId: Long): ModerateWithReasonViewModel
 }
