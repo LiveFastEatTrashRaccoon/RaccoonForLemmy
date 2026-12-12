@@ -17,13 +17,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
@@ -72,13 +72,13 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                 otherInstance = otherInstance,
             ),
         )
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
     val scope = rememberCoroutineScope()
     val mainRouter = uiDeps.mainRouter
     val themeRepository = uiDeps.themeRepository
-    val family by themeRepository.contentFontFamily.collectAsState()
+    val family by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = family.toTypography()
 
     Scaffold(

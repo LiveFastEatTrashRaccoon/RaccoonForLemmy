@@ -34,7 +34,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +48,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
@@ -96,7 +96,7 @@ fun ManageSubscriptionsScreen(
     modifier: Modifier = Modifier,
     model: ManageSubscriptionsMviModel = metroViewModel<ManageSubscriptionsViewModel>(),
 ) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigatorCoordinator = uiDeps.navigationCoordinator
     val topAppBarState = rememberTopAppBarState()
@@ -104,7 +104,7 @@ fun ManageSubscriptionsScreen(
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
     val mainRouter = uiDeps.mainRouter
     val focusManager = LocalFocusManager.current
     val keyboardScrollConnection =

@@ -30,7 +30,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +47,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
@@ -109,7 +109,7 @@ fun ExploreScreen(
         ),
     lazyListState: LazyListState = rememberLazyListState(),
 ) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
     val topAppBarState = rememberTopAppBarState()
@@ -126,12 +126,12 @@ fun ExploreScreen(
             }
         }
     val settingsRepository = uiDeps.settingsRepository
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val themeRepository = uiDeps.themeRepository
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
-    val replyColor by themeRepository.replyColor.collectAsState()
-    val saveColor by themeRepository.saveColor.collectAsState()
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
+    val replyColor by themeRepository.replyColor.collectAsStateWithLifecycle()
+    val saveColor by themeRepository.saveColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultReplyColor = MaterialTheme.colorScheme.secondary
     val defaultSaveColor = MaterialTheme.colorScheme.secondaryContainer

@@ -32,7 +32,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +45,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
@@ -110,16 +110,16 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
         assistedMetroViewModel<MultiCommunityViewModel>(
             extras = MultiCommunityViewModel.getExtras(communityId = communityId),
         )
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
     val themeRepository = uiDeps.themeRepository
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
-    val replyColor by themeRepository.replyColor.collectAsState()
-    val saveColor by themeRepository.saveColor.collectAsState()
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
+    val replyColor by themeRepository.replyColor.collectAsStateWithLifecycle()
+    val saveColor by themeRepository.saveColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultReplyColor = MaterialTheme.colorScheme.secondary
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
@@ -127,9 +127,9 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
     val settingsRepository = uiDeps.settingsRepository
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val mainRouter = uiDeps.mainRouter
     val clipboard = LocalClipboard.current
     val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }

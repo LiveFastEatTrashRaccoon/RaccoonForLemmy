@@ -23,7 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,9 +54,9 @@ fun FloatingActionButtonMenu(modifier: Modifier = Modifier, items: List<Floating
     val uiDeps = LocalUiDeps.current
     val themeRepository = uiDeps.themeRepository
     val schemeProvider = uiDeps.colorSchemeProvider
-    val seedColor by themeRepository.customSeedColor.collectAsState()
-    val theme by themeRepository.uiTheme.collectAsState()
-    val dynamicColors by themeRepository.dynamicColors.collectAsState()
+    val seedColor by themeRepository.customSeedColor.collectAsStateWithLifecycle()
+    val theme by themeRepository.uiTheme.collectAsStateWithLifecycle()
+    val dynamicColors by themeRepository.dynamicColors.collectAsStateWithLifecycle()
     var fabExpanded by remember { mutableStateOf(false) }
     val fabRotation by animateFloatAsState(if (fabExpanded) 45f else 0f)
     val enterTransition =

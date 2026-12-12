@@ -32,7 +32,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
@@ -122,7 +122,7 @@ fun CreatePostScreen(
                 draftId = draftId ?: 0L,
             ),
         )
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
     val autofillEmpty = stringResource(CoreRes.string.message_no_result)
@@ -159,7 +159,7 @@ fun CreatePostScreen(
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
     val themeRepository = uiDeps.themeRepository
-    val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
+    val contentFontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = contentFontFamily.toTypography()
     var selectLanguageDialogOpen by remember { mutableStateOf(false) }
 

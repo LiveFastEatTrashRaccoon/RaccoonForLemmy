@@ -35,7 +35,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
@@ -95,7 +95,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
             key = "chat_$otherUserId",
             extras = InboxChatViewModel.getExtras(otherUserId),
         )
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
@@ -108,7 +108,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
         )
     }
     val themeRepository = uiDeps.themeRepository
-    val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
+    val contentFontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = contentFontFamily.toTypography()
     var rawContent by remember { mutableStateOf<Any?>(null) }
     val lazyListState = rememberLazyListState()

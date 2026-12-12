@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
@@ -101,14 +101,14 @@ fun ProfileLoggedScreen(
     lazyListState: LazyListState = rememberLazyListState(),
     onLogout: (() -> Unit)? = null,
 ) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val notificationCenter = uiDeps.notificationCenter
     val navigationCoordinator = uiDeps.navigationCoordinator
     var rawContent by remember { mutableStateOf<Any?>(null) }
     val mainRouter = uiDeps.mainRouter
     val settingsRepository = uiDeps.settingsRepository
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     var postIdToDelete by remember { mutableStateOf<Long?>(null) }
     var commentIdToDelete by remember { mutableStateOf<Long?>(null) }
     var shareBottomSheetUrls by remember { mutableStateOf<List<String>?>(null) }

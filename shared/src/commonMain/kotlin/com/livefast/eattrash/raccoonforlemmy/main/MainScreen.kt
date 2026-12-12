@@ -16,7 +16,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,8 +77,8 @@ internal fun MainScreen() {
     val navigationCoordinator = uiDeps.navigationCoordinator
     val mainRouter = uiDeps.mainRouter
     val model: MainMviModel = metroViewModel<MainViewModel>()
-    val uiState by model.uiState.collectAsState()
-    val uiFontScale by themeRepository.uiFontScale.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiFontScale by themeRepository.uiFontScale.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val exitMessage = stringResource(CoreRes.string.message_confirm_exit)
     val drawerCoordinator = uiDeps.drawerCoordinator
@@ -218,7 +218,7 @@ internal fun MainScreen() {
                         fontScale = uiFontScale,
                     ),
             ) {
-                val titleVisible by themeRepository.navItemTitles.collectAsState()
+                val titleVisible by themeRepository.navItemTitles.collectAsStateWithLifecycle()
                 var uiFontSizeWorkaround by remember { mutableStateOf(true) }
                 LaunchedEffect(themeRepository) {
                     themeRepository.uiFontScale
