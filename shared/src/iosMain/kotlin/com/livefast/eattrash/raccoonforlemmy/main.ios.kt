@@ -1,5 +1,10 @@
 package com.livefast.eattrash.raccoonforlemmy
 
 import androidx.compose.ui.window.ComposeUIViewController
+import dev.zacsweers.metro.createGraph
 
-fun MainViewController() = ComposeUIViewController { App() }
+private val rootGraph by lazy { createGraph<IosRootGraph>() }
+
+fun MainViewController() = ComposeUIViewController {
+    App(rootGraph = rootGraph)
+}

@@ -19,16 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.toSize
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -41,34 +37,21 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toPostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiBarTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiTheme
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberAppColorRepository
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.AppTheme
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.DraggableSideMenu
-import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.ProvideAppCompositionLocals
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.ComposeEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DefaultNavigationAdapter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.Destination
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DrawerEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.SideMenuEvents
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberBottomNavItemsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toInts
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberAccountRepository
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.preferences.di.rememberAppConfigStore
-import com.livefast.eattrash.raccoonforlemmy.core.resources.di.rememberL10nManager
-import com.livefast.eattrash.raccoonforlemmy.core.resources.toLanguageDirection
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
-import com.livefast.eattrash.raccoonforlemmy.domain.identity.di.rememberApiConfigurationRepository
-import com.livefast.eattrash.raccoonforlemmy.domain.identity.di.rememberCustomUriHandler
-import com.livefast.eattrash.raccoonforlemmy.domain.identity.urlhandler.ProvideCustomUriHandler
+import com.livefast.eattrash.raccoonforlemmy.di.RootGraph
 import com.livefast.eattrash.raccoonforlemmy.navigation.buildNavigationGraph
 import com.livefast.eattrash.raccoonforlemmy.unit.drawer.content.ModalDrawerContent
-import com.livefast.eattrash.raccoonforlemmy.unit.drawer.di.rememberSubscriptionsCache
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
@@ -76,41 +59,40 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import org.kodein.di.compose.withDI
 import kotlin.time.Duration.Companion.milliseconds
-
-// Forces in-place recomposition of the subtree when the app language changes so Compose
-// stringResource() re-reads Locale.current without resetting ViewModels or remember state.
-private val LocalAppLang = staticCompositionLocalOf<String?> { null }
 
 @OptIn(FlowPreview::class, ExperimentalComposeUiApi::class)
 @Composable
-fun App(onLoadingFinished: () -> Unit = {}) = withDI(RootDI.di) {
-    val accountRepository = rememberAccountRepository()
-    val settingsRepository = rememberSettingsRepository()
-    val appColorRepository = rememberAppColorRepository()
+fun App(rootGraph: RootGraph, onLoadingFinished: () -> Unit = {}) {
+    val uiDeps = rootGraph.uiDeps
+    val accountRepository = uiDeps.accountRepository
+    val settingsRepository = uiDeps.settingsRepository
+    val appColorRepository = uiDeps.appColorRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     var hasBeenInitialized by remember { mutableStateOf(false) }
-    val apiConfigurationRepository = rememberApiConfigurationRepository()
-    val themeRepository = rememberThemeRepository()
+    val apiConfigurationRepository = uiDeps.apiConfigurationRepository
+    val themeRepository = uiDeps.themeRepository
     val useDynamicColors by themeRepository.dynamicColors.collectAsState()
     val uiFontScale by themeRepository.uiFontScale.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val drawerCoordinator = rememberDrawerCoordinator()
+    val drawerCoordinator = uiDeps.drawerCoordinator
     val drawerGesturesEnabled by drawerCoordinator.gesturesEnabled.collectAsState()
-    val mainRouter = rememberMainRouter()
-    val l10nManager = rememberL10nManager()
+    val mainRouter = uiDeps.mainRouter
+    val l10nManager = uiDeps.l10nManager
     val langState by l10nManager.lang.collectAsState()
     var screenWidth by remember { mutableStateOf(0f) }
     var sideMenuContent by remember { mutableStateOf<@Composable (() -> Unit)?>(null) }
     val sideMenuOpened by navigationCoordinator.sideMenuOpened.collectAsState()
     val scope = rememberCoroutineScope()
-    val subscriptionsCache = rememberSubscriptionsCache()
-    val appConfigStore = rememberAppConfigStore()
-    val bottomNavItemsRepository = rememberBottomNavItemsRepository()
+    val subscriptionsCache = rootGraph.subscriptionsCache
+    val appConfigStore = uiDeps.appConfigStore
+    val bottomNavItemsRepository = uiDeps.bottomNavItemsRepository
     val fallbackUriHandler = LocalUriHandler.current
-    val customUriHandler = rememberCustomUriHandler(fallbackUriHandler)
+    val customUriHandler =
+        remember(uiDeps, fallbackUriHandler) {
+            uiDeps.getCustomUriHandler(fallbackUriHandler)
+        }
     val navController = rememberNavController()
     val navState = rememberNavigationEventState(NavigationEventInfo.None)
 
@@ -258,84 +240,85 @@ fun App(onLoadingFinished: () -> Unit = {}) = withDI(RootDI.di) {
             }.launchIn(this)
     }
 
-    AppTheme(
-        useDynamicColors = useDynamicColors,
-        barTheme = settings.systemBarTheme.toUiBarTheme(),
+    CompositionLocalProvider(
+        LocalMetroViewModelFactory provides rootGraph.metroViewModelFactory,
     ) {
-        ProvideCustomUriHandler {
-            CompositionLocalProvider(
-                LocalLayoutDirection provides langState.toLanguageDirection(),
-                LocalAppLang provides langState,
-                LocalDensity provides
-                    Density(
-                        density = LocalDensity.current.density,
-                        fontScale = uiFontScale,
-                    ),
+        ProvideAppCompositionLocals(
+            uiDeps = uiDeps,
+            lang = langState,
+            fontScale = uiFontScale,
+            uriHandler = customUriHandler,
+        ) {
+            AppTheme(
+                repository = themeRepository,
+                barColorProvider = uiDeps.barColorProvider,
+                colorSchemeProvider = uiDeps.colorSchemeProvider,
+                useDynamicColors = useDynamicColors,
+                barTheme = settings.systemBarTheme.toUiBarTheme(),
             ) {
+                ModalNavigationDrawer(
+                    modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onGloballyPositioned {
+                            screenWidth = it.size.toSize().width
+                        },
+                    drawerState = drawerState,
+                    gesturesEnabled = drawerGesturesEnabled,
+                    drawerContent = {
+                        ModalDrawerSheet {
+                            ModalDrawerContent()
+                        }
+                    },
+                ) {
+                    val canPop by drawerCoordinator.drawerOpened.collectAsState()
+                    NavigationBackHandler(
+                        state = navState,
+                        isBackEnabled = canPop,
+                        onBackCompleted = {
+                            scope.launch {
+                                drawerCoordinator.toggleDrawer()
+                            }
+                        },
+                    )
+                    NavHost(
+                        navController = navController,
+                        startDestination = Destination.Main,
+                    ) {
+                        buildNavigationGraph()
+                    }
+                }
 
-                        ModalNavigationDrawer(
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .onGloballyPositioned {
-                                        screenWidth = it.size.toSize().width
-                                    },
-                            drawerState = drawerState,
-                            gesturesEnabled = drawerGesturesEnabled,
-                            drawerContent = {
-                                ModalDrawerSheet {
-                                    ModalDrawerContent()
-                                }
-                            },
-                        ) {
-                            val canPop by drawerCoordinator.drawerOpened.collectAsState()
-                            NavigationBackHandler(
-                                state = navState,
-                                isBackEnabled = canPop,
-                                onBackCompleted = {
-                                    scope.launch {
-                                        drawerCoordinator.toggleDrawer()
-                                    }
+                // scrim for draggable side menu
+                AnimatedVisibility(
+                    modifier = Modifier.fillMaxSize(),
+                    visible = sideMenuOpened,
+                ) {
+                    Surface(
+                        modifier =
+                        Modifier
+                            .onClick(
+                                onClick = {
+                                    navigationCoordinator.closeSideMenu()
                                 },
-                            )
-                            NavHost(
-                                navController = navController,
-                                startDestination = Destination.Main,
-                            ) {
-                                buildNavigationGraph()
-                            }
-                        }
+                            ),
+                        color = DrawerDefaults.scrimColor,
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize())
+                    }
+                }
 
-                        // scrim for draggable side menu
-                        AnimatedVisibility(
-                            modifier = Modifier.fillMaxSize(),
-                            visible = sideMenuOpened,
-                        ) {
-                            Surface(
-                                modifier =
-                                    Modifier
-                                        .onClick(
-                                            onClick = {
-                                                navigationCoordinator.closeSideMenu()
-                                            },
-                                        ),
-                                color = DrawerDefaults.scrimColor,
-                            ) {
-                                Box(modifier = Modifier.fillMaxSize())
-                            }
-                        }
-
-                        // draggable side menu
-                        DraggableSideMenu(
-                            availableWidth = screenWidth.toLocalDp(),
-                            opened = sideMenuOpened,
-                            onDismiss = {
-                                navigationCoordinator.closeSideMenu()
-                            },
-                            content = {
-                                sideMenuContent?.invoke()
-                            },
-                        )
+                // draggable side menu
+                DraggableSideMenu(
+                    availableWidth = screenWidth.toLocalDp(),
+                    opened = sideMenuOpened,
+                    onDismiss = {
+                        navigationCoordinator.closeSideMenu()
+                    },
+                    content = {
+                        sideMenuContent?.invoke()
+                    },
+                )
             }
         }
     }

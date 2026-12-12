@@ -12,11 +12,13 @@ import androidx.lifecycle.lifecycleScope
 import com.livefast.eattrash.raccoonforlemmy.MainView
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.ComposeEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.getNavigationCoordinator
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
 class MainActivity : ComponentActivity() {
+    private val rootGraph: AndroidRootGraph
+        get() = (application as MainApplication).rootGraph
+
     override fun onCreate(savedInstanceState: Bundle?) {
         var loadingFinished = false
         installSplashScreen().setKeepOnScreenCondition {
@@ -26,7 +28,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // manage exit confirmation
-        val navigationCoordinator = getNavigationCoordinator()
+        val navigationCoordinator = rootGraph.uiDeps.navigationCoordinator
         val backPressedCallback =
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
@@ -63,6 +65,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MainView(
+                rootGraph = rootGraph,
                 onLoadingFinished = {
                     loadingFinished = true
                 },
@@ -93,7 +96,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeeplink(url: String) {
-        val navigationCoordinator = getNavigationCoordinator()
+        val navigationCoordinator = rootGraph.uiDeps.navigationCoordinator
         navigationCoordinator.submitDeeplink(url)
     }
 
@@ -105,7 +108,7 @@ class MainActivity : ComponentActivity() {
             } else {
                 ComposeEvent.WithText(content)
             }
-        val navigationCoordinator = getNavigationCoordinator()
+        val navigationCoordinator = rootGraph.uiDeps.navigationCoordinator
         navigationCoordinator.submitComposeEvent(event)
     }
 }
