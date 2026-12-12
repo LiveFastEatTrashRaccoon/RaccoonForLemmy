@@ -12,8 +12,8 @@ internal fun Project.configureComposeMultiplatform(extension: KotlinMultiplatfor
             commonMain {
                 dependencies {
                     implementation(libs.getBundle("compose-ui"))
+                    implementation(libs.getBundle("compose-navigation"))
                     implementation(libs.getLibrary("androidx-lifecycle-viewmodel-compose"))
-                    implementation(libs.getLibrary("compose-navigationevent"))
                 }
             }
         }

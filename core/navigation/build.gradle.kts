@@ -11,7 +11,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.stately.common)
-            implementation(libs.androidx.navigation.compose)
 
             implementation(projects.core.persistence)
             implementation(projects.core.preferences)
