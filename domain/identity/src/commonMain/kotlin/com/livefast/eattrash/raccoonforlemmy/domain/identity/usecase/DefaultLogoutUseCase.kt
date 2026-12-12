@@ -13,8 +13,15 @@ import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.AuthRepo
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultLogoutUseCase(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultLogoutUseCase(
     private val identityRepository: IdentityRepository,
     private val accountRepository: AccountRepository,
     private val authRepository: AuthRepository,

@@ -5,9 +5,17 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItemType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toDto
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 
-internal class DefaultModlogRepository(private val services: ServiceProvider) : ModlogRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultModlogRepository(@Named("default") private val services: ServiceProvider) : ModlogRepository {
     override suspend fun getItems(
         auth: String?,
         communityId: Long?,

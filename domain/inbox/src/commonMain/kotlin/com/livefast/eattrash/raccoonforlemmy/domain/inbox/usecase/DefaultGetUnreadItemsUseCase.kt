@@ -3,8 +3,15 @@ package com.livefast.eattrash.raccoonforlemmy.domain.inbox.usecase
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PrivateMessageRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultGetUnreadItemsUseCase(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultGetUnreadItemsUseCase(
     private val identityRepository: IdentityRepository,
     private val userRepository: UserRepository,
     private val messageRepository: PrivateMessageRepository,

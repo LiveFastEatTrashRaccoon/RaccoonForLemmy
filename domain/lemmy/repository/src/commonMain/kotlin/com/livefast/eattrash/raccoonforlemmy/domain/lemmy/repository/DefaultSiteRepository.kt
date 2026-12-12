@@ -12,11 +12,19 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.shoul
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toDto
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 
-internal class DefaultSiteRepository(
-    private val services: ServiceProvider,
-    private val customServices: ServiceProvider,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultSiteRepository(
+    @Named("default") private val services: ServiceProvider,
+    @Named("custom") private val customServices: ServiceProvider,
     private val siteVersionDataSource: SiteVersionDataSource,
 ) : SiteRepository {
     override suspend fun getCurrentUser(auth: String): UserModel? = try {

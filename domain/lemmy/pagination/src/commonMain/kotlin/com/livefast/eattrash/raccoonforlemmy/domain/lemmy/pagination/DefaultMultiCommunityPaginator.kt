@@ -4,8 +4,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 
-internal class DefaultMultiCommunityPaginator(private val postRepository: PostRepository) : MultiCommunityPaginator {
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultMultiCommunityPaginator(private val postRepository: PostRepository) : MultiCommunityPaginator {
     private var paginators = emptyList<Paginator>()
 
     override val canFetchMore: Boolean

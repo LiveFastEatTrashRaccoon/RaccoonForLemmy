@@ -3,8 +3,15 @@ package com.livefast.eattrash.raccoonforlemmy.domain.identity.urlhandler
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultUrlDecoder : UrlDecoder {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultUrlDecoder : UrlDecoder {
     override fun getCommunity(url: String?): CommunityModel? {
         val (normalizedUrl, instance) = normalizeUrl(url)
         val res = extractCommunity(normalizedUrl)

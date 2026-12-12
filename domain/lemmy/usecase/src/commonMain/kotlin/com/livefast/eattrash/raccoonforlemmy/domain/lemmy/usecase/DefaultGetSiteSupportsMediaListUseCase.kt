@@ -1,8 +1,15 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase
 
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.SiteVersionDataSource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultGetSiteSupportsMediaListUseCase(private val siteVersionDataSource: SiteVersionDataSource) :
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultGetSiteSupportsMediaListUseCase(private val siteVersionDataSource: SiteVersionDataSource) :
     GetSiteSupportsMediaListUseCase {
     companion object {
         const val THRESHOLD_MAJOR = 0
