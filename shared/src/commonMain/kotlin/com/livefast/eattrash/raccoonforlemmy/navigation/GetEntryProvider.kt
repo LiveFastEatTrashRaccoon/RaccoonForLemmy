@@ -1,8 +1,8 @@
 package com.livefast.eattrash.raccoonforlemmy.navigation
 
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.Destination
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.advanced.AdvancedSettingsScreen
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontScreen
@@ -41,18 +41,17 @@ import com.livefast.eattrash.raccoonforlemmy.unit.usertags.list.UserTagsScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.web.WebViewScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.zoomableimage.ZoomableImageScreen
 
-internal fun NavGraphBuilder.buildNavigationGraph() {
-    composable<Destination.AccountSettings> {
+internal fun getEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
+    entry<Destination.AccountSettings> {
         AccountSettingsScreen()
     }
-    composable<Destination.Acknowledgements> {
+    entry<Destination.Acknowledgements> {
         AcknowledgementsScreen()
     }
-    composable<Destination.AdvancedSettings> {
+    entry<Destination.AdvancedSettings> {
         AdvancedSettingsScreen()
     }
-    composable<Destination.BanUser> {
-        val route: Destination.BanUser = it.toRoute()
+    entry<Destination.BanUser> { route ->
         BanUserScreen(
             userId = route.userId,
             communityId = route.communityId,
@@ -61,39 +60,35 @@ internal fun NavGraphBuilder.buildNavigationGraph() {
             commentId = route.commentId,
         )
     }
-    composable<Destination.Chat> {
-        val route: Destination.Chat = it.toRoute()
+    entry<Destination.Chat> { route ->
         InboxChatScreen(otherUserId = route.otherUserId)
     }
-    composable<Destination.ColorAndFont> {
+    entry<Destination.ColorAndFont> {
         SettingsColorAndFontScreen()
     }
-    composable<Destination.CommunityDetail> {
-        val route: Destination.CommunityDetail = it.toRoute()
+    entry<Destination.CommunityDetail> { route ->
         CommunityDetailScreen(
             communityId = route.id,
             otherInstance = route.otherInstance,
         )
     }
-    composable<Destination.CommunityInfo> {
-        val route: Destination.CommunityInfo = it.toRoute()
+    entry<Destination.CommunityInfo> { route ->
         CommunityInfoScreen(
             communityId = route.id,
             communityName = route.name,
             otherInstance = route.otherInstance,
         )
     }
-    composable<Destination.ConfigureContentView> {
+    entry<Destination.ConfigureContentView> {
         ConfigureContentViewScreen()
     }
-    composable<Destination.ConfigureNavBar> {
+    entry<Destination.ConfigureNavBar> {
         ConfigureNavBarScreen()
     }
-    composable<Destination.ConfigureSwipeActions> {
+    entry<Destination.ConfigureSwipeActions> {
         ConfigureSwipeActionsScreen()
     }
-    composable<Destination.CreateComment> {
-        val route: Destination.CreateComment = it.toRoute()
+    entry<Destination.CreateComment> { route ->
         CreateCommentScreen(
             draftId = route.draftId,
             originalPostId = route.originalPostId,
@@ -102,8 +97,7 @@ internal fun NavGraphBuilder.buildNavigationGraph() {
             initialText = route.initialText,
         )
     }
-    composable<Destination.CreatePost> {
-        val route: Destination.CreatePost = it.toRoute()
+    entry<Destination.CreatePost> { route ->
         CreatePostScreen(
             draftId = route.draftId,
             communityId = route.communityId,
@@ -116,66 +110,57 @@ internal fun NavGraphBuilder.buildNavigationGraph() {
             forceCommunitySelection = route.forceCommunitySelection,
         )
     }
-    composable<Destination.Drafts> {
+    entry<Destination.Drafts> {
         DraftsScreen()
     }
-    composable<Destination.EditCommunity> {
-        val route: Destination.EditCommunity = it.toRoute()
+    entry<Destination.EditCommunity> { route ->
         EditCommunityScreen(communityId = route.id)
     }
-    composable<Destination.Explore> {
-        val route: Destination.Explore = it.toRoute()
+    entry<Destination.Explore> { route ->
         ExploreScreen(
             otherInstance = route.otherInstance,
         )
     }
-    composable<Destination.FilteredContents> {
-        val route: Destination.FilteredContents = it.toRoute()
+    entry<Destination.FilteredContents> { route ->
         FilteredContentsScreen(type = route.type)
     }
-    composable<Destination.InstanceInfo> {
-        val route: Destination.InstanceInfo = it.toRoute()
+    entry<Destination.InstanceInfo> { route ->
         InstanceInfoScreen(url = route.url)
     }
-    composable<Destination.Licences> {
+    entry<Destination.Licences> {
         LicencesScreen()
     }
-    composable<Destination.Login> {
+    entry<Destination.Login> {
         LoginScreen()
     }
-    composable<Destination.Main> {
+    entry<Destination.Main> {
         MainScreen()
     }
-    composable<Destination.ManageBans> {
+    entry<Destination.ManageBans> {
         ManageBanScreen()
     }
-    composable<Destination.ManageSubscriptions> {
+    entry<Destination.ManageSubscriptions> {
         ManageSubscriptionsScreen()
     }
-    composable<Destination.MediaList> {
+    entry<Destination.MediaList> {
         MediaListScreen()
     }
-    composable<Destination.ModerateWithReason> {
-        val route: Destination.ModerateWithReason = it.toRoute()
+    entry<Destination.ModerateWithReason> { route ->
         ModerateWithReasonScreen(
             actionId = route.actionId,
             contentId = route.contentId,
         )
     }
-    composable<Destination.Modlog> {
-        val route: Destination.Modlog = it.toRoute()
+    entry<Destination.Modlog> { route ->
         ModlogScreen(communityId = route.communityId)
     }
-    composable<Destination.MultiCommunity> {
-        val route: Destination.MultiCommunity = it.toRoute()
+    entry<Destination.MultiCommunity> { route ->
         MultiCommunityScreen(communityId = route.id)
     }
-    composable<Destination.MultiCommunityEditor> {
-        val route: Destination.MultiCommunityEditor = it.toRoute()
+    entry<Destination.MultiCommunityEditor> { route ->
         MultiCommunityEditorScreen(communityId = route.id)
     }
-    composable<Destination.PostDetail> {
-        val route: Destination.PostDetail = it.toRoute()
+    entry<Destination.PostDetail> { route ->
         PostDetailScreen(
             postId = route.id,
             otherInstance = route.otherInstance,
@@ -183,33 +168,28 @@ internal fun NavGraphBuilder.buildNavigationGraph() {
             isMod = route.isMod,
         )
     }
-    composable<Destination.ReportList> {
-        val route: Destination.ReportList = it.toRoute()
+    entry<Destination.ReportList> { route ->
         ReportListScreen(communityId = route.communityId)
     }
-    composable<Destination.Settings> {
+    entry<Destination.Settings> {
         SettingsScreen()
     }
-    composable<Destination.UserDetail> {
-        val route: Destination.UserDetail = it.toRoute()
+    entry<Destination.UserDetail> { route ->
         UserDetailScreen(
             userId = route.id,
             otherInstance = route.otherInstance,
         )
     }
-    composable<Destination.UserTagDetail> {
-        val route: Destination.UserTagDetail = it.toRoute()
+    entry<Destination.UserTagDetail> { route ->
         UserTagDetailScreen(id = route.id)
     }
-    composable<Destination.UserTags> {
+    entry<Destination.UserTags> {
         UserTagsScreen()
     }
-    composable<Destination.WebInternal> {
-        val route: Destination.WebInternal = it.toRoute()
+    entry<Destination.WebInternal> { route ->
         WebViewScreen(url = route.url)
     }
-    composable<Destination.ZoomableImage> {
-        val route: Destination.ZoomableImage = it.toRoute()
+    entry<Destination.ZoomableImage> { route ->
         ZoomableImageScreen(
             url = route.url,
             source = route.source,

@@ -32,6 +32,14 @@ class MainActivity : ComponentActivity() {
         val backPressedCallback =
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
+                    if (navigationCoordinator.sideMenuOpened.value) {
+                        navigationCoordinator.closeSideMenu()
+                        return
+                    }
+                    if (navigationCoordinator.canPop.value) {
+                        navigationCoordinator.pop()
+                        return
+                    }
                     // if in home, ask for confirmation
                     if (navigationCoordinator.currentSection.value == TabNavigationSection.Home) {
                         // asks for confirmation
