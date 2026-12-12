@@ -3,7 +3,6 @@ plugins {
     alias(libs.plugins.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.metro)
-    alias(libs.plugins.kotlinx.kover)
     id("com.livefast.eattrash.spotless")
 }
 

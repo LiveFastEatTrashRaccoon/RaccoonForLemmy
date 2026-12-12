@@ -34,13 +34,12 @@ jobs:
         run: ./gradlew :androidApp:compileDebugSources
 
       - name: Generate code coverage
-        run: ./gradlew :shared:koverXmlReportAndroid
+        run: ./gradlew koverXmlReport
 
       - name: Upload coverage report
         uses: codecov/codecov-action@v7
         with:
           fail_ci_if_error: false
-          files: ./shared/build/reports/kover/reportAndroid.xml
           flags: unittests
           name: raccoon4lemmy
           token: ${{ secrets.CODECOV_TOKEN }}

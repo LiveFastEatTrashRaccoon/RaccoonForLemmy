@@ -5,7 +5,6 @@ plugins {
     id("com.livefast.eattrash.androidTest")
     id("com.livefast.eattrash.spotless")
     id("com.livefast.eattrash.serialization")
-    alias(libs.plugins.kotlinx.kover)
 }
 
 kotlin {
