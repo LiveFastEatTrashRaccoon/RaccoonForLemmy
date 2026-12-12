@@ -24,8 +24,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
 import com.livefast.eattrash.raccoonforlemmy.core.resources.chatFill
@@ -46,17 +45,21 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_view_
 import com.livefast.eattrash.raccoonforlemmy.core.resources.volunteer_activism
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.unit.about.components.AboutItem
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: AboutDialogMviModel = getViewModel<AboutDialogViewModel>()
+fun AboutDialog(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AboutDialogMviModel = metroViewModel<AboutDialogViewModel>(),
+) {
     val uriHandler = LocalUriHandler.current
     val uiState by viewModel.uiState.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = LocalUiDeps.current.mainRouter
 
     BasicAlertDialog(
         modifier = modifier,

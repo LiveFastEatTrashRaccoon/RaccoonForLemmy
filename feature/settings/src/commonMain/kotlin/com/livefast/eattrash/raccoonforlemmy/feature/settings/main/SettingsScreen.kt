@@ -35,16 +35,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsRow
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitchRow
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.Locales
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
@@ -92,6 +89,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.unit.about.AboutDialog
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -100,16 +98,17 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    model: SettingsMviModel = getViewModel<SettingsViewModel>(),
+    model: SettingsMviModel = metroViewModel<SettingsViewModel>(),
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val canPopState by navigationCoordinator.canPop.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     var infoDialogOpened by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current

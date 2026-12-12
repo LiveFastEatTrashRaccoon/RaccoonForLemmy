@@ -53,18 +53,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.TextFormattingBar
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_chat
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
@@ -78,14 +75,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
 import com.livefast.eattrash.raccoonforlemmy.core.resources.send
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberGalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PrivateMessageModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.unit.chat.components.MessageCard
 import com.livefast.eattrash.raccoonforlemmy.unit.chat.components.MessageCardPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.unit.chat.di.InboxChatMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -94,19 +90,24 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
-    val model: InboxChatMviModel = getViewModel<InboxChatViewModel>(InboxChatMviModelParams(otherUserId))
+    val model: InboxChatMviModel =
+        assistedMetroViewModel<InboxChatViewModel>(
+            key = "chat_$otherUserId",
+            extras = InboxChatViewModel.getExtras(otherUserId),
+        )
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val galleryHelper = rememberGalleryHelper()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val galleryHelper = uiDeps.galleryHelper
     var openImagePicker by remember { mutableStateOf(false) }
     var textFieldValue by remember {
         mutableStateOf(
             TextFieldValue(text = ""),
         )
     }
-    val themeRepository = rememberThemeRepository()
+    val themeRepository = uiDeps.themeRepository
     val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
     val typography = contentFontFamily.toTypography()
     var rawContent by remember { mutableStateOf<Any?>(null) }

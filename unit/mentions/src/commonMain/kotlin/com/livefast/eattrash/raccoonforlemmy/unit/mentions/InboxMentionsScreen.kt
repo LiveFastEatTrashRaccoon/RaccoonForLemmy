@@ -27,17 +27,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SwipeAction
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SwipeActionCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCardPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCardType
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
@@ -50,6 +47,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -57,13 +55,16 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboxMentionsScreen(modifier: Modifier = Modifier) {
-    val model: InboxMentionsMviModel = getViewModel<InboxMentionsViewModel>()
+fun InboxMentionsScreen(
+    modifier: Modifier = Modifier,
+    model: InboxMentionsMviModel = metroViewModel<InboxMentionsViewModel>(),
+) {
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val lazyListState = rememberLazyListState()
-    val mainRouter = rememberMainRouter()
-    val themeRepository = rememberThemeRepository()
+    val mainRouter = uiDeps.mainRouter
+    val themeRepository = uiDeps.themeRepository
     val upVoteColor by themeRepository.upVoteColor.collectAsState()
     val downVoteColor by themeRepository.downVoteColor.collectAsState()
     val toggleReadColor by themeRepository.saveColor.collectAsState()

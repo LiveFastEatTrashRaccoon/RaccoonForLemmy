@@ -3,8 +3,15 @@ package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.MultiCommunityEntity
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.MultiCommunityDao
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.MultiCommunityModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultMultiCommunityRepository(private val dao: MultiCommunityDao) : MultiCommunityRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultMultiCommunityRepository(private val dao: MultiCommunityDao) : MultiCommunityRepository {
     override suspend fun getAll(accountId: Long): List<MultiCommunityModel> = dao
         .getAll(accountId)
         .executeAsList()

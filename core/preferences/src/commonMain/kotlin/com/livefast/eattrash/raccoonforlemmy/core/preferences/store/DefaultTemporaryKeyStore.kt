@@ -3,11 +3,18 @@ package com.livefast.eattrash.raccoonforlemmy.core.preferences.store
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.get
 import com.russhwolf.settings.set
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-internal class DefaultTemporaryKeyStore(private val settings: Settings) : TemporaryKeyStore {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultTemporaryKeyStore(private val settings: Settings) : TemporaryKeyStore {
     override suspend fun containsKey(key: String): Boolean = settings.keys.contains(key)
 
     override suspend fun save(key: String, value: Boolean) {

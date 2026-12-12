@@ -60,10 +60,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
@@ -77,15 +75,12 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguageDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_activate_zombie_mode
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
@@ -165,7 +160,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.sync
 import com.livefast.eattrash.raccoonforlemmy.core.resources.sync_disabled
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.keepscreenon.rememberKeepScreenOn
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
@@ -177,11 +171,11 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
-import com.livefast.eattrash.raccoonforlemmy.unit.communitydetail.di.CommunityDetailMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.communityinfo.CommunityInfoScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.ModerateWithReasonAction
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.toInt
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -192,8 +186,10 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, otherInstance: String = "") {
     val model: CommunityDetailMviModel =
-        getViewModel<CommunityDetailViewModel>(
-            CommunityDetailMviModelParams(
+        assistedMetroViewModel<CommunityDetailViewModel>(
+            key = "community_${communityId}_$otherInstance",
+            extras =
+            CommunityDetailViewModel.getExtras(
                 communityId = communityId,
                 otherInstance = otherInstance,
             ),
@@ -208,11 +204,12 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
     val otherInstanceName = remember { otherInstance }
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
+    val uiDeps = LocalUiDeps.current
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
     val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val canPopState by navigationCoordinator.canPop.collectAsState()
-    val themeRepository = rememberThemeRepository()
+    val themeRepository = uiDeps.themeRepository
     val upVoteColor by themeRepository.upVoteColor.collectAsState()
     val downVoteColor by themeRepository.downVoteColor.collectAsState()
     val replyColor by themeRepository.replyColor.collectAsState()
@@ -222,12 +219,12 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
     val defaultSaveColor = MaterialTheme.colorScheme.secondaryContainer
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val settingsRepository = rememberSettingsRepository()
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val keepScreenOn = rememberKeepScreenOn()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val focusManager = LocalFocusManager.current
     val keyboardScrollConnection =
         remember {

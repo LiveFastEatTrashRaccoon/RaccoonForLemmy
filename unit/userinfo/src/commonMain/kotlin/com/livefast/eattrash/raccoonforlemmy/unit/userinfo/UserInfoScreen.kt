@@ -24,17 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.DetailInfoItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_close_side_menu
 import com.livefast.eattrash.raccoonforlemmy.core.resources.alternate_email
@@ -57,7 +54,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.getPrettyNumber
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
 import com.livefast.eattrash.raccoonforlemmy.unit.userinfo.components.ModeratedCommunityCell
-import com.livefast.eattrash.raccoonforlemmy.unit.userinfo.di.UserInfoMMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -66,18 +63,21 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifier: Modifier = Modifier) {
     val model: UserInfoMviModel =
-        getViewModel<UserInfoViewModel>(
-            UserInfoMMviModelParams(
+        assistedMetroViewModel<UserInfoViewModel>(
+            key = "user_info_${userId}_${username}_$otherInstance",
+            extras =
+            UserInfoViewModel.getExtras(
                 userId = userId,
                 username = username,
                 otherInstance = otherInstance,
             ),
         )
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val scope = rememberCoroutineScope()
-    val mainRouter = rememberMainRouter()
-    val themeRepository = rememberThemeRepository()
+    val mainRouter = uiDeps.mainRouter
+    val themeRepository = uiDeps.themeRepository
     val family by themeRepository.contentFontFamily.collectAsState()
     val typography = family.toTypography()
 

@@ -39,11 +39,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsIntValueRow
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitchRow
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_send
 import com.livefast.eattrash.raccoonforlemmy.core.resources.ban_item_duration_days
@@ -59,7 +58,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_ban
 import com.livefast.eattrash.raccoonforlemmy.core.resources.send
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
-import com.livefast.eattrash.raccoonforlemmy.unit.ban.di.BanUserMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -77,8 +76,10 @@ fun BanUserScreen(
     commentId: Long? = null,
 ) {
     val model: BanUserMviModel =
-        getViewModel<BanUserViewModel>(
-            BanUserMviModelParams(
+        assistedMetroViewModel<BanUserViewModel>(
+            key = "ban_${userId}_${communityId}_${newValue}_${postId}_$commentId",
+            extras =
+            BanUserViewModel.getExtras(
                 userId = userId,
                 communityId = communityId,
                 newValue = newValue,
@@ -90,7 +91,7 @@ fun BanUserScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
     val successMessage = stringResource(CoreRes.string.message_operation_successful)
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
     val focusManager = LocalFocusManager.current

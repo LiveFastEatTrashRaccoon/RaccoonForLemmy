@@ -6,7 +6,7 @@ Kotlin Multiplatform app for Lemmy targeting Android (stable) and iOS (experimen
   Java 21 JVM toolchain (avoid newer JDK APIs). Modules apply convention plugins from `build-logic`
   and use `libs.*` (version catalog) and `projects.*` (type-safe project accessors).
 - **Android SDK properties** (`gradle.properties`): `compileSdk = 37` (minor `2`), `targetSdk = 37`,
-  `minSdk = 26`.
+  `minSdk = 28`.
 
 Prefer module-scoped commands while iterating (e.g. `:core:persistence`):
 
@@ -37,7 +37,8 @@ For full verification, run:
 
 - **MVI**: screens follow MVI (`MviModel` / `DefaultMviModel` in `:core:architecture`) with `StateFlow`
   UI state, `reduce(intent)`, and one-shot effects.
-- **DI**: **Kodein** (`RootDI.di`, `DI.Module`).
+- **DI**: **Metro** (`@DependencyGraph`, `@ContributesBinding`, `metroViewModel` /
+  `assistedMetroViewModel`, `UiDeps` / `LocalUiDeps`).
 - **Navigation**: **Compose Navigation** (`NavHost` + `NavController` wrapped by
   `NavigationCoordinator`).
 - **Resources & L10n**: unified `:core:resources` module exposing Compose Multiplatform Resources

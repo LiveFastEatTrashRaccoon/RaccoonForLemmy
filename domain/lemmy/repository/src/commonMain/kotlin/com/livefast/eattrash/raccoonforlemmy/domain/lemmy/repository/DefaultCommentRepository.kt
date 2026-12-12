@@ -20,11 +20,19 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAut
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toCommentDto
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toDto
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 
-internal class DefaultCommentRepository(
-    private val services: ServiceProvider,
-    private val customServices: ServiceProvider,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultCommentRepository(
+    @Named("default") private val services: ServiceProvider,
+    @Named("custom") private val customServices: ServiceProvider,
 ) : CommentRepository {
     override suspend fun getAll(
         postId: Long?,

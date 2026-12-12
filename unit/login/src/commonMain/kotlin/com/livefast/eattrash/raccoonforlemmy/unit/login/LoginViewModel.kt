@@ -13,8 +13,18 @@ import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.Identity
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.LoginUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class LoginViewModel(
     apiConfigurationRepository: ApiConfigurationRepository,
     private val identityRepository: IdentityRepository,

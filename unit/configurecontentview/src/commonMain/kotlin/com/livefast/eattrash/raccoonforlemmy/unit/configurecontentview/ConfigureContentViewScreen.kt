@@ -39,7 +39,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentF
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsIntValueRow
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsRow
@@ -47,7 +46,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsSwitc
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectNumberBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.abc
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
@@ -74,15 +73,18 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_font_fam
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_font_scale
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format
 import com.livefast.eattrash.raccoonforlemmy.core.resources.style_fill
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ConfigureContentViewScreen(modifier: Modifier = Modifier) {
-    val model: ConfigureContentViewMviModel = getViewModel<ConfigureContentViewViewModel>()
+fun ConfigureContentViewScreen(
+    modifier: Modifier = Modifier,
+    model: ConfigureContentViewMviModel = metroViewModel<ConfigureContentViewViewModel>(),
+) {
     val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
     val canPopState by navigationCoordinator.canPop.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)

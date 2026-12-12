@@ -3,10 +3,17 @@ package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.AccountEntity
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.AccountDao
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.AccountModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-internal class DefaultAccountRepository(private val dao: AccountDao) : AccountRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultAccountRepository(private val dao: AccountDao) : AccountRepository {
     override suspend fun getAll(): List<AccountModel> = dao
         .getAll()
         .executeAsList()

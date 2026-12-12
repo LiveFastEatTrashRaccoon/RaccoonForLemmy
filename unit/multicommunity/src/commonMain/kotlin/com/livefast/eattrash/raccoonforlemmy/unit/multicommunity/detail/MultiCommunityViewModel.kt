@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.multicommunity.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -29,6 +30,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueC
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
@@ -37,8 +45,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+@AssistedInject
 class MultiCommunityViewModel(
-    private val communityId: Long,
+    @Assisted private val communityId: Long,
     private val postPaginationManager: PostPaginationManager,
     private val postRepository: PostRepository,
     private val identityRepository: IdentityRepository,
@@ -450,4 +459,23 @@ class MultiCommunityViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(communityId: Long) = CreationExtras {
+            this[KEY_COMMUNITY_ID] = communityId
+        }
+    }
+}
+
+private val KEY_COMMUNITY_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(MultiCommunityViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface MultiCommunityViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): MultiCommunityViewModel = create(
+        communityId = extras[KEY_COMMUNITY_ID] ?: error("communityId argument not found"),
+    )
+
+    fun create(@Assisted communityId: Long): MultiCommunityViewModel
 }

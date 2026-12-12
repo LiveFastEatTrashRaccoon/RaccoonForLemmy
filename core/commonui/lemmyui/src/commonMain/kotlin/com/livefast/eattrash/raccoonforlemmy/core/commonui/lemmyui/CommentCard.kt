@@ -35,12 +35,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_collapse
@@ -57,8 +57,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_remo
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.texttoolbar.getCustomTextToolbar
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
@@ -109,7 +107,8 @@ fun CommentCard(
     onSelectOption: ((OptionId) -> Unit)? = null,
     onToggleExpand: (() -> Unit)? = null,
 ) {
-    val themeRepository = rememberThemeRepository()
+    val uiDeps = LocalUiDeps.current
+    val themeRepository = uiDeps.themeRepository
     var commentHeight by remember { mutableFloatStateOf(0f) }
     val commentBarTheme by themeRepository.commentBarTheme.collectAsState()
     var textSelection by remember { mutableStateOf(false) }
@@ -125,9 +124,9 @@ fun CommentCard(
         } else {
             0.dp
         }
-    val shareHelper = rememberShareHelper()
+    val shareHelper = uiDeps.shareHelper
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val scope = rememberCoroutineScope()
     val onShareLambda: () -> Unit = {
         scope.launch {

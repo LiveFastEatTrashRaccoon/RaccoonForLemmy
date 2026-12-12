@@ -11,6 +11,7 @@ kotlin {
                 implementation(libs.compose.colorpicker)
 
                 implementation(projects.core.appearance)
+                implementation(projects.core.di.utils)
                 implementation(projects.core.commonui.components)
                 implementation(projects.core.commonui.lemmyui)
                 implementation(projects.core.navigation)

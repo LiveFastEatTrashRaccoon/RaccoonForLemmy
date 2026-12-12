@@ -6,10 +6,15 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 
 private const val DEFAULT_PAGE_SIZE = 50
 
-internal class DefaultCommunityPaginationManager(
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultCommunityPaginationManager(
     private val identityRepository: IdentityRepository,
     private val communityRepository: CommunityRepository,
 ) : CommunityPaginationManager {

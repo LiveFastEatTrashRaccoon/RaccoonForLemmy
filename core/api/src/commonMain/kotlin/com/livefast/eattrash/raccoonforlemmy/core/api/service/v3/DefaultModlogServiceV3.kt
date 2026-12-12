@@ -4,13 +4,22 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.CommunityId
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.GetModlogResponse
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ModlogActionType
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.PersonId
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 
-internal class DefaultModlogServiceV3(val baseUrl: String, val client: HttpClient) : ModlogServiceV3 {
+@AssistedFactory
+fun interface ModlogServiceV3Factory {
+    fun create(@Assisted baseUrl: String, @Assisted client: HttpClient): DefaultModlogServiceV3
+}
+
+@AssistedInject
+class DefaultModlogServiceV3(@Assisted val baseUrl: String, @Assisted val client: HttpClient) : ModlogServiceV3 {
     override suspend fun getItems(
         authHeader: String?,
         auth: String?,

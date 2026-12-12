@@ -26,27 +26,30 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserTagMemberItem
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
 import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
-import com.livefast.eattrash.raccoonforlemmy.unit.usertags.di.UserTagDetailMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
-    val model: UserTagDetailMviModel = getViewModel<UserTagDetailViewModel>(UserTagDetailMviModelParams(id))
+    val model: UserTagDetailMviModel =
+        assistedMetroViewModel<UserTagDetailViewModel>(
+            extras = UserTagDetailViewModel.getExtras(tagId = id),
+        )
     val uiState by model.uiState.collectAsState()
-    val navigatorCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigatorCoordinator = uiDeps.navigationCoordinator
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
 

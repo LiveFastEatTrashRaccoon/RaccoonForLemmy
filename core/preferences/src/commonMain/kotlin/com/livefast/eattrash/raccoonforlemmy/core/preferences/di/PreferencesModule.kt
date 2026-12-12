@@ -1,26 +1,36 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.di
 
+import com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig.AppConfigDataSource
+import com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig.LocalAppConfigDataSource
+import com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig.RemoteAppConfigDataSource
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.provider.SettingsProvider
-import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.DefaultTemporaryKeyStore
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
-import org.kodein.di.DI
-import org.kodein.di.bind
-import org.kodein.di.instance
-import org.kodein.di.singleton
+import com.russhwolf.settings.Settings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+import io.ktor.client.engine.HttpClientEngine
+import kotlinx.serialization.json.Json
 
-val preferencesModule =
-    DI.Module("PreferencesModule") {
-        importAll(
-            nativePreferencesModule,
-            appConfigModule,
-        )
+@BindingContainer
+@ContributesTo(AppScope::class)
+object PreferencesModule {
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSettings(settingsProvider: SettingsProvider): Settings = settingsProvider.provide()
 
-        bind<TemporaryKeyStore> {
-            singleton {
-                val settingsProvider: SettingsProvider = instance()
-                DefaultTemporaryKeyStore(
-                    settings = settingsProvider.provide(),
-                )
-            }
-        }
-    }
+    @Provides
+    @Named("local")
+    @SingleIn(AppScope::class)
+    fun provideLocalAppConfigDataSource(keyStore: TemporaryKeyStore): AppConfigDataSource =
+        LocalAppConfigDataSource(keyStore = keyStore)
+
+    @Provides
+    @Named("remote")
+    @SingleIn(AppScope::class)
+    fun provideRemoteAppConfigDataSource(engine: HttpClientEngine, json: Json): AppConfigDataSource =
+        RemoteAppConfigDataSource(engine = engine, json = json)
+}

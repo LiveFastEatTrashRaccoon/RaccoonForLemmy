@@ -1,5 +1,5 @@
 <div align="center">
-  <img alt="badge for Android" src="https://img.shields.io/badge/Android-26+-34A853?logo=android" />
+  <img alt="badge for Android" src="https://img.shields.io/badge/Android-28+-34A853?logo=android" />
   <a href="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/build.yml" target="_blank"><img alt="badge for CI status" src="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/actions/workflows/build.yml/badge.svg" /></a>
   <a href="https://codecov.io/gh/LiveFastEatTrashRaccoon/RaccoonForLemmy" target="_blank"><img alt="code coverage badge" src="https://codecov.io/gh/LiveFastEatTrashRaccoon/RaccoonForLemmy/graph/badge.svg?token=Z4OH4LL7LB"/></a>
   <a href="https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/releases" target="_blank"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/LiveFastEatTrashRaccoon/RaccoonForLemmy?include_prereleases"></a>
@@ -179,15 +179,15 @@ switch to the web UI.
 - [Compose ColorPicker](https://github.com/skydoves/colorpicker-compose) for custom color selection;
 - [Compose Multiplatform Media Player](https://github.com/Chaintech-Network/ComposeMultiplatformMediaPlayer)
   for video playback;
-- [Kodein](https://github.com/kosi-libs/Kodein) for dependency injection;
 - [Ktor](https://ktor.io/) for networking;
+- [MaterialKolor](https://github.com/jordond/MaterialKolor) for custom theme generation;
+- [Metro](https://github.com/ZacSweers/metro) for compile-time dependency injection;
 - [Multiplatform Markdown Renderer](https://github.com/mikepenz/multiplatform-markdown-renderer) for
-  Markdown rendering
+  Markdown rendering;
 - [Multiplatform Settings](https://github.com/russhwolf/multiplatform-settings) for encrypted shared
   preferences;
-- [MaterialKolor](https://github.com/jordond/MaterialKolor) for custom theme generation;
 - [SQLDelight](https://github.com/cashapp/sqldelight)
-  and [SQLCipher](https://github.com/sqlcipher/sqlcipher) for local persistence
+  and [SQLCipher](https://github.com/sqlcipher/sqlcipher) for local persistence;
 - [AndroidX Compose navigation](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-navigation.htm)
   for navigation;
 

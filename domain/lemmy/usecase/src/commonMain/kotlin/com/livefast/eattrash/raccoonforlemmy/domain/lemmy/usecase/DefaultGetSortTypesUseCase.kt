@@ -2,9 +2,15 @@ package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase
 
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.SiteVersionDataSource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultGetSortTypesUseCase(private val siteVersionDataSource: SiteVersionDataSource) :
-    GetSortTypesUseCase {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultGetSortTypesUseCase(private val siteVersionDataSource: SiteVersionDataSource) : GetSortTypesUseCase {
     companion object {
         private const val THRESHOLD_MAJOR = 0
         private const val THRESHOLD_MINOR = 19

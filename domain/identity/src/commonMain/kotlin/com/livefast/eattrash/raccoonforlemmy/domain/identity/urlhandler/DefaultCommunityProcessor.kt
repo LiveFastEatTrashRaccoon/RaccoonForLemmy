@@ -3,9 +3,16 @@ package com.livefast.eattrash.raccoonforlemmy.domain.identity.urlhandler
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.MainRouter
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal class DefaultCommunityProcessor(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultCommunityProcessor(
     private val identityRepository: IdentityRepository,
     private val communityRepository: CommunityRepository,
     private val mainRouter: MainRouter,

@@ -1,10 +1,17 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 private const val SETTINGS_KEY = "communityPreferredLanguage"
 
-internal class DefaultCommunityPreferredLanguageRepository(private val keyStore: TemporaryKeyStore) :
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultCommunityPreferredLanguageRepository(private val keyStore: TemporaryKeyStore) :
     CommunityPreferredLanguageRepository {
     override suspend fun get(handle: String): Long? {
         val map = deserializeMap()

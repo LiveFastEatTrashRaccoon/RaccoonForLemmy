@@ -1,10 +1,18 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultSiteVersionDataSource(
-    private val services: ServiceProvider,
-    private val customServices: ServiceProvider,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultSiteVersionDataSource(
+    @Named("default") private val services: ServiceProvider,
+    @Named("custom") private val customServices: ServiceProvider,
 ) : SiteVersionDataSource {
     companion object {
         private val LEMMY_VERSION_REGEX = Regex("(?<major>\\d+).(?<minor>\\d+)(.(?<patch>\\d+))?")

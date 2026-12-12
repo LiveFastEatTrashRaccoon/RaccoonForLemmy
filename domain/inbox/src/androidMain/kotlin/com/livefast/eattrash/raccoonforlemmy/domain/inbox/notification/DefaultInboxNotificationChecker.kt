@@ -9,9 +9,16 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.util.concurrent.TimeUnit
 
-internal class DefaultInboxNotificationChecker(private val context: Context) : InboxNotificationChecker {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultInboxNotificationChecker(private val context: Context) : InboxNotificationChecker {
     override val isBackgroundCheckSupported = true
     private var intervalMinutes = 15L
 

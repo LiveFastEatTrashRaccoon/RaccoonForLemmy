@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
@@ -36,12 +35,16 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_title_select_
 import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifier = Modifier) {
-    val model: SelectCommunityMviModel = getViewModel<SelectCommunityViewModel>()
+fun SelectCommunityDialog(
+    onSelect: (CommunityModel?) -> Unit,
+    modifier: Modifier = Modifier,
+    model: SelectCommunityMviModel = metroViewModel<SelectCommunityViewModel>(),
+) {
     val uiState by model.uiState.collectAsState()
 
     BasicAlertDialog(

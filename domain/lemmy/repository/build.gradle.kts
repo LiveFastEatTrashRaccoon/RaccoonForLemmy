@@ -1,5 +1,6 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
+    id("com.livefast.eattrash.di")
     id("com.livefast.eattrash.androidTest")
     id("com.livefast.eattrash.spotless")
     alias(libs.plugins.kotlinx.kover)
@@ -9,7 +10,6 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
                 implementation(libs.kotlinx.coroutines)
                 implementation(libs.ktor.client.core)
 

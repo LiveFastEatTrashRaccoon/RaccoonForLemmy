@@ -31,15 +31,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.DpOffset
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.VideoPlayer
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ZoomableImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_change_image_scale_mode
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_download
@@ -56,9 +54,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
 import com.livefast.eattrash.raccoonforlemmy.core.resources.share
 import com.livefast.eattrash.raccoonforlemmy.core.resources.share_mode_file
 import com.livefast.eattrash.raccoonforlemmy.core.resources.share_mode_url
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
-import com.livefast.eattrash.raccoonforlemmy.unit.zoomableimage.di.ZoomableImageMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -67,14 +64,18 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: String = "", isVideo: Boolean = false) {
-    val model: ZoomableImageMviModel = getViewModel<ZoomableImageViewModel>(ZoomableImageMviModelParams(url))
+    val model: ZoomableImageMviModel =
+        assistedMetroViewModel<ZoomableImageViewModel>(
+            extras = ZoomableImageViewModel.getExtras(url = url),
+        )
     val uiState by model.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val successMessage = stringResource(CoreRes.string.message_operation_successful)
     val errorMessage = stringResource(CoreRes.string.message_generic_error)
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val shareHelper = rememberShareHelper()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val shareHelper = uiDeps.shareHelper
     var imageShareBottomSheetOpened by remember { mutableStateOf(false) }
 
     LaunchedEffect(model) {

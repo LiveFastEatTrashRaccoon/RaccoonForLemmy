@@ -50,11 +50,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
@@ -67,7 +66,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_edit
 import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_title
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
-import com.livefast.eattrash.raccoonforlemmy.unit.multicommunity.di.MultiCommunityEditorMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -77,10 +76,13 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
     val model: MultiCommunityEditorMviModel =
-        getViewModel<MultiCommunityEditorViewModel>(MultiCommunityEditorMviModelParams(communityId ?: 0))
+        assistedMetroViewModel<MultiCommunityEditorViewModel>(
+            extras = MultiCommunityEditorViewModel.getExtras(communityId = communityId),
+        )
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
 
     LaunchedEffect(model) {
         model.effects

@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.userdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -41,6 +42,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteReposit
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -52,9 +60,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+@AssistedInject
 class UserDetailViewModel(
-    private val userId: Long,
-    private val otherInstance: String,
+    @Assisted private val userId: Long,
+    @Assisted private val otherInstance: String,
     private val identityRepository: IdentityRepository,
     private val apiConfigurationRepository: ApiConfigurationRepository,
     private val postPaginationManager: PostPaginationManager,
@@ -727,4 +736,26 @@ class UserDetailViewModel(
             refreshCurrentUserTags()
         }
     }
+
+    companion object {
+        fun getExtras(userId: Long, otherInstance: String) = CreationExtras {
+            this[KEY_USER_ID] = userId
+            this[KEY_OTHER_INSTANCE] = otherInstance
+        }
+    }
+}
+
+private val KEY_USER_ID = CreationExtras.Key<Long>()
+private val KEY_OTHER_INSTANCE = CreationExtras.Key<String>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(UserDetailViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface UserDetailViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): UserDetailViewModel = create(
+        userId = extras[KEY_USER_ID] ?: error("userId argument not found"),
+        otherInstance = extras[KEY_OTHER_INSTANCE] ?: error("otherInstance argument not found"),
+    )
+
+    fun create(@Assisted userId: Long, @Assisted otherInstance: String): UserDetailViewModel
 }

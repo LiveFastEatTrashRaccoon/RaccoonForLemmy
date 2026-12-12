@@ -5,12 +5,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import okio.FileSystem
 import okio.Path
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 
-internal class DefaultFileSystemManager(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultFileSystemManager(
     private val context: Context,
 ) : FileSystemManager {
     override val isSupported = true

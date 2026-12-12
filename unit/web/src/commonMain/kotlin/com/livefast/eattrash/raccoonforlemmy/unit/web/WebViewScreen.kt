@@ -14,15 +14,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
 import com.livefast.eattrash.raccoonforlemmy.core.resources.share
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.mohamedrejeb.calf.ui.web.WebView
 import com.mohamedrejeb.calf.ui.web.rememberWebViewState
 import org.jetbrains.compose.resources.stringResource
@@ -31,10 +29,11 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WebViewScreen(url: String, modifier: Modifier = Modifier) {
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val shareHelper = rememberShareHelper()
-    val drawerCoordinator = rememberDrawerCoordinator()
+    val shareHelper = uiDeps.shareHelper
+    val drawerCoordinator = uiDeps.drawerCoordinator
     val state =
         rememberWebViewState(
             url = url,

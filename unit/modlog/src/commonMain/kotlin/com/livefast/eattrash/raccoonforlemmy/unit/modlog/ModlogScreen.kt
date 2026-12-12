@@ -32,10 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
@@ -58,7 +55,7 @@ import com.livefast.eattrash.raccoonforlemmy.unit.modlog.components.ModRemovePos
 import com.livefast.eattrash.raccoonforlemmy.unit.modlog.components.ModTransferCommunityItem
 import com.livefast.eattrash.raccoonforlemmy.unit.modlog.components.ModlogItemPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.unit.modlog.components.RemoveCommunityItem
-import com.livefast.eattrash.raccoonforlemmy.unit.modlog.di.ModlogMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -67,15 +64,19 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModlogScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
-    val model: ModlogMviModel = getViewModel<ModlogViewModel>(ModlogMviModelParams(communityId ?: 0L))
+    val model: ModlogMviModel =
+        assistedMetroViewModel<ModlogViewModel>(
+            extras = ModlogViewModel.getExtras(communityId = communityId ?: 0L),
+        )
     val uiState by model.uiState.collectAsState()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val settingsRepository = rememberSettingsRepository()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val lazyListState = rememberLazyListState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
 
     LaunchedEffect(model) {
         model.effects

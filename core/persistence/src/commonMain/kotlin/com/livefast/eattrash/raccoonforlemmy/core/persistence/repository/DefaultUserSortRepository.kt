@@ -1,11 +1,16 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultUserSortRepository(
-    private val keyStore: TemporaryKeyStore,
-    private val serializer: SortSerializer,
-) : UserSortRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultUserSortRepository(private val keyStore: TemporaryKeyStore, private val serializer: SortSerializer) :
+    UserSortRepository {
     override suspend fun getForPosts(handle: String): Int? {
         val map =
             keyStore.get(POST_SETTINGS_KEY, listOf()).let {

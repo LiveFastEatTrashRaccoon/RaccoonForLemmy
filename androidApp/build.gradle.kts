@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     alias(libs.plugins.kotlinx.kover)
     id("com.livefast.eattrash.spotless")
 }
@@ -81,11 +82,11 @@ android {
 dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
-    implementation(libs.kodein)
+    implementation(libs.metrox.android)
+    implementation(libs.metrox.viewmodel.compose)
 
     implementation(projects.shared)
     implementation(projects.core.appearance)
-    implementation(projects.core.di)
     implementation(projects.core.utils)
     implementation(projects.core.navigation)
     implementation(projects.core.persistence)

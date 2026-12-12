@@ -18,7 +18,6 @@ compose-navigationevent = "1.1.0"
 compose-plugin = "1.13.0"
 compose-multiplatform-media-player = "1.0.53"
 compose-ui-test = "1.13.1"
-kodein = "7.33.0"
 kotlin = "2.5.0"
 kotlincrypto = "0.8.0"
 kotlinx-coroutines = "1.11.0"
@@ -29,6 +28,7 @@ ktlint = "1.8.0"
 ktlint-compose-rules = "0.6.10"
 ktor = "3.6.2"
 materialKolor = "5.0.1"
+metro = "1.6.1"
 mockk = "1.14.11"
 multiplatform-markdown-renderer = "0.43.0"
 multiplatform-settings = "1.3.0"
@@ -78,9 +78,6 @@ compose-multiplatform-media-player = { module = "network.chaintech:compose-multi
 
 gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 
-kodein = { module = "org.kodein.di:kodein-di", version.ref = "kodein" }
-kodein-compose = { module = "org.kodein.di:kodein-di-framework-compose", version.ref = "kodein" }
-
 kotlincrypto-bom = { module = "org.kotlincrypto.hash:bom", version.ref = "kotlincrypto" }
 kotlincrypto-md5 = { module = "org.kotlincrypto.hash:md" }
 
@@ -107,6 +104,9 @@ ktor-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
 ktor-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 
 materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
+
+metrox-android = { module = "dev.zacsweers.metro:metrox-android", version.ref = "metro" }
+metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-compose", version.ref = "metro" }
 
 multiplatform-markdown-renderer = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "multiplatform-markdown-renderer" }
 multiplatform-markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "multiplatform-markdown-renderer" }
@@ -141,6 +141,7 @@ kotlinx-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
 
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 

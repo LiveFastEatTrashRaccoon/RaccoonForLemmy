@@ -1,9 +1,16 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination
 
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.MutableStateFlow
 
-internal class DefaultPostNavigationManager(private val postPaginationManager: PostPaginationManager) :
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultPostNavigationManager(private val postPaginationManager: PostPaginationManager) :
     PostNavigationManager {
     override val canNavigate = MutableStateFlow(false)
 

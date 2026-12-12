@@ -14,12 +14,11 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.markdown.CustomMarkdownWrapper
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.preventScrollOnSelection
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
@@ -39,8 +38,9 @@ fun PostCardTitle(
     onLongClick: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
-    val settingsRepository = rememberSettingsRepository()
-    val themeRepository = rememberThemeRepository()
+    val uiDeps = LocalUiDeps.current
+    val settingsRepository = uiDeps.settingsRepository
+    val themeRepository = uiDeps.themeRepository
     val fontFamily by themeRepository.contentFontFamily.collectAsState()
     val typography = fontFamily.toTypography()
     val weightNormalOrLight =

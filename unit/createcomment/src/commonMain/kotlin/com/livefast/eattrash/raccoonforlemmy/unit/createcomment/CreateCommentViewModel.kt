@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.createcomment
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -23,15 +24,23 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueC
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.MediaRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class CreateCommentViewModel(
-    private val postId: Long,
-    private val parentId: Long,
-    private val editedCommentId: Long,
-    private val draftId: Long,
+    @Assisted private val postId: Long,
+    @Assisted private val parentId: Long,
+    @Assisted private val editedCommentId: Long,
+    @Assisted private val draftId: Long,
     private val identityRepository: IdentityRepository,
     private val commentRepository: CommentRepository,
     private val postRepository: PostRepository,
@@ -306,4 +315,37 @@ class CreateCommentViewModel(
         }
         notificationCenter.send(NotificationCenterEvent.DraftDeleted)
     }
+
+    companion object {
+        fun getExtras(postId: Long, parentId: Long, editedCommentId: Long, draftId: Long) = CreationExtras {
+            this[KEY_POST_ID] = postId
+            this[KEY_PARENT_ID] = parentId
+            this[KEY_EDITED_COMMENT_ID] = editedCommentId
+            this[KEY_DRAFT_ID] = draftId
+        }
+    }
+}
+
+private val KEY_POST_ID = CreationExtras.Key<Long>()
+private val KEY_PARENT_ID = CreationExtras.Key<Long>()
+private val KEY_EDITED_COMMENT_ID = CreationExtras.Key<Long>()
+private val KEY_DRAFT_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(CreateCommentViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface CreateCommentViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): CreateCommentViewModel = create(
+        postId = extras[KEY_POST_ID] ?: error("postId argument not found"),
+        parentId = extras[KEY_PARENT_ID] ?: error("parentId argument not found"),
+        editedCommentId = extras[KEY_EDITED_COMMENT_ID] ?: error("editedCommentId argument not found"),
+        draftId = extras[KEY_DRAFT_ID] ?: error("draftId argument not found"),
+    )
+
+    fun create(
+        @Assisted postId: Long,
+        @Assisted parentId: Long,
+        @Assisted editedCommentId: Long,
+        @Assisted draftId: Long,
+    ): CreateCommentViewModel
 }

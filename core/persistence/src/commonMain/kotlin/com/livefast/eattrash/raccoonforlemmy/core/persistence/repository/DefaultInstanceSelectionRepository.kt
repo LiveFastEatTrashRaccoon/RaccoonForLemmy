@@ -1,6 +1,10 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 private const val CUSTOM_INSTANCES_KEY = "customInstances"
 private val DEFAULT_INSTANCES =
@@ -24,8 +28,10 @@ private val DEFAULT_INSTANCES =
         "sopuli.xyz",
     )
 
-internal class DefaultInstanceSelectionRepository(private val keyStore: TemporaryKeyStore) :
-    InstanceSelectionRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultInstanceSelectionRepository(private val keyStore: TemporaryKeyStore) : InstanceSelectionRepository {
     override suspend fun getAll(): List<String> {
         val isVersion1 = keyStore.get(CUSTOM_INSTANCES_KEY, listOf()).contains("feddit.de")
         if (!keyStore.containsKey(CUSTOM_INSTANCES_KEY) || isVersion1) {

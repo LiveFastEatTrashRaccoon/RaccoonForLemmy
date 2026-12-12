@@ -46,7 +46,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_download
@@ -63,8 +63,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_remo
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.looksLikeAVideo
 import com.livefast.eattrash.raccoonforlemmy.core.utils.looksLikeAnImage
 import com.livefast.eattrash.raccoonforlemmy.core.utils.normalizeImgurUrl
@@ -357,7 +355,8 @@ private fun CompactPost(
     botTagColor: Int? = null,
     meTagColor: Int? = null,
 ) {
-    val settingsRepository = rememberSettingsRepository()
+    val uiDeps = LocalUiDeps.current
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val uriHandler = LocalUriHandler.current
     var textSelection by remember { mutableStateOf(false) }
@@ -367,9 +366,9 @@ private fun CompactPost(
             .orEmpty()
             .takeIf { !it.looksLikeAnImage && !it.looksLikeAVideo }
             .orEmpty()
-    val shareHelper = rememberShareHelper()
+    val shareHelper = uiDeps.shareHelper
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val scope = rememberCoroutineScope()
     val onShareLambda: () -> Unit = {
         scope.launch {
@@ -600,7 +599,8 @@ private fun ExtendedPost(
     botTagColor: Int? = null,
     meTagColor: Int? = null,
 ) {
-    val settingsRepository = rememberSettingsRepository()
+    val uiDeps = LocalUiDeps.current
+    val settingsRepository = uiDeps.settingsRepository
     val settings by settingsRepository.currentSettings.collectAsState()
     val maxLines = settings.postBodyMaxLines.takeIf { limitBodyHeight }
     val uriHandler = LocalUriHandler.current
@@ -616,9 +616,9 @@ private fun ExtendedPost(
                     !it.looksLikeAnImage &&
                     !it.looksLikeAVideo
             }.orEmpty()
-    val shareHelper = rememberShareHelper()
+    val shareHelper = uiDeps.shareHelper
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val scope = rememberCoroutineScope()
     val onShareLambda: () -> Unit = {
         scope.launch {

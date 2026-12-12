@@ -2,6 +2,7 @@ plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     alias(libs.plugins.sqldelight)
     id("com.livefast.eattrash.composeMultiplatform")
+    id("com.livefast.eattrash.di")
     id("com.livefast.eattrash.serialization")
     id("com.livefast.eattrash.androidTest")
     id("com.livefast.eattrash.spotless")
@@ -26,10 +27,7 @@ kotlin {
                 implementation(libs.kotlinx.coroutines)
                 implementation(libs.kotlinx.serialization.json)
 
-                implementation(libs.kodein)
-
                 implementation(projects.core.appearance)
-                implementation(projects.core.di)
                 implementation(projects.core.preferences)
                 implementation(projects.core.resources)
                 implementation(projects.core.utils)

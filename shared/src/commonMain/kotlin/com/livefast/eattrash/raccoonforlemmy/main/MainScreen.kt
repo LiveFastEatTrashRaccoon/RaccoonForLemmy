@@ -37,16 +37,11 @@ import androidx.compose.ui.unit.toSize
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DefaultBottomNavigationAdapter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DrawerEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.feature.home.ui.HomeTab
 import com.livefast.eattrash.raccoonforlemmy.feature.inbox.main.InboxViewModel
 import com.livefast.eattrash.raccoonforlemmy.feature.inbox.ui.InboxTab
@@ -58,14 +53,14 @@ import com.livefast.eattrash.raccoonforlemmy.feature.settings.main.SettingsViewM
 import com.livefast.eattrash.raccoonforlemmy.navigation.BookmarksTab
 import com.livefast.eattrash.raccoonforlemmy.navigation.TabNavigationItem
 import com.livefast.eattrash.raccoonforlemmy.unit.explore.ExploreViewModel
-import com.livefast.eattrash.raccoonforlemmy.unit.explore.di.ExploreMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.FilteredContentsType
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.FilteredContentsViewModel
-import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.di.FilteredContentsMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.toInt
 import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedViewModel
 import com.livefast.eattrash.raccoonforlemmy.unit.postlist.PostListViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -83,16 +78,17 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen() {
-    val themeRepository = rememberThemeRepository()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val model: MainMviModel = getViewModel<MainViewModel>()
+    val uiDeps = LocalUiDeps.current
+    val themeRepository = uiDeps.themeRepository
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val model: MainMviModel = metroViewModel<MainViewModel>()
     val uiState by model.uiState.collectAsState()
     val uiFontScale by themeRepository.uiFontScale.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val exitMessage = stringResource(CoreRes.string.message_confirm_exit)
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val notificationCenter = rememberNotificationCenter()
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val notificationCenter = uiDeps.notificationCenter
     var bottomBarHeightPx by remember { mutableFloatStateOf(0f) }
     val bottomNavigationInsetPx = WindowInsets.navigationBars.getBottom(LocalDensity.current)
     val scope = rememberCoroutineScope()
@@ -317,19 +313,24 @@ internal fun MainScreen() {
             }
         },
     ) {
-        val postListViewModel = getViewModel<PostListViewModel>()
+        val postListViewModel = metroViewModel<PostListViewModel>()
         val postListLazyListState = rememberLazyListState()
-        val exploreViewModel = getViewModel<ExploreViewModel>(ExploreMviModelParams(otherInstance = ""))
+        val exploreViewModel =
+            assistedMetroViewModel<ExploreViewModel>(
+                key = "explore_main",
+                extras = ExploreViewModel.getExtras(otherInstance = ""),
+            )
         val exploreLazyListState = rememberLazyListState()
-        val profileViewModel = getViewModel<ProfileMainViewModel>()
-        val profileLoggedViewModel = getViewModel<ProfileLoggedViewModel>()
+        val profileViewModel = metroViewModel<ProfileMainViewModel>()
+        val profileLoggedViewModel = metroViewModel<ProfileLoggedViewModel>()
         val profileLoggedLazyListState = rememberLazyListState()
-        val inboxViewModel = getViewModel<InboxViewModel>()
-        val settingsViewModel = getViewModel<SettingsViewModel>()
+        val inboxViewModel = metroViewModel<InboxViewModel>()
+        val settingsViewModel = metroViewModel<SettingsViewModel>()
         val settingsScrollState = rememberScrollState()
         val bookmarksViewModel =
-            getViewModel<FilteredContentsViewModel>(
-                FilteredContentsMviModelParams(FilteredContentsType.Bookmarks.toInt()),
+            assistedMetroViewModel<FilteredContentsViewModel>(
+                key = "filtered_${FilteredContentsType.Bookmarks.toInt()}",
+                extras = FilteredContentsViewModel.getExtras(FilteredContentsType.Bookmarks.toInt()),
             )
         val bookmarksLazyListState = rememberLazyListState()
         NavHost(

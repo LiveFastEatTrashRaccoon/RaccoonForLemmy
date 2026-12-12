@@ -39,9 +39,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_send
 import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_purge
@@ -57,7 +56,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_hide
 import com.livefast.eattrash.raccoonforlemmy.core.resources.send
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
-import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.di.ModerateWithReasonMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
@@ -68,8 +67,9 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier = Modifier) {
     val model: ModerateWithReasonMviModel =
-        getViewModel<ModerateWithReasonViewModel>(
-            ModerateWithReasonMviModelParams(
+        assistedMetroViewModel<ModerateWithReasonViewModel>(
+            extras =
+            ModerateWithReasonViewModel.getExtras(
                 actionId = actionId,
                 contentId = contentId,
             ),
@@ -78,7 +78,8 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
     val successMessage = stringResource(CoreRes.string.message_operation_successful)
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
     val focusManager = LocalFocusManager.current

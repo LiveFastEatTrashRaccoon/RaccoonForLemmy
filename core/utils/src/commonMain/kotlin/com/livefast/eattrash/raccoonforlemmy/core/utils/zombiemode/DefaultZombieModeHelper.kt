@@ -1,5 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.zombiemode
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +17,10 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-internal class DefaultZombieModeHelper(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultZombieModeHelper(
     dispatcher: CoroutineDispatcher = Dispatchers.Main,
 ) : ZombieModeHelper {
     override val index = MutableStateFlow(-1)

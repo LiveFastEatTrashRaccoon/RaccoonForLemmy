@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberImageLoaderProvider
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.button_load
 import org.jetbrains.compose.resources.stringResource
@@ -44,7 +44,7 @@ fun CustomImage(
     onFailure: @Composable (BoxScope.(Throwable) -> Unit)? = null,
     onSuccess: @Composable (BoxScope.() -> Unit)? = null,
 ) {
-    val imageLoaderProvider = rememberImageLoaderProvider()
+    val imageLoaderProvider = LocalUiDeps.current.imageLoaderProvider
     var painterState: AsyncImagePainter.State by remember {
         mutableStateOf(AsyncImagePainter.State.Empty)
     }

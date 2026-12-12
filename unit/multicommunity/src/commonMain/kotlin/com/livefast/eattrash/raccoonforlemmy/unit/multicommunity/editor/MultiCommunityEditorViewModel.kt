@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.multicommunity.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
@@ -13,6 +14,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Setting
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationSpecification
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -23,8 +31,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class)
+@AssistedInject
 class MultiCommunityEditorViewModel(
-    private val communityId: Long?,
+    @Assisted private val communityId: Long?,
     private val multiCommunityRepository: MultiCommunityRepository,
     private val communityPaginationManager: CommunityPaginationManager,
     private val accountRepository: AccountRepository,
@@ -230,4 +239,23 @@ class MultiCommunityEditorViewModel(
             emitEffect(MultiCommunityEditorMviModel.Effect.Close)
         }
     }
+
+    companion object {
+        fun getExtras(communityId: Long?) = CreationExtras {
+            communityId?.let { this[KEY_COMMUNITY_ID] = it }
+        }
+    }
+}
+
+private val KEY_COMMUNITY_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(MultiCommunityEditorViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface MultiCommunityEditorViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): MultiCommunityEditorViewModel = create(
+        communityId = extras[KEY_COMMUNITY_ID],
+    )
+
+    fun create(@Assisted communityId: Long?): MultiCommunityEditorViewModel
 }

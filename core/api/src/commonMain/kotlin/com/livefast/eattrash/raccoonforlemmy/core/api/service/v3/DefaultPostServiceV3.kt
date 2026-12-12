@@ -26,6 +26,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ResolvePostReportForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SavePostForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SortType
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SuccessResponse
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.forms.MultiPartFormDataContent
@@ -39,7 +42,13 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 
-internal class DefaultPostServiceV3(val baseUrl: String, val client: HttpClient) : PostServiceV3 {
+@AssistedFactory
+fun interface PostServiceV3Factory {
+    fun create(@Assisted baseUrl: String, @Assisted client: HttpClient): DefaultPostServiceV3
+}
+
+@AssistedInject
+class DefaultPostServiceV3(@Assisted val baseUrl: String, @Assisted val client: HttpClient) : PostServiceV3 {
     override suspend fun getAll(
         authHeader: String?,
         auth: String?,

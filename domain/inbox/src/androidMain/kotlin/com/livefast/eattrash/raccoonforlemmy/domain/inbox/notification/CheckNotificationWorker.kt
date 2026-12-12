@@ -7,24 +7,27 @@ import android.content.Context
 import android.content.Intent
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_notification_content
 import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_notification_title
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.R
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoordinator
+import dev.zacsweers.metrox.android.MetroApplication
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
-import org.kodein.di.instance
 import java.util.Collections.max
 
 internal class CheckNotificationWorker(private val context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters) {
-    private val inboxCoordinator by RootDI.di.instance<InboxCoordinator>()
+    private val inboxCoordinator: InboxCoordinator?
+        get() =
+            ((applicationContext as? MetroApplication)?.appComponentProviders as? InboxNotificationComponent)
+                ?.inboxCoordinator
 
     override suspend fun doWork(): Result {
-        inboxCoordinator.updateUnreadCount()
-        val unread = inboxCoordinator.totalUnread.value
+        val coordinator = inboxCoordinator ?: return Result.failure()
+        coordinator.updateUnreadCount()
+        val unread = coordinator.totalUnread.value
         if (unread > 0) {
             sendNotification(unread)
         }

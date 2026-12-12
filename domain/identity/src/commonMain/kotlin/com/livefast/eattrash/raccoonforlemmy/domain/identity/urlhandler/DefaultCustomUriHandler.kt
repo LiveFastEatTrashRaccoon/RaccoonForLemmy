@@ -6,6 +6,11 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Setting
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.CustomTabsHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.UrlOpeningMode
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.toUrlOpeningMode
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,8 +18,15 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-internal class DefaultCustomUriHandler(
-    private val fallbackHandler: UriHandler,
+@ContributesBinding(AppScope::class)
+@AssistedFactory
+fun interface DefaultCustomUriHandlerFactory : CustomUriHandlerFactory {
+    override fun create(@Assisted fallbackHandler: UriHandler): DefaultCustomUriHandler
+}
+
+@AssistedInject
+class DefaultCustomUriHandler(
+    @Assisted private val fallbackHandler: UriHandler,
     private val settingsRepository: SettingsRepository,
     private val communityProcessor: CommunityProcessor,
     private val userProcessor: UserProcessor,
