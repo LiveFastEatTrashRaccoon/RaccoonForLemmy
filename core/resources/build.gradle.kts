@@ -6,16 +6,6 @@ plugins {
     id("com.livefast.eattrash.spotless")
 }
 
-kotlin {
-    sourceSets {
-        commonMain {
-            dependencies {
-                api(libs.compose.components.resources)
-            }
-        }
-    }
-}
-
 compose.resources {
     publicResClass = true
     packageOfResClass = "com.livefast.eattrash.raccoonforlemmy.core.resources"
