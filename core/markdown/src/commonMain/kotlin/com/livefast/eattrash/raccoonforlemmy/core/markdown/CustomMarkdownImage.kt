@@ -18,6 +18,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImag
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.message_image_loading_error
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import com.mikepenz.markdown.compose.LocalMarkdownTypography
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.ast.ASTNode
@@ -33,13 +34,13 @@ internal fun CustomMarkdownImage(
     onOpenImage: ((String) -> Unit)? = null,
 ) {
     val link =
-        runCatching {
+        safeCall {
             node
                 .findChildOfTypeRecursive(MarkdownElementTypes.LINK_DESTINATION)
                 ?.getTextInNode(content)
                 ?.toString()
                 .orEmpty()
-        }.getOrElse { "" }
+        }.orEmpty()
     CustomMarkdownImage(
         url = link,
         autoLoadImages = autoLoadImages,

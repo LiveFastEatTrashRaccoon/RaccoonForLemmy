@@ -1,5 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.encryption
 
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -74,13 +75,13 @@ class DefaultEncryptionHelper : EncryptionHelper {
         return decryptedBytes.decodeToString()
     }
 
-    override fun encodeToString(input: ByteArray): String = runCatching {
+    override fun encodeToString(input: ByteArray): String = safeCall {
         Base64.encode(input)
-    }.getOrDefault("")
+    }.orEmpty()
 
-    override fun decodeFromString(input: String): ByteArray = runCatching {
+    override fun decodeFromString(input: String): ByteArray = safeCall {
         Base64.decode(source = input)
-    }.getOrDefault(byteArrayOf())
+    } ?: byteArrayOf()
 
     private fun getOrCreateMasterKey(): ByteArray = retrieveMasterKey()
         ?: createAndStoreMasterKey()

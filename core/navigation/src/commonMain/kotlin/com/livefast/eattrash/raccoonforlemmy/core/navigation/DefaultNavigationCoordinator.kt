@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -103,20 +104,20 @@ class DefaultNavigationCoordinator(
     override fun submitDeeplink(url: String) {
         scope.launch {
             delay(DEEP_LINK_DELAY)
-            try {
+            safeCallSuspend {
                 ensureActive()
                 deepLinkUrl.emit(url)
-            } catch (_: Throwable) {}
+            }
         }
     }
 
     override fun submitComposeEvent(event: ComposeEvent) {
         scope.launch {
             delay(DEEP_LINK_DELAY)
-            try {
+            safeCallSuspend {
                 ensureActive()
                 composeEvents.emit(event)
-            } catch (_: Throwable) {}
+            }
         }
     }
 

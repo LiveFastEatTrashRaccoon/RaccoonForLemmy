@@ -14,6 +14,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.service.v4.AccountServiceV
 import com.livefast.eattrash.raccoonforlemmy.core.api.service.v4.SiteServiceV4
 import com.livefast.eattrash.raccoonforlemmy.core.api.service.v4.V4
 import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.AppInfoRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -98,11 +99,11 @@ class DefaultServiceProvider(
 
     override suspend fun getApiVersion(): String {
         val site =
-            runCatching {
+            safeCallSuspend {
                 v4.site.get()
-            }.getOrNull() ?: runCatching {
+            } ?: safeCallSuspend {
                 v3.site.get()
-            }.getOrNull()
+            }
         return site?.version.orEmpty()
     }
 

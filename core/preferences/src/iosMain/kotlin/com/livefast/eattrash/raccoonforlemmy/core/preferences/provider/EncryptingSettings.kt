@@ -1,6 +1,7 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.provider
 
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.encryption.EncryptionHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SettingsListener
@@ -129,17 +130,17 @@ class EncryptingSettings(private val settings: Settings, private val encryptionH
     override val size: Int
         get() = settings.size
 
-    private fun decrypt(value: String): String? = runCatching {
+    private fun decrypt(value: String): String? = safeCall {
         if (value.isEmpty()) return ""
         val bytes = encryptionHelper.decodeFromString(value)
         if (bytes.isEmpty()) return null
         encryptionHelper.decrypt(bytes)
-    }.getOrNull()
+    }
 
-    private fun encrypt(value: String): String = runCatching {
+    private fun encrypt(value: String): String = safeCall {
         val bytes = encryptionHelper.encrypt(value) ?: byteArrayOf()
         encryptionHelper.encodeToString(bytes)
-    }.getOrDefault("")
+    }.orEmpty()
 
     private fun addGenericListener(key: String, onChange: () -> Unit): SettingsListener {
         var prevValue = getRawValue(key)
