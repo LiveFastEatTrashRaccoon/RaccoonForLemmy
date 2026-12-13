@@ -7,17 +7,16 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
 class DefaultLemmyItemCache(
-    @Named("postCache") private val postCache: LocalItemCache<PostModel>,
-    @Named("communityCache") private val communityCache: LocalItemCache<CommunityModel>,
-    @Named("commentCache") private val commentCache: LocalItemCache<CommentModel>,
-    @Named("userCache") private val userCache: LocalItemCache<UserModel>,
+    private val postCache: LocalItemCache<PostModel>,
+    private val communityCache: LocalItemCache<CommunityModel>,
+    private val commentCache: LocalItemCache<CommentModel>,
+    private val userCache: LocalItemCache<UserModel>,
 ) : LemmyItemCache {
     override suspend fun putPost(value: PostModel) = postCache.put(value = value, key = value.id)
 
