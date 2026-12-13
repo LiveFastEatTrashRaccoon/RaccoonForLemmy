@@ -187,8 +187,7 @@ fun PostDetailScreen(
     otherInstance: String = "",
     highlightCommentId: Long? = null,
     isMod: Boolean = false,
-) {
-    val model: PostDetailMviModel =
+    model: PostDetailMviModel =
         assistedMetroViewModel<PostDetailViewModel>(
             extras =
             PostDetailViewModel.getExtras(
@@ -197,7 +196,8 @@ fun PostDetailScreen(
                 highlightCommentId = highlightCommentId ?: 0L,
                 isModerator = isMod,
             ),
-        )
+        ),
+) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val isOnOtherInstance = remember { otherInstance.isNotEmpty() }
     val otherInstanceName = remember { otherInstance }
