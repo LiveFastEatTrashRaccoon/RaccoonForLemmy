@@ -3,6 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.domain.identity.repository
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.LoginForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.LoginResponse
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.SiteVersionDataSource
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.shouldUseV4
 import dev.zacsweers.metro.AppScope
@@ -37,17 +38,13 @@ class DefaultAuthRepository(
         Result.failure(e)
     }
 
-    override suspend fun logout() = try {
+    override suspend fun logout(): Boolean = safeCallSuspend {
         val response =
             if (siteVersionDataSource.shouldUseV4()) {
                 services.v4.account.logout()
             } else {
                 services.v3.auth.logout()
             }
-        require(response.success)
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        response.success
+    } ?: false
 }

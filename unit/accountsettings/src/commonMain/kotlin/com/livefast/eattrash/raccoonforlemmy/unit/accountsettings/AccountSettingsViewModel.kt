@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.LogoutUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.AccountSettingsModel
@@ -339,7 +340,7 @@ class AccountSettingsViewModel(
             ) ?: return
         viewModelScope.launch(Dispatchers.IO) {
             updateState { it.copy(loading = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
                 siteRepository.updateAccountSettings(
                     auth = auth,
@@ -355,7 +356,7 @@ class AccountSettingsViewModel(
                 emitEffect(
                     AccountSettingsMviModel.Effect.Success,
                 )
-            } catch (_: Exception) {
+            } ?: run {
                 updateState { it.copy(loading = false) }
                 emitEffect(
                     AccountSettingsMviModel.Effect.Failure,

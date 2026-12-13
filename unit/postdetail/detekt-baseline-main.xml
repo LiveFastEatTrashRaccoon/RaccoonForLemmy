@@ -12,8 +12,6 @@
     <ID>MagicNumber:PostDetailScreen.kt:250</ID>
     <ID>MagicNumber:PostDetailScreen.kt:5</ID>
     <ID>MagicNumber:PostDetailViewModel.kt:PostDetailViewModel$1_000</ID>
-    <ID>PrintStackTrace:PostDetailViewModel.kt:PostDetailViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:PostDetailViewModel.kt:PostDetailViewModel$e: Throwable</ID>
     <ID>TooManyFunctions:PostDetailViewModel.kt:PostDetailViewModel : ViewModelMviModelDelegatePostDetailMviModel</ID>
   </CurrentIssues>
 </SmellBaseline>

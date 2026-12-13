@@ -8,6 +8,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PrivateMessageModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.MediaRepository
@@ -290,7 +291,7 @@ class InboxChatViewModel(
     private fun deleteMessage(message: PrivateMessageModel) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
-            try {
+            safeCallSuspend {
                 messageRepository.delete(
                     messageId = message.id,
                     auth = auth,
@@ -298,7 +299,7 @@ class InboxChatViewModel(
                 updateState {
                     it.copy(messages = it.messages.filter { msg -> msg.id != message.id })
                 }
-            } catch (_: Throwable) {}
+            }
         }
     }
 

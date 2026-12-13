@@ -696,18 +696,18 @@ class PostDetailViewModel(
             )
         viewModelScope.launch {
             updateState { it.copy(post = newPost) }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     auth = auth,
                     post = post,
                     voted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 updateState { it.copy(post = post) }
             }
         }
@@ -724,18 +724,18 @@ class PostDetailViewModel(
             updateState {
                 it.copy(post = newPost)
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     auth = auth,
                     post = post,
                     downVoted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 updateState { it.copy(post = post) }
             }
         }
@@ -750,18 +750,18 @@ class PostDetailViewModel(
             )
         viewModelScope.launch {
             updateState { it.copy(post = newPost) }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     auth = auth,
                     post = post,
                     saved = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 updateState { it.copy(post = post) }
             }
         }
@@ -793,18 +793,18 @@ class PostDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.CommentUpdated(newComment),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handleCommentUpdate(comment)
             }
         }
@@ -815,18 +815,18 @@ class PostDetailViewModel(
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.CommentUpdated(newComment),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handleCommentUpdate(comment)
             }
         }
@@ -841,18 +841,18 @@ class PostDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.CommentUpdated(newComment),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handleCommentUpdate(comment)
             }
         }

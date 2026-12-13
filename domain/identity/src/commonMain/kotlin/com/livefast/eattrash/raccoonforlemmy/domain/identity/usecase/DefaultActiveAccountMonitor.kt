@@ -11,6 +11,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.AccountModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.usecase.CreateSpecialTagsUseCase
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
@@ -18,7 +19,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -138,25 +138,15 @@ class DefaultActiveAccountMonitor(
     private suspend fun refreshRemoteAccountState(account: AccountModel?) {
         val auth = account?.jwt?.takeIf { it.isNotEmpty() }
         if (auth != null) {
-            safeCall {
+            safeCallSuspend {
                 identityRepository.refreshLoggedState()
             }
         }
-        safeCall {
+        safeCallSuspend {
             lemmyValueCache.refresh(auth)
         }
-        safeCall {
+        safeCallSuspend {
             createSpecialTagsUseCase()
-        }
-    }
-
-    private suspend inline fun safeCall(block: suspend () -> Unit) {
-        try {
-            block()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Throwable) {
-            // ignore non-cancellation errors so monitoring continues
         }
     }
 }

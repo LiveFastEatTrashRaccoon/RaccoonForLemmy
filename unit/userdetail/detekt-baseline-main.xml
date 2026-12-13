@@ -9,8 +9,6 @@
     <ID>LongMethod:UserDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun UserDetailScreen</ID>
     <ID>LongMethod:UserDetailViewModel.kt:UserDetailViewModel$override fun reduce</ID>
     <ID>MagicNumber:UserDetailScreen.kt:5</ID>
-    <ID>PrintStackTrace:UserDetailViewModel.kt:UserDetailViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:UserDetailViewModel.kt:UserDetailViewModel$e: Throwable</ID>
     <ID>TooManyFunctions:UserDetailViewModel.kt:UserDetailViewModel : ViewModelMviModelDelegateUserDetailMviModel</ID>
   </CurrentIssues>
 </SmellBaseline>

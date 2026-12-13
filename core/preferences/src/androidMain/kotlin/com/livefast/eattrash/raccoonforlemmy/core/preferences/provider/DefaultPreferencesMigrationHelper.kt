@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.encryption.EncryptionHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -56,7 +57,7 @@ class DefaultPreferencesMigrationHelper(private val context: Context) : Preferen
             if (!legacyExists()) {
                 return
             }
-            try {
+            safeCall {
                 val legacy = openLegacy()
                 val entries = legacy.all
                 if (entries.isEmpty()) {
@@ -74,8 +75,6 @@ class DefaultPreferencesMigrationHelper(private val context: Context) : Preferen
                 if (editor.commit()) {
                     deleteLegacy()
                 }
-            } catch (_: Throwable) {
-                // Keep legacy preferences untouched on failure so no data is lost
             }
         }
 

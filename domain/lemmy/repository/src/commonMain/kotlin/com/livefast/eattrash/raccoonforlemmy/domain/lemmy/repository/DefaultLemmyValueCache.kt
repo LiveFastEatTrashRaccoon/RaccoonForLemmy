@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.GetSiteResponse
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -22,12 +23,12 @@ class DefaultLemmyValueCache(@Named("default") private val services: ServiceProv
 
     override suspend fun refresh(auth: String?) {
         val response =
-            runCatching {
+            safeCallSuspend {
                 services.v3.site.get(
                     auth = auth,
                     authHeader = auth.toAuthHeader(),
                 )
-            }.getOrElse { GetSiteResponse() }
+            } ?: GetSiteResponse()
         isDownVoteEnabled.update {
             response.siteView?.localSite?.enableDownvotes == true
         }

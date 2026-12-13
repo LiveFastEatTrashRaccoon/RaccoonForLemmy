@@ -9,7 +9,5 @@
     <ID>LongMethod:MultiCommunityScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun MultiCommunityScreen</ID>
     <ID>MagicNumber:MultiCommunityEditorViewModel.kt:MultiCommunityEditorViewModel$1_000</ID>
     <ID>MagicNumber:MultiCommunityScreen.kt:5</ID>
-    <ID>PrintStackTrace:MultiCommunityViewModel.kt:MultiCommunityViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:MultiCommunityViewModel.kt:MultiCommunityViewModel$e: Throwable</ID>
   </CurrentIssues>
 </SmellBaseline>

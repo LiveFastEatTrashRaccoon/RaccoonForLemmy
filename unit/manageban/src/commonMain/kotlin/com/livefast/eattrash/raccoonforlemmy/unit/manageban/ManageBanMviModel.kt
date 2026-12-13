@@ -50,6 +50,6 @@ interface ManageBanMviModel :
 
         data object Success : Effect
 
-        data class Failure(val message: String?) : Effect
+        data object Failure : Effect
     }
 }

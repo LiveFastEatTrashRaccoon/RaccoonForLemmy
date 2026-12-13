@@ -87,6 +87,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.post_list_load_more_
 import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
@@ -142,11 +143,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
             .onEach { effect ->
                 when (effect) {
                     MultiCommunityMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                     }
 
                     is MultiCommunityMviModel.Effect.OpenDetail ->
@@ -232,11 +233,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )
@@ -247,11 +248,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 onSelected = {
                                     model.reduce(MultiCommunityMviModel.Intent.ClearRead)
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )

@@ -99,6 +99,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_hidden_post
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
@@ -171,12 +172,12 @@ fun FilteredContentsScreen(
             .onEach { effect ->
                 when (effect) {
                     FilteredContentsMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                     }
 
                     is FilteredContentsMviModel.Effect.OpenDetail ->
@@ -300,12 +301,12 @@ fun FilteredContentsScreen(
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             navigationCoordinator.showBottomBar()
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )

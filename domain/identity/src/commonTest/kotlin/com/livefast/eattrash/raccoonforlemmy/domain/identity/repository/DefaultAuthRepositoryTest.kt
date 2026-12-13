@@ -20,6 +20,7 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DefaultAuthRepositoryTest {
@@ -97,7 +98,7 @@ class DefaultAuthRepositoryTest {
 
         val res = sut.logout()
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             siteVersionDataSource.isAtLeast(major = 1, minor = 0, patch = 0)
             authServiceV3.logout()
@@ -112,7 +113,7 @@ class DefaultAuthRepositoryTest {
 
         val res = sut.logout()
 
-        assertTrue(res.isFailure)
+        assertFalse(res)
         verifySuspend {
             siteVersionDataSource.isAtLeast(major = 1, minor = 0, patch = 0)
             authServiceV3.logout()
@@ -186,7 +187,7 @@ class DefaultAuthRepositoryTest {
 
         val res = sut.logout()
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             siteVersionDataSource.isAtLeast(major = 1, minor = 0, patch = 0)
             accountServiceV4.logout()
@@ -209,7 +210,7 @@ class DefaultAuthRepositoryTest {
 
         val res = sut.logout()
 
-        assertTrue(res.isFailure)
+        assertFalse(res)
         verifySuspend {
             siteVersionDataSource.isAtLeast(major = 1, minor = 0, patch = 0)
             accountServiceV4.logout()

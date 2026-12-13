@@ -11,6 +11,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.RemoveCommentForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ResolveCommentReportForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SaveCommentForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentReportModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
@@ -25,7 +26,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CancellationException
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -43,7 +43,7 @@ class DefaultCommentRepository(
         type: ListingType,
         sort: SortType,
         maxDepth: Int,
-    ): List<CommentModel>? = try {
+    ): List<CommentModel>? = safeCallSuspend {
         val response =
             if (instance.isNullOrEmpty()) {
                 services.v3.comment.getAll(
@@ -68,12 +68,9 @@ class DefaultCommentRepository(
                 )
             }
         response.comments.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun getBy(id: Long, auth: String?, instance: String?): CommentModel? = try {
+    override suspend fun getBy(id: Long, auth: String?, instance: String?): CommentModel? = safeCallSuspend {
         if (instance.isNullOrEmpty()) {
             services.v3.comment.getBy(
                 authHeader = auth.toAuthHeader(),
@@ -84,9 +81,6 @@ class DefaultCommentRepository(
             customServices.changeInstance(instance)
             customServices.v3.comment.getBy(id = id)
         }.commentView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getChildren(
@@ -97,7 +91,7 @@ class DefaultCommentRepository(
         type: ListingType,
         sort: SortType,
         maxDepth: Int,
-    ): List<CommentModel>? = try {
+    ): List<CommentModel>? = safeCallSuspend {
         val response =
             if (instance.isNullOrEmpty()) {
                 services.v3.comment.getAll(
@@ -120,9 +114,6 @@ class DefaultCommentRepository(
                 )
             }
         response.comments.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override fun asUpVoted(comment: CommentModel, voted: Boolean) = comment.copy(
@@ -167,7 +158,7 @@ class DefaultCommentRepository(
         },
     )
 
-    override suspend fun upVote(comment: CommentModel, auth: String, voted: Boolean) = try {
+    override suspend fun upVote(comment: CommentModel, auth: String, voted: Boolean): Boolean = safeCallSuspend {
         val data =
             CreateCommentLikeForm(
                 commentId = comment.id,
@@ -175,11 +166,8 @@ class DefaultCommentRepository(
                 auth = auth,
             )
         services.v3.comment.like(authHeader = auth.toAuthHeader(), form = data)
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        true
+    } ?: false
 
     override fun asDownVoted(comment: CommentModel, downVoted: Boolean) = comment.copy(
         myVote = if (downVoted) -1 else 0,
@@ -223,7 +211,7 @@ class DefaultCommentRepository(
         },
     )
 
-    override suspend fun downVote(comment: CommentModel, auth: String, downVoted: Boolean) = try {
+    override suspend fun downVote(comment: CommentModel, auth: String, downVoted: Boolean): Boolean = safeCallSuspend {
         val data =
             CreateCommentLikeForm(
                 commentId = comment.id,
@@ -231,15 +219,12 @@ class DefaultCommentRepository(
                 auth = auth,
             )
         services.v3.comment.like(authHeader = auth.toAuthHeader(), form = data)
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        true
+    } ?: false
 
     override fun asSaved(comment: CommentModel, saved: Boolean) = comment.copy(saved = saved)
 
-    override suspend fun save(comment: CommentModel, auth: String, saved: Boolean) = try {
+    override suspend fun save(comment: CommentModel, auth: String, saved: Boolean): Boolean = safeCallSuspend {
         val data =
             SaveCommentForm(
                 commentId = comment.id,
@@ -247,44 +232,37 @@ class DefaultCommentRepository(
                 auth = auth,
             )
         services.v3.comment.save(authHeader = auth.toAuthHeader(), form = data)
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
+        true
+    } ?: false
+
+    override suspend fun create(postId: Long, parentId: Long?, text: String, languageId: Long?, auth: String) {
+        safeCallSuspend {
+            val data =
+                CreateCommentForm(
+                    content = text,
+                    postId = postId,
+                    parentId = parentId,
+                    languageId = languageId,
+                    auth = auth,
+                )
+            services.v3.comment.create(authHeader = auth.toAuthHeader(), form = data)
+        }
     }
 
-    override suspend fun create(postId: Long, parentId: Long?, text: String, languageId: Long?, auth: String) = try {
-        val data =
-            CreateCommentForm(
-                content = text,
-                postId = postId,
-                parentId = parentId,
-                languageId = languageId,
-                auth = auth,
-            )
-        services.v3.comment.create(authHeader = auth.toAuthHeader(), form = data)
-        Unit
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Unit
+    override suspend fun edit(commentId: Long, text: String, languageId: Long?, auth: String) {
+        safeCallSuspend {
+            val data =
+                EditCommentForm(
+                    content = text,
+                    commentId = commentId,
+                    languageId = languageId,
+                    auth = auth,
+                )
+            services.v3.comment.edit(authHeader = auth.toAuthHeader(), form = data)
+        }
     }
 
-    override suspend fun edit(commentId: Long, text: String, languageId: Long?, auth: String) = try {
-        val data =
-            EditCommentForm(
-                content = text,
-                commentId = commentId,
-                languageId = languageId,
-                auth = auth,
-            )
-        services.v3.comment.edit(authHeader = auth.toAuthHeader(), form = data)
-        Unit
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Unit
-    }
-
-    override suspend fun delete(commentId: Long, auth: String) = try {
+    override suspend fun delete(commentId: Long, auth: String) = safeCallSuspend {
         val data =
             DeleteCommentForm(
                 commentId = commentId,
@@ -292,12 +270,9 @@ class DefaultCommentRepository(
             )
         val res = services.v3.comment.delete(authHeader = auth.toAuthHeader(), form = data)
         res.commentView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun restore(commentId: Long, auth: String) = try {
+    override suspend fun restore(commentId: Long, auth: String) = safeCallSuspend {
         val data =
             DeleteCommentForm(
                 commentId = commentId,
@@ -305,64 +280,55 @@ class DefaultCommentRepository(
             )
         val res = services.v3.comment.delete(authHeader = auth.toAuthHeader(), form = data)
         res.commentView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun report(commentId: Long, reason: String, auth: String) = try {
-        val data =
-            CreateCommentReportForm(
-                commentId = commentId,
-                reason = reason,
-                auth = auth,
-            )
-        services.v3.comment.createReport(
-            form = data,
-            authHeader = auth.toAuthHeader(),
-        )
-        Unit
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Unit
-    }
-
-    override suspend fun remove(commentId: Long, auth: String, removed: Boolean, reason: String): CommentModel? = try {
-        val data =
-            RemoveCommentForm(
-                commentId = commentId,
-                removed = removed,
-                reason = reason,
-                auth = auth,
-            )
-        val response =
-            services.v3.comment.remove(
+    override suspend fun report(commentId: Long, reason: String, auth: String) {
+        safeCallSuspend {
+            val data =
+                CreateCommentReportForm(
+                    commentId = commentId,
+                    reason = reason,
+                    auth = auth,
+                )
+            services.v3.comment.createReport(
                 form = data,
                 authHeader = auth.toAuthHeader(),
             )
-        response.commentView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
+        }
     }
 
-    override suspend fun distinguish(commentId: Long, auth: String, distinguished: Boolean): CommentModel? = try {
-        val data =
-            DistinguishCommentForm(
-                commentId = commentId,
-                distinguished = distinguished,
-                auth = auth,
-            )
-        val response =
-            services.v3.comment.distinguish(
-                form = data,
-                authHeader = auth.toAuthHeader(),
-            )
-        response.commentView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
-    }
+    override suspend fun remove(commentId: Long, auth: String, removed: Boolean, reason: String): CommentModel? =
+        safeCallSuspend {
+            val data =
+                RemoveCommentForm(
+                    commentId = commentId,
+                    removed = removed,
+                    reason = reason,
+                    auth = auth,
+                )
+            val response =
+                services.v3.comment.remove(
+                    form = data,
+                    authHeader = auth.toAuthHeader(),
+                )
+            response.commentView.toModel()
+        }
+
+    override suspend fun distinguish(commentId: Long, auth: String, distinguished: Boolean): CommentModel? =
+        safeCallSuspend {
+            val data =
+                DistinguishCommentForm(
+                    commentId = commentId,
+                    distinguished = distinguished,
+                    auth = auth,
+                )
+            val response =
+                services.v3.comment.distinguish(
+                    form = data,
+                    authHeader = auth.toAuthHeader(),
+                )
+            response.commentView.toModel()
+        }
 
     override suspend fun getReports(
         auth: String,
@@ -370,7 +336,7 @@ class DefaultCommentRepository(
         page: Int,
         limit: Int,
         unresolvedOnly: Boolean,
-    ): List<CommentReportModel>? = try {
+    ): List<CommentReportModel>? = safeCallSuspend {
         val response =
             services.v3.comment.listReports(
                 authHeader = auth.toAuthHeader(),
@@ -383,28 +349,23 @@ class DefaultCommentRepository(
         response.commentReports.map {
             it.toModel()
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun resolveReport(reportId: Long, auth: String, resolved: Boolean): CommentReportModel? = try {
-        val data =
-            ResolveCommentReportForm(
-                reportId = reportId,
-                resolved = resolved,
-                auth = auth,
-            )
-        val response =
-            services.v3.comment.resolveReport(
-                form = data,
-                authHeader = auth.toAuthHeader(),
-            )
-        response.commentReportView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
-    }
+    override suspend fun resolveReport(reportId: Long, auth: String, resolved: Boolean): CommentReportModel? =
+        safeCallSuspend {
+            val data =
+                ResolveCommentReportForm(
+                    reportId = reportId,
+                    resolved = resolved,
+                    auth = auth,
+                )
+            val response =
+                services.v3.comment.resolveReport(
+                    form = data,
+                    authHeader = auth.toAuthHeader(),
+                )
+            response.commentReportView.toModel()
+        }
 
     override suspend fun purge(auth: String?, commentId: Long, reason: String?) {
         val data =
@@ -420,15 +381,12 @@ class DefaultCommentRepository(
         require(res.success)
     }
 
-    override suspend fun getResolved(query: String, auth: String?): CommentModel? = try {
+    override suspend fun getResolved(query: String, auth: String?): CommentModel? = safeCallSuspend {
         val response =
             services.v3.search.resolveObject(
                 authHeader = auth.toAuthHeader(),
                 q = query,
             )
         response.comment?.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 }

@@ -111,6 +111,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.sync_disabled
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.keepscreenon.rememberKeepScreenOn
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
@@ -183,12 +184,12 @@ fun PostListScreen(
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
                 if (section == TabNavigationSection.Home) {
-                    try {
+                    safeCallSuspend {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                         topAppBarState.heightOffset = 0f
                         topAppBarState.contentOffset = 0f
-                    } catch (_: Throwable) {}
+                    }
                 }
             }.launchIn(this)
     }
@@ -197,23 +198,23 @@ fun PostListScreen(
             .onEach { effect ->
                 when (effect) {
                     PostListMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                     }
 
                     is PostListMviModel.Effect.ZombieModeTick -> {
-                        try {
+                        safeCallSuspend {
                             if (effect.index >= 0) {
                                 lazyListState.animateScrollBy(
                                     value = settings.zombieModeScrollAmount,
                                     animationSpec = tween(350),
                                 )
                             }
-                        } catch (_: Throwable) {}
+                        }
                     }
 
                     is PostListMviModel.Effect.OpenDetail ->
@@ -304,12 +305,12 @@ fun PostListScreen(
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             navigationCoordinator.showBottomBar()
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )
@@ -321,12 +322,12 @@ fun PostListScreen(
                                     onSelected = {
                                         model.reduce(PostListMviModel.Intent.ClearRead)
                                         scope.launch {
-                                            try {
+                                            safeCallSuspend {
                                                 lazyListState.scrollToItem(0)
                                                 navigationCoordinator.showBottomBar()
                                                 topAppBarState.heightOffset = 0f
                                                 topAppBarState.contentOffset = 0f
-                                            } catch (_: Throwable) {}
+                                            }
                                         }
                                     },
                                 )

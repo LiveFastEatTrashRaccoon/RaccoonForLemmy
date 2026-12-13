@@ -396,18 +396,18 @@ class FilteredContentsViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     auth = auth,
                     post = post,
                     voted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -422,15 +422,14 @@ class FilteredContentsViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -445,18 +444,18 @@ class FilteredContentsViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     auth = auth,
                     post = post,
                     saved = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -533,15 +532,14 @@ class FilteredContentsViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -552,15 +550,14 @@ class FilteredContentsViewModel(
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -575,15 +572,14 @@ class FilteredContentsViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }

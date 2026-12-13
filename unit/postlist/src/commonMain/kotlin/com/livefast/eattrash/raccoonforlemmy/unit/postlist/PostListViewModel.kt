@@ -12,6 +12,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Account
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
@@ -423,20 +424,20 @@ class PostListViewModel(
         handlePostUpdate(newPost)
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -452,16 +453,16 @@ class PostListViewModel(
 
     private suspend fun setRead(post: PostModel, read: Boolean) {
         val newPost = post.copy(read = read)
-        try {
-            val auth = identityRepository.authToken.value.orEmpty()
+        val auth = identityRepository.authToken.value.orEmpty()
+        val success =
             postRepository.setRead(
                 read = read,
                 postId = post.id,
                 auth = auth,
             )
+        if (success) {
             handlePostUpdate(newPost)
-        } catch (e: Throwable) {
-            e.printStackTrace()
+        } else {
             handlePostUpdate(post)
         }
     }
@@ -476,20 +477,20 @@ class PostListViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -505,20 +506,20 @@ class PostListViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -583,61 +584,60 @@ class PostListViewModel(
 
     private fun hide(post: PostModel) {
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.hide(
                     hidden = true,
                     postId = post.id,
                     auth = auth,
                 )
+            if (success) {
                 updateState {
                     val newPosts = it.posts.filter { e -> e.id != post.id }
                     it.copy(
                         posts = newPosts,
                     )
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
             }
         }
     }
 
     private fun blockUser(userId: Long) {
         viewModelScope.launch {
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 userRepository.block(
                     id = userId,
                     blocked = true,
                     auth = auth,
                 )
-            } catch (_: Throwable) {}
+            }
         }
     }
 
     private fun blockCommunity(communityId: Long) {
         viewModelScope.launch {
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 communityRepository.block(
                     id = communityId,
                     blocked = true,
                     auth = auth,
                 )
-            } catch (_: Throwable) {}
+            }
         }
     }
 
     private fun blockInstance(instanceId: Long) {
         viewModelScope.launch {
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 siteRepository.block(
                     id = instanceId,
                     blocked = true,
                     auth = auth,
                 )
-            } catch (_: Throwable) {}
+            }
         }
     }
 }

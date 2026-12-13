@@ -28,6 +28,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.otherUser
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.components.ChatCard
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.components.ChatCardPlaceholder
@@ -51,12 +52,12 @@ fun InboxMessagesScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                try {
+                safeCallSuspend {
                     if (section == TabNavigationSection.Inbox) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                     }
-                } catch (_: Throwable) {}
+                }
             }.launchIn(this)
     }
     LaunchedEffect(model) {
@@ -68,10 +69,10 @@ fun InboxMessagesScreen(
                     }
 
                     InboxMessagesMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
-                        } catch (_: Throwable) {}
+                        }
                     }
                 }
             }.launchIn(this)

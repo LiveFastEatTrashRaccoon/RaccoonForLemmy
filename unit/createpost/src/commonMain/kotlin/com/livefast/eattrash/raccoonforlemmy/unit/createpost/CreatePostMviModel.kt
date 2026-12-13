@@ -94,7 +94,7 @@ interface CreatePostMviModel :
     sealed interface Effect {
         data object Success : Effect
 
-        data class Failure(val message: String?) : Effect
+        data object Failure : Effect
 
         data object DraftSaved : Effect
 

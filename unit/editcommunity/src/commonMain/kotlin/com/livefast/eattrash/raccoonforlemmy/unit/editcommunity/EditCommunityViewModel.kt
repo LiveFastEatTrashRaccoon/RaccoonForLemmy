@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityVisibilityType
@@ -191,7 +192,7 @@ class EditCommunityViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             updateState { it.copy(loading = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
                 val newValue =
                     community.copy(
@@ -227,7 +228,7 @@ class EditCommunityViewModel(
                 emitEffect(
                     EditCommunityMviModel.Effect.Success,
                 )
-            } catch (_: Exception) {
+            } ?: run {
                 updateState { it.copy(loading = false) }
                 emitEffect(
                     EditCommunityMviModel.Effect.Failure,

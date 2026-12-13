@@ -7,6 +7,5 @@
     <ID>LongMethod:MediaItem.kt:@Composable internal fun MediaItem</ID>
     <ID>LongMethod:MediaListScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun MediaListScreen</ID>
     <ID>MagicNumber:MediaListScreen.kt:5</ID>
-    <ID>TooGenericExceptionCaught:MediaListViewModel.kt:MediaListViewModel$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

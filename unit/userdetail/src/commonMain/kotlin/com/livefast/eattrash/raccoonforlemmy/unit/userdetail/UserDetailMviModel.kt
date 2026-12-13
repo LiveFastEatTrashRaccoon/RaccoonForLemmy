@@ -90,7 +90,7 @@ interface UserDetailMviModel :
     sealed interface Effect {
         data object Success : Effect
 
-        data class Error(val message: String?) : Effect
+        data object Failure : Effect
 
         data object BackToTop : Effect
 

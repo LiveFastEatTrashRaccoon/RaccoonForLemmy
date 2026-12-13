@@ -1,6 +1,7 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItemType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
@@ -10,7 +11,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CancellationException
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -22,7 +22,7 @@ class DefaultModlogRepository(@Named("default") private val services: ServicePro
         limit: Int,
         page: Int,
         type: ModlogItemType,
-    ): List<ModlogItem>? = try {
+    ): List<ModlogItem>? = safeCallSuspend {
         val response =
             services.v3.modLog.getItems(
                 authHeader = auth.toAuthHeader(),
@@ -51,8 +51,5 @@ class DefaultModlogRepository(@Named("default") private val services: ServicePro
                 this += response.transferredToCommunity?.map { it.toDto() }.orEmpty()
             }
         result.sortedByDescending { it.date }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 }

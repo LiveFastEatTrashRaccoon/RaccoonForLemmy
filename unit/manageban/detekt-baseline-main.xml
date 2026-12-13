@@ -8,6 +8,5 @@
     <ID>MagicNumber:ManageBanSection.kt:3</ID>
     <ID>MagicNumber:ManageBanSection.kt:4</ID>
     <ID>MagicNumber:ManageBanViewModel.kt:ManageBanViewModel$1_000</ID>
-    <ID>TooGenericExceptionCaught:ManageBanViewModel.kt:ManageBanViewModel$e: Throwable</ID>
   </CurrentIssues>
 </SmellBaseline>

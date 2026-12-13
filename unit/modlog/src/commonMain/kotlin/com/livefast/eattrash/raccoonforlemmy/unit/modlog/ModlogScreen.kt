@@ -38,6 +38,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
 import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_title
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.unit.modlog.components.AdminPurgeCommentItem
 import com.livefast.eattrash.raccoonforlemmy.unit.modlog.components.AdminPurgeCommunityItem
@@ -83,11 +84,11 @@ fun ModlogScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
             .onEach { effect ->
                 when (effect) {
                     ModlogMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                     }
                 }
             }.launchIn(this)

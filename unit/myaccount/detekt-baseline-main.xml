@@ -10,8 +10,6 @@
     <ID>MagicNumber:ProfileLoggedScreen.kt:5</ID>
     <ID>MagicNumber:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$2000</ID>
     <ID>MagicNumber:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$500</ID>
-    <ID>PrintStackTrace:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$e: Throwable</ID>
     <ID>TooManyFunctions:ProfileLoggedViewModel.kt:ProfileLoggedViewModel : ViewModelMviModelDelegateProfileLoggedMviModel</ID>
     <ID>UnusedImport:ProfileLoggedViewModel.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>

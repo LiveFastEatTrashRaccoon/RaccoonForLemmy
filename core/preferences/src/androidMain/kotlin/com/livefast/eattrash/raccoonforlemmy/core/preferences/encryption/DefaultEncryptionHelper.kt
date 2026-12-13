@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.core.preferences.encryption
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -21,8 +22,8 @@ class DefaultEncryptionHelper : EncryptionHelper {
         KeyStore.getInstance(STORE_NAME).apply { load(null) }
     }
 
-    override fun encrypt(input: String): ByteArray? = runCatching {
-        val secretKey = getOrCreateMasterKey() ?: return@runCatching null
+    override fun encrypt(input: String): ByteArray? = safeCall {
+        val secretKey = getOrCreateMasterKey() ?: return null
         val cipher = Cipher.getInstance(CIPHER_ALGORITHM)
         cipher.init(Cipher.ENCRYPT_MODE, secretKey)
 
@@ -30,11 +31,11 @@ class DefaultEncryptionHelper : EncryptionHelper {
         val iv = cipher.iv
 
         iv + data
-    }.getOrNull()
+    }
 
-    override fun decrypt(input: ByteArray): String? = runCatching {
-        val secretKey = getOrCreateMasterKey() ?: return@runCatching null
-        if (input.size <= IV_SIZE) return@runCatching null
+    override fun decrypt(input: ByteArray): String? = safeCall {
+        val secretKey = getOrCreateMasterKey() ?: return null
+        if (input.size <= IV_SIZE) return null
 
         val iv = input.sliceArray(0 until IV_SIZE)
         val data = input.sliceArray(IV_SIZE until input.size)
@@ -43,15 +44,15 @@ class DefaultEncryptionHelper : EncryptionHelper {
         cipher.init(Cipher.DECRYPT_MODE, secretKey, spec)
 
         cipher.doFinal(data).toString(Charsets.UTF_8)
-    }.getOrNull()
+    }
 
-    override fun encodeToString(input: ByteArray): String = runCatching {
+    override fun encodeToString(input: ByteArray): String = safeCall {
         Base64.encode(input)
-    }.getOrDefault("")
+    }.orEmpty()
 
-    override fun decodeFromString(input: String): ByteArray = runCatching {
+    override fun decodeFromString(input: String): ByteArray = safeCall {
         Base64.decode(source = input)
-    }.getOrDefault(byteArrayOf())
+    } ?: byteArrayOf()
 
     private fun getOrCreateMasterKey(): SecretKey? {
         val existing = store.containsAlias(ALIAS_NAME)

@@ -79,6 +79,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_erro
 import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
@@ -151,14 +152,14 @@ fun ExploreScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                try {
+                safeCallSuspend {
                     if (section == TabNavigationSection.Explore) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                         topAppBarState.heightOffset = 0f
                         topAppBarState.contentOffset = 0f
                     }
-                } catch (_: Throwable) {}
+                }
             }.launchIn(this)
     }
     LaunchedEffect(model) {
@@ -166,12 +167,12 @@ fun ExploreScreen(
             .onEach {
                 when (it) {
                     ExploreMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                     }
 
                     ExploreMviModel.Effect.OperationFailure -> {

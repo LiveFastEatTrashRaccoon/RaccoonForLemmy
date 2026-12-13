@@ -86,8 +86,8 @@ fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMviModel = me
                         snackbarHostState.showSnackbar(successMessage)
                     }
 
-                    is MediaListMviModel.Effect.Failure -> {
-                        snackbarHostState.showSnackbar(event.message ?: failureMessage)
+                    MediaListMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(failureMessage)
                     }
                 }
             }.launchIn(this)

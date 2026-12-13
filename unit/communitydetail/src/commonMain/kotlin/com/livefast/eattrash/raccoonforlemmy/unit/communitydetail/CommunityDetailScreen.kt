@@ -161,6 +161,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.sync_disabled
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.keepscreenon.rememberKeepScreenOn
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
@@ -248,35 +249,31 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is CommunityDetailMviModel.Effect.Error -> {
-                        snackbarHostState.showSnackbar(effect.message ?: genericError)
-                    }
-
                     CommunityDetailMviModel.Effect.Success -> {
                         snackbarHostState.showSnackbar(successMessage)
                     }
 
                     CommunityDetailMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                     }
 
                     is CommunityDetailMviModel.Effect.ZombieModeTick -> {
-                        try {
+                        safeCallSuspend {
                             if (effect.index >= 0) {
                                 lazyListState.animateScrollBy(
                                     value = settings.zombieModeScrollAmount,
                                     animationSpec = tween(350),
                                 )
                             }
-                        } catch (_: Throwable) {}
+                        }
                     }
 
-                    is CommunityDetailMviModel.Effect.Failure -> {
-                        snackbarHostState.showSnackbar(effect.message ?: genericError)
+                    CommunityDetailMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(genericError)
                     }
 
                     CommunityDetailMviModel.Effect.Back -> navigationCoordinator.pop()
@@ -680,11 +677,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )
@@ -696,11 +693,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                     onSelected = {
                                         model.reduce(CommunityDetailMviModel.Intent.ClearRead)
                                         scope.launch {
-                                            try {
+                                            safeCallSuspend {
                                                 lazyListState.scrollToItem(0)
                                                 topAppBarState.heightOffset = 0f
                                                 topAppBarState.contentOffset = 0f
-                                            } catch (_: Throwable) {}
+                                            }
                                         }
                                     },
                                 )

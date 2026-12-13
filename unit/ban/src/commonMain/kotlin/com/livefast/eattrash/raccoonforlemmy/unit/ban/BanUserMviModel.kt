@@ -33,6 +33,6 @@ interface BanUserMviModel : MviModel<BanUserMviModel.Intent, BanUserMviModel.UiS
     sealed interface Effect {
         data object Success : Effect
 
-        data class Failure(val message: String?) : Effect
+        data object Failure : Effect
     }
 }

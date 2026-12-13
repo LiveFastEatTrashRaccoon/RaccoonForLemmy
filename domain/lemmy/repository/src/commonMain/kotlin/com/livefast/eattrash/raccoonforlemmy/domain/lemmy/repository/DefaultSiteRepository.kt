@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.BlockInstanceForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.AccountBansModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.AccountSettingsModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.LanguageModel
@@ -17,7 +18,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CancellationException
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -27,7 +27,7 @@ class DefaultSiteRepository(
     @Named("custom") private val customServices: ServiceProvider,
     private val siteVersionDataSource: SiteVersionDataSource,
 ) : SiteRepository {
-    override suspend fun getCurrentUser(auth: String): UserModel? = try {
+    override suspend fun getCurrentUser(auth: String): UserModel? = safeCallSuspend {
         val remoteUser =
             if (siteVersionDataSource.shouldUseV4()) {
                 services.v4.account.get(authHeader = auth.toAuthHeader())
@@ -42,12 +42,9 @@ class DefaultSiteRepository(
             val counts = it.localUserView?.counts
             user?.toModel()?.copy(score = counts?.toModel())
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun getSiteVersion(auth: String?, otherInstance: String?): String? = try {
+    override suspend fun getSiteVersion(auth: String?, otherInstance: String?): String? = safeCallSuspend {
         if (otherInstance.isNullOrEmpty()) {
             val response = services.v3.site.get(authHeader = auth.toAuthHeader())
             response.version.takeIf { !it.isNullOrEmpty() }
@@ -56,9 +53,6 @@ class DefaultSiteRepository(
             val response = customServices.v3.site.get(authHeader = "")
             response.version.takeIf { !it.isNullOrEmpty() }
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun block(id: Long, blocked: Boolean, auth: String?) {
@@ -73,36 +67,27 @@ class DefaultSiteRepository(
         )
     }
 
-    override suspend fun getMetadata(url: String): MetadataModel? = try {
+    override suspend fun getMetadata(url: String): MetadataModel? = safeCallSuspend {
         val response = services.v3.post.getSiteMetadata(url = url)
         response.metadata.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun getLanguages(auth: String?): List<LanguageModel> = try {
+    override suspend fun getLanguages(auth: String?): List<LanguageModel> = safeCallSuspend {
         val response =
             services.v3.site.get(
                 auth = auth,
                 authHeader = auth.toAuthHeader(),
             )
         response.allLanguages.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        emptyList()
-    }
+    }.orEmpty()
 
-    override suspend fun getAccountSettings(auth: String): AccountSettingsModel? = try {
+    override suspend fun getAccountSettings(auth: String): AccountSettingsModel? = safeCallSuspend {
         val response =
             services.v3.site.get(
                 auth = auth,
                 authHeader = auth.toAuthHeader(),
             )
         response.myUser?.localUserView?.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun updateAccountSettings(auth: String, value: AccountSettingsModel) {
@@ -113,7 +98,7 @@ class DefaultSiteRepository(
         )
     }
 
-    override suspend fun getBans(auth: String): AccountBansModel? = try {
+    override suspend fun getBans(auth: String): AccountBansModel? = safeCallSuspend {
         val response =
             services.v3.site.get(
                 auth = auth,
@@ -126,12 +111,9 @@ class DefaultSiteRepository(
                 instances = instanceBlocks.map { it.instance.toModel() },
             )
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun getAdmins(otherInstance: String?): List<UserModel> = try {
+    override suspend fun getAdmins(otherInstance: String?): List<UserModel> = safeCallSuspend {
         if (otherInstance.isNullOrEmpty()) {
             val response = services.v3.site.get()
             response.admins.map { it.toModel() }
@@ -140,8 +122,5 @@ class DefaultSiteRepository(
             val response = customServices.v3.site.get()
             response.admins.map { it.toModel() }
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        emptyList()
-    }
+    }.orEmpty()
 }

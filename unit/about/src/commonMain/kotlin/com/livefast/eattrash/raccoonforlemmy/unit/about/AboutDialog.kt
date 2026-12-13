@@ -43,6 +43,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_repor
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_view_github
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_view_lemmy
 import com.livefast.eattrash.raccoonforlemmy.core.resources.volunteer_activism
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.unit.about.components.AboutItem
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -116,9 +117,9 @@ fun AboutDialog(
                         }
                         Button(
                             onClick = {
-                                try {
+                                safeCall {
                                     uriHandler.openUri(AboutConstants.REPORT_EMAIL_ADDRESS)
-                                } catch (_: Throwable) {}
+                                }
                             },
                         ) {
                             Text(

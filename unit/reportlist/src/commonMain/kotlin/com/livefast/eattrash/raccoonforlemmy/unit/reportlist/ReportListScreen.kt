@@ -70,6 +70,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.report_list_type_all
 import com.livefast.eattrash.raccoonforlemmy.core.resources.report_list_type_title
 import com.livefast.eattrash.raccoonforlemmy.core.resources.report_list_type_unresolved
 import com.livefast.eattrash.raccoonforlemmy.core.resources.report_off
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentReportModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostReportModel
@@ -108,11 +109,11 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
             .onEach { effect ->
                 when (effect) {
                     ReportListMviModel.Effect.BackToTop ->
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                 }
             }.launchIn(this)
     }

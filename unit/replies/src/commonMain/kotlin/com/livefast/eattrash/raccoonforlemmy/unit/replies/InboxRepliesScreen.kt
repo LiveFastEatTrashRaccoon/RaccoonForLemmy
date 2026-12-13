@@ -44,6 +44,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.mark_chat_read
 import com.livefast.eattrash.raccoonforlemmy.core.resources.mark_chat_unread
 import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
@@ -75,12 +76,12 @@ fun InboxRepliesScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                try {
+                safeCallSuspend {
                     if (section == TabNavigationSection.Inbox) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                     }
-                } catch (_: Throwable) {}
+                }
             }.launchIn(this)
     }
     LaunchedEffect(model) {
@@ -92,10 +93,10 @@ fun InboxRepliesScreen(
                     }
 
                     InboxRepliesMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
-                        } catch (_: Throwable) {}
+                        }
                     }
 
                     is InboxRepliesMviModel.Effect.OpenDetail ->

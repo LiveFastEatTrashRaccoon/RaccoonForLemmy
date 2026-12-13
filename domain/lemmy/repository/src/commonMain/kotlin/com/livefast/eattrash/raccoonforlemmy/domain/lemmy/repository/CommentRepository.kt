@@ -39,17 +39,17 @@ interface CommentRepository {
 
     fun asUpVoted(mention: PersonMentionModel, voted: Boolean): PersonMentionModel
 
-    suspend fun upVote(comment: CommentModel, auth: String, voted: Boolean): Result<Unit>
+    suspend fun upVote(comment: CommentModel, auth: String, voted: Boolean): Boolean
 
     fun asDownVoted(comment: CommentModel, downVoted: Boolean): CommentModel
 
     fun asDownVoted(mention: PersonMentionModel, downVoted: Boolean): PersonMentionModel
 
-    suspend fun downVote(comment: CommentModel, auth: String, downVoted: Boolean): Result<Unit>
+    suspend fun downVote(comment: CommentModel, auth: String, downVoted: Boolean): Boolean
 
     fun asSaved(comment: CommentModel, saved: Boolean): CommentModel
 
-    suspend fun save(comment: CommentModel, auth: String, saved: Boolean): Result<Unit>
+    suspend fun save(comment: CommentModel, auth: String, saved: Boolean): Boolean
 
     suspend fun create(postId: Long, parentId: Long?, text: String, languageId: Long? = null, auth: String)
 

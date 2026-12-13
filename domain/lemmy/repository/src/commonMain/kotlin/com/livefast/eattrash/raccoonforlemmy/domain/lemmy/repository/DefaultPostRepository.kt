@@ -15,6 +15,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.RemovePostForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ResolvePostReportForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SavePostForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostReportModel
@@ -27,7 +28,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CancellationException
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -46,7 +46,7 @@ class DefaultPostRepository(
         communityId: Long?,
         communityName: String?,
         otherInstance: String?,
-    ): Pair<List<PostModel>, String?>? = try {
+    ): Pair<List<PostModel>, String?>? = safeCallSuspend {
         val response =
             if (otherInstance.isNullOrEmpty()) {
                 services.v3.post.getAll(
@@ -72,12 +72,9 @@ class DefaultPostRepository(
             }
         val posts = response.posts.map { it.toModel() }
         posts to response.nextPage
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun get(id: Long, auth: String?, instance: String?): PostModel? = try {
+    override suspend fun get(id: Long, auth: String?, instance: String?): PostModel? = safeCallSuspend {
         val response =
             if (instance.isNullOrEmpty()) {
                 services.v3.post.get(
@@ -92,9 +89,6 @@ class DefaultPostRepository(
         response.postView.toModel().copy(
             crossPosts = response.crossPosts.map { it.toModel() },
         )
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override fun asUpVoted(post: PostModel, voted: Boolean) = post.copy(
@@ -118,7 +112,7 @@ class DefaultPostRepository(
         },
     )
 
-    override suspend fun upVote(post: PostModel, auth: String, voted: Boolean) = try {
+    override suspend fun upVote(post: PostModel, auth: String, voted: Boolean): Boolean = safeCallSuspend {
         val data =
             CreatePostLikeForm(
                 postId = post.id,
@@ -129,11 +123,8 @@ class DefaultPostRepository(
             authHeader = auth.toAuthHeader(),
             form = data,
         )
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        true
+    } ?: false
 
     override fun asDownVoted(post: PostModel, downVoted: Boolean) = post.copy(
         myVote = if (downVoted) -1 else 0,
@@ -156,7 +147,7 @@ class DefaultPostRepository(
         },
     )
 
-    override suspend fun downVote(post: PostModel, auth: String, downVoted: Boolean) = try {
+    override suspend fun downVote(post: PostModel, auth: String, downVoted: Boolean): Boolean = safeCallSuspend {
         val data =
             CreatePostLikeForm(
                 postId = post.id,
@@ -167,15 +158,12 @@ class DefaultPostRepository(
             authHeader = auth.toAuthHeader(),
             form = data,
         )
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        true
+    } ?: false
 
     override fun asSaved(post: PostModel, saved: Boolean): PostModel = post.copy(saved = saved)
 
-    override suspend fun save(post: PostModel, auth: String, saved: Boolean) = try {
+    override suspend fun save(post: PostModel, auth: String, saved: Boolean): Boolean = safeCallSuspend {
         val data =
             SavePostForm(
                 postId = post.id,
@@ -186,11 +174,8 @@ class DefaultPostRepository(
             authHeader = auth.toAuthHeader(),
             form = data,
         )
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        true
+    } ?: false
 
     override suspend fun create(
         communityId: Long,
@@ -242,7 +227,7 @@ class DefaultPostRepository(
         )
     }
 
-    override suspend fun setRead(read: Boolean, postId: Long, auth: String?) = try {
+    override suspend fun setRead(read: Boolean, postId: Long, auth: String?): Boolean = safeCallSuspend {
         val data =
             MarkPostAsReadForm(
                 postId = postId,
@@ -253,13 +238,10 @@ class DefaultPostRepository(
             authHeader = auth.toAuthHeader(),
             form = data,
         )
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        true
+    } ?: false
 
-    override suspend fun hide(hidden: Boolean, postId: Long, auth: String?) = try {
+    override suspend fun hide(hidden: Boolean, postId: Long, auth: String?): Boolean = safeCallSuspend {
         val data =
             HidePostForm(
                 postIds = listOf(postId),
@@ -269,13 +251,10 @@ class DefaultPostRepository(
             authHeader = auth.toAuthHeader(),
             form = data,
         )
-        Result.success(Unit)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Result.failure(e)
-    }
+        true
+    } ?: false
 
-    override suspend fun delete(id: Long, auth: String) = try {
+    override suspend fun delete(id: Long, auth: String) = safeCallSuspend {
         val data =
             DeletePostForm(
                 postId = id,
@@ -287,12 +266,9 @@ class DefaultPostRepository(
                 form = data,
             )
         res.postView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun restore(id: Long, auth: String): PostModel? = try {
+    override suspend fun restore(id: Long, auth: String): PostModel? = safeCallSuspend {
         val data =
             DeletePostForm(
                 postId = id,
@@ -304,67 +280,58 @@ class DefaultPostRepository(
                 form = data,
             )
         res.postView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun report(postId: Long, reason: String, auth: String) = try {
-        val data =
-            CreatePostReportForm(
-                postId = postId,
-                reason = reason,
-                auth = auth,
-            )
-        services.v3.post.createReport(
-            form = data,
-            authHeader = auth.toAuthHeader(),
-        )
-        Unit
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        Unit
-    }
-
-    override suspend fun featureInCommunity(postId: Long, auth: String, featured: Boolean): PostModel? = try {
-        val data =
-            FeaturePostForm(
-                postId = postId,
-                auth = auth,
-                featured = featured,
-                featureType = PostFeatureType.Community,
-            )
-        val response =
-            services.v3.post.feature(
+    override suspend fun report(postId: Long, reason: String, auth: String) {
+        safeCallSuspend {
+            val data =
+                CreatePostReportForm(
+                    postId = postId,
+                    reason = reason,
+                    auth = auth,
+                )
+            services.v3.post.createReport(
                 form = data,
                 authHeader = auth.toAuthHeader(),
             )
-        response.postView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
+        }
     }
 
-    override suspend fun featureInInstance(postId: Long, auth: String, featured: Boolean): PostModel? = try {
-        val data =
-            FeaturePostForm(
-                postId = postId,
-                auth = auth,
-                featured = featured,
-                featureType = PostFeatureType.Local,
-            )
-        val response =
-            services.v3.post.feature(
-                form = data,
-                authHeader = auth.toAuthHeader(),
-            )
-        response.postView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
-    }
+    override suspend fun featureInCommunity(postId: Long, auth: String, featured: Boolean): PostModel? =
+        safeCallSuspend {
+            val data =
+                FeaturePostForm(
+                    postId = postId,
+                    auth = auth,
+                    featured = featured,
+                    featureType = PostFeatureType.Community,
+                )
+            val response =
+                services.v3.post.feature(
+                    form = data,
+                    authHeader = auth.toAuthHeader(),
+                )
+            response.postView.toModel()
+        }
 
-    override suspend fun lock(postId: Long, auth: String, locked: Boolean): PostModel? = try {
+    override suspend fun featureInInstance(postId: Long, auth: String, featured: Boolean): PostModel? =
+        safeCallSuspend {
+            val data =
+                FeaturePostForm(
+                    postId = postId,
+                    auth = auth,
+                    featured = featured,
+                    featureType = PostFeatureType.Local,
+                )
+            val response =
+                services.v3.post.feature(
+                    form = data,
+                    authHeader = auth.toAuthHeader(),
+                )
+            response.postView.toModel()
+        }
+
+    override suspend fun lock(postId: Long, auth: String, locked: Boolean): PostModel? = safeCallSuspend {
         val data =
             LockPostForm(
                 postId = postId,
@@ -377,29 +344,24 @@ class DefaultPostRepository(
                 authHeader = auth.toAuthHeader(),
             )
         response.postView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun remove(postId: Long, auth: String, reason: String, removed: Boolean): PostModel? = try {
-        val data =
-            RemovePostForm(
-                postId = postId,
-                auth = auth,
-                removed = removed,
-                reason = reason,
-            )
-        val response =
-            services.v3.post.remove(
-                form = data,
-                authHeader = auth.toAuthHeader(),
-            )
-        response.postView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
-    }
+    override suspend fun remove(postId: Long, auth: String, reason: String, removed: Boolean): PostModel? =
+        safeCallSuspend {
+            val data =
+                RemovePostForm(
+                    postId = postId,
+                    auth = auth,
+                    removed = removed,
+                    reason = reason,
+                )
+            val response =
+                services.v3.post.remove(
+                    form = data,
+                    authHeader = auth.toAuthHeader(),
+                )
+            response.postView.toModel()
+        }
 
     override suspend fun getReports(
         auth: String,
@@ -407,7 +369,7 @@ class DefaultPostRepository(
         page: Int,
         limit: Int,
         unresolvedOnly: Boolean,
-    ): List<PostReportModel>? = try {
+    ): List<PostReportModel>? = safeCallSuspend {
         val response =
             services.v3.post.listReports(
                 authHeader = auth.toAuthHeader(),
@@ -420,28 +382,23 @@ class DefaultPostRepository(
         response.postReports.map {
             it.toModel()
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun resolveReport(reportId: Long, auth: String, resolved: Boolean): PostReportModel? = try {
-        val data =
-            ResolvePostReportForm(
-                reportId = reportId,
-                auth = auth,
-                resolved = resolved,
-            )
-        val response =
-            services.v3.post.resolveReport(
-                form = data,
-                authHeader = auth.toAuthHeader(),
-            )
-        response.postReportView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
-    }
+    override suspend fun resolveReport(reportId: Long, auth: String, resolved: Boolean): PostReportModel? =
+        safeCallSuspend {
+            val data =
+                ResolvePostReportForm(
+                    reportId = reportId,
+                    auth = auth,
+                    resolved = resolved,
+                )
+            val response =
+                services.v3.post.resolveReport(
+                    form = data,
+                    authHeader = auth.toAuthHeader(),
+                )
+            response.postReportView.toModel()
+        }
 
     override suspend fun purge(auth: String?, postId: Long, reason: String?) {
         val data =
@@ -457,15 +414,12 @@ class DefaultPostRepository(
         require(response.success)
     }
 
-    override suspend fun getResolved(query: String, auth: String?): PostModel? = try {
+    override suspend fun getResolved(query: String, auth: String?): PostModel? = safeCallSuspend {
         val response =
             services.v3.search.resolveObject(
                 authHeader = auth.toAuthHeader(),
                 q = query,
             )
         response.post?.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 }

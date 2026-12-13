@@ -3,6 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.core.preferences.provider
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.encryption.EncryptionHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import com.russhwolf.settings.ObservableSettings
 import com.russhwolf.settings.SettingsListener
 
@@ -58,81 +59,81 @@ class EncryptingSharedPreferencesSettings(
         if (!hasKey(key)) {
             return defaultValue
         }
-        return runCatching { preferences.getBoolean(key, defaultValue) }.getOrDefault(defaultValue)
+        return safeCall { preferences.getBoolean(key, defaultValue) } ?: defaultValue
     }
 
     override fun getBooleanOrNull(key: String): Boolean? {
         if (!hasKey(key)) {
             return null
         }
-        return runCatching { preferences.getBoolean(key, false) }.getOrNull()
+        return safeCall { preferences.getBoolean(key, false) }
     }
 
     override fun getDouble(key: String, defaultValue: Double): Double {
         if (!hasKey(key)) {
             return defaultValue
         }
-        return runCatching {
+        return safeCall {
             Double.fromBits(preferences.getLong(key, defaultValue.toRawBits()))
-        }.getOrDefault(defaultValue)
+        } ?: defaultValue
     }
 
     override fun getDoubleOrNull(key: String): Double? {
         if (!hasKey(key)) {
             return null
         }
-        return runCatching {
+        return safeCall {
             Double.fromBits(preferences.getLong(key, 0.0.toRawBits()))
-        }.getOrNull()
+        }
     }
 
     override fun getFloat(key: String, defaultValue: Float): Float {
         if (!hasKey(key)) {
             return defaultValue
         }
-        return runCatching { preferences.getFloat(key, defaultValue) }.getOrDefault(defaultValue)
+        return safeCall { preferences.getFloat(key, defaultValue) } ?: defaultValue
     }
 
     override fun getFloatOrNull(key: String): Float? {
         if (!hasKey(key)) {
             return null
         }
-        return runCatching { preferences.getFloat(key, 0.0f) }.getOrNull()
+        return safeCall { preferences.getFloat(key, 0.0f) }
     }
 
     override fun getInt(key: String, defaultValue: Int): Int {
         if (!hasKey(key)) {
             return defaultValue
         }
-        return runCatching { preferences.getInt(key, defaultValue) }.getOrDefault(defaultValue)
+        return safeCall { preferences.getInt(key, defaultValue) } ?: defaultValue
     }
 
     override fun getIntOrNull(key: String): Int? {
         if (!hasKey(key)) {
             return null
         }
-        return runCatching { preferences.getInt(key, 0) }.getOrNull()
+        return safeCall { preferences.getInt(key, 0) }
     }
 
     override fun getLong(key: String, defaultValue: Long): Long {
         if (!hasKey(key)) {
             return defaultValue
         }
-        return runCatching { preferences.getLong(key, defaultValue) }.getOrDefault(defaultValue)
+        return safeCall { preferences.getLong(key, defaultValue) } ?: defaultValue
     }
 
     override fun getLongOrNull(key: String): Long? {
         if (!hasKey(key)) {
             return null
         }
-        return runCatching { preferences.getLong(key, 0) }.getOrNull()
+        return safeCall { preferences.getLong(key, 0) }
     }
 
     override fun getString(key: String, defaultValue: String): String {
         if (!hasKey(key)) {
             return defaultValue
         }
-        val raw = runCatching { preferences.getString(key, null) }.getOrNull() ?: return defaultValue
+        val raw = safeCall { preferences.getString(key, null) } ?: return defaultValue
         return decrypt(raw) ?: defaultValue
     }
 
@@ -140,7 +141,7 @@ class EncryptingSharedPreferencesSettings(
         if (!hasKey(key)) {
             return null
         }
-        val raw = runCatching { preferences.getString(key, null) }.getOrNull() ?: return null
+        val raw = safeCall { preferences.getString(key, null) } ?: return null
         return decrypt(raw)
     }
 
@@ -180,17 +181,17 @@ class EncryptingSharedPreferencesSettings(
     override val size: Int
         get() = preferences.all.size
 
-    private fun decrypt(value: String): String? = runCatching {
+    private fun decrypt(value: String): String? = safeCall {
         if (value.isEmpty()) return ""
         val bytes = encryptionHelper.decodeFromString(value)
         if (bytes.isEmpty()) return null
         encryptionHelper.decrypt(bytes)
-    }.getOrNull()
+    }
 
-    private fun encrypt(value: String): String = runCatching {
+    private fun encrypt(value: String): String = safeCall {
         val bytes = encryptionHelper.encrypt(value) ?: byteArrayOf()
         encryptionHelper.encodeToString(bytes)
-    }.getOrDefault("")
+    }.orEmpty()
 
     /*
      * Inspired from com.russhwolf.settings.SharedPreferencesSettings#addListener

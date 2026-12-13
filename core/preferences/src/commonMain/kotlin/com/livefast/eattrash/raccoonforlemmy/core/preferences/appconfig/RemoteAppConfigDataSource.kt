@@ -1,5 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig
 
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -27,16 +28,12 @@ class RemoteAppConfigDataSource(engine: HttpClientEngine, private val json: Json
             }
         }
 
-    override suspend fun get(): AppConfig = runCatching {
+    override suspend fun get(): AppConfig = safeCallSuspend {
         val response = client.request(JSON_URL)
         val text = response.bodyAsText()
         val dto = json.decodeFromString<AppConfigDto>(text)
         dto.toModel()
-    }.also {
-        it.exceptionOrNull()?.also { e ->
-            e.printStackTrace()
-        }
-    }.getOrDefault(AppConfig())
+    } ?: AppConfig()
 
     override suspend fun update(value: AppConfig): Unit =
         throw UnsupportedOperationException("Remote config can not be updated from the app!")

@@ -312,20 +312,20 @@ class MultiCommunityViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -340,16 +340,16 @@ class MultiCommunityViewModel(
 
     private suspend fun setRead(post: PostModel, read: Boolean) {
         val newPost = post.copy(read = read)
-        try {
-            val auth = identityRepository.authToken.value.orEmpty()
+        val auth = identityRepository.authToken.value.orEmpty()
+        val success =
             postRepository.setRead(
                 read = read,
                 postId = post.id,
                 auth = auth,
             )
+        if (success) {
             handlePostUpdate(newPost)
-        } catch (e: Throwable) {
-            e.printStackTrace()
+        } else {
             handlePostUpdate(post)
         }
     }
@@ -364,20 +364,20 @@ class MultiCommunityViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -393,20 +393,20 @@ class MultiCommunityViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -441,21 +441,20 @@ class MultiCommunityViewModel(
 
     private fun hide(post: PostModel) {
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.hide(
                     hidden = true,
                     postId = post.id,
                     auth = auth,
                 )
+            if (success) {
                 updateState {
                     val newPosts = it.posts.filter { e -> e.id != post.id }
                     it.copy(
                         posts = newPosts,
                     )
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
             }
         }
     }

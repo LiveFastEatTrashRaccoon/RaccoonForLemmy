@@ -9,6 +9,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ProfileLogged
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
@@ -40,7 +41,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -257,8 +258,8 @@ class ProfileLoggedViewModel(
         } else {
             var user = identityRepository.cachedUser
             withContext(Dispatchers.IO) {
-                try {
-                    withTimeout(2000) {
+                safeCallSuspend {
+                    withTimeoutOrNull(2000) {
                         while (user == null) {
                             // retry getting user if non-empty auth
                             delay(500.milliseconds)
@@ -267,7 +268,7 @@ class ProfileLoggedViewModel(
                             yield()
                         }
                     }
-                } catch (_: Throwable) {}
+                }
 
                 lemmyValueCache.refresh(auth)
             }
@@ -375,15 +376,14 @@ class ProfileLoggedViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -398,15 +398,14 @@ class ProfileLoggedViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -421,15 +420,14 @@ class ProfileLoggedViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -444,15 +442,14 @@ class ProfileLoggedViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -463,15 +460,14 @@ class ProfileLoggedViewModel(
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -486,15 +482,14 @@ class ProfileLoggedViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }

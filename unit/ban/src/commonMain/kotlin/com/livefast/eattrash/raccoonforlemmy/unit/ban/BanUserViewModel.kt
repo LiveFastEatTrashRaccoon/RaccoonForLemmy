@@ -7,6 +7,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDe
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import dev.zacsweers.metro.AppScope
@@ -90,7 +91,7 @@ class BanUserViewModel(
 
         viewModelScope.launch {
             updateState { it.copy(loading = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
                 val newUser =
                     communityRepository.banUser(
@@ -121,12 +122,8 @@ class BanUserViewModel(
                     }
                 }
                 emitEffect(BanUserMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                val message = e.message
-                emitEffect(BanUserMviModel.Effect.Failure(message))
-            } finally {
-                updateState { it.copy(loading = false) }
-            }
+            } ?: emitEffect(BanUserMviModel.Effect.Failure)
+            updateState { it.copy(loading = false) }
         }
     }
 

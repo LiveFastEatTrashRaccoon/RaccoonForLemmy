@@ -75,6 +75,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
 import com.livefast.eattrash.raccoonforlemmy.core.resources.send
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PrivateMessageModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
@@ -127,9 +128,9 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                     }
 
                     InboxChatMviModel.Effect.ScrollToBottom -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
-                        } catch (_: Throwable) {}
+                        }
                     }
                 }
             }.launchIn(this)

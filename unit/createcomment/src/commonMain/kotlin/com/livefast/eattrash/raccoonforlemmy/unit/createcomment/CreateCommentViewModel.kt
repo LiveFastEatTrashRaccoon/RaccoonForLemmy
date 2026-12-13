@@ -16,6 +16,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.DraftRe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.epochMillis
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
@@ -194,7 +195,7 @@ class CreateCommentViewModel(
 
         viewModelScope.launch {
             updateState { it.copy(loading = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
                 when {
                     editedCommentId != 0L -> {
@@ -222,12 +223,8 @@ class CreateCommentViewModel(
                     deleteDraft()
                 }
                 emitEffect(CreateCommentMviModel.Effect.Success(new = editedCommentId == 0L))
-            } catch (e: Throwable) {
-                val message = e.message
-                emitEffect(CreateCommentMviModel.Effect.Failure(message))
-            } finally {
-                updateState { it.copy(loading = false) }
-            }
+            } ?: emitEffect(CreateCommentMviModel.Effect.Failure)
+            updateState { it.copy(loading = false) }
         }
     }
 

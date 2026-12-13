@@ -1,5 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.provider
 
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import com.russhwolf.settings.ExperimentalSettingsImplementation
 import com.russhwolf.settings.KeychainSettings
 import com.russhwolf.settings.Settings
@@ -21,7 +22,7 @@ class DefaultPreferencesMigrationHelper : PreferencesMigrationHelper {
     }
 
     internal fun migrateIfNeeded(target: Settings, openLegacy: () -> Settings) {
-        try {
+        safeCall {
             val legacy = openLegacy()
             val legacyKeys = legacy.keys
             if (legacyKeys.isEmpty()) {
@@ -64,8 +65,6 @@ class DefaultPreferencesMigrationHelper : PreferencesMigrationHelper {
             }
 
             legacy.clear()
-        } catch (_: Throwable) {
-            // Keep legacy keychain entries untouched on failure so no data is lost
         }
     }
 

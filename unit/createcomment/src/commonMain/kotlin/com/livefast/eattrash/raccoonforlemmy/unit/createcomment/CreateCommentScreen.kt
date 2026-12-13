@@ -133,8 +133,8 @@ fun CreateCommentScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is CreateCommentMviModel.Effect.Failure -> {
-                        snackbarHostState.showSnackbar(effect.message ?: genericError)
+                    CreateCommentMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(genericError)
                     }
 
                     is CreateCommentMviModel.Effect.Success -> {
