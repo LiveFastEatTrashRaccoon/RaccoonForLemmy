@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,23 +33,37 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_collapse
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_expand
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_remove_from_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_communities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_deleted
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_removed
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.texttoolbar.getCustomTextToolbar
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 private val BAR_BASE_WIDTH_UNIT = 1.25.dp
 private const val COMMENT_TEXT_SCALE_FACTOR = 0.97f
@@ -94,9 +107,10 @@ fun CommentCard(
     onSelectOption: ((OptionId) -> Unit)? = null,
     onToggleExpand: (() -> Unit)? = null,
 ) {
-    val themeRepository = rememberThemeRepository()
+    val uiDeps = LocalUiDeps.current
+    val themeRepository = uiDeps.themeRepository
     var commentHeight by remember { mutableFloatStateOf(0f) }
-    val commentBarTheme by themeRepository.commentBarTheme.collectAsState()
+    val commentBarTheme by themeRepository.commentBarTheme.collectAsStateWithLifecycle()
     var textSelection by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val barColor =
@@ -110,9 +124,9 @@ fun CommentCard(
         } else {
             0.dp
         }
-    val shareHelper = rememberShareHelper()
+    val shareHelper = uiDeps.shareHelper
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val scope = rememberCoroutineScope()
     val onShareLambda: () -> Unit = {
         scope.launch {
@@ -120,53 +134,53 @@ fun CommentCard(
             shareHelper.share(query)
         }
     }
-    val shareActionLabel = LocalStrings.current.postActionShare
-    val cancelActionLabel = LocalStrings.current.buttonCancel
+    val shareActionLabel = stringResource(CoreRes.string.post_action_share)
+    val cancelActionLabel = stringResource(CoreRes.string.button_cancel)
     var optionsMenuOpen by remember { mutableStateOf(false) }
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
     val openCommunityActionLabel =
         buildString {
-            append(LocalStrings.current.exploreResultTypeCommunities)
+            append(stringResource(CoreRes.string.explore_result_type_communities))
             append(": ")
             append(comment.community?.name.orEmpty())
         }
     val openUserActionLabel =
         buildString {
-            append(LocalStrings.current.postReplySourceAccount)
+            append(stringResource(CoreRes.string.post_reply_source_account))
             append(" ")
             append(comment.creator?.name.orEmpty())
         }
     val upVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionUpvote)
+            append(stringResource(CoreRes.string.action_upvote))
             append(": ")
             append(comment.upvotes)
         }
     val downVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionDownvote)
+            append(stringResource(CoreRes.string.action_downvote))
             append(": ")
             append(comment.downvotes)
         }
     val saveActionLabel =
         buildString {
             if (comment.saved) {
-                append(LocalStrings.current.actionRemoveFromBookmarks)
+                append(stringResource(CoreRes.string.action_remove_from_bookmarks))
             } else {
-                append(LocalStrings.current.actionAddToBookmarks)
+                append(stringResource(CoreRes.string.action_add_to_bookmarks))
             }
         }
     val toggleExpandedActionLabel =
         buildString {
             if (comment.expanded) {
-                append(LocalStrings.current.actionCollapse)
+                append(stringResource(CoreRes.string.action_collapse))
             } else {
-                append(LocalStrings.current.actionExpand)
+                append(stringResource(CoreRes.string.action_expand))
             }
         }
     val replyActionLabel =
         buildString {
-            append(LocalStrings.current.actionReply)
+            append(stringResource(CoreRes.string.action_reply))
         }
 
     CompositionLocalProvider(
@@ -323,14 +337,14 @@ fun CommentCard(
                     )
                     if (comment.removed) {
                         Text(
-                            text = LocalStrings.current.messageContentRemoved,
+                            text = stringResource(CoreRes.string.message_content_removed),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
                         )
                     } else if (comment.deleted) {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = LocalStrings.current.messageContentDeleted,
+                            text = stringResource(CoreRes.string.message_content_deleted),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),

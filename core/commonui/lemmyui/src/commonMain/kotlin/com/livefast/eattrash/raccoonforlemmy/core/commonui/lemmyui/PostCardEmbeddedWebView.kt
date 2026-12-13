@@ -19,9 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_load
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_video_nsfw
 import com.mohamedrejeb.calf.ui.web.WebView
 import com.mohamedrejeb.calf.ui.web.rememberWebViewState
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PostCardEmbeddedWebView(
@@ -55,7 +58,7 @@ fun PostCardEmbeddedWebView(
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 Text(
-                    text = LocalStrings.current.messageVideoNsfw,
+                    text = stringResource(CoreRes.string.message_video_nsfw),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Button(
@@ -64,7 +67,7 @@ fun PostCardEmbeddedWebView(
                     },
                 ) {
                     Text(
-                        text = LocalStrings.current.buttonLoad,
+                        text = stringResource(CoreRes.string.button_load),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -85,7 +88,7 @@ fun PostCardEmbeddedWebView(
                     },
                 ) {
                     Text(
-                        text = LocalStrings.current.buttonLoad,
+                        text = stringResource(CoreRes.string.button_load),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

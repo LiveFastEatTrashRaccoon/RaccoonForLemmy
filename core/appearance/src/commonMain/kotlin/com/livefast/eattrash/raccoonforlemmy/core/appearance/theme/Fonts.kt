@@ -4,10 +4,23 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiFontFamily
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.atkinsonhyperlegible_bold
+import com.livefast.eattrash.raccoonforlemmy.core.resources.atkinsonhyperlegible_italic
+import com.livefast.eattrash.raccoonforlemmy.core.resources.atkinsonhyperlegible_regular
+import com.livefast.eattrash.raccoonforlemmy.core.resources.notosans_bold
+import com.livefast.eattrash.raccoonforlemmy.core.resources.notosans_italic
+import com.livefast.eattrash.raccoonforlemmy.core.resources.notosans_medium
+import com.livefast.eattrash.raccoonforlemmy.core.resources.notosans_regular
+import com.livefast.eattrash.raccoonforlemmy.core.resources.poppins_bold
+import com.livefast.eattrash.raccoonforlemmy.core.resources.poppins_italic
+import com.livefast.eattrash.raccoonforlemmy.core.resources.poppins_medium
+import com.livefast.eattrash.raccoonforlemmy.core.resources.poppins_regular
+import org.jetbrains.compose.resources.Font
 
 /*
  * Reference:
@@ -17,9 +30,29 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
 fun UiFontFamily.toTypography(): Typography {
     val fontFamily =
         when (this) {
-            UiFontFamily.NotoSans -> LocalResources.current.notoSans
-            UiFontFamily.AtkinsonHyperlegible -> LocalResources.current.atkinsonHyperlegible
-            UiFontFamily.Poppins -> LocalResources.current.poppins
+            UiFontFamily.NotoSans ->
+                FontFamily(
+                    Font(CoreRes.font.notosans_regular, FontWeight.Normal, FontStyle.Normal),
+                    Font(CoreRes.font.notosans_bold, FontWeight.Bold, FontStyle.Normal),
+                    Font(CoreRes.font.notosans_medium, FontWeight.Medium, FontStyle.Normal),
+                    Font(CoreRes.font.notosans_italic, FontWeight.Normal, FontStyle.Italic),
+                )
+
+            UiFontFamily.AtkinsonHyperlegible ->
+                FontFamily(
+                    Font(CoreRes.font.atkinsonhyperlegible_regular, FontWeight.Normal, FontStyle.Normal),
+                    Font(CoreRes.font.atkinsonhyperlegible_bold, FontWeight.Bold, FontStyle.Normal),
+                    Font(CoreRes.font.atkinsonhyperlegible_italic, FontWeight.Normal, FontStyle.Italic),
+                )
+
+            UiFontFamily.Poppins ->
+                FontFamily(
+                    Font(CoreRes.font.poppins_regular, FontWeight.Normal, FontStyle.Normal),
+                    Font(CoreRes.font.poppins_bold, FontWeight.Bold, FontStyle.Normal),
+                    Font(CoreRes.font.poppins_medium, FontWeight.Medium, FontStyle.Normal),
+                    Font(CoreRes.font.poppins_italic, FontWeight.Normal, FontStyle.Italic),
+                )
+
             else -> FontFamily.Default
         }
     return Typography(

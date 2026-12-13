@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -12,6 +13,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Account
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
@@ -27,14 +29,22 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostPaginat
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class FilteredContentsViewModel(
-    private val contentsType: Int,
+    @Assisted private val contentsType: Int,
     private val postPaginationManager: PostPaginationManager,
     private val commentPaginationManager: CommentPaginationManager,
     private val themeRepository: ThemeRepository,
@@ -64,7 +74,7 @@ class FilteredContentsViewModel(
             }
 
             identityRepository.isLogged
-                .onEach {
+                .onEach { _ ->
                     updateState { it.copy(currentUserId = identityRepository.cachedUser?.id) }
                     // when this is a top-level screen, listen for auth changes
                     refresh(initial = true)
@@ -116,12 +126,14 @@ class FilteredContentsViewModel(
     override fun reduce(intent: FilteredContentsMviModel.Intent) {
         when (intent) {
             is FilteredContentsMviModel.Intent.ChangeSection -> changeSection(intent.value)
+
             FilteredContentsMviModel.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            FilteredContentsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            FilteredContentsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             FilteredContentsMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
@@ -384,18 +396,18 @@ class FilteredContentsViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     auth = auth,
                     post = post,
                     voted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -410,15 +422,14 @@ class FilteredContentsViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -433,18 +444,18 @@ class FilteredContentsViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     auth = auth,
                     post = post,
                     saved = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -521,15 +532,14 @@ class FilteredContentsViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -540,15 +550,14 @@ class FilteredContentsViewModel(
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -563,15 +572,14 @@ class FilteredContentsViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -616,4 +624,23 @@ class FilteredContentsViewModel(
             emitEffect(FilteredContentsMviModel.Effect.BackToTop)
         }
     }
+
+    companion object {
+        fun getExtras(contentsType: Int) = CreationExtras {
+            this[KEY_CONTENTS_TYPE] = contentsType
+        }
+    }
+}
+
+private val KEY_CONTENTS_TYPE = CreationExtras.Key<Int>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(FilteredContentsViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface FilteredContentsViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): FilteredContentsViewModel = create(
+        contentsType = extras[KEY_CONTENTS_TYPE] ?: error("contentsType argument not found"),
+    )
+
+    fun create(@Assisted contentsType: Int): FilteredContentsViewModel
 }

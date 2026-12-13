@@ -2,85 +2,81 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
-    id("com.livefast.eattrash.androidTest")
+    id("com.livefast.eattrash.di")
+    id("com.livefast.eattrash.test")
     id("com.livefast.eattrash.spotless")
-    alias(libs.plugins.kotlinx.kover)
+    id("com.livefast.eattrash.detekt")
 }
 
 kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.compose.multiplatform.media.player)
                 implementation(libs.compose.material)
                 implementation(libs.compose.ui)
-                implementation(libs.compose.components.resources)
-                implementation(libs.kodein.compose)
-                implementation(libs.androidx.navigation.compose)
 
-                implementation(projects.core.api)
-                implementation(projects.core.appearance)
-                implementation(projects.core.architecture)
-                implementation(projects.core.di)
-                implementation(projects.core.commonui.components)
-                implementation(projects.core.commonui.lemmyui)
-                implementation(projects.core.l10n)
-                implementation(projects.core.navigation)
-                implementation(projects.core.notifications)
-                implementation(projects.core.persistence)
-                implementation(projects.core.preferences)
-                implementation(projects.core.resources)
-                implementation(projects.core.utils)
+                api(projects.core.api)
+                api(projects.core.appearance)
+                api(projects.core.architecture)
+                api(projects.core.di.utils)
+                api(projects.core.commonui.components)
+                api(projects.core.commonui.lemmyui)
+                api(projects.core.navigation)
+                api(projects.core.notifications)
+                api(projects.core.persistence)
+                api(projects.core.preferences)
+                api(projects.core.resources)
+                api(projects.core.utils)
 
-                implementation(projects.domain.identity)
-                implementation(projects.domain.inbox)
-                implementation(projects.domain.lemmy.data)
-                implementation(projects.domain.lemmy.pagination)
-                implementation(projects.domain.lemmy.repository)
-                implementation(projects.domain.lemmy.usecase)
+                api(projects.domain.identity)
+                api(projects.domain.inbox)
+                api(projects.domain.lemmy.data)
+                api(projects.domain.lemmy.pagination)
+                api(projects.domain.lemmy.repository)
+                api(projects.domain.lemmy.usecase)
 
-                implementation(projects.unit.about)
-                implementation(projects.unit.accountsettings)
-                implementation(projects.unit.acknowledgements)
-                implementation(projects.unit.ban)
-                implementation(projects.unit.chat)
-                implementation(projects.unit.communitydetail)
-                implementation(projects.unit.communityinfo)
-                implementation(projects.unit.configurecontentview)
-                implementation(projects.unit.configurenavbar)
-                implementation(projects.unit.configureswipeactions)
-                implementation(projects.unit.createcomment)
-                implementation(projects.unit.createpost)
-                implementation(projects.unit.drafts)
-                implementation(projects.unit.drawer)
-                implementation(projects.unit.editcommunity)
-                implementation(projects.unit.explore)
-                implementation(projects.unit.filteredcontents)
-                implementation(projects.unit.instanceinfo)
-                implementation(projects.unit.licences)
-                implementation(projects.unit.login)
-                implementation(projects.unit.manageaccounts)
-                implementation(projects.unit.manageban)
-                implementation(projects.unit.managesubscriptions)
-                implementation(projects.unit.medialist)
-                implementation(projects.unit.mentions)
-                implementation(projects.unit.messages)
-                implementation(projects.unit.moderatewithreason)
-                implementation(projects.unit.modlog)
-                implementation(projects.unit.multicommunity)
-                implementation(projects.unit.myaccount)
-                implementation(projects.unit.postdetail)
-                implementation(projects.unit.postlist)
-                implementation(projects.unit.rawcontent)
-                implementation(projects.unit.replies)
-                implementation(projects.unit.reportlist)
-                implementation(projects.unit.selectcommunity)
-                implementation(projects.unit.selectinstance)
-                implementation(projects.unit.userdetail)
-                implementation(projects.unit.userinfo)
-                implementation(projects.unit.usertags)
-                implementation(projects.unit.web)
-                implementation(projects.unit.zoomableimage)
+                api(projects.unit.about)
+                api(projects.unit.accountsettings)
+                api(projects.unit.acknowledgements)
+                api(projects.unit.ban)
+                api(projects.unit.chat)
+                api(projects.unit.communitydetail)
+                api(projects.unit.communityinfo)
+                api(projects.unit.configurecontentview)
+                api(projects.unit.configurenavbar)
+                api(projects.unit.configureswipeactions)
+                api(projects.unit.createcomment)
+                api(projects.unit.createpost)
+                api(projects.unit.drafts)
+                api(projects.unit.drawer)
+                api(projects.unit.editcommunity)
+                api(projects.unit.explore)
+                api(projects.unit.filteredcontents)
+                api(projects.unit.instanceinfo)
+                api(projects.unit.licences)
+                api(projects.unit.login)
+                api(projects.unit.manageaccounts)
+                api(projects.unit.manageban)
+                api(projects.unit.managesubscriptions)
+                api(projects.unit.medialist)
+                api(projects.unit.mentions)
+                api(projects.unit.messages)
+                api(projects.unit.moderatewithreason)
+                api(projects.unit.modlog)
+                api(projects.unit.multicommunity)
+                api(projects.unit.myaccount)
+                api(projects.unit.postdetail)
+                api(projects.unit.postlist)
+                api(projects.unit.rawcontent)
+                api(projects.unit.replies)
+                api(projects.unit.reportlist)
+                api(projects.unit.selectcommunity)
+                api(projects.unit.selectinstance)
+                api(projects.unit.userdetail)
+                api(projects.unit.userinfo)
+                api(projects.unit.usertags)
+                api(projects.unit.web)
+                api(projects.unit.zoomableimage)
 
                 api(projects.feature.home)
                 api(projects.feature.inbox)
@@ -89,33 +85,17 @@ kotlin {
                 api(projects.feature.settings)
             }
         }
-        commonTest {
-            dependencies {
-                implementation(kotlin("test"))
-            }
-        }
     }
 }
 
 customKotlinMultiplatformExtension {
-    baseName = "shared"
+    iosFramework(
+        baseName = "shared",
+    )
 }
 
-dependencies {
-    kover(projects.shared)
-    kover(projects.core.appearance)
-    kover(projects.core.navigation)
-    kover(projects.core.notifications)
-    kover(projects.core.persistence)
-    kover(projects.core.preferences)
-    kover(projects.core.utils)
-    kover(projects.domain.identity)
-    kover(projects.domain.inbox)
-    kover(projects.domain.lemmy.repository)
-    kover(projects.domain.lemmy.pagination)
-    kover(projects.domain.lemmy.usecase)
-    kover(projects.feature.inbox)
-    kover(projects.feature.profile)
+customDiExtension {
+    useCompose(withViewModels = true)
 }
 
 kover {
@@ -123,30 +103,8 @@ kover {
         filters {
             excludes {
                 androidGeneratedClasses()
-                classes(
-                    "*Entity",
-                    "*Queries",
-                )
                 packages(
-                    "*.resources",
                     "*.di",
-                    "*.entities.*",
-                    "*.core.persistence.entities",
-                    "*.core.persistence.provider",
-                    "*.core.utils.appicon",
-                    "*.core.utils.compose",
-                    "*.core.utils.datetime",
-                    "*.core.utils.debug",
-                    "*.core.utils.fs",
-                    "*.core.utils.gallery",
-                    "*.core.utils.imageload",
-                    "*.core.utils.keepscreenon",
-                    "*.core.utils.network",
-                    "*.core.utils.share",
-                    "*.core.utils.texttoolbar",
-                    "*.core.utils.url",
-                    "*.core.utils.vibrate",
-                    "*.domain.inbox.notification",
                 )
             }
         }

@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ConfigureContentViewScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ConfigureContentViewScreen</ID>
+    <ID>LongMethod:ConfigureContentViewScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ConfigureContentViewScreen</ID>
+  </CurrentIssues>
+</SmellBaseline>

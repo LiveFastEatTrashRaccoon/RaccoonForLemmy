@@ -19,29 +19,37 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserTagMemberItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
-import com.livefast.eattrash.raccoonforlemmy.unit.usertags.di.UserTagDetailMviModelParams
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
-    val model: UserTagDetailMviModel = getViewModel<UserTagDetailViewModel>(UserTagDetailMviModelParams(id))
-    val uiState by model.uiState.collectAsState()
-    val navigatorCoordinator = rememberNavigationCoordinator()
+    val model: UserTagDetailMviModel =
+        assistedMetroViewModel<UserTagDetailViewModel>(
+            extras = UserTagDetailViewModel.getExtras(tagId = id),
+        )
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val navigatorCoordinator = uiDeps.navigationCoordinator
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
 
@@ -65,8 +73,8 @@ fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -102,7 +110,7 @@ fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     id = OptionId.Delete,
-                                    text = LocalStrings.current.commentActionDelete,
+                                    text = stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -122,7 +130,7 @@ fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
                         Text(
                             modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                             textAlign = TextAlign.Center,
-                            text = LocalStrings.current.messageEmptyList,
+                            text = stringResource(CoreRes.string.message_empty_list),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )

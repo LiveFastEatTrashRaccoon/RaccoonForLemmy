@@ -52,6 +52,7 @@ internal fun List<CommentModel>.sortToNestedOrder(ancestorId: Long? = null): Lis
         }.map { node ->
             when (node) {
                 is CommentNode.Actual -> node.comment
+
                 is CommentNode.Placeholder ->
                     CommentModel(
                         id = node.id,

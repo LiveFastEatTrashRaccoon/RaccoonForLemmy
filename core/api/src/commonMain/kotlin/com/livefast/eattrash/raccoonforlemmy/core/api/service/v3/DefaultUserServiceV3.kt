@@ -17,6 +17,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.PurgePersonForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SaveUserSettingsForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SaveUserSettingsResponse
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SuccessResponse
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -28,7 +31,13 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
-internal class DefaultUserServiceV3(val baseUrl: String, val client: HttpClient) : UserServiceV3 {
+@AssistedFactory
+fun interface UserServiceV3Factory {
+    fun create(@Assisted baseUrl: String, @Assisted client: HttpClient): DefaultUserServiceV3
+}
+
+@AssistedInject
+class DefaultUserServiceV3(@Assisted val baseUrl: String, @Assisted val client: HttpClient) : UserServiceV3 {
     override suspend fun getDetails(
         authHeader: String?,
         auth: String?,

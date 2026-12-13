@@ -14,8 +14,13 @@ import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FeedbackButton
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_decrement
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_increment
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.do_not_disturb_on
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun SettingsIntValueRow(
@@ -55,9 +60,9 @@ fun SettingsIntValueRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FeedbackButton(
-                imageVector = LocalResources.current.doNotDisturbOn,
+                imageVector = vectorResource(CoreRes.drawable.do_not_disturb_on),
                 tintColor = MaterialTheme.colorScheme.secondary,
-                contentDescription = LocalStrings.current.actionDecrement,
+                contentDescription = stringResource(CoreRes.string.action_decrement),
                 onClick = onDecrement,
             )
             Text(
@@ -71,9 +76,9 @@ fun SettingsIntValueRow(
                 color = fullColor,
             )
             FeedbackButton(
-                imageVector = LocalResources.current.addCircle,
+                imageVector = vectorResource(CoreRes.drawable.add_circle),
                 tintColor = MaterialTheme.colorScheme.secondary,
-                contentDescription = LocalStrings.current.actionIncrement,
+                contentDescription = stringResource(CoreRes.string.action_increment),
                 onClick = onIncrement,
             )
         }

@@ -12,7 +12,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Account
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.core.utils.zombiemode.ZombieModeHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
@@ -32,6 +34,11 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostReposit
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
@@ -40,6 +47,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class PostListViewModel(
     private val postPaginationManager: PostPaginationManager,
     private val postRepository: PostRepository,
@@ -213,6 +225,7 @@ class PostListViewModel(
                 }
 
             is PostListMviModel.Intent.ChangeListing -> applyListingType(intent.value)
+
             is PostListMviModel.Intent.DownVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
@@ -237,8 +250,10 @@ class PostListViewModel(
                     toggleUpVote(post)
                 }
 
-            PostListMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            PostListMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             is PostListMviModel.Intent.DeletePost -> deletePost(intent.id)
+
             is PostListMviModel.Intent.Share -> shareHelper.share(intent.url)
 
             is PostListMviModel.Intent.MarkAsRead ->
@@ -249,6 +264,7 @@ class PostListViewModel(
                 }
 
             PostListMviModel.Intent.ClearRead -> clearRead()
+
             is PostListMviModel.Intent.Hide ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     hide(post)
@@ -296,7 +312,9 @@ class PostListViewModel(
                     instanceId != null -> blockInstance(instanceId)
                 }
             }
+
             is PostListMviModel.Intent.ChangeFeedType -> applyListingType(intent.value)
+
             is PostListMviModel.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }
@@ -406,20 +424,20 @@ class PostListViewModel(
         handlePostUpdate(newPost)
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -435,16 +453,16 @@ class PostListViewModel(
 
     private suspend fun setRead(post: PostModel, read: Boolean) {
         val newPost = post.copy(read = read)
-        try {
-            val auth = identityRepository.authToken.value.orEmpty()
+        val auth = identityRepository.authToken.value.orEmpty()
+        val success =
             postRepository.setRead(
                 read = read,
                 postId = post.id,
                 auth = auth,
             )
+        if (success) {
             handlePostUpdate(newPost)
-        } catch (e: Throwable) {
-            e.printStackTrace()
+        } else {
             handlePostUpdate(post)
         }
     }
@@ -459,20 +477,20 @@ class PostListViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -488,20 +506,20 @@ class PostListViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -566,28 +584,27 @@ class PostListViewModel(
 
     private fun hide(post: PostModel) {
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.hide(
                     hidden = true,
                     postId = post.id,
                     auth = auth,
                 )
+            if (success) {
                 updateState {
                     val newPosts = it.posts.filter { e -> e.id != post.id }
                     it.copy(
                         posts = newPosts,
                     )
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
             }
         }
     }
 
     private fun blockUser(userId: Long) {
         viewModelScope.launch {
-            runCatching {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 userRepository.block(
                     id = userId,
@@ -600,7 +617,7 @@ class PostListViewModel(
 
     private fun blockCommunity(communityId: Long) {
         viewModelScope.launch {
-            runCatching {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 communityRepository.block(
                     id = communityId,
@@ -613,7 +630,7 @@ class PostListViewModel(
 
     private fun blockInstance(instanceId: Long) {
         viewModelScope.launch {
-            runCatching {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 siteRepository.block(
                     id = instanceId,

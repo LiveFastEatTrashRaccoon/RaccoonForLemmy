@@ -20,25 +20,32 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_title_select_community
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifier = Modifier) {
-    val model: SelectCommunityMviModel = getViewModel<SelectCommunityViewModel>()
-    val uiState by model.uiState.collectAsState()
+fun SelectCommunityDialog(
+    onSelect: (CommunityModel?) -> Unit,
+    modifier: Modifier = Modifier,
+    model: SelectCommunityMviModel = metroViewModel<SelectCommunityViewModel>(),
+) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
 
     BasicAlertDialog(
         modifier = modifier,
@@ -56,7 +63,7 @@ fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifie
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = LocalStrings.current.dialogTitleSelectCommunity,
+                text = stringResource(CoreRes.string.dialog_title_select_community),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -64,7 +71,7 @@ fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifie
 
             SearchField(
                 modifier = Modifier.fillMaxWidth(),
-                hint = LocalStrings.current.exploreSearchPlaceholder,
+                hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
                     model.reduce(SelectCommunityMviModel.Intent.SetSearch(value))
@@ -132,7 +139,7 @@ fun SelectCommunityDialog(onSelect: (CommunityModel?) -> Unit, modifier: Modifie
                     onSelect(null)
                 },
             ) {
-                Text(text = LocalStrings.current.buttonClose)
+                Text(text = stringResource(CoreRes.string.button_close))
             }
         }
     }

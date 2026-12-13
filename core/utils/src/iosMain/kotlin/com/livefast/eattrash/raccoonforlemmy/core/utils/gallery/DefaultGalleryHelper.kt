@@ -6,6 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.interop.LocalUIViewController
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -43,7 +47,10 @@ fun ImageBytes.toByteArray(): ByteArray =
         }
     }
 
-internal class DefaultGalleryHelper : GalleryHelper {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultGalleryHelper : GalleryHelper {
     override val supportsCustomPath: Boolean = false
 
     @OptIn(ExperimentalForeignApi::class)

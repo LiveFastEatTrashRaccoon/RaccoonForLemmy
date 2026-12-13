@@ -3,8 +3,15 @@ package com.livefast.eattrash.raccoonforlemmy.core.utils.share
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultShareHelper(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultShareHelper(
     private val context: Context,
 ) : ShareHelper {
     override val supportsShareImage = true
@@ -31,7 +38,7 @@ internal class DefaultShareHelper(
         path: Any?,
         mimeType: String,
     ) {
-        val uri = path as? Uri ?: throw Exception("Path must be an Uri")
+        val uri = requireNotNull(path as? Uri) { "Path must be an Uri" }
         val sendIntent: Intent =
             Intent().apply {
                 action = Intent.ACTION_SEND

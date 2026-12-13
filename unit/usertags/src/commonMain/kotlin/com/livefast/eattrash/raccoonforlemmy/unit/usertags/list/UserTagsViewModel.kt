@@ -11,9 +11,19 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.launch
 
-internal class UserTagsViewModel(
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
+class UserTagsViewModel(
     private val accountRepository: AccountRepository,
     private val userTagRepository: UserTagRepository,
     private val userTagHelper: UserTagHelper,
@@ -32,6 +42,7 @@ internal class UserTagsViewModel(
     override fun reduce(intent: UserTagsMviModel.Intent) {
         when (intent) {
             UserTagsMviModel.Intent.Refresh -> viewModelScope.launch { refresh() }
+
             is UserTagsMviModel.Intent.Add ->
                 addTag(name = intent.name, color = intent.color)
 
@@ -103,5 +114,3 @@ internal class UserTagsViewModel(
         }
     }
 }
-
-private val UserTagModel.sortKey: Int get() = if (isSpecial) 0 else 1

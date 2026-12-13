@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DefaultSettingsRepository.kt:DefaultSettingsRepository$override suspend fun createSettings</ID>
+    <ID>CyclomaticComplexMethod:DefaultSettingsRepository.kt:DefaultSettingsRepository$override suspend fun updateSettings</ID>
+    <ID>LongParameterList:DraftDao.kt:DraftDao$fun create</ID>
+    <ID>LongParameterList:DraftDao.kt:DraftDao$fun update</ID>
+    <ID>LongParameterList:SettingsDao.kt:SettingsDao$fun create</ID>
+    <ID>LongParameterList:SettingsDao.kt:SettingsDao$fun update</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:3</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:4</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:5</ID>
+    <ID>MagicNumber:ActionOnSwipe.kt:6</ID>
+    <ID>MagicNumber:UserTagType.kt:3</ID>
+    <ID>MagicNumber:UserTagType.kt:4</ID>
+    <ID>MagicNumber:UserTagType.kt:5</ID>
+  </CurrentIssues>
+</SmellBaseline>

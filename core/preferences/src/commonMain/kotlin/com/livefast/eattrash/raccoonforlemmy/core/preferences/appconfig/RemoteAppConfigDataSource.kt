@@ -1,5 +1,11 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig
 
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -8,7 +14,11 @@ import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-internal class RemoteAppConfigDataSource(engine: HttpClientEngine, private val json: Json) : AppConfigDataSource {
+@SingleIn(AppScope::class)
+@Named("remote")
+@ContributesBinding(AppScope::class)
+@Inject
+class RemoteAppConfigDataSource(engine: HttpClientEngine, private val json: Json) : AppConfigDataSource {
     private val client: HttpClient =
         HttpClient(engine) {
             install(HttpTimeout) {
@@ -18,16 +28,12 @@ internal class RemoteAppConfigDataSource(engine: HttpClientEngine, private val j
             }
         }
 
-    override suspend fun get(): AppConfig = runCatching {
+    override suspend fun get(): AppConfig = safeCallSuspend {
         val response = client.request(JSON_URL)
         val text = response.bodyAsText()
         val dto = json.decodeFromString<AppConfigDto>(text)
         dto.toModel()
-    }.also {
-        it.exceptionOrNull()?.also { e ->
-            e.printStackTrace()
-        }
-    }.getOrDefault(AppConfig())
+    } ?: AppConfig()
 
     override suspend fun update(value: AppConfig): Unit =
         throw UnsupportedOperationException("Remote config can not be updated from the app!")

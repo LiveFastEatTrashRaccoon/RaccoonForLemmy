@@ -35,7 +35,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,48 +52,64 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.TextFormattingBar
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberGalleryHelper
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_chat
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_send
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_chat_message
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.send
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PrivateMessageModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.unit.chat.components.MessageCard
 import com.livefast.eattrash.raccoonforlemmy.unit.chat.components.MessageCardPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.unit.chat.di.InboxChatMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
-    val model: InboxChatMviModel = getViewModel<InboxChatViewModel>(InboxChatMviModelParams(otherUserId))
-    val uiState by model.uiState.collectAsState()
+    val model: InboxChatMviModel =
+        assistedMetroViewModel<InboxChatViewModel>(
+            key = "chat_$otherUserId",
+            extras = InboxChatViewModel.getExtras(otherUserId),
+        )
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val galleryHelper = rememberGalleryHelper()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val galleryHelper = uiDeps.galleryHelper
     var openImagePicker by remember { mutableStateOf(false) }
     var textFieldValue by remember {
         mutableStateOf(
             TextFieldValue(text = ""),
         )
     }
-    val themeRepository = rememberThemeRepository()
-    val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
+    val themeRepository = uiDeps.themeRepository
+    val contentFontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = contentFontFamily.toTypography()
     var rawContent by remember { mutableStateOf<Any?>(null) }
     val lazyListState = rememberLazyListState()
@@ -113,7 +128,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                     }
 
                     InboxChatMviModel.Effect.ScrollToBottom -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                         }
                     }
@@ -162,8 +177,8 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -200,12 +215,12 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                             text =
                             buildString {
                                 if (uiState.editedMessageId != null) {
-                                    append(LocalStrings.current.inboxChatMessage)
+                                    append(stringResource(CoreRes.string.inbox_chat_message))
                                     append(" (")
-                                    append(LocalStrings.current.postActionEdit)
+                                    append(stringResource(CoreRes.string.post_action_edit))
                                     append(")")
                                 } else {
-                                    append(LocalStrings.current.actionChat)
+                                    append(stringResource(CoreRes.string.action_chat))
                                 }
                             },
                             style = typography.bodyMedium,
@@ -238,8 +253,8 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                     onSelectImage = {
                         openImagePicker = true
                     },
-                    lastActionIcon = LocalResources.current.send,
-                    lastActionDescription = LocalStrings.current.actionSend,
+                    lastActionIcon = vectorResource(CoreRes.drawable.send),
+                    lastActionDescription = stringResource(CoreRes.string.action_send),
                     onLastAction = {
                         model.reduce(
                             InboxChatMviModel.Intent.SubmitNewMessage(
@@ -298,18 +313,18 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                                 this +=
                                     Option(
                                         OptionId.SeeRaw,
-                                        LocalStrings.current.postActionSeeRaw,
+                                        stringResource(CoreRes.string.post_action_see_raw),
                                     )
                                 if (isMyMessage) {
                                     this +=
                                         Option(
                                             OptionId.Edit,
-                                            LocalStrings.current.postActionEdit,
+                                            stringResource(CoreRes.string.post_action_edit),
                                         )
                                     this +=
                                         Option(
                                             OptionId.Delete,
-                                            LocalStrings.current.commentActionDelete,
+                                            stringResource(CoreRes.string.comment_action_delete),
                                         )
                                 }
                             },
@@ -397,7 +412,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                         itemIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -407,11 +422,11 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                         itemIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }

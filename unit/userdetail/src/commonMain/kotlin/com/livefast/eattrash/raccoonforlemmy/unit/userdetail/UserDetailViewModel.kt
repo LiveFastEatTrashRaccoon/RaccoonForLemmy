@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.userdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -15,7 +16,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Setting
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserSortRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
@@ -40,6 +43,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteReposit
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -51,9 +61,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+@AssistedInject
 class UserDetailViewModel(
-    private val userId: Long,
-    private val otherInstance: String,
+    @Assisted private val userId: Long,
+    @Assisted private val otherInstance: String,
     private val identityRepository: IdentityRepository,
     private val apiConfigurationRepository: ApiConfigurationRepository,
     private val postPaginationManager: PostPaginationManager,
@@ -205,6 +216,7 @@ class UserDetailViewModel(
     override fun reduce(intent: UserDetailMviModel.Intent) {
         when (intent) {
             is UserDetailMviModel.Intent.ChangeSection -> changeSection(intent.section)
+
             is UserDetailMviModel.Intent.DownVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
@@ -223,7 +235,8 @@ class UserDetailViewModel(
                 }
             }
 
-            UserDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            UserDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             UserDetailMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
@@ -275,6 +288,7 @@ class UserDetailViewModel(
             }
 
             UserDetailMviModel.Intent.Block -> blockUser()
+
             UserDetailMviModel.Intent.BlockInstance -> blockInstance()
 
             is UserDetailMviModel.Intent.WillOpenDetail ->
@@ -293,7 +307,9 @@ class UserDetailViewModel(
 
             is UserDetailMviModel.Intent.AddUserTag ->
                 addUserTag(name = intent.name, color = intent.color)
+
             is UserDetailMviModel.Intent.UpdateTags -> updateTags(intent.ids)
+
             is UserDetailMviModel.Intent.ChangeSortType -> viewModelScope.launch {
                 val userHandle = uiState.value.user.readableHandle
                 val section = uiState.value.section
@@ -465,15 +481,14 @@ class UserDetailViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -488,15 +503,14 @@ class UserDetailViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -511,15 +525,14 @@ class UserDetailViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -534,15 +547,14 @@ class UserDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -553,15 +565,14 @@ class UserDetailViewModel(
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -576,15 +587,14 @@ class UserDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -627,7 +637,7 @@ class UserDetailViewModel(
     private fun blockUser() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 userRepository.block(
                     id = userId,
@@ -635,18 +645,15 @@ class UserDetailViewModel(
                     auth = auth,
                 )
                 emitEffect(UserDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(UserDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(UserDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
     private fun blockInstance() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val user = uiState.value.user
                 val instanceId = user.instanceId
                 val auth = identityRepository.authToken.value
@@ -656,11 +663,8 @@ class UserDetailViewModel(
                     auth = auth,
                 )
                 emitEffect(UserDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(UserDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(UserDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
@@ -721,4 +725,26 @@ class UserDetailViewModel(
             refreshCurrentUserTags()
         }
     }
+
+    companion object {
+        fun getExtras(userId: Long, otherInstance: String) = CreationExtras {
+            this[KEY_USER_ID] = userId
+            this[KEY_OTHER_INSTANCE] = otherInstance
+        }
+    }
+}
+
+private val KEY_USER_ID = CreationExtras.Key<Long>()
+private val KEY_OTHER_INSTANCE = CreationExtras.Key<String>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(UserDetailViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface UserDetailViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): UserDetailViewModel = create(
+        userId = extras[KEY_USER_ID] ?: error("userId argument not found"),
+        otherInstance = extras[KEY_OTHER_INSTANCE] ?: error("otherInstance argument not found"),
+    )
+
+    fun create(@Assisted userId: Long, @Assisted otherInstance: String): UserDetailViewModel
 }

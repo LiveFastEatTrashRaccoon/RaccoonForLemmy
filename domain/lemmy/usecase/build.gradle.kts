@@ -1,15 +1,15 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
-    id("com.livefast.eattrash.androidTest")
+    id("com.livefast.eattrash.di")
+    id("com.livefast.eattrash.test")
     id("com.livefast.eattrash.spotless")
-    alias(libs.plugins.kotlinx.kover)
+    id("com.livefast.eattrash.detekt")
 }
 
 kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
 
                 implementation(projects.domain.lemmy.data)
                 implementation(projects.domain.lemmy.repository)

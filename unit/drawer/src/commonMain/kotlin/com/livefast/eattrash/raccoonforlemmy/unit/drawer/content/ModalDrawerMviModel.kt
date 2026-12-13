@@ -15,6 +15,10 @@ interface ModalDrawerMviModel :
         data class SetSearch(val value: String) : Intent
 
         data class ToggleFavorite(val id: Long) : Intent
+
+        data class Unsubscribe(val id: Long) : Intent
+
+        data object HapticIndication : Intent
     }
 
     data class UiState(

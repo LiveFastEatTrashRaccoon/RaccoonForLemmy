@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DateFunctions.kt:actual fun getPrettyDate: String</ID>
+    <ID>InjectDispatcher:DefaultGalleryHelper.kt:DefaultGalleryHelper$IO</ID>
+    <ID>InjectDispatcher:DefaultZombieModeHelper.kt:DefaultZombieModeHelper$Default</ID>
+    <ID>InjectDispatcher:Download.kt:IO</ID>
+    <ID>LongParameterList:CustomTextActionModeCallback.kt:CustomTextActionModeCallback</ID>
+    <ID>LongParameterList:CustomTextToolbar.kt:CustomTextToolbar</ID>
+    <ID>LongParameterList:DateFunctions.kt:actual fun getPrettyDate: String</ID>
+    <ID>LongParameterList:DateFunctions.kt:expect fun getPrettyDate: String</ID>
+    <ID>MagicNumber:CustomTextActionModeCallback.kt:CustomTextActionModeCallback$3</ID>
+    <ID>MagicNumber:Extensions.kt:1_000</ID>
+    <ID>MagicNumber:Extensions.kt:1_000_000</ID>
+    <ID>MagicNumber:ImageUtils.kt:28</ID>
+    <ID>UnusedImport:Download.kt:import kotlinx.coroutines.IO</ID>
+  </CurrentIssues>
+</SmellBaseline>

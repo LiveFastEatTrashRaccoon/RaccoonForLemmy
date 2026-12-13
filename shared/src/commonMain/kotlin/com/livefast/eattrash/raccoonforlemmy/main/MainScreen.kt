@@ -16,7 +16,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,39 +34,27 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.DefaultBottomNavigationAdapter
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DrawerEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
-import com.livefast.eattrash.raccoonforlemmy.feature.home.ui.HomeTab
 import com.livefast.eattrash.raccoonforlemmy.feature.inbox.main.InboxViewModel
-import com.livefast.eattrash.raccoonforlemmy.feature.inbox.ui.InboxTab
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.main.ProfileMainViewModel
-import com.livefast.eattrash.raccoonforlemmy.feature.profile.ui.ProfileTab
-import com.livefast.eattrash.raccoonforlemmy.feature.search.ui.ExploreTab
-import com.livefast.eattrash.raccoonforlemmy.feature.settings.SettingsTab
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.main.SettingsViewModel
-import com.livefast.eattrash.raccoonforlemmy.navigation.BookmarksTab
 import com.livefast.eattrash.raccoonforlemmy.navigation.TabNavigationItem
+import com.livefast.eattrash.raccoonforlemmy.navigation.bottomGetEntryProvider
 import com.livefast.eattrash.raccoonforlemmy.unit.explore.ExploreViewModel
-import com.livefast.eattrash.raccoonforlemmy.unit.explore.di.ExploreMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.FilteredContentsType
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.FilteredContentsViewModel
-import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.di.FilteredContentsMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.toInt
 import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedViewModel
 import com.livefast.eattrash.raccoonforlemmy.unit.postlist.PostListViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -76,26 +64,35 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_confirm_exit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_read_all_inbox_success
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen() {
-    val themeRepository = rememberThemeRepository()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val model: MainMviModel = getViewModel<MainViewModel>()
-    val uiState by model.uiState.collectAsState()
-    val uiFontScale by themeRepository.uiFontScale.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val themeRepository = uiDeps.themeRepository
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val model: MainMviModel = metroViewModel<MainViewModel>()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiFontScale by themeRepository.uiFontScale.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val exitMessage = LocalStrings.current.messageConfirmExit
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val notificationCenter = rememberNotificationCenter()
+    val exitMessage = stringResource(CoreRes.string.message_confirm_exit)
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val notificationCenter = uiDeps.notificationCenter
     var bottomBarHeightPx by remember { mutableFloatStateOf(0f) }
     val bottomNavigationInsetPx = WindowInsets.navigationBars.getBottom(LocalDensity.current)
     val scope = rememberCoroutineScope()
-    val inboxReadAllSuccessMessage = LocalStrings.current.messageReadAllInboxSuccess
+    val inboxReadAllSuccessMessage = stringResource(CoreRes.string.message_read_all_inbox_success)
     var manageAccountsBottomSheetOpened by remember { mutableStateOf(false) }
-    val bottomNavController = rememberNavController()
+    val bottomBackStack =
+        rememberNavBackStack(
+            configuration = TabNavigationSection.SavedStateConfiguration,
+            TabNavigationSection.Home,
+        )
 
     LaunchedEffect(model) {
         model.effects
@@ -148,12 +145,22 @@ internal fun MainScreen() {
     }
 
     LaunchedEffect(navigationCoordinator) {
-        with(navigationCoordinator) {
-            if (currentSection.value == null) {
-                setBottomNavigationSection(TabNavigationSection.Home)
-            }
-        }
+        // reset the bottom bar offset to the default value when:
+        // - the current tab changes
+        // - a screen explicitly asks for it
+        merge(
+            navigationCoordinator.currentSection.map {},
+            navigationCoordinator.showBottomBarRequests,
+        ).onEach {
+            model.reduce(MainMviModel.Intent.SetBottomBarOffsetHeightPx(0f))
+        }.launchIn(this)
+    }
 
+    LaunchedEffect(navigationCoordinator, bottomBackStack) {
+        navigationCoordinator.setupBottomNavigationAdapter(bottomBackStack)
+    }
+
+    LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.exitMessageVisible
             .onEach { visible ->
                 if (visible) {
@@ -170,9 +177,6 @@ internal fun MainScreen() {
                     message = message,
                 )
             }.launchIn(this)
-
-        val adapter = DefaultBottomNavigationAdapter(bottomNavController)
-        navigationCoordinator.setBottomNavigator(adapter)
     }
 
     LaunchedEffect(drawerCoordinator) {
@@ -226,7 +230,7 @@ internal fun MainScreen() {
                         fontScale = uiFontScale,
                     ),
             ) {
-                val titleVisible by themeRepository.navItemTitles.collectAsState()
+                val titleVisible by themeRepository.navItemTitles.collectAsStateWithLifecycle()
                 var uiFontSizeWorkaround by remember { mutableStateOf(true) }
                 LaunchedEffect(themeRepository) {
                     themeRepository.uiFontScale
@@ -314,60 +318,65 @@ internal fun MainScreen() {
             }
         },
     ) {
-        val postListViewModel = getViewModel<PostListViewModel>()
+        val postListViewModel = metroViewModel<PostListViewModel>()
         val postListLazyListState = rememberLazyListState()
-        val exploreViewModel = getViewModel<ExploreViewModel>(ExploreMviModelParams(otherInstance = ""))
+        val exploreViewModel =
+            assistedMetroViewModel<ExploreViewModel>(
+                key = "explore_main",
+                extras = ExploreViewModel.getExtras(otherInstance = ""),
+            )
         val exploreLazyListState = rememberLazyListState()
-        val profileViewModel = getViewModel<ProfileMainViewModel>()
-        val profileLoggedViewModel = getViewModel<ProfileLoggedViewModel>()
+        val profileViewModel = metroViewModel<ProfileMainViewModel>()
+        val profileLoggedViewModel = metroViewModel<ProfileLoggedViewModel>()
         val profileLoggedLazyListState = rememberLazyListState()
-        val inboxViewModel = getViewModel<InboxViewModel>()
-        val settingsViewModel = getViewModel<SettingsViewModel>()
+        val inboxViewModel = metroViewModel<InboxViewModel>()
+        val settingsViewModel = metroViewModel<SettingsViewModel>()
         val settingsScrollState = rememberScrollState()
         val bookmarksViewModel =
-            getViewModel<FilteredContentsViewModel>(
-                FilteredContentsMviModelParams(FilteredContentsType.Bookmarks.toInt()),
+            assistedMetroViewModel<FilteredContentsViewModel>(
+                key = "filtered_${FilteredContentsType.Bookmarks.toInt()}",
+                extras = FilteredContentsViewModel.getExtras(FilteredContentsType.Bookmarks.toInt()),
             )
         val bookmarksLazyListState = rememberLazyListState()
-        NavHost(
-            navController = bottomNavController,
-            startDestination = TabNavigationSection.Home,
-        ) {
-            composable<TabNavigationSection.Home> {
-                HomeTab(
-                    model = postListViewModel,
-                    lazyListState = postListLazyListState,
+        val bottomEntryProvider =
+            remember(
+                postListViewModel,
+                postListLazyListState,
+                exploreViewModel,
+                exploreLazyListState,
+                profileViewModel,
+                profileLoggedViewModel,
+                profileLoggedLazyListState,
+                inboxViewModel,
+                settingsViewModel,
+                settingsScrollState,
+                bookmarksViewModel,
+                bookmarksLazyListState,
+            ) {
+                bottomGetEntryProvider(
+                    postListViewModel = postListViewModel,
+                    postListLazyListState = postListLazyListState,
+                    exploreViewModel = exploreViewModel,
+                    exploreLazyListState = exploreLazyListState,
+                    profileViewModel = profileViewModel,
+                    profileLoggedViewModel = profileLoggedViewModel,
+                    profileLoggedLazyListState = profileLoggedLazyListState,
+                    inboxViewModel = inboxViewModel,
+                    settingsViewModel = settingsViewModel,
+                    settingsScrollState = settingsScrollState,
+                    bookmarksViewModel = bookmarksViewModel,
+                    bookmarksLazyListState = bookmarksLazyListState,
                 )
             }
-            composable<TabNavigationSection.Explore> {
-                ExploreTab(
-                    model = exploreViewModel,
-                    lazyListState = exploreLazyListState,
-                )
-            }
-            composable<TabNavigationSection.Profile> {
-                ProfileTab(
-                    model = profileViewModel,
-                    loggedModel = profileLoggedViewModel,
-                    loggedLazyListState = profileLoggedLazyListState,
-                )
-            }
-            composable<TabNavigationSection.Inbox> {
-                InboxTab(model = inboxViewModel)
-            }
-            composable<TabNavigationSection.Settings> {
-                SettingsTab(
-                    model = settingsViewModel,
-                    scrollState = settingsScrollState,
-                )
-            }
-            composable<TabNavigationSection.Bookmarks> {
-                BookmarksTab(
-                    model = bookmarksViewModel,
-                    lazyListState = bookmarksLazyListState,
-                )
-            }
-        }
+        NavDisplay(
+            backStack = bottomBackStack,
+            onBack = { navigationCoordinator.pop() },
+            entryDecorators =
+                listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                ),
+            entryProvider = bottomEntryProvider,
+        )
 
         if (manageAccountsBottomSheetOpened) {
             ManageAccountsBottomSheet(

@@ -39,10 +39,15 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.Customized
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.creation_date
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_horiz
+import com.livefast.eattrash.raccoonforlemmy.core.resources.schedule
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun MessageCard(
@@ -151,8 +156,8 @@ internal fun MessageCard(
                                     },
                                 ) {
                                     Icon(
-                                        imageVector = LocalResources.current.moreHoriz,
-                                        contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                                        imageVector = vectorResource(CoreRes.drawable.more_horiz),
+                                        contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                                         tint = ancillaryColor,
                                     )
                                 }
@@ -165,8 +170,8 @@ internal fun MessageCard(
                                 ) {
                                     Icon(
                                         modifier = Modifier.size(IconSize.m).padding(0.5.dp),
-                                        imageVector = LocalResources.current.schedule,
-                                        contentDescription = LocalStrings.current.creationDate,
+                                        imageVector = vectorResource(CoreRes.drawable.schedule),
+                                        contentDescription = stringResource(CoreRes.string.creation_date),
                                         tint = ancillaryColor,
                                     )
                                     Text(

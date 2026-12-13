@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DefaultSettingsRepositoryTest.kt:DefaultSettingsRepositoryTest$private fun createFake</ID>
+    <ID>LongParameterList:DefaultAccountRepositoryTest.kt:DefaultAccountRepositoryTest$private fun createFakeEntity</ID>
+    <ID>LongParameterList:DefaultDraftRepositoryTest.kt:DefaultDraftRepositoryTest$private fun createFakeDraftEntity</ID>
+    <ID>LongParameterList:DefaultSettingsRepositoryTest.kt:DefaultSettingsRepositoryTest$private fun createFake</ID>
+  </CurrentIssues>
+</SmellBaseline>

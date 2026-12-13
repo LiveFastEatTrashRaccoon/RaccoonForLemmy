@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:ModerateWithReasonScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ModerateWithReasonScreen</ID>
+    <ID>MagicNumber:ModerateWithReasonMviModel.kt:3</ID>
+    <ID>MagicNumber:ModerateWithReasonMviModel.kt:4</ID>
+    <ID>MagicNumber:ModerateWithReasonMviModel.kt:5</ID>
+    <ID>MagicNumber:ModerateWithReasonMviModel.kt:6</ID>
+    <ID>MagicNumber:ModerateWithReasonMviModel.kt:7</ID>
+    <ID>MagicNumber:ModerateWithReasonMviModel.kt:8</ID>
+  </CurrentIssues>
+</SmellBaseline>

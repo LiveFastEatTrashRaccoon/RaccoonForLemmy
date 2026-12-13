@@ -1,24 +1,24 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
-    id("com.livefast.eattrash.androidTest")
+    id("com.livefast.eattrash.di")
+    id("com.livefast.eattrash.test")
     id("com.livefast.eattrash.spotless")
-    alias(libs.plugins.kotlinx.kover)
+    id("com.livefast.eattrash.detekt")
 }
 
 kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
                 implementation(libs.ktor.cio)
 
                 implementation(projects.core.appearance)
                 implementation(projects.core.architecture)
+                implementation(projects.core.di.utils)
                 implementation(projects.core.commonui.components)
                 implementation(projects.core.commonui.lemmyui)
                 implementation(projects.core.commonui.modals)
-                implementation(projects.core.l10n)
                 implementation(projects.core.navigation)
                 implementation(projects.core.notifications)
                 implementation(projects.core.persistence)
@@ -45,13 +45,9 @@ kotlin {
                 implementation(projects.unit.zoomableimage)
             }
         }
-
-        configureEach {
-            if (name == "androidHostTest") {
-                dependencies {
-                    implementation(projects.core.architecture.testutils)
-                }
-            }
-        }
     }
+}
+
+customDiExtension {
+    useCompose(withViewModels = true)
 }

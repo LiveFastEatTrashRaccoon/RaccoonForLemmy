@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,14 +30,20 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CreatePostSection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardBody
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.TextFormattingBar
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_post_tab_editor
+import com.livefast.eattrash.raccoonforlemmy.core.resources.create_post_tab_preview
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,8 +59,8 @@ fun EditFormattedInfoDialog(
     var currentSection: CreatePostSection by remember {
         mutableStateOf(CreatePostSection.Edit)
     }
-    val themeRepository = rememberThemeRepository()
-    val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
+    val themeRepository = LocalUiDeps.current.themeRepository
+    val contentFontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = contentFontFamily.toTypography()
 
     BasicAlertDialog(
@@ -73,7 +78,7 @@ fun EditFormattedInfoDialog(
             verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
             Text(
-                text = LocalStrings.current.postActionEdit,
+                text = stringResource(CoreRes.string.post_action_edit),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -85,8 +90,8 @@ fun EditFormattedInfoDialog(
                 SectionSelector(
                     titles =
                     listOf(
-                        LocalStrings.current.createPostTabEditor,
-                        LocalStrings.current.createPostTabPreview,
+                        stringResource(CoreRes.string.create_post_tab_editor),
+                        stringResource(CoreRes.string.create_post_tab_preview),
                     ),
                     currentSection =
                     when (currentSection) {
@@ -129,8 +134,8 @@ fun EditFormattedInfoDialog(
                             autoCorrectEnabled = true,
                             capitalization = KeyboardCapitalization.Sentences,
                         ),
-                        onValueChange = { value ->
-                            textFieldValue = value
+                        onValueChange = { newValue ->
+                            textFieldValue = newValue
                         },
                     )
                     TextFormattingBar(
@@ -169,7 +174,7 @@ fun EditFormattedInfoDialog(
                     onClose?.invoke(textFieldValue.text)
                 },
             ) {
-                Text(text = LocalStrings.current.buttonConfirm)
+                Text(text = stringResource(CoreRes.string.button_confirm))
             }
         }
     }

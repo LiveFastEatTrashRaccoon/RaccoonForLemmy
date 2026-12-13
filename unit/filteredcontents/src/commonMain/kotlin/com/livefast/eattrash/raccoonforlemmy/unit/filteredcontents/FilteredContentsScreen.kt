@@ -34,7 +34,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,11 +46,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
@@ -61,18 +59,47 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_mark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_purge
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_unmark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_allow
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_ban
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_lock
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_mark_as_distinguished
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_mark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_remove
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unlock
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unmark_as_distinguished
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unmark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.moderator_zone_action_contents
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_drawer_title_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_upvotes_downvotes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_hidden_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
@@ -81,45 +108,52 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.components.ModdedCommentCard
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.components.ModdedCommentPlaceholder
-import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.di.FilteredContentsMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.ModerateWithReasonAction
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.toInt
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilteredContentsScreen(
     type: Int,
     modifier: Modifier = Modifier,
-    model: FilteredContentsMviModel = getViewModel<FilteredContentsViewModel>(FilteredContentsMviModelParams(type)),
+    model: FilteredContentsMviModel =
+        assistedMetroViewModel<FilteredContentsViewModel>(
+            key = "filtered_$type",
+            extras = FilteredContentsViewModel.getExtras(type),
+        ),
     lazyListState: LazyListState = rememberLazyListState(),
 ) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val uiDeps = LocalUiDeps.current
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
+    val mainRouter = uiDeps.mainRouter
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val themeRepository = rememberThemeRepository()
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
-    val replyColor by themeRepository.replyColor.collectAsState()
-    val saveColor by themeRepository.saveColor.collectAsState()
+    val themeRepository = uiDeps.themeRepository
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
+    val replyColor by themeRepository.replyColor.collectAsStateWithLifecycle()
+    val saveColor by themeRepository.saveColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultReplyColor = MaterialTheme.colorScheme.secondary
     val defaultSaveColor = MaterialTheme.colorScheme.secondaryContainer
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val canPopState by navigationCoordinator.canPop.collectAsState()
+    val canPopState by navigationCoordinator.canPop.collectAsStateWithLifecycle()
     val isTopLevel = !canPopState
     val connection =
         if (isTopLevel) {
@@ -138,7 +172,7 @@ fun FilteredContentsScreen(
             .onEach { effect ->
                 when (effect) {
                     FilteredContentsMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                             topAppBarState.heightOffset = 0f
@@ -179,8 +213,8 @@ fun FilteredContentsScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     } else {
@@ -192,8 +226,8 @@ fun FilteredContentsScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.menu,
-                                contentDescription = LocalStrings.current.actionOpenSideMenu,
+                                imageVector = vectorResource(CoreRes.drawable.menu),
+                                contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                             )
                         }
                     }
@@ -204,21 +238,22 @@ fun FilteredContentsScreen(
                             text =
                             when (uiState.contentsType) {
                                 FilteredContentsType.Moderated ->
-                                    LocalStrings.current.moderatorZoneActionContents
+                                    stringResource(CoreRes.string.moderator_zone_action_contents)
 
-                                FilteredContentsType.Votes -> LocalStrings.current.profileUpvotesDownvotes
+                                FilteredContentsType.Votes -> stringResource(CoreRes.string.profile_upvotes_downvotes)
+
                                 FilteredContentsType.Bookmarks ->
-                                    LocalStrings.current.navigationDrawerTitleBookmarks
+                                    stringResource(CoreRes.string.navigation_drawer_title_bookmarks)
 
-                                FilteredContentsType.Hidden -> LocalStrings.current.settingsHiddenPosts
+                                FilteredContentsType.Hidden -> stringResource(CoreRes.string.settings_hidden_posts)
                             },
                             style = MaterialTheme.typography.titleMedium,
                         )
                         if (uiState.contentsType == FilteredContentsType.Votes) {
                             val text =
                                 when (uiState.liked) {
-                                    true -> LocalStrings.current.actionUpvote
-                                    else -> LocalStrings.current.actionDownvote
+                                    true -> stringResource(CoreRes.string.action_upvote)
+                                    else -> stringResource(CoreRes.string.action_downvote)
                                 }
                             Text(
                                 modifier =
@@ -262,11 +297,11 @@ fun FilteredContentsScreen(
                     buildList {
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             navigationCoordinator.showBottomBar()
                                             topAppBarState.heightOffset = 0f
@@ -322,8 +357,8 @@ fun FilteredContentsScreen(
                             modifier = Modifier.padding(vertical = Spacing.s),
                             titles =
                             listOf(
-                                LocalStrings.current.profileSectionPosts,
-                                LocalStrings.current.profileSectionComments,
+                                stringResource(CoreRes.string.profile_section_posts),
+                                stringResource(CoreRes.string.profile_section_comments),
                             ),
                             currentSection =
                             when (uiState.section) {
@@ -364,7 +399,7 @@ fun FilteredContentsScreen(
                             Text(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                 textAlign = TextAlign.Center,
-                                text = LocalStrings.current.messageEmptyList,
+                                text = stringResource(CoreRes.string.message_empty_list),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -386,7 +421,7 @@ fun FilteredContentsScreen(
                                             Icon(
                                                 modifier = VoteAction.UpVote.toModifier(),
                                                 imageVector = VoteAction.UpVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionUpvote,
+                                                contentDescription = stringResource(CoreRes.string.action_upvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -406,7 +441,7 @@ fun FilteredContentsScreen(
                                             Icon(
                                                 modifier = VoteAction.DownVote.toModifier(),
                                                 imageVector = VoteAction.DownVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionDownvote,
+                                                contentDescription = stringResource(CoreRes.string.action_downvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -426,8 +461,8 @@ fun FilteredContentsScreen(
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.reply,
-                                                contentDescription = LocalStrings.current.actionReply,
+                                                imageVector = vectorResource(CoreRes.drawable.reply),
+                                                contentDescription = stringResource(CoreRes.string.action_reply),
                                                 tint = Color.White,
                                             )
                                         },
@@ -441,8 +476,10 @@ fun FilteredContentsScreen(
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.bookmark,
-                                                contentDescription = LocalStrings.current.actionAddToBookmarks,
+                                                imageVector = vectorResource(CoreRes.drawable.bookmark),
+                                                contentDescription = stringResource(
+                                                    CoreRes.string.action_add_to_bookmarks,
+                                                ),
                                                 tint = Color.White,
                                             )
                                         },
@@ -542,40 +579,40 @@ fun FilteredContentsScreen(
                                         this +=
                                             Option(
                                                 OptionId.SeeRaw,
-                                                LocalStrings.current.postActionSeeRaw,
+                                                stringResource(CoreRes.string.post_action_see_raw),
                                             )
                                         if (uiState.contentsType == FilteredContentsType.Moderated) {
                                             this +=
                                                 Option(
                                                     OptionId.FeaturePost,
                                                     if (post.featuredCommunity) {
-                                                        LocalStrings.current.modActionUnmarkAsFeatured
+                                                        stringResource(CoreRes.string.mod_action_unmark_as_featured)
                                                     } else {
-                                                        LocalStrings.current.modActionMarkAsFeatured
+                                                        stringResource(CoreRes.string.mod_action_mark_as_featured)
                                                     },
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.LockPost,
                                                     if (post.locked) {
-                                                        LocalStrings.current.modActionUnlock
+                                                        stringResource(CoreRes.string.mod_action_unlock)
                                                     } else {
-                                                        LocalStrings.current.modActionLock
+                                                        stringResource(CoreRes.string.mod_action_lock)
                                                     },
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.BanUser,
                                                     if (post.creator?.banned == true) {
-                                                        LocalStrings.current.modActionAllow
+                                                        stringResource(CoreRes.string.mod_action_allow)
                                                     } else {
-                                                        LocalStrings.current.modActionBan
+                                                        stringResource(CoreRes.string.mod_action_ban)
                                                     },
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Remove,
-                                                    LocalStrings.current.modActionRemove,
+                                                    stringResource(CoreRes.string.mod_action_remove),
                                                 )
                                         }
                                         if (
@@ -585,14 +622,14 @@ fun FilteredContentsScreen(
                                             this +=
                                                 Option(
                                                     OptionId.Purge,
-                                                    LocalStrings.current.adminActionPurge,
+                                                    stringResource(CoreRes.string.admin_action_purge),
                                                 )
                                             post.creator?.also { creator ->
                                                 this +=
                                                     Option(
                                                         OptionId.PurgeCreator,
                                                         buildString {
-                                                            append(LocalStrings.current.adminActionPurge)
+                                                            append(stringResource(CoreRes.string.admin_action_purge))
                                                             append(" ")
                                                             append(
                                                                 creator.readableName(uiState.preferNicknames),
@@ -604,9 +641,9 @@ fun FilteredContentsScreen(
                                                 Option(
                                                     OptionId.AdminFeaturePost,
                                                     if (post.featuredLocal) {
-                                                        LocalStrings.current.adminActionUnmarkAsFeatured
+                                                        stringResource(CoreRes.string.admin_action_unmark_as_featured)
                                                     } else {
-                                                        LocalStrings.current.adminActionMarkAsFeatured
+                                                        stringResource(CoreRes.string.admin_action_mark_as_featured)
                                                     },
                                                 )
                                         }
@@ -703,7 +740,7 @@ fun FilteredContentsScreen(
                             Text(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                 textAlign = TextAlign.Center,
-                                text = LocalStrings.current.messageEmptyList,
+                                text = stringResource(CoreRes.string.message_empty_list),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -723,7 +760,7 @@ fun FilteredContentsScreen(
                                             Icon(
                                                 modifier = VoteAction.UpVote.toModifier(),
                                                 imageVector = VoteAction.UpVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionUpvote,
+                                                contentDescription = stringResource(CoreRes.string.action_upvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -743,7 +780,7 @@ fun FilteredContentsScreen(
                                             Icon(
                                                 modifier = VoteAction.DownVote.toModifier(),
                                                 imageVector = VoteAction.DownVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionDownvote,
+                                                contentDescription = stringResource(CoreRes.string.action_downvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -763,8 +800,8 @@ fun FilteredContentsScreen(
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.reply,
-                                                contentDescription = LocalStrings.current.actionReply,
+                                                imageVector = vectorResource(CoreRes.drawable.reply),
+                                                contentDescription = stringResource(CoreRes.string.action_reply),
                                                 tint = Color.White,
                                             )
                                         },
@@ -781,8 +818,10 @@ fun FilteredContentsScreen(
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.bookmark,
-                                                contentDescription = LocalStrings.current.actionAddToBookmarks,
+                                                imageVector = vectorResource(CoreRes.drawable.bookmark),
+                                                contentDescription = stringResource(
+                                                    CoreRes.string.action_add_to_bookmarks,
+                                                ),
                                                 tint = Color.White,
                                             )
                                         },
@@ -858,31 +897,33 @@ fun FilteredContentsScreen(
                                         this +=
                                             Option(
                                                 OptionId.SeeRaw,
-                                                LocalStrings.current.postActionSeeRaw,
+                                                stringResource(CoreRes.string.post_action_see_raw),
                                             )
                                         if (uiState.contentsType == FilteredContentsType.Moderated) {
                                             this +=
                                                 Option(
                                                     OptionId.DistinguishComment,
                                                     if (comment.distinguished) {
-                                                        LocalStrings.current.modActionUnmarkAsDistinguished
+                                                        stringResource(
+                                                            CoreRes.string.mod_action_unmark_as_distinguished,
+                                                        )
                                                     } else {
-                                                        LocalStrings.current.modActionMarkAsDistinguished
+                                                        stringResource(CoreRes.string.mod_action_mark_as_distinguished)
                                                     },
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.BanUser,
                                                     if (comment.creator?.banned == true) {
-                                                        LocalStrings.current.modActionAllow
+                                                        stringResource(CoreRes.string.mod_action_allow)
                                                     } else {
-                                                        LocalStrings.current.modActionBan
+                                                        stringResource(CoreRes.string.mod_action_ban)
                                                     },
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Remove,
-                                                    LocalStrings.current.modActionRemove,
+                                                    stringResource(CoreRes.string.mod_action_remove),
                                                 )
                                         }
                                         if (
@@ -892,14 +933,14 @@ fun FilteredContentsScreen(
                                             this +=
                                                 Option(
                                                     OptionId.Purge,
-                                                    LocalStrings.current.adminActionPurge,
+                                                    stringResource(CoreRes.string.admin_action_purge),
                                                 )
                                             comment.creator?.also { creator ->
                                                 this +=
                                                     Option(
                                                         OptionId.PurgeCreator,
                                                         buildString {
-                                                            append(LocalStrings.current.adminActionPurge)
+                                                            append(stringResource(CoreRes.string.admin_action_purge))
                                                             append(" ")
                                                             append(
                                                                 creator.readableName(uiState.preferNicknames),
@@ -1060,11 +1101,11 @@ fun FilteredContentsScreen(
     if (likedTypeBottomSheetOpened) {
         val values =
             listOf(
-                LocalStrings.current.actionUpvote,
-                LocalStrings.current.actionDownvote,
+                stringResource(CoreRes.string.action_upvote),
+                stringResource(CoreRes.string.action_downvote),
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)

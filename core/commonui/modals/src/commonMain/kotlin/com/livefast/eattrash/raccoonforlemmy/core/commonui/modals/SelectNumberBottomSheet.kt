@@ -31,9 +31,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_custom
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_post_body_max_lines_unlimited
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 private const val CUSTOM = -1
 private const val UNLIMITED = -2
@@ -99,8 +102,8 @@ fun SelectNumberBottomSheet(
                     ) {
                         val text =
                             when (value) {
-                                UNLIMITED -> LocalStrings.current.settingsPostBodyMaxLinesUnlimited
-                                CUSTOM -> LocalStrings.current.settingsColorCustom
+                                UNLIMITED -> stringResource(CoreRes.string.settings_post_body_max_lines_unlimited)
+                                CUSTOM -> stringResource(CoreRes.string.settings_color_custom)
                                 else -> value.toString()
                             }
                         Text(
@@ -115,7 +118,7 @@ fun SelectNumberBottomSheet(
 
         if (customDialogOpened) {
             NumberPickerDialog(
-                title = LocalStrings.current.settingsColorCustom,
+                title = stringResource(CoreRes.string.settings_color_custom),
                 initialValue = initialValue ?: 0,
                 onClose = {
                     customDialogOpened = false

@@ -6,10 +6,15 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 
 private const val DEFAULT_PAGE_SIZE = 50
 
-internal class DefaultCommunityPaginationManager(
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultCommunityPaginationManager(
     private val identityRepository: IdentityRepository,
     private val communityRepository: CommunityRepository,
 ) : CommunityPaginationManager {
@@ -76,14 +81,14 @@ internal class DefaultCommunityPaginationManager(
 
         history.addAll(result)
         // returns a copy of the whole history
-        return history.map { it }
+        return history.toList()
     }
 
     override suspend fun fetchAll(): List<CommunityModel> {
         while (canFetchMore) {
             loadNextPage()
         }
-        return history.map { it }
+        return history.toList()
     }
 
     private fun List<CommunityModel>.deduplicate(): List<CommunityModel> = filter { p1 ->

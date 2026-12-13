@@ -14,22 +14,26 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.share
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.mohamedrejeb.calf.ui.web.WebView
 import com.mohamedrejeb.calf.ui.web.rememberWebViewState
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WebViewScreen(url: String, modifier: Modifier = Modifier) {
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val shareHelper = rememberShareHelper()
-    val drawerCoordinator = rememberDrawerCoordinator()
+    val shareHelper = uiDeps.shareHelper
+    val drawerCoordinator = uiDeps.drawerCoordinator
     val state =
         rememberWebViewState(
             url = url,
@@ -60,8 +64,8 @@ fun WebViewScreen(url: String, modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -75,8 +79,8 @@ fun WebViewScreen(url: String, modifier: Modifier = Modifier) {
                                     shareHelper.share(url)
                                 },
                             ),
-                        imageVector = LocalResources.current.share,
-                        contentDescription = LocalStrings.current.postActionShare,
+                        imageVector = vectorResource(CoreRes.drawable.share),
+                        contentDescription = stringResource(CoreRes.string.post_action_share),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 },

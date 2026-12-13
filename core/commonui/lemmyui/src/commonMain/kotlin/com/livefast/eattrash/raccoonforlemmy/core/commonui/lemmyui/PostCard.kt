@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
@@ -46,12 +46,23 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_download
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_remove_from_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.download
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_result_type_communities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_deleted
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_content_removed
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.looksLikeAVideo
 import com.livefast.eattrash.raccoonforlemmy.core.utils.looksLikeAnImage
 import com.livefast.eattrash.raccoonforlemmy.core.utils.normalizeImgurUrl
@@ -62,6 +73,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.imageUrl
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.videoUrl
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun PostCard(
@@ -106,41 +119,41 @@ fun PostCard(
 
     val openCommunityActionLabel =
         buildString {
-            append(LocalStrings.current.exploreResultTypeCommunities)
+            append(stringResource(CoreRes.string.explore_result_type_communities))
             append(": ")
             append(post.community?.name.orEmpty())
         }
     val openUserActionLabel =
         buildString {
-            append(LocalStrings.current.postReplySourceAccount)
+            append(stringResource(CoreRes.string.post_reply_source_account))
             append(" ")
             append(post.creator?.name.orEmpty())
         }
     val upVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionUpvote)
+            append(stringResource(CoreRes.string.action_upvote))
             append(": ")
             append(post.upvotes)
         }
     val downVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionDownvote)
+            append(stringResource(CoreRes.string.action_downvote))
             append(": ")
             append(post.downvotes)
         }
     val saveActionLabel =
         buildString {
             if (post.saved) {
-                append(LocalStrings.current.actionRemoveFromBookmarks)
+                append(stringResource(CoreRes.string.action_remove_from_bookmarks))
             } else {
-                append(LocalStrings.current.actionAddToBookmarks)
+                append(stringResource(CoreRes.string.action_add_to_bookmarks))
             }
         }
     val replyActionLabel =
         buildString {
-            append(LocalStrings.current.actionReply)
+            append(stringResource(CoreRes.string.action_reply))
         }
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
 
     Box(
         modifier =
@@ -342,8 +355,9 @@ private fun CompactPost(
     botTagColor: Int? = null,
     meTagColor: Int? = null,
 ) {
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     var textSelection by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -352,9 +366,9 @@ private fun CompactPost(
             .orEmpty()
             .takeIf { !it.looksLikeAnImage && !it.looksLikeAVideo }
             .orEmpty()
-    val shareHelper = rememberShareHelper()
+    val shareHelper = uiDeps.shareHelper
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val scope = rememberCoroutineScope()
     val onShareLambda: () -> Unit = {
         scope.launch {
@@ -362,8 +376,8 @@ private fun CompactPost(
             shareHelper.share(query)
         }
     }
-    val shareActionLabel = LocalStrings.current.postActionShare
-    val cancelActionLabel = LocalStrings.current.buttonCancel
+    val shareActionLabel = stringResource(CoreRes.string.post_action_share)
+    val cancelActionLabel = stringResource(CoreRes.string.button_cancel)
 
     CompositionLocalProvider(
         LocalTextToolbar provides
@@ -427,7 +441,7 @@ private fun CompactPost(
                 if (post.deleted) {
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = LocalStrings.current.messageContentDeleted,
+                        text = stringResource(CoreRes.string.message_content_deleted),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
@@ -488,8 +502,8 @@ private fun CompactPost(
                             minHeight = Dp.Unspecified,
                             loadButtonContent = @Composable {
                                 Icon(
-                                    imageVector = LocalResources.current.download,
-                                    contentDescription = LocalStrings.current.actionDownload,
+                                    imageVector = vectorResource(CoreRes.drawable.download),
+                                    contentDescription = stringResource(CoreRes.string.action_download),
                                 )
                             },
                             blurred = blurNsfw && post.nsfw,
@@ -585,8 +599,9 @@ private fun ExtendedPost(
     botTagColor: Int? = null,
     meTagColor: Int? = null,
 ) {
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val maxLines = settings.postBodyMaxLines.takeIf { limitBodyHeight }
     val uriHandler = LocalUriHandler.current
     var textSelection by remember { mutableStateOf(false) }
@@ -601,9 +616,9 @@ private fun ExtendedPost(
                     !it.looksLikeAnImage &&
                     !it.looksLikeAVideo
             }.orEmpty()
-    val shareHelper = rememberShareHelper()
+    val shareHelper = uiDeps.shareHelper
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val scope = rememberCoroutineScope()
     val onShareLambda: () -> Unit = {
         scope.launch {
@@ -611,8 +626,8 @@ private fun ExtendedPost(
             shareHelper.share(query)
         }
     }
-    val shareActionLabel = LocalStrings.current.postActionShare
-    val cancelActionLabel = LocalStrings.current.buttonCancel
+    val shareActionLabel = stringResource(CoreRes.string.post_action_share)
+    val cancelActionLabel = stringResource(CoreRes.string.button_cancel)
 
     CompositionLocalProvider(
         LocalTextToolbar provides
@@ -671,7 +686,7 @@ private fun ExtendedPost(
                     Modifier.fillMaxWidth().padding(
                         all = Spacing.s,
                     ),
-                    text = LocalStrings.current.messageContentDeleted,
+                    text = stringResource(CoreRes.string.message_content_deleted),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
@@ -756,7 +771,7 @@ private fun ExtendedPost(
                     if (post.removed) {
                         Text(
                             modifier = Modifier.padding(horizontal = Spacing.s),
-                            text = LocalStrings.current.messageContentRemoved,
+                            text = stringResource(CoreRes.string.message_content_removed),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
                         )

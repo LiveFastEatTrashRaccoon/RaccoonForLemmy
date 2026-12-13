@@ -1,7 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.core.api.provider
 
-import com.livefast.eattrash.raccoonforlemmy.core.api.di.ServiceCreationArgs
-import com.livefast.eattrash.raccoonforlemmy.core.api.di.getService
 import com.livefast.eattrash.raccoonforlemmy.core.api.service.v3.AuthServiceV3
 import com.livefast.eattrash.raccoonforlemmy.core.api.service.v3.CommentServiceV3
 import com.livefast.eattrash.raccoonforlemmy.core.api.service.v3.CommunityServiceV3
@@ -16,6 +14,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.service.v4.AccountServiceV
 import com.livefast.eattrash.raccoonforlemmy.core.api.service.v4.SiteServiceV4
 import com.livefast.eattrash.raccoonforlemmy.core.api.service.v4.V4
 import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.AppInfoRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -26,8 +25,9 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-internal class DefaultServiceProvider(
+class DefaultServiceProvider(
     private val factory: HttpClientEngine,
+    private val serviceFactory: ServiceFactory,
     private val appInfoRepository: AppInfoRepository,
     private val json: Json,
 ) : ServiceProvider {
@@ -78,33 +78,32 @@ internal class DefaultServiceProvider(
                     json(json)
                 }
             }
-        val serviceArgs = ServiceCreationArgs(baseUrl, client)
         v3 =
             object : V3 {
-                override val auth = getService<AuthServiceV3>(serviceArgs)
-                override val post = getService<PostServiceV3>(serviceArgs)
-                override val community = getService<CommunityServiceV3>(serviceArgs)
-                override val user = getService<UserServiceV3>(serviceArgs)
-                override val site = getService<SiteServiceV3>(serviceArgs)
-                override val comment = getService<CommentServiceV3>(serviceArgs)
-                override val search = getService<SearchServiceV3>(serviceArgs)
-                override val privateMessages = getService<PrivateMessageServiceV3>(serviceArgs)
-                override val modLog = getService<ModlogServiceV3>(serviceArgs)
+                override val auth = serviceFactory.create<AuthServiceV3>(baseUrl, client)
+                override val post = serviceFactory.create<PostServiceV3>(baseUrl, client)
+                override val community = serviceFactory.create<CommunityServiceV3>(baseUrl, client)
+                override val user = serviceFactory.create<UserServiceV3>(baseUrl, client)
+                override val site = serviceFactory.create<SiteServiceV3>(baseUrl, client)
+                override val comment = serviceFactory.create<CommentServiceV3>(baseUrl, client)
+                override val search = serviceFactory.create<SearchServiceV3>(baseUrl, client)
+                override val privateMessages = serviceFactory.create<PrivateMessageServiceV3>(baseUrl, client)
+                override val modLog = serviceFactory.create<ModlogServiceV3>(baseUrl, client)
             }
         v4 =
             object : V4 {
-                override val account = getService<AccountServiceV4>(serviceArgs)
-                override val site = getService<SiteServiceV4>(serviceArgs)
+                override val account = serviceFactory.create<AccountServiceV4>(baseUrl, client)
+                override val site = serviceFactory.create<SiteServiceV4>(baseUrl, client)
             }
     }
 
     override suspend fun getApiVersion(): String {
         val site =
-            runCatching {
+            safeCallSuspend {
                 v4.site.get()
-            }.getOrNull() ?: runCatching {
+            } ?: safeCallSuspend {
                 v3.site.get()
-            }.getOrNull()
+            }
         return site?.version.orEmpty()
     }
 

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.LogoutUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.AccountSettingsModel
@@ -14,10 +15,20 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.MediaReposi
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class AccountSettingsViewModel(
     private val siteRepository: SiteRepository,
     private val identityRepository: IdentityRepository,
@@ -184,9 +195,11 @@ class AccountSettingsViewModel(
                 )
 
             AccountSettingsMviModel.Intent.Submit -> submit()
+
             is AccountSettingsMviModel.Intent.ChangeFeedType -> viewModelScope.launch {
                 updateState { it.copy(defaultListingType = intent.value) }
             }
+
             is AccountSettingsMviModel.Intent.ChangeSortType -> viewModelScope.launch {
                 updateState { it.copy(defaultSortType = intent.value) }
             }
@@ -327,7 +340,7 @@ class AccountSettingsViewModel(
             ) ?: return
         viewModelScope.launch(Dispatchers.IO) {
             updateState { it.copy(loading = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
                 siteRepository.updateAccountSettings(
                     auth = auth,
@@ -343,7 +356,7 @@ class AccountSettingsViewModel(
                 emitEffect(
                     AccountSettingsMviModel.Effect.Success,
                 )
-            } catch (_: Exception) {
+            } ?: run {
                 updateState { it.copy(loading = false) }
                 emitEffect(
                     AccountSettingsMviModel.Effect.Failure,

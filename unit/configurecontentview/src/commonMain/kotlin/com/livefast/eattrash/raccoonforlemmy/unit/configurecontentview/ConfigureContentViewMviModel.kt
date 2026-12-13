@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:max-line-length")
-
 package com.livefast.eattrash.raccoonforlemmy.unit.configurecontentview
 
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.CommentBarTheme
@@ -9,8 +7,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontScales
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
+
 interface ConfigureContentViewMviModel :
-    MviModel<ConfigureContentViewMviModel.Intent, ConfigureContentViewMviModel.UiState, ConfigureContentViewMviModel.Effect> {
+    MviModel<
+        ConfigureContentViewMviModel.Intent,
+        ConfigureContentViewMviModel.UiState,
+        ConfigureContentViewMviModel.Effect,
+        > {
     sealed interface Intent {
         data class ChangePreferUserNicknames(val value: Boolean) : Intent
 

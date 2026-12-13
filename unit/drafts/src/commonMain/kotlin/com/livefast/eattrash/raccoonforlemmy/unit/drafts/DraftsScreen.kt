@@ -28,7 +28,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,36 +37,46 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_drawer_title_drafts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_posts
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.unit.drafts.components.DraftCard
 import com.livefast.eattrash.raccoonforlemmy.unit.drafts.components.DraftCardPlaceHolder
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DraftsScreen(modifier: Modifier = Modifier) {
-    val model: DraftsMviModel = getViewModel<DraftsViewModel>()
-    val uiState by model.uiState.collectAsState()
+fun DraftsScreen(modifier: Modifier = Modifier, model: DraftsMviModel = metroViewModel<DraftsViewModel>()) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val topAppBarState = rememberTopAppBarState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     var itemToDelete by remember { mutableStateOf<DraftModel?>(null) }
 
     Scaffold(
@@ -84,14 +93,14 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = LocalStrings.current.navigationDrawerTitleDrafts,
+                        text = stringResource(CoreRes.string.navigation_drawer_title_drafts),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -116,8 +125,8 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(vertical = Spacing.xs),
                 titles =
                 listOf(
-                    LocalStrings.current.profileSectionPosts,
-                    LocalStrings.current.profileSectionComments,
+                    stringResource(CoreRes.string.profile_section_posts),
+                    stringResource(CoreRes.string.profile_section_comments),
                 ),
                 currentSection =
                 when (uiState.section) {
@@ -170,7 +179,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -199,7 +208,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                     this +=
                                         Option(
                                             OptionId.Delete,
-                                            LocalStrings.current.commentActionDelete,
+                                            stringResource(CoreRes.string.comment_action_delete),
                                         )
                                 },
                                 onSelectOption = { optionId ->
@@ -236,7 +245,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -268,7 +277,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                                     this +=
                                         Option(
                                             OptionId.Delete,
-                                            LocalStrings.current.commentActionDelete,
+                                            stringResource(CoreRes.string.comment_action_delete),
                                         )
                                 },
                                 onSelectOption = { optionId ->
@@ -323,7 +332,7 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                         itemToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -333,11 +342,11 @@ fun DraftsScreen(modifier: Modifier = Modifier) {
                         itemToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }

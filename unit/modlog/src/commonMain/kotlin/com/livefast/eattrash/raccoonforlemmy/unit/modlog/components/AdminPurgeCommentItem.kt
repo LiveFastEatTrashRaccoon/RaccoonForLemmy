@@ -9,10 +9,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_comment_purged
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ellipsize
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AdminPurgeCommentItem(
@@ -35,7 +37,7 @@ internal fun AdminPurgeCommentItem(
             Text(
                 text =
                 buildAnnotatedString {
-                    append(LocalStrings.current.modlogItemCommentPurged)
+                    append(stringResource(CoreRes.string.modlog_item_comment_purged))
                     if (item.post != null) {
                         withStyle(style = SpanStyle(fontWeight = FontWeight.SemiBold)) {
                             append(item.post?.title.ellipsize())

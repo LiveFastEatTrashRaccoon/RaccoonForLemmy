@@ -15,7 +15,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,18 +27,23 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.DrawerEvent
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_add_favorite
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_remove_favorite
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_unsubscribe
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_listing_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_settings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.sidebar_not_logged_message
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
@@ -50,24 +54,30 @@ import com.livefast.eattrash.raccoonforlemmy.unit.drawer.components.DrawerHeader
 import com.livefast.eattrash.raccoonforlemmy.unit.drawer.components.DrawerShortcut
 import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.SelectInstanceBottomSheet
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModalDrawerContent(modifier: Modifier = Modifier) {
-    val model: ModalDrawerMviModel = getViewModel<ModalDrawerViewModel>()
-    val uiState by model.uiState.collectAsState()
-    val coordinator = rememberDrawerCoordinator()
-    val themeRepository = rememberThemeRepository()
+fun ModalDrawerContent(
+    modifier: Modifier = Modifier,
+    model: ModalDrawerMviModel = metroViewModel<ModalDrawerViewModel>(),
+) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val coordinator = uiDeps.drawerCoordinator
+    val themeRepository = uiDeps.themeRepository
     val scope = rememberCoroutineScope()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val notificationCenter = rememberNotificationCenter()
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val notificationCenter = uiDeps.notificationCenter
     val focusManager = LocalFocusManager.current
     val keyboardScrollConnection =
         remember {
@@ -149,7 +159,7 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
                                     horizontal = Spacing.xxs,
                                     vertical = Spacing.xxs,
                                 ).fillMaxWidth(),
-                            hint = LocalStrings.current.exploreSearchPlaceholder,
+                            hint = stringResource(CoreRes.string.explore_search_placeholder),
                             value = uiState.searchText,
                             onValueChange = { value ->
                                 model.reduce(ModalDrawerMviModel.Intent.SetSearch(value))
@@ -187,8 +197,8 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
                         if (uiState.isSettingsVisible) {
                             item {
                                 DrawerShortcut(
-                                    title = LocalStrings.current.navigationSettings,
-                                    icon = LocalResources.current.settingsFill,
+                                    title = stringResource(CoreRes.string.navigation_settings),
+                                    icon = vectorResource(CoreRes.drawable.settings_fill),
                                     onSelect = {
                                         scope.launch {
                                             focusManager.clearFocus()
@@ -233,6 +243,35 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
                             url = community.icon,
                             favorite = true,
                             autoLoadImages = uiState.autoLoadImages,
+                            options =
+                            listOf(
+                                Option(
+                                    OptionId.Favorite,
+                                    stringResource(CoreRes.string.community_action_remove_favorite),
+                                ),
+                                Option(
+                                    OptionId.Unsubscribe,
+                                    stringResource(CoreRes.string.community_action_unsubscribe),
+                                ),
+                            ),
+                            onOpenOptions = {
+                                model.reduce(ModalDrawerMviModel.Intent.HapticIndication)
+                            },
+                            onSelectOption = { optionId ->
+                                when (optionId) {
+                                    OptionId.Favorite ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                        )
+
+                                    OptionId.Unsubscribe ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.Unsubscribe(community.id),
+                                        )
+
+                                    else -> Unit
+                                }
+                            },
                             onSelect = {
                                 scope.launch {
                                     focusManager.clearFocus()
@@ -261,6 +300,35 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
                             url = community.icon,
                             favorite = false,
                             autoLoadImages = uiState.autoLoadImages,
+                            options =
+                            listOf(
+                                Option(
+                                    OptionId.Favorite,
+                                    stringResource(CoreRes.string.community_action_add_favorite),
+                                ),
+                                Option(
+                                    OptionId.Unsubscribe,
+                                    stringResource(CoreRes.string.community_action_unsubscribe),
+                                ),
+                            ),
+                            onOpenOptions = {
+                                model.reduce(ModalDrawerMviModel.Intent.HapticIndication)
+                            },
+                            onSelectOption = { optionId ->
+                                when (optionId) {
+                                    OptionId.Favorite ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                        )
+
+                                    OptionId.Unsubscribe ->
+                                        model.reduce(
+                                            ModalDrawerMviModel.Intent.Unsubscribe(community.id),
+                                        )
+
+                                    else -> Unit
+                                }
+                            },
                             onSelect = {
                                 scope.launch {
                                     focusManager.clearFocus()
@@ -283,13 +351,13 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
         } else {
             Text(
                 modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.s),
-                text = LocalStrings.current.sidebarNotLoggedMessage,
+                text = stringResource(CoreRes.string.sidebar_not_logged_message),
                 style = MaterialTheme.typography.bodySmall,
             )
 
             Text(
                 modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.s),
-                text = LocalStrings.current.homeListingTitle,
+                text = stringResource(CoreRes.string.home_listing_title),
                 style = MaterialTheme.typography.titleMedium,
             )
 
@@ -320,8 +388,8 @@ fun ModalDrawerContent(modifier: Modifier = Modifier) {
 
                 item {
                     DrawerShortcut(
-                        title = LocalStrings.current.navigationSettings,
-                        icon = LocalResources.current.settingsFill,
+                        title = stringResource(CoreRes.string.navigation_settings),
+                        icon = vectorResource(CoreRes.drawable.settings_fill),
                         onSelect = {
                             scope.launch {
                                 focusManager.clearFocus()

@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:CommunityDetailScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
+    <ID>CyclomaticComplexMethod:CommunityDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun CommunityDetailScreen</ID>
+    <ID>CyclomaticComplexMethod:CommunityDetailViewModel.kt:CommunityDetailViewModel$override fun reduce</ID>
+    <ID>LargeClass:CommunityDetailViewModel.kt:CommunityDetailViewModel : ViewModelMviModelDelegateCommunityDetailMviModel</ID>
+    <ID>LongMethod:CommunityDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun CommunityDetailScreen</ID>
+    <ID>LongMethod:CommunityDetailViewModel.kt:CommunityDetailViewModel$override fun reduce</ID>
+    <ID>MagicNumber:CommunityDetailScreen.kt:350</ID>
+    <ID>MagicNumber:CommunityDetailScreen.kt:5</ID>
+    <ID>MagicNumber:CommunityDetailViewModel.kt:CommunityDetailViewModel$1_000</ID>
+    <ID>TooManyFunctions:CommunityDetailViewModel.kt:CommunityDetailViewModel : ViewModelMviModelDelegateCommunityDetailMviModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

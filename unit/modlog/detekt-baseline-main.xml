@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ModlogScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ModlogScreen</ID>
+    <ID>LongMethod:InnerModlogItem.kt:@Composable internal fun InnerModlogItem</ID>
+    <ID>LongMethod:ModlogScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ModlogScreen</ID>
+    <ID>MagicNumber:ModlogScreen.kt:5</ID>
+  </CurrentIssues>
+</SmellBaseline>

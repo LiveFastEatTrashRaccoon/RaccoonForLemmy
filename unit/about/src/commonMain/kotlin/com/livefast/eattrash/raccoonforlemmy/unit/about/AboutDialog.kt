@@ -16,28 +16,51 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chatFill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.gavel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ic_github
+import com.livefast.eattrash.raccoonforlemmy.core.resources.ic_lemmy
+import com.livefast.eattrash.raccoonforlemmy.core.resources.open_in_browser
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_acknowledgements
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_app_version
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_changelog
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_licences
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_matrix
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_report_email
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_report_github
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_view_github
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_about_view_lemmy
+import com.livefast.eattrash.raccoonforlemmy.core.resources.volunteer_activism
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.unit.about.components.AboutItem
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: AboutDialogMviModel = getViewModel<AboutDialogViewModel>()
+fun AboutDialog(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: AboutDialogMviModel = metroViewModel<AboutDialogViewModel>(),
+) {
     val uriHandler = LocalUriHandler.current
-    val uiState by viewModel.uiState.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val mainRouter = LocalUiDeps.current.mainRouter
 
     BasicAlertDialog(
         modifier = modifier,
@@ -52,7 +75,7 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = LocalStrings.current.settingsAbout,
+                    text = stringResource(CoreRes.string.settings_about),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -66,14 +89,14 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                 ) {
                     item {
                         AboutItem(
-                            text = LocalStrings.current.settingsAboutAppVersion,
+                            text = stringResource(CoreRes.string.settings_about_app_version),
                             value = uiState.version,
                         )
                     }
                     item {
                         AboutItem(
-                            text = LocalStrings.current.settingsAboutChangelog,
-                            vector = LocalResources.current.openInBrowser,
+                            text = stringResource(CoreRes.string.settings_about_changelog),
+                            vector = vectorResource(CoreRes.drawable.open_in_browser),
                             textDecoration = TextDecoration.Underline,
                             onClick = {
                                 uriHandler.openUri(AboutConstants.CHANGELOG_URL)
@@ -88,28 +111,28 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                         ) {
                             Text(
                                 modifier = Modifier.fillMaxWidth(),
-                                text = LocalStrings.current.settingsAboutReportGithub,
+                                text = stringResource(CoreRes.string.settings_about_report_github),
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
                         Button(
                             onClick = {
-                                runCatching {
+                                safeCall {
                                     uriHandler.openUri(AboutConstants.REPORT_EMAIL_ADDRESS)
                                 }
                             },
                         ) {
                             Text(
                                 modifier = Modifier.fillMaxWidth(),
-                                text = LocalStrings.current.settingsAboutReportEmail,
+                                text = stringResource(CoreRes.string.settings_about_report_email),
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
                     }
                     item {
                         AboutItem(
-                            painter = LocalResources.current.github,
-                            text = LocalStrings.current.settingsAboutViewGithub,
+                            painter = painterResource(CoreRes.drawable.ic_github),
+                            text = stringResource(CoreRes.string.settings_about_view_github),
                             textDecoration = TextDecoration.Underline,
                             onClick = {
                                 uriHandler.openUri(AboutConstants.WEBSITE_URL)
@@ -118,8 +141,8 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     item {
                         AboutItem(
-                            painter = LocalResources.current.lemmy,
-                            text = LocalStrings.current.settingsAboutViewLemmy,
+                            painter = painterResource(CoreRes.drawable.ic_lemmy),
+                            text = stringResource(CoreRes.string.settings_about_view_lemmy),
                             textDecoration = TextDecoration.Underline,
                             onClick = {
                                 mainRouter.openCommunityDetail(
@@ -131,8 +154,8 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     item {
                         AboutItem(
-                            vector = LocalResources.current.chatFill,
-                            text = LocalStrings.current.settingsAboutMatrix,
+                            vector = vectorResource(CoreRes.drawable.chatFill),
+                            text = stringResource(CoreRes.string.settings_about_matrix),
                             textDecoration = TextDecoration.Underline,
                             onClick = {
                                 uriHandler.openUri(AboutConstants.MATRIX_URL)
@@ -141,8 +164,8 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     item {
                         AboutItem(
-                            text = LocalStrings.current.settingsAboutLicences,
-                            vector = LocalResources.current.gavel,
+                            text = stringResource(CoreRes.string.settings_about_licences),
+                            vector = vectorResource(CoreRes.drawable.gavel),
                             textDecoration = TextDecoration.Underline,
                             onClick = {
                                 mainRouter.openLicences()
@@ -151,8 +174,8 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     item {
                         AboutItem(
-                            text = LocalStrings.current.settingsAboutAcknowledgements,
-                            vector = LocalResources.current.volunteerActivism,
+                            text = stringResource(CoreRes.string.settings_about_acknowledgements),
+                            vector = vectorResource(CoreRes.drawable.volunteer_activism),
                             textDecoration = TextDecoration.Underline,
                             onClick = {
                                 mainRouter.openAcknowledgements()
@@ -163,7 +186,7 @@ fun AboutDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                 Button(
                     onClick = onDismiss,
                 ) {
-                    Text(text = LocalStrings.current.buttonClose)
+                    Text(text = stringResource(CoreRes.string.button_close))
                 }
             }
         }

@@ -33,9 +33,13 @@ import androidx.compose.ui.unit.toSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear
+import com.livefast.eattrash.raccoonforlemmy.core.resources.cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.search
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun SearchField(
@@ -92,7 +96,7 @@ fun SearchField(
                     val iconModifier = Modifier.size(IconSize.m).padding(2.5.dp)
                     Icon(
                         modifier = iconModifier,
-                        imageVector = LocalResources.current.search,
+                        imageVector = vectorResource(CoreRes.drawable.search),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
@@ -122,8 +126,8 @@ fun SearchField(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.cancel,
-                                contentDescription = LocalStrings.current.actionClear,
+                                imageVector = vectorResource(CoreRes.drawable.cancel),
+                                contentDescription = stringResource(CoreRes.string.action_clear),
                                 tint = MaterialTheme.colorScheme.onBackground,
                             )
                         }

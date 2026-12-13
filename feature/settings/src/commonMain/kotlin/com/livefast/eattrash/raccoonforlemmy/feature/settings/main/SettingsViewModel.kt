@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.L10nManager
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.resources.L10nManager
 import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.CrashReportConfiguration
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.CustomTabsHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.UrlOpeningMode
@@ -25,10 +25,20 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSiteSupportsHiddenPostsUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSiteSupportsMediaListUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class SettingsViewModel(
     private val themeRepository: ThemeRepository,
     private val identityRepository: IdentityRepository,
@@ -62,10 +72,20 @@ class SettingsViewModel(
                     updateState { it.copy(isLogged = logged ?: false) }
                 }.launchIn(this)
 
-            notificationCenter
-                .subscribe(NotificationCenterEvent.Logout::class)
-                .onEach {
-                    handleLogout()
+            settingsRepository.currentSettings
+                .onEach { settings ->
+                    updateState {
+                        it.copy(
+                            defaultListingType = settings.defaultListingType.toListingType(),
+                            defaultPostSortType = settings.defaultPostSortType.toSortType(),
+                            defaultCommentSortType = settings.defaultCommentSortType.toSortType(),
+                            defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toSortType(),
+                            includeNsfw = settings.includeNsfw,
+                            blurNsfw = settings.blurNsfw,
+                            urlOpeningMode = settings.urlOpeningMode.toUrlOpeningMode(),
+                            enableSwipeActions = settings.enableSwipeActions,
+                        )
+                    }
                 }.launchIn(this)
 
             val availableSortTypesForPosts = getSortTypesUseCase.getTypesForPosts()
@@ -80,20 +100,6 @@ class SettingsViewModel(
                     availableSortTypesForCommentsInProfile = availableSortTypesForComments - SortType.Top.Generic,
                     supportsHiddenPosts = supportsHiddenPosts,
                     supportsMediaList = supportsMediaList,
-                )
-            }
-
-            val settings = settingsRepository.currentSettings.value
-            updateState {
-                it.copy(
-                    defaultListingType = settings.defaultListingType.toListingType(),
-                    defaultPostSortType = settings.defaultPostSortType.toSortType(),
-                    defaultCommentSortType = settings.defaultCommentSortType.toSortType(),
-                    defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toSortType(),
-                    includeNsfw = settings.includeNsfw,
-                    blurNsfw = settings.blurNsfw,
-                    urlOpeningMode = settings.urlOpeningMode.toUrlOpeningMode(),
-                    enableSwipeActions = settings.enableSwipeActions,
                     crashReportEnabled = crashReportConfiguration.isEnabled(),
                     customTabsEnabled = customTabsHelper.isSupported,
                 )
@@ -227,22 +233,8 @@ class SettingsViewModel(
     }
 
     private suspend fun saveSettings(settings: SettingsModel) {
-        val accountId = accountRepository.getActive()?.id
+        val accountId = accountRepository.getActive()?.id ?: return
         settingsRepository.updateSettings(settings, accountId)
         settingsRepository.changeCurrentSettings(settings)
-    }
-
-    private fun handleLogout() {
-        viewModelScope.launch {
-            val settings = settingsRepository.getSettings(null)
-            updateState {
-                it.copy(
-                    defaultListingType = settings.defaultListingType.toListingType(),
-                    defaultPostSortType = settings.defaultPostSortType.toSortType(),
-                    defaultCommentSortType = settings.defaultCommentSortType.toSortType(),
-                    defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toSortType(),
-                )
-            }
-        }
     }
 }

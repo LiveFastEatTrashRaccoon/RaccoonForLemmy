@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:InboxRepliesScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
+    <ID>CyclomaticComplexMethod:InboxRepliesScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxRepliesScreen</ID>
+    <ID>LongMethod:InboxRepliesScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxRepliesScreen</ID>
+    <ID>MagicNumber:InboxRepliesScreen.kt:3</ID>
+  </CurrentIssues>
+</SmellBaseline>

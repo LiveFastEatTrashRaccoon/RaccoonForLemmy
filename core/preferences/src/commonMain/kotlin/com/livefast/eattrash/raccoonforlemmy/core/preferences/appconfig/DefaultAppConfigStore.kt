@@ -1,5 +1,10 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -9,9 +14,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class DefaultAppConfigStore(
-    private val localDataSource: AppConfigDataSource,
-    private val remoteDataSource: AppConfigDataSource,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultAppConfigStore(
+    @Named("local") private val localDataSource: AppConfigDataSource,
+    @Named("remote") private val remoteDataSource: AppConfigDataSource,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AppConfigStore {
     override val appConfig = MutableStateFlow(AppConfig())

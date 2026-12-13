@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.explore
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -12,6 +13,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Account
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
@@ -33,6 +35,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRe
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -46,8 +55,9 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
+@AssistedInject
 class ExploreViewModel(
-    private val otherInstance: String,
+    @Assisted private val otherInstance: String,
     private val apiConfigRepository: ApiConfigurationRepository,
     private val identityRepository: IdentityRepository,
     private val communityRepository: CommunityRepository,
@@ -220,8 +230,10 @@ class ExploreViewModel(
                 }
             }
 
-            ExploreMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            ExploreMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             is ExploreMviModel.Intent.SetSearch -> setSearch(intent.value)
+
             is ExploreMviModel.Intent.DownVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
@@ -307,8 +319,11 @@ class ExploreViewModel(
             }
 
             is ExploreMviModel.Intent.ToggleSubscription -> toggleSubscription(intent.communityId)
+
             is ExploreMviModel.Intent.ChangeFeedType -> changeListingType(intent.value)
+
             is ExploreMviModel.Intent.ChangeSearchResultType -> changeResultType(intent.value)
+
             is ExploreMviModel.Intent.ChangeSortType -> changeSortType(intent.value)
         }
     }
@@ -485,15 +500,14 @@ class ExploreViewModel(
                     },
                 )
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 updateState {
                     it.copy(
                         results =
@@ -532,15 +546,14 @@ class ExploreViewModel(
                     },
                 )
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 updateState {
                     it.copy(
                         results =
@@ -579,15 +592,14 @@ class ExploreViewModel(
                     },
                 )
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 updateState {
                     it.copy(
                         results =
@@ -626,15 +638,14 @@ class ExploreViewModel(
                     },
                 )
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 updateState {
                     it.copy(
                         results =
@@ -669,15 +680,14 @@ class ExploreViewModel(
                     },
                 )
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 updateState {
                     it.copy(
                         results =
@@ -716,15 +726,14 @@ class ExploreViewModel(
                     },
                 )
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 updateState {
                     it.copy(
                         results =
@@ -794,4 +803,23 @@ class ExploreViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(otherInstance: String) = CreationExtras {
+            this[KEY_OTHER_INSTANCE] = otherInstance
+        }
+    }
+}
+
+private val KEY_OTHER_INSTANCE = CreationExtras.Key<String>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(ExploreViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface ExploreViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): ExploreViewModel = create(
+        otherInstance = extras[KEY_OTHER_INSTANCE] ?: error("otherInstance argument not found"),
+    )
+
+    fun create(@Assisted otherInstance: String): ExploreViewModel
 }

@@ -24,8 +24,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.VideoPlayerPreview
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_full_screen
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_load
+import com.livefast.eattrash.raccoonforlemmy.core.resources.play_circle
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun PostCardVideo(
@@ -73,8 +77,8 @@ fun PostCardVideo(
                 },
             ) {
                 Icon(
-                    imageVector = LocalResources.current.playCircle,
-                    contentDescription = LocalStrings.current.actionOpenFullScreen,
+                    imageVector = vectorResource(CoreRes.drawable.play_circle),
+                    contentDescription = stringResource(CoreRes.string.action_open_full_screen),
                 )
             }
         } else {
@@ -85,7 +89,7 @@ fun PostCardVideo(
                 },
             ) {
                 Text(
-                    text = LocalStrings.current.buttonLoad,
+                    text = stringResource(CoreRes.string.button_load),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

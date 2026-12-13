@@ -1,5 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.core.notifications
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -11,7 +15,10 @@ import kotlinx.coroutines.launch
 import kotlin.reflect.KClass
 import kotlin.reflect.safeCast
 
-internal class DefaultNotificationCenter(dispatcher: CoroutineDispatcher = Dispatchers.Main) : NotificationCenter {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultNotificationCenter(dispatcher: CoroutineDispatcher = Dispatchers.Main) : NotificationCenter {
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
 
     private val events = MutableSharedFlow<NotificationCenterEvent>()

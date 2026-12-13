@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ModalDrawerContent.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ModalDrawerContent</ID>
+    <ID>InjectDispatcher:ModalDrawerViewModel.kt:ModalDrawerViewModel$IO</ID>
+    <ID>LongMethod:DrawerCommunityItem.kt:@Composable internal fun DrawerCommunityItem</ID>
+    <ID>LongMethod:DrawerHeader.kt:@Composable internal fun DrawerHeader</ID>
+    <ID>LongMethod:ModalDrawerContent.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ModalDrawerContent</ID>
+    <ID>MagicNumber:ModalDrawerContent.kt:0.95f</ID>
+    <ID>MagicNumber:ModalDrawerViewModel.kt:ModalDrawerViewModel$1_000</ID>
+    <ID>MagicNumber:ModalDrawerViewModel.kt:ModalDrawerViewModel$2000</ID>
+    <ID>UnusedImport:DefaultSubscriptionsCache.kt:import kotlinx.coroutines.IO</ID>
+    <ID>UnusedImport:ModalDrawerViewModel.kt:import kotlinx.coroutines.IO</ID>
+  </CurrentIssues>
+</SmellBaseline>

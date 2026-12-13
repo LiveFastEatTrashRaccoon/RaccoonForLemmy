@@ -1,29 +1,29 @@
 package com.livefast.eattrash.raccoonforlemmy.android
 
 import android.app.Application
-import android.content.Context
-import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
-import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.CrashReportConfiguration
-import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.CrashReportWriter
-import com.livefast.eattrash.raccoonforlemmy.di.initDi
-import org.kodein.di.bind
-import org.kodein.di.instance
-import org.kodein.di.provider
+import dev.zacsweers.metro.createGraph
+import dev.zacsweers.metrox.android.MetroAppComponentProviders
+import dev.zacsweers.metrox.android.MetroApplication
 
-class MainApplication : Application() {
+class MainApplication :
+    Application(),
+    MetroApplication {
+    lateinit var rootGraph: AndroidRootGraph
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        instance = this
+        rootGraph = createGraph<AndroidRootGraph>()
 
-        initDi {
-            bind<Context> { provider { applicationContext } }
-        }
         configureCrashReport()
     }
 
+    override val appComponentProviders: MetroAppComponentProviders get() = rootGraph
+
     private fun configureCrashReport() {
-        val di = RootDI.di
-        val crashReportWriter: CrashReportWriter by di.instance()
-        val crashReportConfig: CrashReportConfiguration by di.instance()
+        val crashReportWriter = rootGraph.crashReportWriter
+        val crashReportConfig = rootGraph.crashReportConfiguration
 
         Thread.currentThread().apply {
             val original = uncaughtExceptionHandler
@@ -35,5 +35,10 @@ class MainApplication : Application() {
                 original?.uncaughtException(t, exception)
             }
         }
+    }
+
+    companion object {
+        lateinit var instance: MainApplication
+            private set
     }
 }

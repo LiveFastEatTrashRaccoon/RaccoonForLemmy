@@ -24,13 +24,17 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_instance_via
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.getAdditionalLabel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,8 +63,8 @@ internal fun PostsTopBar(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.menu,
-                            contentDescription = LocalStrings.current.actionOpenSideMenu,
+                            imageVector = vectorResource(CoreRes.drawable.menu),
+                            contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                         )
                     }
                 }
@@ -111,7 +115,7 @@ internal fun PostsTopBar(
                         }.padding(horizontal = Spacing.s),
                     text =
                     buildString {
-                        append(LocalStrings.current.homeInstanceVia)
+                        append(stringResource(CoreRes.string.home_instance_via))
                         append(" ")
                         append(currentInstance)
                     },

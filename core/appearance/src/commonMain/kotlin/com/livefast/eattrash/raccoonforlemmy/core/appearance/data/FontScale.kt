@@ -1,7 +1,15 @@
 package com.livefast.eattrash.raccoonforlemmy.core.appearance.data
 
 import androidx.compose.runtime.Composable
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_large
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_larger
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_largest
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_normal
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_small
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_smaller
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_content_font_smallest
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface FontScale {
     data object Largest : FontScale
@@ -34,13 +42,13 @@ val FontScale.scaleFactor: Float
 @Composable
 fun FontScale.toReadableName(): String =
     when (this) {
-        FontScale.Largest -> LocalStrings.current.settingsContentFontLargest
-        FontScale.Larger -> LocalStrings.current.settingsContentFontLarger
-        FontScale.Large -> LocalStrings.current.settingsContentFontLarge
-        FontScale.Normal -> LocalStrings.current.settingsContentFontNormal
-        FontScale.Small -> LocalStrings.current.settingsContentFontSmall
-        FontScale.Smaller -> LocalStrings.current.settingsContentFontSmaller
-        FontScale.Smallest -> LocalStrings.current.settingsContentFontSmallest
+        FontScale.Largest -> stringResource(CoreRes.string.settings_content_font_largest)
+        FontScale.Larger -> stringResource(CoreRes.string.settings_content_font_larger)
+        FontScale.Large -> stringResource(CoreRes.string.settings_content_font_large)
+        FontScale.Normal -> stringResource(CoreRes.string.settings_content_font_normal)
+        FontScale.Small -> stringResource(CoreRes.string.settings_content_font_small)
+        FontScale.Smaller -> stringResource(CoreRes.string.settings_content_font_smaller)
+        FontScale.Smallest -> stringResource(CoreRes.string.settings_content_font_smallest)
     }
 
 fun Float.toFontScale(): FontScale =

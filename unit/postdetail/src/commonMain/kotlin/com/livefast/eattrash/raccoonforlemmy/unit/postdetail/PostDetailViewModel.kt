@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.postdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -14,6 +15,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Setting
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.epochMillis
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
@@ -35,6 +37,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
 import com.livefast.eattrash.raccoonforlemmy.unit.postdetail.utils.populateLoadMoreComments
 import com.livefast.eattrash.raccoonforlemmy.unit.postdetail.utils.sortToNestedOrder
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -49,11 +58,12 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
+@AssistedInject
 class PostDetailViewModel(
-    postId: Long,
-    private val otherInstance: String,
-    private val highlightCommentId: Long,
-    private val isModerator: Boolean,
+    @Assisted postId: Long,
+    @Assisted private val otherInstance: String,
+    @Assisted private val highlightCommentId: Long,
+    @Assisted private val isModerator: Boolean,
     private val identityRepository: IdentityRepository,
     private val apiConfigurationRepository: ApiConfigurationRepository,
     private val postRepository: PostRepository,
@@ -187,7 +197,7 @@ class PostDetailViewModel(
                 .distinctUntilChanged()
                 .drop(1)
                 .debounce(1_000)
-                .onEach {
+                .onEach { _ ->
                     if (!uiState.value.initial) {
                         updateState { it.copy(loading = false) }
                         emitEffect(PostDetailMviModel.Effect.BackToTop)
@@ -346,7 +356,8 @@ class PostDetailViewModel(
                 }
 
             PostDetailMviModel.Intent.RefreshPost -> refreshPost()
-            PostDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+
+            PostDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
             is PostDetailMviModel.Intent.DownVoteComment -> {
                 if (intent.feedback) {
@@ -385,6 +396,7 @@ class PostDetailViewModel(
             }
 
             is PostDetailMviModel.Intent.Share -> shareHelper.share(intent.url)
+
             is PostDetailMviModel.Intent.UpVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
@@ -404,7 +416,9 @@ class PostDetailViewModel(
             }
 
             is PostDetailMviModel.Intent.FetchMoreComments -> loadMoreComments(intent.parentId)
+
             is PostDetailMviModel.Intent.DeleteComment -> deleteComment(intent.commentId)
+
             PostDetailMviModel.Intent.DeletePost -> deletePost()
 
             is PostDetailMviModel.Intent.ToggleExpandComment -> {
@@ -416,8 +430,11 @@ class PostDetailViewModel(
             }
 
             PostDetailMviModel.Intent.ModFeaturePost -> feature(uiState.value.post)
+
             PostDetailMviModel.Intent.AdminFeaturePost -> featureLocal(uiState.value.post)
+
             PostDetailMviModel.Intent.ModLockPost -> lock(uiState.value.post)
+
             is PostDetailMviModel.Intent.ModDistinguishComment ->
                 uiState.value.comments
                     .firstOrNull {
@@ -427,6 +444,7 @@ class PostDetailViewModel(
                     }
 
             is PostDetailMviModel.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
+
             is PostDetailMviModel.Intent.ChangeSearching -> {
                 viewModelScope.launch {
                     updateState { it.copy(searching = intent.value) }
@@ -437,12 +455,19 @@ class PostDetailViewModel(
             }
 
             is PostDetailMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+
             PostDetailMviModel.Intent.NavigatePrevious -> navigateToPreviousPost()
+
             PostDetailMviModel.Intent.NavigateNext -> navigateToNextPost()
+
             is PostDetailMviModel.Intent.NavigatePreviousComment -> navigateToPreviousComment(intent.currentIndex)
+
             is PostDetailMviModel.Intent.NavigateNextComment -> navigateToNextComment(intent.currentIndex)
+
             PostDetailMviModel.Intent.RestorePost -> restorePost()
+
             is PostDetailMviModel.Intent.RestoreComment -> restoreComment(intent.commentId)
+
             is PostDetailMviModel.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }
@@ -671,18 +696,18 @@ class PostDetailViewModel(
             )
         viewModelScope.launch {
             updateState { it.copy(post = newPost) }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     auth = auth,
                     post = post,
                     voted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 updateState { it.copy(post = post) }
             }
         }
@@ -699,18 +724,18 @@ class PostDetailViewModel(
             updateState {
                 it.copy(post = newPost)
             }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     auth = auth,
                     post = post,
                     downVoted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 updateState { it.copy(post = post) }
             }
         }
@@ -725,18 +750,18 @@ class PostDetailViewModel(
             )
         viewModelScope.launch {
             updateState { it.copy(post = newPost) }
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     auth = auth,
                     post = post,
                     saved = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 updateState { it.copy(post = post) }
             }
         }
@@ -768,18 +793,18 @@ class PostDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.CommentUpdated(newComment),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handleCommentUpdate(comment)
             }
         }
@@ -790,18 +815,18 @@ class PostDetailViewModel(
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.CommentUpdated(newComment),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handleCommentUpdate(comment)
             }
         }
@@ -816,18 +841,18 @@ class PostDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
+            if (success) {
                 notificationCenter.send(
                     event = NotificationCenterEvent.CommentUpdated(newComment),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handleCommentUpdate(comment)
             }
         }
@@ -1107,4 +1132,38 @@ class PostDetailViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(postId: Long, otherInstance: String, highlightCommentId: Long, isModerator: Boolean) =
+            CreationExtras {
+                this[KEY_POST_ID] = postId
+                this[KEY_OTHER_INSTANCE] = otherInstance
+                this[KEY_HIGHLIGHT_COMMENT_ID] = highlightCommentId
+                this[KEY_IS_MODERATOR] = isModerator
+            }
+    }
+}
+
+private val KEY_POST_ID = CreationExtras.Key<Long>()
+private val KEY_OTHER_INSTANCE = CreationExtras.Key<String>()
+private val KEY_HIGHLIGHT_COMMENT_ID = CreationExtras.Key<Long>()
+private val KEY_IS_MODERATOR = CreationExtras.Key<Boolean>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(PostDetailViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface PostDetailViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): PostDetailViewModel = create(
+        postId = extras[KEY_POST_ID] ?: error("postId argument not found"),
+        otherInstance = extras[KEY_OTHER_INSTANCE] ?: error("otherInstance argument not found"),
+        highlightCommentId = extras[KEY_HIGHLIGHT_COMMENT_ID] ?: error("highlightCommentId argument not found"),
+        isModerator = extras[KEY_IS_MODERATOR] ?: error("isModerator argument not found"),
+    )
+
+    fun create(
+        @Assisted postId: Long,
+        @Assisted otherInstance: String,
+        @Assisted highlightCommentId: Long,
+        @Assisted isModerator: Boolean,
+    ): PostDetailViewModel
 }

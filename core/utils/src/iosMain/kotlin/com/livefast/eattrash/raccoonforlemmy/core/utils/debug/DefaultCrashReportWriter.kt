@@ -1,5 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.debug
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.cinterop.BetaInteropApi
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileHandle
@@ -15,8 +19,11 @@ import platform.Foundation.fileHandleForReadingAtPath
 import platform.Foundation.stringByAppendingPathComponent
 import platform.Foundation.writeData
 
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
 @OptIn(BetaInteropApi::class)
-internal class DefaultCrashReportWriter : CrashReportWriter {
+class DefaultCrashReportWriter : CrashReportWriter {
     companion object {
         const val FILE_NAME = "crash_report.txt"
     }

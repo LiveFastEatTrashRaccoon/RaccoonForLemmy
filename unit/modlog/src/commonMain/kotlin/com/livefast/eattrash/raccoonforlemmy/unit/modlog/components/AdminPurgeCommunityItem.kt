@@ -6,9 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.buildAnnotatedString
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_community_purged
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AdminPurgeCommunityItem(
@@ -31,7 +33,7 @@ internal fun AdminPurgeCommunityItem(
             Text(
                 text =
                 buildAnnotatedString {
-                    append(LocalStrings.current.modlogItemCommunityPurged)
+                    append(stringResource(CoreRes.string.modlog_item_community_purged))
                 },
                 style = MaterialTheme.typography.bodySmall,
             )

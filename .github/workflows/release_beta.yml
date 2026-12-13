@@ -9,20 +9,34 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout project
         uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           java-version: '21'
           distribution: 'temurin'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: Spotless check
+        run: ./gradlew spotlessCheck
+
+      - name: Detekt check
+        run: ./gradlew detekt
+
+      - name: Run unit tests
+        run: ./gradlew testAndroidHostTest
 
       - name: Decode keystore
         env:
@@ -36,7 +50,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: ./gradlew assembleRelease --stacktrace
+        run: ./gradlew :androidApp:assembleRelease -PciBuild=true --stacktrace
 
       - name: Upload release build to artifacts
         uses: actions/upload-artifact@v7

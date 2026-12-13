@@ -2,6 +2,11 @@ package com.livefast.eattrash.raccoonforlemmy.domain.identity.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -9,8 +14,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-internal class DefaultApiConfigurationRepository(
-    private val serviceProvider: ServiceProvider,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultApiConfigurationRepository(
+    @Named("default") private val serviceProvider: ServiceProvider,
     private val keyStore: TemporaryKeyStore,
     dispatcher: CoroutineDispatcher = Dispatchers.Main,
 ) : ApiConfigurationRepository {

@@ -5,7 +5,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format_aggregated
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format_hidden
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format_percentage
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format_separated
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface VoteFormat {
     data object Aggregated : VoteFormat
@@ -36,10 +41,10 @@ fun Long.toVoteFormat(): VoteFormat =
 @Composable
 fun VoteFormat.toReadableName(): String =
     when (this) {
-        VoteFormat.Percentage -> LocalStrings.current.settingsVoteFormatPercentage
-        VoteFormat.Separated -> LocalStrings.current.settingsVoteFormatSeparated
-        VoteFormat.Hidden -> LocalStrings.current.settingsVoteFormatHidden
-        else -> LocalStrings.current.settingsVoteFormatAggregated
+        VoteFormat.Percentage -> stringResource(CoreRes.string.settings_vote_format_percentage)
+        VoteFormat.Separated -> stringResource(CoreRes.string.settings_vote_format_separated)
+        VoteFormat.Hidden -> stringResource(CoreRes.string.settings_vote_format_hidden)
+        else -> stringResource(CoreRes.string.settings_vote_format_aggregated)
     }
 
 fun formatToReadableValue(

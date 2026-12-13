@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.communitydetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -16,7 +17,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Favorit
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.core.utils.zombiemode.ZombieModeHelper
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
@@ -39,6 +42,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueC
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -52,9 +62,10 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
+@AssistedInject
 class CommunityDetailViewModel(
-    private val communityId: Long,
-    private val otherInstance: String,
+    @Assisted private val communityId: Long,
+    @Assisted private val otherInstance: String,
     private val identityRepository: IdentityRepository,
     private val apiConfigurationRepository: ApiConfigurationRepository,
     private val postPaginationManager: PostPaginationManager,
@@ -179,7 +190,7 @@ class CommunityDetailViewModel(
                 .distinctUntilChanged()
                 .drop(1)
                 .debounce(1_000)
-                .onEach {
+                .onEach { _ ->
                     if (!uiState.value.initial) {
                         updateState { it.copy(loading = false) }
                         emitEffect(CommunityDetailMviModel.Effect.BackToTop)
@@ -254,6 +265,7 @@ class CommunityDetailViewModel(
                 }
 
             is CommunityDetailMviModel.Intent.Share -> shareHelper.share(intent.url)
+
             is CommunityDetailMviModel.Intent.SavePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
@@ -270,18 +282,25 @@ class CommunityDetailViewModel(
                     toggleUpVotePost(post)
                 }
 
-            CommunityDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            CommunityDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             CommunityDetailMviModel.Intent.Subscribe -> subscribe()
+
             CommunityDetailMviModel.Intent.Unsubscribe -> unsubscribe()
+
             is CommunityDetailMviModel.Intent.DeletePost -> handlePostDelete(intent.id)
+
             CommunityDetailMviModel.Intent.Block -> blockCommunity()
+
             CommunityDetailMviModel.Intent.BlockInstance -> blockInstance()
+
             is CommunityDetailMviModel.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     markAsRead(uiState.value.posts.first { it.id == intent.id })
                 }
 
             CommunityDetailMviModel.Intent.ClearRead -> clearRead()
+
             is CommunityDetailMviModel.Intent.Hide ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     hide(post)
@@ -324,7 +343,9 @@ class CommunityDetailViewModel(
                     }
 
             is CommunityDetailMviModel.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
+
             CommunityDetailMviModel.Intent.ToggleFavorite -> toggleFavorite()
+
             is CommunityDetailMviModel.Intent.ChangeSearching ->
                 viewModelScope.launch {
                     updateState { it.copy(searching = intent.value) }
@@ -334,6 +355,7 @@ class CommunityDetailViewModel(
                 }
 
             is CommunityDetailMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+
             is CommunityDetailMviModel.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     uiState.value.posts
@@ -346,11 +368,14 @@ class CommunityDetailViewModel(
                 }
 
             CommunityDetailMviModel.Intent.UnhideCommunity -> unhideCommunity()
+
             is CommunityDetailMviModel.Intent.SelectPreferredLanguage ->
                 updatePreferredLanguage(intent.languageId)
 
             CommunityDetailMviModel.Intent.DeleteCommunity -> deleteCommunity()
+
             is CommunityDetailMviModel.Intent.RestorePost -> restorePost(intent.id)
+
             is CommunityDetailMviModel.Intent.ToggleRead ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
@@ -519,13 +544,14 @@ class CommunityDetailViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     auth = auth,
                     post = post,
                     voted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
@@ -534,8 +560,7 @@ class CommunityDetailViewModel(
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -550,16 +575,16 @@ class CommunityDetailViewModel(
 
     private suspend fun setRead(post: PostModel, read: Boolean) {
         val newPost = post.copy(read = read)
-        try {
-            val auth = identityRepository.authToken.value.orEmpty()
+        val auth = identityRepository.authToken.value.orEmpty()
+        val success =
             postRepository.setRead(
                 read = read,
                 postId = post.id,
                 auth = auth,
             )
+        if (success) {
             handlePostUpdate(newPost)
-        } catch (e: Throwable) {
-            e.printStackTrace()
+        } else {
             handlePostUpdate(post)
         }
     }
@@ -574,13 +599,14 @@ class CommunityDetailViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     auth = auth,
                     post = post,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
@@ -589,8 +615,7 @@ class CommunityDetailViewModel(
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -606,13 +631,14 @@ class CommunityDetailViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     auth = auth,
                     post = post,
                     saved = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
@@ -621,8 +647,7 @@ class CommunityDetailViewModel(
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -688,7 +713,7 @@ class CommunityDetailViewModel(
     private fun blockCommunity() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 communityRepository.block(
                     id = communityId,
@@ -696,28 +721,22 @@ class CommunityDetailViewModel(
                     auth = auth,
                 )
                 emitEffect(CommunityDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(CommunityDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
     private fun blockInstance() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val community = uiState.value.community
                 val instanceId = community.instanceId
                 val auth = identityRepository.authToken.value
                 siteRepository.block(instanceId, true, auth)
                 emitEffect(CommunityDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(CommunityDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
@@ -735,21 +754,20 @@ class CommunityDetailViewModel(
 
     private fun hide(post: PostModel) {
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.hide(
                     hidden = true,
                     postId = post.id,
                     auth = auth,
                 )
+            if (success) {
                 updateState {
                     val newPosts = it.posts.filter { e -> e.id != post.id }
                     it.copy(
                         posts = newPosts,
                     )
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
             }
         }
     }
@@ -845,16 +863,14 @@ class CommunityDetailViewModel(
     private fun unhideCommunity() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
-            try {
+            safeCallSuspend {
                 communityRepository.hide(
                     auth = auth,
                     communityId = communityId,
                     hidden = false,
                 )
                 emitEffect(CommunityDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(CommunityDetailMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
         }
     }
 
@@ -871,15 +887,13 @@ class CommunityDetailViewModel(
     private fun deleteCommunity() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
-            try {
+            safeCallSuspend {
                 communityRepository.delete(
                     auth = auth,
                     communityId = communityId,
                 )
                 emitEffect(CommunityDetailMviModel.Effect.Back)
-            } catch (e: Exception) {
-                emitEffect(CommunityDetailMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
         }
     }
 
@@ -896,4 +910,26 @@ class CommunityDetailViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(communityId: Long, otherInstance: String) = CreationExtras {
+            this[KEY_COMMUNITY_ID] = communityId
+            this[KEY_OTHER_INSTANCE] = otherInstance
+        }
+    }
+}
+
+private val KEY_COMMUNITY_ID = CreationExtras.Key<Long>()
+private val KEY_OTHER_INSTANCE = CreationExtras.Key<String>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(CommunityDetailViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface CommunityDetailViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): CommunityDetailViewModel = create(
+        communityId = extras[KEY_COMMUNITY_ID] ?: error("communityId argument not found"),
+        otherInstance = extras[KEY_OTHER_INSTANCE] ?: error("otherInstance argument not found"),
+    )
+
+    fun create(@Assisted communityId: Long, @Assisted otherInstance: String): CommunityDetailViewModel
 }

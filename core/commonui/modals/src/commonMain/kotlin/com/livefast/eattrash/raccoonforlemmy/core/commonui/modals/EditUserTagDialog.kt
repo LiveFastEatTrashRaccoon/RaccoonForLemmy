@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,13 +25,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsColorRow
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.multi_community_editor_name
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tag_color
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,8 +50,8 @@ fun EditUserTagDialog(
     onClose: ((String?, Color?) -> Unit)? = null,
 ) {
     var textFieldValue by remember { mutableStateOf(TextFieldValue(text = value)) }
-    val themeRepository = rememberThemeRepository()
-    val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
+    val themeRepository = LocalUiDeps.current.themeRepository
+    val contentFontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = contentFontFamily.toTypography()
     var selectCustomColorDialogOpen by remember { mutableStateOf(false) }
     var selectedColor by remember { mutableStateOf(color) }
@@ -74,7 +78,7 @@ fun EditUserTagDialog(
             Spacer(modifier = Modifier.height(Spacing.s))
 
             SettingsColorRow(
-                title = LocalStrings.current.userTagColor,
+                title = stringResource(CoreRes.string.user_tag_color),
                 value = selectedColor,
                 onTap = {
                     selectCustomColorDialogOpen = true
@@ -95,7 +99,7 @@ fun EditUserTagDialog(
                     ),
                     label = {
                         Text(
-                            text = LocalStrings.current.multiCommunityEditorName,
+                            text = stringResource(CoreRes.string.multi_community_editor_name),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     },
@@ -115,8 +119,8 @@ fun EditUserTagDialog(
                         keyboardType = KeyboardType.Text,
                         autoCorrectEnabled = true,
                     ),
-                    onValueChange = { value ->
-                        textFieldValue = value
+                    onValueChange = { newValue ->
+                        textFieldValue = newValue
                     },
                 )
             }
@@ -130,7 +134,7 @@ fun EditUserTagDialog(
                     )
                 },
             ) {
-                Text(text = LocalStrings.current.buttonConfirm)
+                Text(text = stringResource(CoreRes.string.button_confirm))
             }
         }
     }

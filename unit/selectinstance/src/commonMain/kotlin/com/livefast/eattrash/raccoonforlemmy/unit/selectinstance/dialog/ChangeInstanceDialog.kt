@@ -24,11 +24,17 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_title_add_instance
+import com.livefast.eattrash.raccoonforlemmy.core.resources.login_field_instance_name
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +60,7 @@ internal fun ChangeInstanceDialog(
             verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
             Text(
-                text = LocalStrings.current.dialogTitleAddInstance,
+                text = stringResource(CoreRes.string.dialog_title_add_instance),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -66,7 +72,7 @@ internal fun ChangeInstanceDialog(
                     disabledContainerColor = Color.Transparent,
                 ),
                 label = {
-                    Text(text = LocalStrings.current.loginFieldInstanceName)
+                    Text(text = stringResource(CoreRes.string.login_field_instance_name))
                 },
                 singleLine = true,
                 value = instanceName,
@@ -96,8 +102,8 @@ internal fun ChangeInstanceDialog(
                                     onChangeInstanceName?.invoke("")
                                 },
                             ),
-                            imageVector = LocalResources.current.cancel,
-                            contentDescription = LocalStrings.current.actionClear,
+                            imageVector = vectorResource(CoreRes.drawable.cancel),
+                            contentDescription = stringResource(CoreRes.string.action_clear),
                         )
                     }
                 },
@@ -119,7 +125,7 @@ internal fun ChangeInstanceDialog(
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
-                    Text(LocalStrings.current.buttonConfirm)
+                    Text(stringResource(CoreRes.string.button_confirm))
                 }
             }
         }

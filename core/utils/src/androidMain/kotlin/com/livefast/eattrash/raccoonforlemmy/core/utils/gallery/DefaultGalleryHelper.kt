@@ -11,12 +11,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 private const val DEFAULT_BASE_PATH = "RaccoonForLemmy"
 
-internal class DefaultGalleryHelper(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultGalleryHelper(
     private val context: Context,
 ) : GalleryHelper {
     override val supportsCustomPath: Boolean = true

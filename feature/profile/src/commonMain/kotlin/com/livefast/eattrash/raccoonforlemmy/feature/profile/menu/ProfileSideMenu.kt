@@ -11,15 +11,18 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_close
+import com.livefast.eattrash.raccoonforlemmy.core.resources.close
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,10 +36,10 @@ fun ProfileSideMenu(
     onCreateCommunity: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    model: ProfileSideMenuMviModel = metroViewModel<ProfileSideMenuViewModel>(),
 ) {
-    val model: ProfileSideMenuMviModel = getViewModel<ProfileSideMenuViewModel>()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val uiState by model.uiState.collectAsState()
+    val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
+    val uiState by model.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier,
@@ -56,8 +59,8 @@ fun ProfileSideMenu(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.close,
-                            contentDescription = LocalStrings.current.buttonClose,
+                            imageVector = vectorResource(CoreRes.drawable.close),
+                            contentDescription = stringResource(CoreRes.string.button_close),
                         )
                     }
                 },

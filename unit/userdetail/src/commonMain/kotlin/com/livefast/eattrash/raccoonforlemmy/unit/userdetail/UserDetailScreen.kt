@@ -36,7 +36,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,11 +54,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
@@ -75,21 +73,59 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserDetailSection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserHeader
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.AssignUserTagBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditUserTagDialog
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_chat
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_copy_clipboard
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_purge
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.beta
+import com.livefast.eattrash.raccoonforlemmy.core.resources.block_action_user
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chatFill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_detail_block_instance
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_set_custom_sort
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_both
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_text
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_admin
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_bot
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_current_user
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_moderator
+import com.livefast.eattrash.raccoonforlemmy.core.resources.default_tag_original_poster
+import com.livefast.eattrash.raccoonforlemmy.core.resources.manage_user_tag_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_generic_error
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_vert
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_search
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_cross_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_detail_load_more_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_list_load_more_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
@@ -102,46 +138,55 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.ModerateWithReasonAction
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.toInt
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
-import com.livefast.eattrash.raccoonforlemmy.unit.userdetail.di.UserDetailMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.userinfo.UserInfoScreen
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance: String = "") {
     val model: UserDetailMviModel =
-        getViewModel<UserDetailViewModel>(UserDetailMviModelParams(userId = userId, otherInstance = otherInstance))
-    val uiState by model.uiState.collectAsState()
+        assistedMetroViewModel<UserDetailViewModel>(
+            extras =
+            UserDetailViewModel.getExtras(
+                userId = userId,
+                otherInstance = otherInstance,
+            ),
+        )
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val genericError = LocalStrings.current.messageGenericError
-    val successMessage = LocalStrings.current.messageOperationSuccessful
+    val genericError = stringResource(CoreRes.string.message_generic_error)
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
     val isOnOtherInstance = remember { otherInstance.isNotEmpty() }
     val otherInstanceName = remember { otherInstance }
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val themeRepository = rememberThemeRepository()
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
-    val replyColor by themeRepository.replyColor.collectAsState()
-    val saveColor by themeRepository.saveColor.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
+    val themeRepository = uiDeps.themeRepository
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
+    val replyColor by themeRepository.replyColor.collectAsStateWithLifecycle()
+    val saveColor by themeRepository.saveColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultReplyColor = MaterialTheme.colorScheme.secondary
     val defaultSaveColor = MaterialTheme.colorScheme.secondaryContainer
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val canPopState by navigationCoordinator.canPop.collectAsState()
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val canPopState by navigationCoordinator.canPop.collectAsStateWithLifecycle()
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
+    val mainRouter = uiDeps.mainRouter
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     var shareBottomSheetUrls by remember { mutableStateOf<List<String>?>(null) }
     var sortBottomSheetOpened by remember { mutableStateOf(false) }
     var defaultSortBottomSheetOpened by remember { mutableStateOf(false) }
@@ -154,8 +199,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is UserDetailMviModel.Effect.Error -> {
-                        snackbarHostState.showSnackbar(effect.message ?: genericError)
+                    UserDetailMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(genericError)
                     }
 
                     UserDetailMviModel.Effect.Success -> {
@@ -164,7 +209,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
 
                     UserDetailMviModel.Effect.BackToTop -> {
                         scope.launch {
-                            runCatching {
+                            safeCallSuspend {
                                 lazyListState.scrollToItem(0)
                                 topAppBarState.heightOffset = 0f
                                 topAppBarState.contentOffset = 0f
@@ -231,49 +276,49 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                 this +=
                                     Option(
                                         OptionId.SetCustomSort,
-                                        LocalStrings.current.communitySetCustomSort,
+                                        stringResource(CoreRes.string.community_set_custom_sort),
                                     )
                                 this +=
                                     Option(
                                         OptionId.ExploreInstance,
                                         buildString {
-                                            append(LocalStrings.current.navigationSearch)
+                                            append(stringResource(CoreRes.string.navigation_search))
                                             append(" ")
                                             append(uiState.user.host)
                                             append(" (")
-                                            append(LocalStrings.current.beta)
+                                            append(stringResource(CoreRes.string.beta))
                                             append(")")
                                         },
                                     )
                                 this +=
                                     Option(
                                         OptionId.Share,
-                                        LocalStrings.current.postActionShare,
+                                        stringResource(CoreRes.string.post_action_share),
                                     )
                                 if (uiState.isLogged) {
                                     this +=
                                         Option(
                                             OptionId.Block,
-                                            LocalStrings.current.blockActionUser,
+                                            stringResource(CoreRes.string.block_action_user),
                                         )
                                     this +=
                                         Option(
                                             OptionId.BlockInstance,
-                                            LocalStrings.current.communityDetailBlockInstance,
+                                            stringResource(CoreRes.string.community_detail_block_instance),
                                         )
                                 }
                                 if (uiState.isAdmin) {
                                     this +=
                                         Option(
                                             OptionId.Purge,
-                                            LocalStrings.current.adminActionPurge,
+                                            stringResource(CoreRes.string.admin_action_purge),
                                         )
                                 }
                                 if (uiState.isLogged) {
                                     this +=
                                         Option(
                                             OptionId.ManageTags,
-                                            LocalStrings.current.manageUserTagsTitle,
+                                            stringResource(CoreRes.string.manage_user_tag_title),
                                         )
                                 }
                             }
@@ -290,8 +335,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.moreVert,
-                                contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                                imageVector = vectorResource(CoreRes.drawable.more_vert),
+                                contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                             )
                         }
 
@@ -376,8 +421,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -401,11 +446,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                     buildList {
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
@@ -416,8 +461,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                         if (uiState.isLogged && !isOnOtherInstance) {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.chatFill,
-                                    text = LocalStrings.current.actionChat,
+                                    icon = vectorResource(CoreRes.drawable.chatFill),
+                                    text = stringResource(CoreRes.string.action_chat),
                                     onSelected = {
                                         mainRouter.openChat(userId)
                                     },
@@ -484,8 +529,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                         modifier = Modifier.padding(bottom = Spacing.s),
                         titles =
                         listOf(
-                            LocalStrings.current.profileSectionPosts,
-                            LocalStrings.current.profileSectionComments,
+                            stringResource(CoreRes.string.profile_section_posts),
+                            stringResource(CoreRes.string.profile_section_comments),
                         ),
                         currentSection =
                         when (uiState.section) {
@@ -535,7 +580,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             Icon(
                                                 modifier = VoteAction.UpVote.toModifier(),
                                                 imageVector = VoteAction.UpVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionUpvote,
+                                                contentDescription = stringResource(CoreRes.string.action_upvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -555,7 +600,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             Icon(
                                                 modifier = VoteAction.DownVote.toModifier(),
                                                 imageVector = VoteAction.DownVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionDownvote,
+                                                contentDescription = stringResource(CoreRes.string.action_downvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -575,8 +620,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.reply,
-                                                contentDescription = LocalStrings.current.actionReply,
+                                                imageVector = vectorResource(CoreRes.drawable.reply),
+                                                contentDescription = stringResource(CoreRes.string.action_reply),
                                                 tint = Color.White,
                                             )
                                         },
@@ -592,8 +637,10 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.bookmark,
-                                                contentDescription = LocalStrings.current.actionAddToBookmarks,
+                                                imageVector = vectorResource(CoreRes.drawable.bookmark),
+                                                contentDescription = stringResource(
+                                                    CoreRes.string.action_add_to_bookmarks,
+                                                ),
                                                 tint = Color.White,
                                             )
                                         },
@@ -711,28 +758,28 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                         this +=
                                             Option(
                                                 OptionId.Share,
-                                                LocalStrings.current.postActionShare,
+                                                stringResource(CoreRes.string.post_action_share),
                                             )
                                         this +=
                                             Option(
                                                 OptionId.Copy,
-                                                LocalStrings.current.actionCopyClipboard,
+                                                stringResource(CoreRes.string.action_copy_clipboard),
                                             )
                                         this +=
                                             Option(
                                                 OptionId.SeeRaw,
-                                                LocalStrings.current.postActionSeeRaw,
+                                                stringResource(CoreRes.string.post_action_see_raw),
                                             )
                                         if (uiState.isLogged && !isOnOtherInstance) {
                                             this +=
                                                 Option(
                                                     OptionId.CrossPost,
-                                                    LocalStrings.current.postActionCrossPost,
+                                                    stringResource(CoreRes.string.post_action_cross_post),
                                                 )
                                             this +=
                                                 Option(
                                                     OptionId.Report,
-                                                    LocalStrings.current.postActionReport,
+                                                    stringResource(CoreRes.string.post_action_report),
                                                 )
                                         }
                                     },
@@ -804,7 +851,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                             Text(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                 textAlign = TextAlign.Center,
-                                text = LocalStrings.current.messageEmptyList,
+                                text = stringResource(CoreRes.string.message_empty_list),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -835,7 +882,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             Icon(
                                                 modifier = VoteAction.UpVote.toModifier(),
                                                 imageVector = VoteAction.UpVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionUpvote,
+                                                contentDescription = stringResource(CoreRes.string.action_upvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -857,7 +904,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             Icon(
                                                 modifier = VoteAction.DownVote.toModifier(),
                                                 imageVector = VoteAction.DownVote.toIcon(),
-                                                contentDescription = LocalStrings.current.actionDownvote,
+                                                contentDescription = stringResource(CoreRes.string.action_downvote),
                                                 tint = Color.White,
                                             )
                                         },
@@ -877,8 +924,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.reply,
-                                                contentDescription = LocalStrings.current.actionReply,
+                                                imageVector = vectorResource(CoreRes.drawable.reply),
+                                                contentDescription = stringResource(CoreRes.string.action_reply),
                                                 tint = Color.White,
                                             )
                                         },
@@ -897,8 +944,10 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     SwipeAction(
                                         swipeContent = {
                                             Icon(
-                                                imageVector = LocalResources.current.bookmark,
-                                                contentDescription = LocalStrings.current.actionAddToBookmarks,
+                                                imageVector = vectorResource(CoreRes.drawable.bookmark),
+                                                contentDescription = stringResource(
+                                                    CoreRes.string.action_add_to_bookmarks,
+                                                ),
                                                 tint = Color.White,
                                             )
                                         },
@@ -1012,18 +1061,18 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     buildList {
                                         Option(
                                             OptionId.Share,
-                                            LocalStrings.current.postActionShare,
+                                            stringResource(CoreRes.string.post_action_share),
                                         )
                                         this +=
                                             Option(
                                                 OptionId.SeeRaw,
-                                                LocalStrings.current.postActionSeeRaw,
+                                                stringResource(CoreRes.string.post_action_see_raw),
                                             )
                                         if (uiState.isLogged && !isOnOtherInstance) {
                                             this +=
                                                 Option(
                                                     OptionId.Report,
-                                                    LocalStrings.current.postActionReport,
+                                                    stringResource(CoreRes.string.post_action_report),
                                                 )
                                         }
                                     },
@@ -1075,7 +1124,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                             Text(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                 textAlign = TextAlign.Center,
-                                text = LocalStrings.current.messageEmptyList,
+                                text = stringResource(CoreRes.string.message_empty_list),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -1102,9 +1151,9 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     Text(
                                         text =
                                         if (uiState.section == UserDetailSection.Posts) {
-                                            LocalStrings.current.postListLoadMorePosts
+                                            stringResource(CoreRes.string.post_list_load_more_posts)
                                         } else {
-                                            LocalStrings.current.postDetailLoadMoreComments
+                                            stringResource(CoreRes.string.post_detail_load_more_comments)
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                     )
@@ -1200,7 +1249,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
 
     shareBottomSheetUrls?.also { values ->
         CustomModalBottomSheet(
-            title = LocalStrings.current.postActionShare,
+            title = stringResource(CoreRes.string.post_action_share),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)
@@ -1241,11 +1290,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
         val values = mutableListOf<CustomModalBottomSheetItem>()
         if (titleCanBeCopied) {
             texts += post.title
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyTitle)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_title))
         }
         if (textCanBeCopied) {
             texts += post.text
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyText)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_text))
             if (titleCanBeCopied) {
                 texts +=
                     buildString {
@@ -1253,11 +1302,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                         append("\n")
                         append(post.text)
                     }
-                values += CustomModalBottomSheetItem(label = LocalStrings.current.copyBoth)
+                values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_both))
             }
         }
         CustomModalBottomSheet(
-            title = LocalStrings.current.actionCopyClipboard,
+            title = stringResource(CoreRes.string.action_copy_clipboard),
             items = values,
             onSelect = { index ->
                 copyPostBottomSheet = null
@@ -1292,11 +1341,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
             buildList {
                 addAll(
                     listOf(
-                        LocalStrings.current.defaultTagAdmin,
-                        LocalStrings.current.defaultTagBot,
-                        LocalStrings.current.defaultTagCurrentUser,
-                        LocalStrings.current.defaultTagModerator,
-                        LocalStrings.current.defaultTagOriginalPoster,
+                        stringResource(CoreRes.string.default_tag_admin),
+                        stringResource(CoreRes.string.default_tag_bot),
+                        stringResource(CoreRes.string.default_tag_current_user),
+                        stringResource(CoreRes.string.default_tag_moderator),
+                        stringResource(CoreRes.string.default_tag_original_poster),
                     ).map { it.lowercase() },
                 )
                 addAll(
@@ -1304,7 +1353,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                 )
             }
         EditUserTagDialog(
-            title = LocalStrings.current.buttonAdd,
+            title = stringResource(CoreRes.string.button_add),
             titleError = addNewUserTagTitleError,
             value = "",
             onClose = { name, color ->

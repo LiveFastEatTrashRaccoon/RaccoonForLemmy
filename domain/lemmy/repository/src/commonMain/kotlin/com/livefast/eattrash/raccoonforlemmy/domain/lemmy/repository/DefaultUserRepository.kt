@@ -8,6 +8,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.MarkCommentAsReadForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.MarkPersonMentionAsReadForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.PurgePersonForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionModel
@@ -18,43 +19,45 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAut
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toCommentDto
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toDto
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toModel
-import kotlinx.coroutines.CancellationException
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultUserRepository(
-    private val services: ServiceProvider,
-    private val customServices: ServiceProvider,
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultUserRepository(
+    @Named("default") private val services: ServiceProvider,
+    @Named("custom") private val customServices: ServiceProvider,
 ) : UserRepository {
-    override suspend fun getResolved(query: String, auth: String?): UserModel? = try {
+    override suspend fun getResolved(query: String, auth: String?): UserModel? = safeCallSuspend {
         val response =
             services.v3.search.resolveObject(
                 authHeader = auth.toAuthHeader(),
                 q = query,
             )
         response.user?.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun get(id: Long, auth: String?, username: String?, otherInstance: String?): UserModel? = try {
-        val response =
-            if (otherInstance.isNullOrEmpty()) {
-                services.v3.user.getDetails(
-                    authHeader = auth.toAuthHeader(),
-                    auth = auth,
-                    personId = id,
-                )
-            } else {
-                customServices.changeInstance(otherInstance)
-                customServices.v3.user.getDetails(
-                    username = "$username@$otherInstance",
-                )
-            }
-        response.personView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
-    }
+    override suspend fun get(id: Long, auth: String?, username: String?, otherInstance: String?): UserModel? =
+        safeCallSuspend {
+            val response =
+                if (otherInstance.isNullOrEmpty()) {
+                    services.v3.user.getDetails(
+                        authHeader = auth.toAuthHeader(),
+                        auth = auth,
+                        personId = id,
+                    )
+                } else {
+                    customServices.changeInstance(otherInstance)
+                    customServices.v3.user.getDetails(
+                        username = "$username@$otherInstance",
+                    )
+                }
+            response.personView.toModel()
+        }
 
     override suspend fun getPosts(
         id: Long?,
@@ -64,7 +67,7 @@ internal class DefaultUserRepository(
         sort: SortType,
         username: String?,
         otherInstance: String?,
-    ): List<PostModel>? = try {
+    ): List<PostModel>? = safeCallSuspend {
         val response =
             if (otherInstance.isNullOrEmpty()) {
                 services.v3.user.getDetails(
@@ -85,9 +88,6 @@ internal class DefaultUserRepository(
                 )
             }
         response.posts.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getSavedPosts(
@@ -96,7 +96,7 @@ internal class DefaultUserRepository(
         page: Int,
         limit: Int,
         sort: SortType,
-    ): List<PostModel>? = try {
+    ): List<PostModel>? = safeCallSuspend {
         val response =
             services.v3.user.getDetails(
                 authHeader = auth.toAuthHeader(),
@@ -108,9 +108,6 @@ internal class DefaultUserRepository(
                 savedOnly = true,
             )
         response.posts.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getComments(
@@ -121,7 +118,7 @@ internal class DefaultUserRepository(
         sort: SortType,
         username: String?,
         otherInstance: String?,
-    ): List<CommentModel>? = try {
+    ): List<CommentModel>? = safeCallSuspend {
         val response =
             if (otherInstance.isNullOrEmpty()) {
                 services.v3.user.getDetails(
@@ -142,9 +139,6 @@ internal class DefaultUserRepository(
                 )
             }
         response.comments.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getSavedComments(
@@ -153,7 +147,7 @@ internal class DefaultUserRepository(
         page: Int,
         limit: Int,
         sort: SortType,
-    ): List<CommentModel>? = try {
+    ): List<CommentModel>? = safeCallSuspend {
         val response =
             services.v3.user.getDetails(
                 authHeader = auth.toAuthHeader(),
@@ -165,9 +159,6 @@ internal class DefaultUserRepository(
                 savedOnly = true,
             )
         response.comments.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getMentions(
@@ -176,7 +167,7 @@ internal class DefaultUserRepository(
         limit: Int,
         sort: SortType,
         unreadOnly: Boolean,
-    ): List<PersonMentionModel>? = try {
+    ): List<PersonMentionModel>? = safeCallSuspend {
         val response =
             services.v3.user.getMentions(
                 authHeader = auth.toAuthHeader(),
@@ -187,9 +178,6 @@ internal class DefaultUserRepository(
                 unreadOnly = unreadOnly,
             )
         response.mentions.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getReplies(
@@ -198,7 +186,7 @@ internal class DefaultUserRepository(
         limit: Int,
         sort: SortType,
         unreadOnly: Boolean,
-    ): List<PersonMentionModel>? = try {
+    ): List<PersonMentionModel>? = safeCallSuspend {
         val response =
             services.v3.user.getReplies(
                 authHeader = auth.toAuthHeader(),
@@ -209,25 +197,20 @@ internal class DefaultUserRepository(
                 unreadOnly = unreadOnly,
             )
         response.replies.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun readAll(auth: String?) {
-        try {
+        safeCallSuspend {
             val data = MarkAllAsReadForm(auth.orEmpty())
             services.v3.user.markAllAsRead(
                 authHeader = auth.toAuthHeader(),
                 form = data,
             )
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
         }
     }
 
     override suspend fun setMentionRead(read: Boolean, mentionId: Long, auth: String?) {
-        try {
+        safeCallSuspend {
             val data =
                 MarkPersonMentionAsReadForm(
                     mentionId = mentionId,
@@ -238,13 +221,11 @@ internal class DefaultUserRepository(
                 authHeader = auth.toAuthHeader(),
                 form = data,
             )
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
         }
     }
 
     override suspend fun setReplyRead(read: Boolean, replyId: Long, auth: String?) {
-        try {
+        safeCallSuspend {
             val data =
                 MarkCommentAsReadForm(
                     replyId = replyId,
@@ -255,8 +236,6 @@ internal class DefaultUserRepository(
                 authHeader = auth.toAuthHeader(),
                 form = data,
             )
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
         }
     }
 
@@ -273,7 +252,7 @@ internal class DefaultUserRepository(
         )
     }
 
-    override suspend fun getModeratedCommunities(auth: String?, id: Long?): List<CommunityModel> = try {
+    override suspend fun getModeratedCommunities(auth: String?, id: Long?): List<CommunityModel> = safeCallSuspend {
         val response =
             services.v3.user.getDetails(
                 authHeader = auth.toAuthHeader(),
@@ -283,10 +262,7 @@ internal class DefaultUserRepository(
         response.moderates.map {
             it.community.toModel()
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        emptyList()
-    }
+    }.orEmpty()
 
     override suspend fun getLikedPosts(
         auth: String?,
@@ -295,7 +271,7 @@ internal class DefaultUserRepository(
         limit: Int,
         sort: SortType,
         liked: Boolean,
-    ): Pair<List<PostModel>, String?>? = try {
+    ): Pair<List<PostModel>, String?>? = safeCallSuspend {
         val response =
             services.v3.post.getAll(
                 authHeader = auth.toAuthHeader(),
@@ -310,9 +286,6 @@ internal class DefaultUserRepository(
             )
         val posts = response.posts.map { it.toModel() }
         posts to response.nextPage
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getLikedComments(
@@ -321,7 +294,7 @@ internal class DefaultUserRepository(
         limit: Int,
         sort: SortType,
         liked: Boolean,
-    ): List<CommentModel>? = try {
+    ): List<CommentModel>? = safeCallSuspend {
         val response =
             services.v3.comment.getAll(
                 authHeader = auth.toAuthHeader(),
@@ -334,9 +307,6 @@ internal class DefaultUserRepository(
                 dislikedOnly = if (!liked) true else null,
             )
         response.comments.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun purge(auth: String?, id: Long, reason: String?) {
@@ -359,7 +329,7 @@ internal class DefaultUserRepository(
         pageCursor: String?,
         limit: Int,
         sort: SortType,
-    ): Pair<List<PostModel>, String?>? = try {
+    ): Pair<List<PostModel>, String?>? = safeCallSuspend {
         val response =
             services.v3.post.getAll(
                 authHeader = auth.toAuthHeader(),
@@ -373,9 +343,6 @@ internal class DefaultUserRepository(
             )
         val posts = response.posts.map { it.toModel() }
         posts to response.nextPage
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun deleteAccount(auth: String?, password: String, deleteContent: Boolean): Boolean {

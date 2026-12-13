@@ -20,7 +20,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,49 +28,58 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ModeratorZoneAction
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_logout
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chevron_forward
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu_open
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.moderator_zone_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_profile
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.menu.ProfileSideMenu
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.notlogged.ProfileNotLoggedScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMviModel
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileMainScreen(
     modifier: Modifier = Modifier,
-    model: ProfileMainMviModel = getViewModel<ProfileMainViewModel>(),
-    loggedModel: ProfileLoggedMviModel = getViewModel<ProfileLoggedViewModel>(),
+    model: ProfileMainMviModel = metroViewModel<ProfileMainViewModel>(),
+    loggedModel: ProfileLoggedMviModel = metroViewModel<ProfileLoggedViewModel>(),
     loggedLazyListState: LazyListState = rememberLazyListState(),
 ) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val connection = navigationCoordinator.getBottomBarScrollConnection()
     val scope = rememberCoroutineScope()
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
     var logoutConfirmDialogOpened by remember { mutableStateOf(false) }
     var moderatorZoneBottomSheetOpened by remember { mutableStateOf(false) }
     var manageAccountsBottomSheetOpened by remember { mutableStateOf(false) }
@@ -92,15 +100,15 @@ fun ProfileMainScreen(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.menu,
-                            contentDescription = LocalStrings.current.actionOpenSideMenu,
+                            imageVector = vectorResource(CoreRes.drawable.menu),
+                            contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                         )
                     }
                 },
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.navigationProfile,
+                        text = stringResource(CoreRes.string.navigation_profile),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -139,8 +147,8 @@ fun ProfileMainScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.menuOpen,
-                                contentDescription = LocalStrings.current.actionOpenSideMenu,
+                                imageVector = vectorResource(CoreRes.drawable.menu_open),
+                                contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                             )
                         }
                     }
@@ -185,6 +193,7 @@ fun ProfileMainScreen(
                         manageAccountsBottomSheetOpened = true
                     },
                 )
+
                 else -> Unit
             }
         }
@@ -197,12 +206,12 @@ fun ProfileMainScreen(
             },
             title = {
                 Text(
-                    text = LocalStrings.current.actionLogout,
+                    text = stringResource(CoreRes.string.action_logout),
                     style = MaterialTheme.typography.titleMedium,
                 )
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
             dismissButton = {
                 Button(
@@ -210,7 +219,7 @@ fun ProfileMainScreen(
                         logoutConfirmDialogOpened = false
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -221,7 +230,7 @@ fun ProfileMainScreen(
                         model.reduce(ProfileMainMviModel.Intent.Logout)
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
         )
@@ -235,7 +244,7 @@ fun ProfileMainScreen(
                 ModeratorZoneAction.ModeratedContents,
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.moderatorZoneTitle,
+            title = stringResource(CoreRes.string.moderator_zone_title),
             items =
             values.map {
                 CustomModalBottomSheetItem(
@@ -251,7 +260,7 @@ fun ProfileMainScreen(
                                 tint = MaterialTheme.colorScheme.onBackground,
                             )
                             Icon(
-                                imageVector = LocalResources.current.chevronForward,
+                                imageVector = vectorResource(CoreRes.drawable.chevron_forward),
                                 tint = MaterialTheme.colorScheme.onBackground,
                                 contentDescription = null,
                             )

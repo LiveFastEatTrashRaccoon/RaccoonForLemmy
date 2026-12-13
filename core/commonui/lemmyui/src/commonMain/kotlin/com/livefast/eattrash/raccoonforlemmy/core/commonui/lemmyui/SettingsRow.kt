@@ -22,7 +22,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chevron_forward
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun SettingsRow(
@@ -110,7 +112,7 @@ fun SettingsRow(
         }
         if (disclosureIndicator) {
             Icon(
-                imageVector = LocalResources.current.chevronForward,
+                imageVector = vectorResource(CoreRes.drawable.chevron_forward),
                 tint = fullColor,
                 contentDescription = null,
             )

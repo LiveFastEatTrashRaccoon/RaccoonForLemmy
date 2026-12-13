@@ -1,20 +1,19 @@
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
-    id("com.livefast.eattrash.androidTest")
+    id("com.livefast.eattrash.di")
+    id("com.livefast.eattrash.test")
     id("com.livefast.eattrash.spotless")
-    alias(libs.plugins.kotlinx.kover)
+    id("com.livefast.eattrash.detekt")
 }
 
 kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
 
                 implementation(projects.core.api)
                 implementation(projects.core.appearance)
-                implementation(projects.core.di)
                 implementation(projects.core.navigation)
                 implementation(projects.core.notifications)
                 implementation(projects.core.persistence)

@@ -6,7 +6,7 @@ interface BottomNavItemsRepository {
     suspend fun update(accountId: Long?, items: List<TabNavigationSection>)
 
     companion object {
-        val DEFAULT_ITEMS =
+        val DEFAULT_ITEMS: List<TabNavigationSection> =
             listOf(
                 TabNavigationSection.Home,
                 TabNavigationSection.Explore,

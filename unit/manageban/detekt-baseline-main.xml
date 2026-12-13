@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ManageBanScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ManageBanScreen</ID>
+    <ID>LongMethod:ManageBanScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ManageBanScreen</ID>
+    <ID>MagicNumber:ManageBanScreen.kt:5</ID>
+    <ID>MagicNumber:ManageBanSection.kt:3</ID>
+    <ID>MagicNumber:ManageBanSection.kt:4</ID>
+    <ID>MagicNumber:ManageBanViewModel.kt:ManageBanViewModel$1_000</ID>
+  </CurrentIssues>
+</SmellBaseline>

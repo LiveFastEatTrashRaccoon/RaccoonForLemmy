@@ -64,7 +64,7 @@ interface CreateCommentMviModel :
     sealed interface Effect {
         data class Success(val new: Boolean) : Effect
 
-        data class Failure(val message: String?) : Effect
+        data object Failure : Effect
 
         data object DraftSaved : Effect
     }

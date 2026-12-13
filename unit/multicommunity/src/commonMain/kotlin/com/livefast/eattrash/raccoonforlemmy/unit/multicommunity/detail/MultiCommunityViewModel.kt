@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.unit.multicommunity.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
@@ -15,6 +16,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Setting
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
@@ -28,6 +30,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueC
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.usecase.GetSortTypesUseCase
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
@@ -36,8 +45,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+@AssistedInject
 class MultiCommunityViewModel(
-    private val communityId: Long,
+    @Assisted private val communityId: Long,
     private val postPaginationManager: PostPaginationManager,
     private val postRepository: PostRepository,
     private val identityRepository: IdentityRepository,
@@ -148,7 +158,8 @@ class MultiCommunityViewModel(
                     toggleDownVote(post)
                 }
 
-            MultiCommunityMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            MultiCommunityMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             MultiCommunityMviModel.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
@@ -178,6 +189,7 @@ class MultiCommunityViewModel(
                 }
 
             MultiCommunityMviModel.Intent.ClearRead -> clearRead()
+
             is MultiCommunityMviModel.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     markAsRead(post = uiState.value.posts.first { it.id == intent.id })
@@ -300,20 +312,20 @@ class MultiCommunityViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -328,16 +340,16 @@ class MultiCommunityViewModel(
 
     private suspend fun setRead(post: PostModel, read: Boolean) {
         val newPost = post.copy(read = read)
-        try {
-            val auth = identityRepository.authToken.value.orEmpty()
+        val auth = identityRepository.authToken.value.orEmpty()
+        val success =
             postRepository.setRead(
                 read = read,
                 postId = post.id,
                 auth = auth,
             )
+        if (success) {
             handlePostUpdate(newPost)
-        } catch (e: Throwable) {
-            e.printStackTrace()
+        } else {
             handlePostUpdate(post)
         }
     }
@@ -352,20 +364,20 @@ class MultiCommunityViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -381,20 +393,20 @@ class MultiCommunityViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
                     handlePostUpdate(newPost)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -429,22 +441,40 @@ class MultiCommunityViewModel(
 
     private fun hide(post: PostModel) {
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.hide(
                     hidden = true,
                     postId = post.id,
                     auth = auth,
                 )
+            if (success) {
                 updateState {
                     val newPosts = it.posts.filter { e -> e.id != post.id }
                     it.copy(
                         posts = newPosts,
                     )
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
             }
         }
     }
+
+    companion object {
+        fun getExtras(communityId: Long) = CreationExtras {
+            this[KEY_COMMUNITY_ID] = communityId
+        }
+    }
+}
+
+private val KEY_COMMUNITY_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(MultiCommunityViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface MultiCommunityViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): MultiCommunityViewModel = create(
+        communityId = extras[KEY_COMMUNITY_ID] ?: error("communityId argument not found"),
+    )
+
+    fun create(@Assisted communityId: Long): MultiCommunityViewModel
 }

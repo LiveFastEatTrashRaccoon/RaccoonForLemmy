@@ -31,6 +31,11 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -38,6 +43,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class AdvancedSettingsViewModel(
     private val themeRepository: ThemeRepository,
     private val identityRepository: IdentityRepository,
@@ -130,6 +140,7 @@ class AdvancedSettingsViewModel(
                 changeEnableDoubleTapAction(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeAutoLoadImages -> changeAutoLoadImages(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeAutoExpandComments ->
                 changeAutoExpandComments(intent.value)
 
@@ -149,15 +160,19 @@ class AdvancedSettingsViewModel(
                 changeInfiniteScrollDisabled(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeImageSourcePath -> changeImageSourcePath(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeDefaultLanguage ->
                 changeDefaultLanguageId(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeFadeReadPosts -> changeFadeReadPosts(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeShowUnreadComments ->
                 changeShowUnreadPosts(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ExportSettings -> handleExportSettings()
+
             is AdvancedSettingsMviModel.Intent.ImportSettings -> handleImportSettings(intent.content)
+
             is AdvancedSettingsMviModel.Intent.ChangeEnableButtonsToScrollBetweenComments ->
                 changeEnableButtonsToScrollBetweenComments(intent.value)
 
@@ -177,15 +192,22 @@ class AdvancedSettingsViewModel(
                 changeRestrictLocalUserSearch(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeAppIconVariant -> changeAppIconVariant(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeExploreFeedType -> changeExploreType(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeExploreResultType -> changeExploreResultType(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeInboxBackgroundCheckPeriod ->
                 changeInboxBackgroundCheckPeriod(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeInboxType -> changeDefaultInboxUnreadOnly(intent.unreadOnly)
+
             is AdvancedSettingsMviModel.Intent.ChangeSystemBarTheme -> changeSystemBarTheme(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeZombieInterval -> changeZombieModeInterval(intent.value)
+
             is AdvancedSettingsMviModel.Intent.ChangeZombieScrollAmount -> changeZombieModeScrollAmount(intent.value)
+
             is AdvancedSettingsMviModel.Intent.SelectInboxPreviewMaxLines -> changeInboxPreviewMaxLines(intent.value)
         }
     }
@@ -438,7 +460,7 @@ class AdvancedSettingsViewModel(
     }
 
     private suspend fun saveSettings(settings: SettingsModel) {
-        val accountId = accountRepository.getActive()?.id
+        val accountId = accountRepository.getActive()?.id ?: return
         settingsRepository.updateSettings(settings, accountId)
         settingsRepository.changeCurrentSettings(settings)
     }

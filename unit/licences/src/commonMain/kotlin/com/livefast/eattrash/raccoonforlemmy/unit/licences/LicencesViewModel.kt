@@ -6,8 +6,18 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDe
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.unit.licences.models.LicenceItem
 import com.livefast.eattrash.raccoonforlemmy.unit.licences.models.LicenceItemType
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class LicencesViewModel :
     ViewModel(),
     MviModelDelegate<LicencesMviModel.Intent, LicencesMviModel.State, LicencesMviModel.Effect>
@@ -83,13 +93,6 @@ class LicencesViewModel :
                     this +=
                         LicenceItem(
                             type = LicenceItemType.Library,
-                            title = "Kodein",
-                            subtitle = "A straightforward and yet very useful dependency retrieval container",
-                            url = LicenceUrls.KODEIN,
-                        )
-                    this +=
-                        LicenceItem(
-                            type = LicenceItemType.Library,
                             title = "KotlinCrypto",
                             subtitle = "Cryptographic components for Kotlin Multiplatform",
                             url = LicenceUrls.KOTLIN_CRYPTO,
@@ -125,6 +128,13 @@ class LicencesViewModel :
                                     color palettes
                             """.trimIndent(),
                             url = LicenceUrls.MATERIAL_KOLOR,
+                        )
+                    this +=
+                        LicenceItem(
+                            type = LicenceItemType.Library,
+                            title = "Metro",
+                            subtitle = "A compile-time dependency injection framework for Kotlin",
+                            url = LicenceUrls.METRO,
                         )
                     this +=
                         LicenceItem(

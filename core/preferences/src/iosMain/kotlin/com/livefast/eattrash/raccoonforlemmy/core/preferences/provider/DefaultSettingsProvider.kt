@@ -1,16 +1,32 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.provider
 
-import com.russhwolf.settings.ExperimentalSettingsImplementation
-import com.russhwolf.settings.KeychainSettings
+import com.livefast.eattrash.raccoonforlemmy.core.preferences.encryption.EncryptionHelper
+import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.Settings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import platform.Foundation.NSUserDefaults
 
-internal class DefaultSettingsProvider : SettingsProvider {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultSettingsProvider(
+    private val encryptionHelper: EncryptionHelper,
+    private val migrationHelper: PreferencesMigrationHelper,
+) : SettingsProvider {
     override fun provide(): Settings {
-        @OptIn(ExperimentalSettingsImplementation::class)
-        return KeychainSettings(service = DEFAULT_NAME)
+        val settings =
+            EncryptingSettings(
+                settings = NSUserDefaultsSettings(delegate = NSUserDefaults(suiteName = DEFAULT_NAME)),
+                encryptionHelper = encryptionHelper,
+            )
+        migrationHelper.migrateIfNeeded(target = settings)
+        return settings
     }
 
     companion object {
-        const val DEFAULT_NAME = "secret_shared_prefs"
+        internal const val DEFAULT_NAME = "shared_prefs"
     }
 }

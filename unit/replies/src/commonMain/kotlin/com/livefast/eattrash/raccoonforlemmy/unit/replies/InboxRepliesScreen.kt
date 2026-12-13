@@ -19,47 +19,56 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SwipeAction
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SwipeActionCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCardPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.InboxCardType
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_mark_as_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mark_chat_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mark_chat_unread
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboxRepliesScreen(modifier: Modifier = Modifier) {
-    val model: InboxRepliesMviModel = getViewModel<InboxRepliesViewModel>()
-    val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+fun InboxRepliesScreen(
+    modifier: Modifier = Modifier,
+    model: InboxRepliesMviModel = metroViewModel<InboxRepliesViewModel>(),
+) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val lazyListState = rememberLazyListState()
-    val mainRouter = rememberMainRouter()
-    val themeRepository = rememberThemeRepository()
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
-    val toggleReadColor by themeRepository.saveColor.collectAsState()
+    val mainRouter = uiDeps.mainRouter
+    val themeRepository = uiDeps.themeRepository
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
+    val toggleReadColor by themeRepository.saveColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultToggleReadColor = MaterialTheme.colorScheme.secondary
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
@@ -67,7 +76,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                runCatching {
+                safeCallSuspend {
                     if (section == TabNavigationSection.Inbox) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
@@ -84,7 +93,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                     }
 
                     InboxRepliesMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                         }
@@ -127,7 +136,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                     Text(
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                         textAlign = TextAlign.Center,
-                        text = LocalStrings.current.messageEmptyList,
+                        text = stringResource(CoreRes.string.message_empty_list),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
@@ -147,7 +156,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                                     Icon(
                                         modifier = VoteAction.UpVote.toModifier(),
                                         imageVector = VoteAction.UpVote.toIcon(),
-                                        contentDescription = LocalStrings.current.actionUpvote,
+                                        contentDescription = stringResource(CoreRes.string.action_upvote),
                                         tint = Color.White,
                                     )
                                 },
@@ -167,7 +176,7 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                                     Icon(
                                         modifier = VoteAction.DownVote.toModifier(),
                                         imageVector = VoteAction.DownVote.toIcon(),
-                                        contentDescription = LocalStrings.current.actionDownvote,
+                                        contentDescription = stringResource(CoreRes.string.action_downvote),
                                         tint = Color.White,
                                     )
                                 },
@@ -186,12 +195,12 @@ fun InboxRepliesScreen(modifier: Modifier = Modifier) {
                                 swipeContent = {
                                     val icon =
                                         when {
-                                            reply.read -> LocalResources.current.markChatUnread
-                                            else -> LocalResources.current.markChatRead
+                                            reply.read -> vectorResource(CoreRes.drawable.mark_chat_unread)
+                                            else -> vectorResource(CoreRes.drawable.mark_chat_read)
                                         }
                                     Icon(
                                         imageVector = icon,
-                                        contentDescription = LocalStrings.current.actionMarkAsRead,
+                                        contentDescription = stringResource(CoreRes.string.action_mark_as_read),
                                         tint = Color.White,
                                     )
                                 },

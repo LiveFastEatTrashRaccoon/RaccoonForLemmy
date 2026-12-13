@@ -2,23 +2,33 @@ package com.livefast.eattrash.raccoonforlemmy.unit.chat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PrivateMessageModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.MediaRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PrivateMessageRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@AssistedInject
 class InboxChatViewModel(
-    private val otherUserId: Long,
+    @Assisted private val otherUserId: Long,
     private val identityRepository: IdentityRepository,
     private val siteRepository: SiteRepository,
     private val messageRepository: PrivateMessageRepository,
@@ -257,7 +267,7 @@ class InboxChatViewModel(
                             }
                         }
                     } else {
-                        (newMessage?.let { listOf(it) } ?: emptyList()) + uiState.value.messages
+                        listOfNotNull(newMessage) + uiState.value.messages
                     }
                 updateState {
                     it.copy(
@@ -281,7 +291,7 @@ class InboxChatViewModel(
     private fun deleteMessage(message: PrivateMessageModel) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
-            runCatching {
+            safeCallSuspend {
                 messageRepository.delete(
                     messageId = message.id,
                     auth = auth,
@@ -292,4 +302,23 @@ class InboxChatViewModel(
             }
         }
     }
+
+    companion object {
+        fun getExtras(otherUserId: Long) = CreationExtras {
+            this[KEY_OTHER_USER_ID] = otherUserId
+        }
+    }
+}
+
+private val KEY_OTHER_USER_ID = CreationExtras.Key<Long>()
+
+@AssistedFactory
+@ViewModelAssistedFactoryKey(InboxChatViewModel::class)
+@ContributesIntoMap(AppScope::class)
+fun interface InboxChatViewModelFactory : ViewModelAssistedFactory {
+    override fun create(extras: CreationExtras): InboxChatViewModel = create(
+        otherUserId = extras[KEY_OTHER_USER_ID] ?: error("otherUserId argument not found"),
+    )
+
+    fun create(@Assisted otherUserId: Long): InboxChatViewModel
 }

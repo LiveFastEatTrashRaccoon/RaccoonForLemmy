@@ -23,6 +23,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.RemoveCommentForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ResolveCommentReportForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SaveCommentForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SuccessResponse
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -34,7 +37,13 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
-internal class DefaultCommentServiceV3(val baseUrl: String, val client: HttpClient) : CommentServiceV3 {
+@AssistedFactory
+fun interface CommentServiceV3Factory {
+    fun create(@Assisted baseUrl: String, @Assisted client: HttpClient): DefaultCommentServiceV3
+}
+
+@AssistedInject
+class DefaultCommentServiceV3(@Assisted val baseUrl: String, @Assisted val client: HttpClient) : CommentServiceV3 {
     override suspend fun getAll(
         authHeader: String?,
         auth: String?,

@@ -32,7 +32,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,11 +45,10 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SwipeAction
@@ -60,19 +58,38 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ScrolledPastItemsEffect
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toLazyListKey
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_clear_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_copy_clipboard
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_toggle_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.clear_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_detail_block
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_both
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_text
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_hide
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_list_load_more_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
@@ -82,38 +99,43 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.ModerateWithReasonAction
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.toInt
-import com.livefast.eattrash.raccoonforlemmy.unit.multicommunity.di.MultiCommunityMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
     val model: MultiCommunityMviModel =
-        getViewModel<MultiCommunityViewModel>(MultiCommunityMviModelParams(communityId))
-    val uiState by model.uiState.collectAsState()
+        assistedMetroViewModel<MultiCommunityViewModel>(
+            extras = MultiCommunityViewModel.getExtras(communityId = communityId),
+        )
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val themeRepository = rememberThemeRepository()
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
-    val replyColor by themeRepository.replyColor.collectAsState()
-    val saveColor by themeRepository.saveColor.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val themeRepository = uiDeps.themeRepository
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
+    val replyColor by themeRepository.replyColor.collectAsStateWithLifecycle()
+    val saveColor by themeRepository.saveColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultReplyColor = MaterialTheme.colorScheme.secondary
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
     val defaultSaveColor = MaterialTheme.colorScheme.secondaryContainer
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
+    val mainRouter = uiDeps.mainRouter
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     var shareBottomSheetUrls by remember { mutableStateOf<List<String>?>(null) }
     var sortBottomSheetOpened by remember { mutableStateOf(false) }
     var copyPostBottomSheet by remember { mutableStateOf<PostModel?>(null) }
@@ -123,7 +145,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
             .onEach { effect ->
                 when (effect) {
                     MultiCommunityMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
@@ -167,8 +189,8 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -217,11 +239,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                     buildList {
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
@@ -231,12 +253,12 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                             )
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.clearAll,
-                                text = LocalStrings.current.actionClearRead,
+                                icon = vectorResource(CoreRes.drawable.clear_all),
+                                text = stringResource(CoreRes.string.action_clear_read),
                                 onSelected = {
                                     model.reduce(MultiCommunityMviModel.Intent.ClearRead)
                                     scope.launch {
-                                        runCatching {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
@@ -295,7 +317,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                         Icon(
                                             modifier = VoteAction.UpVote.toModifier(),
                                             imageVector = VoteAction.UpVote.toIcon(),
-                                            contentDescription = LocalStrings.current.actionUpvote,
+                                            contentDescription = stringResource(CoreRes.string.action_upvote),
                                             tint = Color.White,
                                         )
                                     },
@@ -313,7 +335,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                         Icon(
                                             modifier = VoteAction.DownVote.toModifier(),
                                             imageVector = VoteAction.DownVote.toIcon(),
-                                            contentDescription = LocalStrings.current.actionDownvote,
+                                            contentDescription = stringResource(CoreRes.string.action_downvote),
                                             tint = Color.White,
                                         )
                                     },
@@ -331,8 +353,8 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 SwipeAction(
                                     swipeContent = {
                                         Icon(
-                                            imageVector = LocalResources.current.reply,
-                                            contentDescription = LocalStrings.current.actionReply,
+                                            imageVector = vectorResource(CoreRes.drawable.reply),
+                                            contentDescription = stringResource(CoreRes.string.action_reply),
                                             tint = Color.White,
                                         )
                                     },
@@ -346,8 +368,8 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 SwipeAction(
                                     swipeContent = {
                                         Icon(
-                                            imageVector = LocalResources.current.bookmark,
-                                            contentDescription = LocalStrings.current.actionAddToBookmarks,
+                                            imageVector = vectorResource(CoreRes.drawable.bookmark),
+                                            contentDescription = stringResource(CoreRes.string.action_add_to_bookmarks),
                                             tint = Color.White,
                                         )
                                     },
@@ -456,28 +478,28 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                     this +=
                                         Option(
                                             OptionId.Share,
-                                            LocalStrings.current.postActionShare,
+                                            stringResource(CoreRes.string.post_action_share),
                                         )
                                     this +=
                                         Option(
                                             OptionId.Copy,
-                                            LocalStrings.current.actionCopyClipboard,
+                                            stringResource(CoreRes.string.action_copy_clipboard),
                                         )
                                     if (uiState.currentUserId != null) {
                                         this +=
                                             Option(
                                                 OptionId.ToggleRead,
-                                                LocalStrings.current.actionToggleRead,
+                                                stringResource(CoreRes.string.action_toggle_read),
                                             )
                                         this +=
                                             Option(
                                                 OptionId.Hide,
-                                                LocalStrings.current.postActionHide,
+                                                stringResource(CoreRes.string.post_action_hide),
                                             )
                                         this +=
                                             Option(
                                                 OptionId.Report,
-                                                LocalStrings.current.postActionReport,
+                                                stringResource(CoreRes.string.post_action_report),
                                             )
                                     }
                                 },
@@ -562,7 +584,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                     },
                                 ) {
                                     Text(
-                                        text = LocalStrings.current.postListLoadMorePosts,
+                                        text = stringResource(CoreRes.string.post_list_load_more_posts),
                                         style = MaterialTheme.typography.labelSmall,
                                     )
                                 }
@@ -587,7 +609,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                         Text(
                             modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                             textAlign = TextAlign.Center,
-                            text = LocalStrings.current.messageEmptyList,
+                            text = stringResource(CoreRes.string.message_empty_list),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -603,7 +625,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
 
     shareBottomSheetUrls?.also { values ->
         CustomModalBottomSheet(
-            title = LocalStrings.current.postActionShare,
+            title = stringResource(CoreRes.string.post_action_share),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)
@@ -637,11 +659,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
         val values = mutableListOf<CustomModalBottomSheetItem>()
         if (titleCanBeCopied) {
             texts += post.title
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyTitle)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_title))
         }
         if (textCanBeCopied) {
             texts += post.text
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyText)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_text))
             if (titleCanBeCopied) {
                 texts +=
                     buildString {
@@ -649,11 +671,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                         append("\n")
                         append(post.text)
                     }
-                values += CustomModalBottomSheetItem(label = LocalStrings.current.copyBoth)
+                values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_both))
             }
         }
         CustomModalBottomSheet(
-            title = LocalStrings.current.communityDetailBlock,
+            title = stringResource(CoreRes.string.community_detail_block),
             items = values,
             onSelect = { index ->
                 copyPostBottomSheet = null

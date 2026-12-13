@@ -11,8 +11,15 @@ import androidx.compose.ui.graphics.Color
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultColorSchemeProvider(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultColorSchemeProvider(
     private val context: Context,
 ) : ColorSchemeProvider {
     override val supportsDynamicColors: Boolean

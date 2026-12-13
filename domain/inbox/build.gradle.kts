@@ -4,18 +4,16 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
 plugins {
     id("com.livefast.eattrash.kotlinMultiplatform")
     id("com.livefast.eattrash.composeMultiplatform")
-    id("com.livefast.eattrash.androidTest")
+    id("com.livefast.eattrash.di")
+    id("com.livefast.eattrash.test")
     id("com.livefast.eattrash.spotless")
-    alias(libs.plugins.kotlinx.kover)
+    id("com.livefast.eattrash.detekt")
 }
 
 kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kodein)
-                implementation(projects.core.di)
-                implementation(projects.core.l10n)
                 implementation(projects.core.resources)
 
                 implementation(projects.domain.identity)
@@ -26,6 +24,7 @@ kotlin {
         androidMain {
             dependencies {
                 implementation(libs.androidx.work.runtime)
+                implementation(libs.metrox.android)
             }
         }
     }

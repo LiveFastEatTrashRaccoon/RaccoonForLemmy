@@ -15,9 +15,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open
+import com.livefast.eattrash.raccoonforlemmy.core.resources.link
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun PostLinkBanner(url: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
@@ -45,8 +48,8 @@ fun PostLinkBanner(url: String, modifier: Modifier = Modifier, onClick: (() -> U
                 style = MaterialTheme.typography.labelMedium,
             )
             Icon(
-                imageVector = LocalResources.current.link,
-                contentDescription = LocalStrings.current.actionOpen,
+                imageVector = vectorResource(CoreRes.drawable.link),
+                contentDescription = stringResource(CoreRes.string.action_open),
             )
         }
     }

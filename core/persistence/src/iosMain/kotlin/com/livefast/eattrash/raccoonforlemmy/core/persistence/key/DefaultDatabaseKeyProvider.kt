@@ -1,6 +1,14 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.key
 
-internal class DefaultDatabaseKeyProvider : DatabaseKeyProvider {
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultDatabaseKeyProvider : DatabaseKeyProvider {
     override fun getKey(): ByteArray = byteArrayOf()
 
     override fun removeKey() = Unit

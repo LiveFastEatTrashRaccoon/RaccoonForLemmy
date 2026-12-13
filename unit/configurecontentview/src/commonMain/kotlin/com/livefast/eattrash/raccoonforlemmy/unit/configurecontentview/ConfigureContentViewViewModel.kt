@@ -14,6 +14,11 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -21,6 +26,11 @@ import kotlinx.coroutines.launch
 private val COMMENT_BAR_THICKNESS_RANGE = 1..5
 private val COMMENT_INDENT_AMOUNT_RANGE = 1..20
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class ConfigureContentViewViewModel(
     private val themeRepository: ThemeRepository,
     private val settingsRepository: SettingsRepository,
@@ -112,13 +122,16 @@ class ConfigureContentViewViewModel(
             }
 
             is ConfigureContentViewMviModel.Intent.ChangeContentFontFamily -> changeContentFontFamily(intent.value)
+
             is ConfigureContentViewMviModel.Intent.ChangeContentFontSize -> changeContentFontScale(
                 value = intent.value,
                 contentClass = intent.contentClass,
             )
 
             is ConfigureContentViewMviModel.Intent.ChangePostLayout -> changePostLayout(intent.value)
+
             is ConfigureContentViewMviModel.Intent.ChangeVoteFormat -> changeVoteFormat(intent.value)
+
             is ConfigureContentViewMviModel.Intent.SelectPostBodyMaxLines -> changePostBodyMaxLines(intent.value)
         }
     }
@@ -249,7 +262,7 @@ class ConfigureContentViewViewModel(
     }
 
     private suspend fun saveSettings(settings: SettingsModel) {
-        val accountId = accountRepository.getActive()?.id
+        val accountId = accountRepository.getActive()?.id ?: return
         settingsRepository.updateSettings(settings, accountId)
         settingsRepository.changeCurrentSettings(settings)
     }

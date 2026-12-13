@@ -2,26 +2,27 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.kotlinx.kover)
+    alias(libs.plugins.metro)
     id("com.livefast.eattrash.spotless")
+    id("com.livefast.eattrash.detekt")
 }
 
 android {
     namespace = "com.livefast.eattrash.raccoonforlemmy.android"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
+    compileSdk {
+        version =
+            release(project.findProperty("android.compileSdk").toString().toInt()) {
+                minorApiLevel = project.findProperty("android.compileSdkMinor").toString().toInt()
+            }
+    }
     defaultConfig {
         applicationId = "com.livefast.eattrash.raccoonforlemmy.android"
-        minSdk =
-            libs.versions.android.minSdk
-                .get()
-                .toInt()
-        targetSdk =
-            libs.versions.android.targetSdk
-                .get()
-                .toInt()
+        minSdk {
+            version = release(project.findProperty("android.minSdk").toString().toInt())
+        }
+        targetSdk {
+            release(project.findProperty("android.targetSdk").toString().toInt())
+        }
         versionCode = (project.findProperty("buildNumber") as? String)?.toInt() ?: 1
         versionName = project.findProperty("versionName") as? String ?: "1.0.0"
     }
@@ -39,11 +40,14 @@ android {
     signingConfigs {
         create("release") {
             storeFile = File(projectDir, "keystore.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("KEYSTORE_ALIAS")
-            keyPassword = System.getenv("KEY_PASSWORD")
+            storePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
+            keyAlias = System.getenv("KEYSTORE_ALIAS").orEmpty()
+            keyPassword = System.getenv("KEY_PASSWORD").orEmpty()
         }
     }
+
+    val isCiBuild = project.findProperty("ciBuild")?.toString()?.toBoolean() == true
+    val releaseKeystoreFile = File(projectDir, "keystore.jks")
     buildTypes {
         getByName("debug") {
             resValue("string", "app_name", "Raccoon (dev)")
@@ -51,14 +55,17 @@ android {
         }
         getByName("release") {
             resValue("string", "app_name", "Raccoon")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = !isCiBuild
             setProguardFiles(
                 listOf(
                     getDefaultProguardFile("proguard-android-optimize.txt"),
                     "proguard-rules.pro",
                 ),
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseKeystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
@@ -67,7 +74,7 @@ android {
     }
     splits {
         abi {
-            isEnable = true
+            isEnable = isCiBuild
             reset()
             include("arm64-v8a", "x86_64")
             isUniversalApk = true
@@ -81,16 +88,16 @@ android {
 dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
-    implementation(libs.kodein)
+    implementation(libs.metrox.android)
+    implementation(libs.metrox.viewmodel.compose)
 
     implementation(projects.shared)
     implementation(projects.core.appearance)
-    implementation(projects.core.di)
     implementation(projects.core.utils)
     implementation(projects.core.navigation)
     implementation(projects.core.persistence)
     implementation(projects.core.resources)
 
-    debugImplementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 }

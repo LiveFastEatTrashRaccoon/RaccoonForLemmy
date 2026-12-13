@@ -10,20 +10,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.livefast.eattrash.raccoonforlemmy.MainView
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiBarTheme
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiTheme
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.getBarColorProvider
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.SolidBarColorWorkaround
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.ComposeEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.getNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.getAccountRepository
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.getSettingsRepository
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
+    private val rootGraph: AndroidRootGraph
+        get() = (application as MainApplication).rootGraph
+
     override fun onCreate(savedInstanceState: Bundle?) {
         var loadingFinished = false
         installSplashScreen().setKeepOnScreenCondition {
@@ -33,10 +28,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // manage exit confirmation
-        val navigationCoordinator = getNavigationCoordinator()
+        val navigationCoordinator = rootGraph.uiDeps.navigationCoordinator
         val backPressedCallback =
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
+                    if (navigationCoordinator.sideMenuOpened.value) {
+                        navigationCoordinator.closeSideMenu()
+                        return
+                    }
+                    if (navigationCoordinator.canPop.value) {
+                        navigationCoordinator.pop()
+                        return
+                    }
                     // if in home, ask for confirmation
                     if (navigationCoordinator.currentSection.value == TabNavigationSection.Home) {
                         // asks for confirmation
@@ -70,6 +73,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MainView(
+                rootGraph = rootGraph,
                 onLoadingFinished = {
                     loadingFinished = true
                 },
@@ -82,11 +86,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        applyWorkaroundForSolidStatusBar()
     }
 
     private fun handleIntent(intent: Intent?) = intent?.apply {
@@ -105,7 +104,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeeplink(url: String) {
-        val navigationCoordinator = getNavigationCoordinator()
+        val navigationCoordinator = rootGraph.uiDeps.navigationCoordinator
         navigationCoordinator.submitDeeplink(url)
     }
 
@@ -117,23 +116,7 @@ class MainActivity : ComponentActivity() {
             } else {
                 ComposeEvent.WithText(content)
             }
-        val navigationCoordinator = getNavigationCoordinator()
+        val navigationCoordinator = rootGraph.uiDeps.navigationCoordinator
         navigationCoordinator.submitComposeEvent(event)
-    }
-
-    private fun applyWorkaroundForSolidStatusBar() {
-        val barColorProvider = getBarColorProvider()
-        val settingsRepository = getSettingsRepository()
-        val accountRepository = getAccountRepository()
-        val settings =
-            runBlocking {
-                val accountId = accountRepository.getActive()?.id
-                settingsRepository.getSettings(accountId)
-            }
-        (barColorProvider as? SolidBarColorWorkaround)?.apply(
-            activity = this@MainActivity,
-            theme = settings.theme.toUiTheme(),
-            barTheme = settings.systemBarTheme.toUiBarTheme(),
-        )
     }
 }

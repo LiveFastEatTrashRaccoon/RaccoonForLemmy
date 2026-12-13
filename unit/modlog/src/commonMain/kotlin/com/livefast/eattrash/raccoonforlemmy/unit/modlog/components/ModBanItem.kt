@@ -9,10 +9,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_user_banned
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_user_unbanned
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ModBanItem(
@@ -46,9 +49,9 @@ internal fun ModBanItem(
                     }
                     append(" ")
                     if (item.banned) {
-                        append(LocalStrings.current.modlogItemUserBanned)
+                        append(stringResource(CoreRes.string.modlog_item_user_banned))
                     } else {
-                        append(LocalStrings.current.modlogItemUserUnbanned)
+                        append(stringResource(CoreRes.string.modlog_item_user_unbanned))
                     }
                 },
                 style = MaterialTheme.typography.bodySmall,

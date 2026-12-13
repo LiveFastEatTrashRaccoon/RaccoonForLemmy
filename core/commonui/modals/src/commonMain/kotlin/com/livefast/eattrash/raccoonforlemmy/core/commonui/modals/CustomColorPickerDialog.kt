@@ -36,8 +36,16 @@ import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_invalid_field
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_dialog_insert_hex
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_dialog_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,7 +75,7 @@ fun CustomColorPickerDialog(
             verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
         ) {
             Text(
-                text = LocalStrings.current.settingsColorDialogTitle,
+                text = stringResource(CoreRes.string.settings_color_dialog_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -119,8 +127,8 @@ fun CustomColorPickerDialog(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.edit,
-                            contentDescription = LocalStrings.current.postActionEdit,
+                            imageVector = vectorResource(CoreRes.drawable.edit),
+                            contentDescription = stringResource(CoreRes.string.post_action_edit),
                         )
                     }
                 }
@@ -137,14 +145,14 @@ fun CustomColorPickerDialog(
                         onClose?.invoke(null)
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
                 Button(
                     onClick = {
                         onClose?.invoke(selectedColor)
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             }
         }
@@ -153,10 +161,10 @@ fun CustomColorPickerDialog(
     if (manualInputDialogOpen) {
         var isError by remember { mutableStateOf(false) }
         var label by remember { mutableStateOf("") }
-        val invalidFieldMessage = LocalStrings.current.messageInvalidField
+        val invalidFieldMessage = stringResource(CoreRes.string.message_invalid_field)
 
         EditTextualInfoDialog(
-            title = LocalStrings.current.settingsColorDialogInsertHex,
+            title = stringResource(CoreRes.string.settings_color_dialog_insert_hex),
             value = selectedColorHex,
             label = label,
             isError = isError,

@@ -24,7 +24,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,9 +34,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
@@ -45,32 +44,45 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.SettingsHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserTagItem
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.EditUserTagDialog
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.isSpecial
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tags_regular_section_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tags_special_section_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tags_title
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserTagsScreen(modifier: Modifier = Modifier) {
-    val model: UserTagsMviModel = getViewModel<UserTagsViewModel>()
-    val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
+fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metroViewModel<UserTagsViewModel>()) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var addTagDialogOpen by remember { mutableStateOf(false) }
@@ -83,7 +95,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
             .onEach { event ->
                 when (event) {
                     UserTagsMviModel.Effect.BackToTop ->
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
@@ -100,7 +112,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.userTagsTitle,
+                        text = stringResource(CoreRes.string.user_tags_title),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -112,8 +124,8 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -136,11 +148,11 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                     buildList {
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
@@ -150,8 +162,8 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                             )
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.add,
-                                text = LocalStrings.current.buttonAdd,
+                                icon = vectorResource(CoreRes.drawable.add),
+                                text = stringResource(CoreRes.string.button_add),
                                 onSelected = {
                                     addTagDialogOpen = true
                                 },
@@ -188,7 +200,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                 if (uiState.specialTags.isNotEmpty()) {
                     item {
                         SettingsHeader(
-                            title = LocalStrings.current.userTagsSpecialSectionTitle,
+                            title = stringResource(CoreRes.string.user_tags_special_section_title),
                         )
                     }
                 }
@@ -201,7 +213,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     id = OptionId.Edit,
-                                    text = LocalStrings.current.postActionEdit,
+                                    text = stringResource(CoreRes.string.post_action_edit),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -216,7 +228,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                 if (uiState.regularTags.isNotEmpty()) {
                     item {
                         SettingsHeader(
-                            title = LocalStrings.current.userTagsRegularSectionTitle,
+                            title = stringResource(CoreRes.string.user_tags_regular_section_title),
                         )
                     }
                 }
@@ -236,12 +248,12 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                             this +=
                                 Option(
                                     id = OptionId.Edit,
-                                    text = LocalStrings.current.postActionEdit,
+                                    text = stringResource(CoreRes.string.post_action_edit),
                                 )
                             this +=
                                 Option(
                                     id = OptionId.Delete,
-                                    text = LocalStrings.current.commentActionDelete,
+                                    text = stringResource(CoreRes.string.comment_action_delete),
                                 )
                         },
                         onSelectOption = { optionId ->
@@ -266,7 +278,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                                 .fillMaxWidth()
                                 .padding(top = Spacing.xs),
                             textAlign = TextAlign.Center,
-                            text = LocalStrings.current.messageEmptyList,
+                            text = stringResource(CoreRes.string.message_empty_list),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -285,7 +297,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                 it.name.lowercase()
             }
         EditUserTagDialog(
-            title = LocalStrings.current.buttonAdd,
+            title = stringResource(CoreRes.string.button_add),
             titleError = addTagTitleError,
             value = "",
             onClose = { name, color ->
@@ -319,7 +331,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier) {
                 }
             }
         EditUserTagDialog(
-            title = LocalStrings.current.postActionEdit,
+            title = stringResource(CoreRes.string.post_action_edit),
             titleError = editTagTitleError,
             value = tagToEdit?.name.orEmpty(),
             canEditName = tagToEdit?.isSpecial != true,

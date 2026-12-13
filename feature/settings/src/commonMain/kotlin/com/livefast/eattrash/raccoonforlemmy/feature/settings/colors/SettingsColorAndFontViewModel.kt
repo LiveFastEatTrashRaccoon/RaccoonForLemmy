@@ -19,10 +19,20 @@ import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.Identity
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.Effect
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.Intent
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.UiState
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class SettingsColorAndFontViewModel(
     private val themeRepository: ThemeRepository,
     private val colorSchemeProvider: ColorSchemeProvider,
@@ -95,12 +105,19 @@ class SettingsColorAndFontViewModel(
     override fun reduce(intent: Intent) {
         when (intent) {
             is Intent.ChangeDynamicColors -> changeDynamicColors(intent.value)
+
             is Intent.ChangeRandomColor -> changeRandomColor(intent.value)
+
             is Intent.ChangeCommentBarTheme -> changeCommentBarTheme(intent.value)
+
             is Intent.ChangeFontFamily -> changeFontFamily(intent.value)
+
             is Intent.ChangeFontSize -> changeUiFontScale(intent.value)
+
             is Intent.ChangeTheme -> changeTheme(intent.value)
+
             is Intent.ChangeThemeColor -> changeCustomSeedColor(intent.value)
+
             is Intent.ChangeActionColor -> {
                 when (intent.type) {
                     CustomColorType.SaveColor -> changeSaveColor(intent.value)
@@ -239,7 +256,7 @@ class SettingsColorAndFontViewModel(
     }
 
     private suspend fun saveSettings(settings: SettingsModel) {
-        val accountId = accountRepository.getActive()?.id
+        val accountId = accountRepository.getActive()?.id ?: return
         settingsRepository.updateSettings(settings, accountId)
         settingsRepository.changeCurrentSettings(settings)
     }

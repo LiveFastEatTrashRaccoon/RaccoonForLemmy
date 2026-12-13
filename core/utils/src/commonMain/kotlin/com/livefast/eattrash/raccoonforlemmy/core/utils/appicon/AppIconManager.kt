@@ -1,7 +1,10 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.appicon
 
 import androidx.compose.runtime.Composable
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.app_icon_classical
+import com.livefast.eattrash.raccoonforlemmy.core.resources.app_icon_default
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface AppIconVariant {
     data object Default : AppIconVariant
@@ -18,8 +21,8 @@ interface AppIconManager {
 @Composable
 fun AppIconVariant.toReadableName(): String =
     when (this) {
-        AppIconVariant.Classical -> LocalStrings.current.appIconClassical
-        AppIconVariant.Default -> LocalStrings.current.appIconDefault
+        AppIconVariant.Classical -> stringResource(CoreRes.string.app_icon_classical)
+        AppIconVariant.Default -> stringResource(CoreRes.string.app_icon_default)
     }
 
 fun AppIconVariant.toInt(): Int =

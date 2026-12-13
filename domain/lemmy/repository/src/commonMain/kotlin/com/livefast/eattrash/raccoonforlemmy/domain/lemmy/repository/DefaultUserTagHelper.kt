@@ -6,8 +6,15 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTag
 import com.livefast.eattrash.raccoonforlemmy.core.utils.cache.LruCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultUserTagHelper(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultUserTagHelper(
     private val accountRepository: AccountRepository,
     private val userTagRepository: UserTagRepository,
     private val cache: LruCache<String, List<UserTagModel>> = LruCache(100),

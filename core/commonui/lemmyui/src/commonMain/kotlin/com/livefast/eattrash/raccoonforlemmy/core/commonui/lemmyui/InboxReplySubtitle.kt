@@ -14,7 +14,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,9 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.formatToReadableValue
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
@@ -43,8 +42,16 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDrop
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FeedbackButton
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chatFill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.creation_date
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_vert
+import com.livefast.eattrash.raccoonforlemmy.core.resources.schedule
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
@@ -54,6 +61,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun InboxReplySubtitle(
@@ -83,9 +92,9 @@ fun InboxReplySubtitle(
     onReply: (() -> Unit)? = null,
 ) {
     val buttonModifier = Modifier.size(IconSize.l).clearAndSetSemantics { }
-    val themeRepository = rememberThemeRepository()
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
+    val themeRepository = LocalUiDeps.current.themeRepository
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
     var optionsOffset by remember { mutableStateOf(Offset.Zero) }
@@ -205,8 +214,8 @@ fun InboxReplySubtitle(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.chatFill,
-                                contentDescription = LocalStrings.current.actionReply,
+                                imageVector = vectorResource(CoreRes.drawable.chatFill),
+                                contentDescription = stringResource(CoreRes.string.action_reply),
                                 tint = ancillaryColor,
                             )
                         }
@@ -215,13 +224,13 @@ fun InboxReplySubtitle(
                         ) {
                             Icon(
                                 modifier = Modifier.size(IconSize.m).padding(1.5.dp),
-                                imageVector = LocalResources.current.schedule,
-                                contentDescription = LocalStrings.current.creationDate,
+                                imageVector = vectorResource(CoreRes.drawable.schedule),
+                                contentDescription = stringResource(CoreRes.string.creation_date),
                                 tint = ancillaryColor,
                             )
                             Text(
                                 modifier = Modifier.padding(start = Spacing.xxs),
-                                text = date?.prettifyDate() ?: "",
+                                text = date?.prettifyDate().orEmpty(),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = ancillaryColor,
                             )
@@ -240,8 +249,8 @@ fun InboxReplySubtitle(
                                 },
                             ) {
                                 Icon(
-                                    imageVector = LocalResources.current.moreVert,
-                                    contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                                    imageVector = vectorResource(CoreRes.drawable.more_vert),
+                                    contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                                     tint = ancillaryColor,
                                 )
                             }
@@ -263,7 +272,7 @@ fun InboxReplySubtitle(
                             } else {
                                 ancillaryColor
                             },
-                            contentDescription = LocalStrings.current.actionUpvote,
+                            contentDescription = stringResource(CoreRes.string.action_upvote),
                             onClick = {
                                 onUpVote?.invoke()
                             },
@@ -301,7 +310,7 @@ fun InboxReplySubtitle(
                                 } else {
                                     ancillaryColor
                                 },
-                                contentDescription = LocalStrings.current.actionDownvote,
+                                contentDescription = stringResource(CoreRes.string.action_downvote),
                                 onClick = {
                                     onDownVote?.invoke()
                                 },

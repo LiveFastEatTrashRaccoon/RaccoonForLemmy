@@ -3,12 +3,20 @@ package com.livefast.eattrash.raccoonforlemmy.core.utils.debug
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Build
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultAppInfoRepository(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultAppInfoRepository(
     private val context: Context,
 ) : AppInfoRepository {
     override fun geInfo(): AppInfo =
-        runCatching {
+        safeCall {
             with(context) {
                 val packageInfo = packageManager.getPackageInfo(packageName, 0)
                 AppInfo(
@@ -26,5 +34,5 @@ internal class DefaultAppInfoRepository(
                     isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
                 )
             }
-        }.getOrElse { AppInfo("", false) }
+        } ?: AppInfo("", false)
 }

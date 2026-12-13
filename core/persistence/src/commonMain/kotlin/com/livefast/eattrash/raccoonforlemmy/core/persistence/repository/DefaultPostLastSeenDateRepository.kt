@@ -1,14 +1,21 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultPostLastSeenDateRepository(
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultPostLastSeenDateRepository(
     private val keyStore: TemporaryKeyStore,
     private val serializer: LongToLongMapSerializer,
 ) : PostLastSeenDateRepository {
     override suspend fun get(postId: Long): Long? {
         val map =
-            keyStore.get(SETTINGS_KEY, listOf()).let {
+            keyStore.get(SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         return map[postId]
@@ -16,7 +23,7 @@ internal class DefaultPostLastSeenDateRepository(
 
     override suspend fun save(postId: Long, timestamp: Long) {
         val map =
-            keyStore.get(SETTINGS_KEY, listOf()).let {
+            keyStore.get(SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         map[postId] = timestamp

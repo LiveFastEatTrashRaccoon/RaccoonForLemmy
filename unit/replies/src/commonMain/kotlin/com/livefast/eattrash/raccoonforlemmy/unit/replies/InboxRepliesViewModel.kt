@@ -8,6 +8,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoordinator
@@ -16,10 +17,20 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class InboxRepliesViewModel(
     private val identityRepository: IdentityRepository,
     private val userRepository: UserRepository,
@@ -109,7 +120,8 @@ class InboxRepliesViewModel(
                     markAsRead(read = intent.read, reply = reply)
                 }
 
-            InboxRepliesMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            InboxRepliesMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+
             is InboxRepliesMviModel.Intent.DownVoteComment -> {
                 val reply = uiState.value.replies.first { it.id == intent.id }
                 toggleDownVoteComment(reply)
@@ -254,13 +266,14 @@ class InboxRepliesViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handleItemUpdate(newMention)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = mention.comment,
                     voted = newValue,
                 )
+            if (success) {
                 if (!mention.read && shouldBeMarkedAsRead) {
                     userRepository.setReplyRead(
                         read = true,
@@ -270,7 +283,7 @@ class InboxRepliesViewModel(
                     handleItemUpdate(newMention.copy(read = true))
                     updateUnreadItems()
                 }
-            } catch (e: Throwable) {
+            } else {
                 handleItemUpdate(mention)
             }
         }
@@ -286,13 +299,14 @@ class InboxRepliesViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handleItemUpdate(newMention)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = mention.comment,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (!mention.read && shouldBeMarkedAsRead) {
                     userRepository.setReplyRead(
                         read = true,
@@ -302,7 +316,7 @@ class InboxRepliesViewModel(
                     handleItemUpdate(newMention.copy(read = true))
                     updateUnreadItems()
                 }
-            } catch (e: Throwable) {
+            } else {
                 handleItemUpdate(mention)
             }
         }

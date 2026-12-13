@@ -9,8 +9,15 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toUserTagType
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultUserTagRepository(private val dao: UserTagDao, private val membersDao: UserTagMemberDao) :
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultUserTagRepository(private val dao: UserTagDao, private val membersDao: UserTagMemberDao) :
     UserTagRepository {
     override suspend fun getAll(accountId: Long): List<UserTagModel> = dao
         .getAllBy(accountId)

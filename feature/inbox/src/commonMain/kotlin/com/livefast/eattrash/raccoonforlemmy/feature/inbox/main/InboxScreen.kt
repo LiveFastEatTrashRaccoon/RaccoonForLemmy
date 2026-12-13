@@ -18,7 +18,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,39 +26,53 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberDrawerCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_mark_all_as_read
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_side_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.done_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_all
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_listing_type_unread
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_not_logged_message
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_section_mentions
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_section_messages
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_section_replies
+import com.livefast.eattrash.raccoonforlemmy.core.resources.menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_read_all_inbox_success
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_inbox
 import com.livefast.eattrash.raccoonforlemmy.unit.mentions.InboxMentionsScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.InboxMessagesScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.replies.InboxRepliesScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewModel<InboxViewModel>()) {
-    val uiState by model.uiState.collectAsState()
+fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewModel<InboxViewModel>()) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val drawerCoordinator = rememberDrawerCoordinator()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val drawerCoordinator = uiDeps.drawerCoordinator
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val connection = navigationCoordinator.getBottomBarScrollConnection()
     var inboxTypeBottomSheetOpened by remember { mutableStateOf(false) }
-    val inboxReadAllSuccessMessage = LocalStrings.current.messageReadAllInboxSuccess
+    val inboxReadAllSuccessMessage = stringResource(CoreRes.string.message_read_all_inbox_success)
 
     LaunchedEffect(model) {
         model.effects
@@ -90,8 +103,8 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.menu,
-                            contentDescription = LocalStrings.current.actionOpenSideMenu,
+                            imageVector = vectorResource(CoreRes.drawable.menu),
+                            contentDescription = stringResource(CoreRes.string.action_open_side_menu),
                         )
                     }
                 },
@@ -106,13 +119,13 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
                             }.padding(horizontal = Spacing.s),
                     ) {
                         Text(
-                            text = LocalStrings.current.navigationInbox,
+                            text = stringResource(CoreRes.string.navigation_inbox),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         val text =
                             when (uiState.unreadOnly) {
-                                true -> LocalStrings.current.inboxListingTypeUnread
-                                else -> LocalStrings.current.inboxListingTypeAll
+                                true -> stringResource(CoreRes.string.inbox_listing_type_unread)
+                                else -> stringResource(CoreRes.string.inbox_listing_type_all)
                             }
                         Text(
                             text = text,
@@ -128,8 +141,8 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.doneAll,
-                                contentDescription = LocalStrings.current.actionMarkAllAsRead,
+                                imageVector = vectorResource(CoreRes.drawable.done_all),
+                                contentDescription = stringResource(CoreRes.string.action_mark_all_as_read),
                             )
                         }
                     }
@@ -147,7 +160,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
                         ).padding(horizontal = Spacing.m),
                 ) {
                     Text(
-                        text = LocalStrings.current.inboxNotLoggedMessage,
+                        text = stringResource(CoreRes.string.inbox_not_logged_message),
                     )
                 }
             }
@@ -178,7 +191,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
                         titles =
                         listOf(
                             buildString {
-                                append(LocalStrings.current.inboxSectionReplies)
+                                append(stringResource(CoreRes.string.inbox_section_replies))
                                 if (uiState.unreadReplies > 0) {
                                     append(" (")
                                     append(uiState.unreadReplies)
@@ -186,7 +199,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
                                 }
                             },
                             buildString {
-                                append(LocalStrings.current.inboxSectionMentions)
+                                append(stringResource(CoreRes.string.inbox_section_mentions))
                                 if (uiState.unreadMentions > 0) {
                                     append(" (")
                                     append(uiState.unreadMentions)
@@ -194,7 +207,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
                                 }
                             },
                             buildString {
-                                append(LocalStrings.current.inboxSectionMessages)
+                                append(stringResource(CoreRes.string.inbox_section_messages))
                                 if (uiState.unreadMessages > 0) {
                                     append(" (")
                                     append(uiState.unreadMessages)
@@ -233,11 +246,11 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = getViewMod
     if (inboxTypeBottomSheetOpened) {
         val values =
             listOf(
-                LocalStrings.current.inboxListingTypeUnread,
-                LocalStrings.current.inboxListingTypeAll,
+                stringResource(CoreRes.string.inbox_listing_type_unread),
+                stringResource(CoreRes.string.inbox_listing_type_all),
             )
         CustomModalBottomSheet(
-            title = LocalStrings.current.inboxListingTypeTitle,
+            title = stringResource(CoreRes.string.inbox_listing_type_title),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)

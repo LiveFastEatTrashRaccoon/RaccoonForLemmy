@@ -9,6 +9,11 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.debounce
@@ -17,6 +22,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class SelectInstanceViewModel(
     private val instanceRepository: InstanceSelectionRepository,
     private val communityRepository: CommunityRepository,
@@ -65,8 +75,11 @@ class SelectInstanceViewModel(
             }
 
             is SelectInstanceMviModel.Intent.SubmitChangeInstanceDialog -> submitChangeInstance()
+
             is SelectInstanceMviModel.Intent.DeleteInstance -> deleteInstance(intent.value)
+
             is SelectInstanceMviModel.Intent.SwapIntances -> swapInstances(intent.from, intent.to)
+
             SelectInstanceMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
         }
     }

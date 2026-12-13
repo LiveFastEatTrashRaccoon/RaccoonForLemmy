@@ -21,7 +21,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,37 +28,46 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItemPlaceholder
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.instance_detail_communities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.instance_detail_title
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.getAdditionalLabel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
-import com.livefast.eattrash.raccoonforlemmy.unit.instanceinfo.di.InstanceInfoMviModelParams
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
-    val model: InstanceInfoMviModel = getViewModel<InstanceInfoViewModel>(InstanceInfoMviModelParams(url))
-    val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val model: InstanceInfoMviModel =
+        assistedMetroViewModel<InstanceInfoViewModel>(
+            key = "instance_info_$url",
+            extras = InstanceInfoViewModel.getExtras(url),
+        )
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
-    val mainRouter = rememberMainRouter()
+    val mainRouter = uiDeps.mainRouter
     var sortBottomSheetOpened by remember { mutableStateOf(false) }
     val instanceName = url.replace("https://", "")
 
@@ -68,7 +76,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
             .onEach { effect ->
                 when (effect) {
                     InstanceInfoMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        safeCallSuspend {
                             listState.scrollToItem(0)
                         }
                     }
@@ -89,8 +97,8 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -98,7 +106,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
                     Text(
                         text =
                         buildString {
-                            append(LocalStrings.current.instanceDetailTitle)
+                            append(stringResource(CoreRes.string.instance_detail_title))
                             append(" ")
                             append(instanceName)
                         },
@@ -182,7 +190,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
                 item {
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = LocalStrings.current.instanceDetailCommunities,
+                        text = stringResource(CoreRes.string.instance_detail_communities),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )

@@ -2,18 +2,18 @@ package com.livefast.eattrash.raccoonforlemmy.core.commonui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 
 @Composable
 fun CustomizedContent(contentClass: ContentFontClass, content: @Composable () -> Unit) {
-    val themeRepository = rememberThemeRepository()
-    val fontScale by themeRepository.contentFontScale.collectAsState()
-    val uiFontScale by themeRepository.uiFontScale.collectAsState()
+    val themeRepository = LocalUiDeps.current.themeRepository
+    val fontScale by themeRepository.contentFontScale.collectAsStateWithLifecycle()
+    val uiFontScale by themeRepository.uiFontScale.collectAsStateWithLifecycle()
     val scaleFactor =
         when (contentClass) {
             ContentFontClass.Title -> fontScale.title

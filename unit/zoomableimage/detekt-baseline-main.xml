@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InjectDispatcher:ZoomableImageViewModel.kt:ZoomableImageViewModel$IO</ID>
+    <ID>LongMethod:ZoomableImageScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ZoomableImageScreen</ID>
+    <ID>UnusedImport:ZoomableImageViewModel.kt:import kotlinx.coroutines.IO</ID>
+  </CurrentIssues>
+</SmellBaseline>

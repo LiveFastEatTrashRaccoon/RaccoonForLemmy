@@ -1,20 +1,28 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItemType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toDto
-import kotlinx.coroutines.CancellationException
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 
-internal class DefaultModlogRepository(private val services: ServiceProvider) : ModlogRepository {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultModlogRepository(@Named("default") private val services: ServiceProvider) : ModlogRepository {
     override suspend fun getItems(
         auth: String?,
         communityId: Long?,
         limit: Int,
         page: Int,
         type: ModlogItemType,
-    ): List<ModlogItem>? = try {
+    ): List<ModlogItem>? = safeCallSuspend {
         val response =
             services.v3.modLog.getItems(
                 authHeader = auth.toAuthHeader(),
@@ -43,8 +51,5 @@ internal class DefaultModlogRepository(private val services: ServiceProvider) : 
                 this += response.transferredToCommunity?.map { it.toDto() }.orEmpty()
             }
         result.sortedByDescending { it.date }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 }

@@ -7,22 +7,27 @@ import android.content.Context
 import android.content.Intent
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.livefaast.eattrash.raccoonforlemmy.domain.inbox.R
-import com.livefast.eattrash.raccoonforlemmy.core.di.RootDI
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.L10nManager
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.di.getStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_notification_content
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_notification_title
+import com.livefast.eattrash.raccoonforlemmy.domain.inbox.R
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoordinator
-import org.kodein.di.instance
+import dev.zacsweers.metrox.android.MetroApplication
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import java.util.Collections.max
 
 internal class CheckNotificationWorker(private val context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters) {
-    private val inboxCoordinator by RootDI.di.instance<InboxCoordinator>()
-    private val l10nManager by RootDI.di.instance<L10nManager>()
+    private val inboxCoordinator: InboxCoordinator?
+        get() =
+            ((applicationContext as? MetroApplication)?.appComponentProviders as? InboxNotificationComponent)
+                ?.inboxCoordinator
 
     override suspend fun doWork(): Result {
-        inboxCoordinator.updateUnreadCount()
-        val unread = inboxCoordinator.totalUnread.value
+        val coordinator = inboxCoordinator ?: return Result.failure()
+        coordinator.updateUnreadCount()
+        val unread = coordinator.totalUnread.value
         if (unread > 0) {
             sendNotification(unread)
         }
@@ -30,10 +35,8 @@ internal class CheckNotificationWorker(private val context: Context, parameters:
     }
 
     private suspend fun sendNotification(count: Int) {
-        val lang = l10nManager.lang.value
-        val messages = getStrings(lang)
-        val title = messages.inboxNotificationTitle()
-        val content = messages.inboxNotificationContent(count)
+        val title = getString(CoreRes.string.inbox_notification_title)
+        val content = getPluralString(CoreRes.plurals.inbox_notification_content, count, count)
         val notification =
             Notification
                 .Builder(context, NotificationConstants.CHANNEL_ID)

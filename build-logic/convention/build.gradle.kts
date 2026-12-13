@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.livefaast.eattrash.raccoonforlemmy.buildlogic"
+group = "com.livefast.eattrash.raccoonforlemmy.buildlogic"
 
 repositories {
     google()
@@ -16,7 +16,7 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.spotless.gradlePlugin)
-    compileOnly(libs.kover.gradlePlugin)
+    compileOnly(libs.detekt.gradlePlugin)
 }
 
 gradlePlugin {
@@ -31,19 +31,34 @@ gradlePlugin {
             implementationClass = "plugins.KotlinMultiplatformPlugin"
         }
 
+        register("diPlugin") {
+            id = "com.livefast.eattrash.di"
+            implementationClass = "plugins.DiPlugin"
+        }
+
         register("serializationPlugin") {
             id = "com.livefast.eattrash.serialization"
             implementationClass = "plugins.SerializationPlugin"
         }
 
-        register("androidTestPlugin") {
-            id = "com.livefast.eattrash.androidTest"
-            implementationClass = "plugins.AndroidTestPlugin"
-        }
-
         register("spotlessPlugin") {
             id = "com.livefast.eattrash.spotless"
             implementationClass = "plugins.SpotlessPlugin"
+        }
+
+        register("detektPlugin") {
+            id = "com.livefast.eattrash.detekt"
+            implementationClass = "plugins.DetektPlugin"
+        }
+
+        register("testPlugin") {
+            id = "com.livefast.eattrash.test"
+            implementationClass = "plugins.TestPlugin"
+        }
+
+        register("uiTestPlugin") {
+            id = "com.livefast.eattrash.uiTest"
+            implementationClass = "plugins.UiTestPlugin"
         }
     }
 }

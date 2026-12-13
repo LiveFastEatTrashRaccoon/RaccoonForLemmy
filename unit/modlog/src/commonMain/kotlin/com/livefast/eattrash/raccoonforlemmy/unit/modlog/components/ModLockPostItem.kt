@@ -9,10 +9,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_post_locked
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_post_unlocked
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ellipsize
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ModLockPostItem(
@@ -40,9 +43,9 @@ internal fun ModLockPostItem(
                     }
                     append(" ")
                     if (item.locked) {
-                        append(LocalStrings.current.modlogItemPostLocked)
+                        append(stringResource(CoreRes.string.modlog_item_post_locked))
                     } else {
-                        append(LocalStrings.current.modlogItemPostUnlocked)
+                        append(stringResource(CoreRes.string.modlog_item_post_unlocked))
                     }
                 },
                 style = MaterialTheme.typography.bodySmall,

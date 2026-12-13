@@ -1,12 +1,32 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import androidx.navigation3.runtime.NavKey
+import androidx.savedstate.serialization.SavedStateConfiguration
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.account_circle_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmarks_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.home_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.inbox_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_drawer_title_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_home
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_inbox
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_profile
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_search
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_settings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_fill
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
-sealed interface TabNavigationSection {
+@Serializable
+sealed interface TabNavigationSection : NavKey {
     @Serializable
     data object Home : TabNavigationSection
 
@@ -24,26 +44,49 @@ sealed interface TabNavigationSection {
 
     @Serializable
     data object Bookmarks : TabNavigationSection
+
+    companion object {
+        val SavedStateConfiguration =
+            SavedStateConfiguration {
+                serializersModule =
+                    SerializersModule {
+                        polymorphic(NavKey::class) {
+                            subclass(Home::class, Home.serializer())
+                            subclass(Explore::class, Explore.serializer())
+                            subclass(Profile::class, Profile.serializer())
+                            subclass(Inbox::class, Inbox.serializer())
+                            subclass(Settings::class, Settings.serializer())
+                            subclass(Bookmarks::class, Bookmarks.serializer())
+                        }
+                    }
+            }
+
+        val Saver =
+            Saver<TabNavigationSection, String>(
+                save = { Json.encodeToString(it) },
+                restore = { Json.decodeFromString<TabNavigationSection>(it) },
+            )
+    }
 }
 
 @Composable
 fun TabNavigationSection.toReadableName(): String = when (this) {
-    TabNavigationSection.Bookmarks -> LocalStrings.current.navigationDrawerTitleBookmarks
-    TabNavigationSection.Explore -> LocalStrings.current.navigationSearch
-    TabNavigationSection.Home -> LocalStrings.current.navigationHome
-    TabNavigationSection.Inbox -> LocalStrings.current.navigationInbox
-    TabNavigationSection.Profile -> LocalStrings.current.navigationProfile
-    TabNavigationSection.Settings -> LocalStrings.current.navigationSettings
+    TabNavigationSection.Bookmarks -> stringResource(CoreRes.string.navigation_drawer_title_bookmarks)
+    TabNavigationSection.Explore -> stringResource(CoreRes.string.navigation_search)
+    TabNavigationSection.Home -> stringResource(CoreRes.string.navigation_home)
+    TabNavigationSection.Inbox -> stringResource(CoreRes.string.navigation_inbox)
+    TabNavigationSection.Profile -> stringResource(CoreRes.string.navigation_profile)
+    TabNavigationSection.Settings -> stringResource(CoreRes.string.navigation_settings)
 }
 
 @Composable
 fun TabNavigationSection.toIcon(): ImageVector = when (this) {
-    TabNavigationSection.Bookmarks -> LocalResources.current.bookmarksFill
-    TabNavigationSection.Explore -> LocalResources.current.exploreFill
-    TabNavigationSection.Home -> LocalResources.current.homeFill
-    TabNavigationSection.Inbox -> LocalResources.current.inboxFill
-    TabNavigationSection.Profile -> LocalResources.current.accountCircleFill
-    TabNavigationSection.Settings -> LocalResources.current.settingsFill
+    TabNavigationSection.Bookmarks -> vectorResource(CoreRes.drawable.bookmarks_fill)
+    TabNavigationSection.Explore -> vectorResource(CoreRes.drawable.explore_fill)
+    TabNavigationSection.Home -> vectorResource(CoreRes.drawable.home_fill)
+    TabNavigationSection.Inbox -> vectorResource(CoreRes.drawable.inbox_fill)
+    TabNavigationSection.Profile -> vectorResource(CoreRes.drawable.account_circle_fill)
+    TabNavigationSection.Settings -> vectorResource(CoreRes.drawable.settings_fill)
 }
 
 fun Int.toTabNavigationSection(): TabNavigationSection? = when (this) {

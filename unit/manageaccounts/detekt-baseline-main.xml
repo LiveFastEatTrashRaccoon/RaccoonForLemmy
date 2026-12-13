@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:AccountItem.kt:@Composable internal fun AccountItem</ID>
+    <ID>LongMethod:ManageAccountsBottomSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ManageAccountsBottomSheet</ID>
+    <ID>MagicNumber:AccountItem.kt:0.8f</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -9,10 +9,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_hidden
+import com.livefast.eattrash.raccoonforlemmy.core.resources.modlog_item_unhidden
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ModlogItem
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun HideCommunityItem(
@@ -46,9 +49,9 @@ internal fun HideCommunityItem(
                     }
                     append(" ")
                     if (item.hidden) {
-                        append(LocalStrings.current.modlogItemHidden)
+                        append(stringResource(CoreRes.string.modlog_item_hidden))
                     } else {
-                        append(LocalStrings.current.modlogItemUnhidden)
+                        append(stringResource(CoreRes.string.modlog_item_unhidden))
                     }
                 },
                 style = MaterialTheme.typography.bodySmall,

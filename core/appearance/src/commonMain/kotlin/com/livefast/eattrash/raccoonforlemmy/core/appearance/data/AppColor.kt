@@ -2,7 +2,18 @@ package com.livefast.eattrash.raccoonforlemmy.core.appearance.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_aquamarine
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_banana
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_blue
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_gray
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_green
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_orange
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_pink
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_purple
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_red
+import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_color_white
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface AppColor {
     data object Blue : AppColor
@@ -43,14 +54,14 @@ fun AppColor.toColor(): Color =
 @Composable
 fun AppColor.toReadableName(): String =
     when (this) {
-        AppColor.Blue -> LocalStrings.current.settingsColorBlue
-        AppColor.LightBlue -> LocalStrings.current.settingsColorAquamarine
-        AppColor.Purple -> LocalStrings.current.settingsColorPurple
-        AppColor.Green -> LocalStrings.current.settingsColorGreen
-        AppColor.Red -> LocalStrings.current.settingsColorRed
-        AppColor.Orange -> LocalStrings.current.settingsColorOrange
-        AppColor.Yellow -> LocalStrings.current.settingsColorBanana
-        AppColor.Gray -> LocalStrings.current.settingsColorGray
-        AppColor.Pink -> LocalStrings.current.settingsColorPink
-        AppColor.White -> LocalStrings.current.settingsColorWhite
+        AppColor.Blue -> stringResource(CoreRes.string.settings_color_blue)
+        AppColor.LightBlue -> stringResource(CoreRes.string.settings_color_aquamarine)
+        AppColor.Purple -> stringResource(CoreRes.string.settings_color_purple)
+        AppColor.Green -> stringResource(CoreRes.string.settings_color_green)
+        AppColor.Red -> stringResource(CoreRes.string.settings_color_red)
+        AppColor.Orange -> stringResource(CoreRes.string.settings_color_orange)
+        AppColor.Yellow -> stringResource(CoreRes.string.settings_color_banana)
+        AppColor.Gray -> stringResource(CoreRes.string.settings_color_gray)
+        AppColor.Pink -> stringResource(CoreRes.string.settings_color_pink)
+        AppColor.White -> stringResource(CoreRes.string.settings_color_white)
     }

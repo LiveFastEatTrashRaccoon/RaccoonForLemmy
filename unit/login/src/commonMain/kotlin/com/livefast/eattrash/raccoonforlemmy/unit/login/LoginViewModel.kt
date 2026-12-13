@@ -6,20 +6,24 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDe
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
-import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.LoginUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
-import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.launch
 
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class LoginViewModel(
     apiConfigurationRepository: ApiConfigurationRepository,
-    private val identityRepository: IdentityRepository,
-    private val accountRepository: AccountRepository,
-    private val siteRepository: SiteRepository,
     private val communityRepository: CommunityRepository,
     private val login: LoginUseCase,
     private val notificationCenter: NotificationCenter,
@@ -161,16 +165,6 @@ class LoginViewModel(
                 return@launch
             }
 
-            val accountId = accountRepository.getActive()?.id
-            if (accountId != null) {
-                val auth = identityRepository.authToken.value.orEmpty()
-                val avatar = siteRepository.getCurrentUser(auth = auth)?.avatar
-                accountRepository.update(
-                    id = accountId,
-                    avatar = avatar,
-                    jwt = auth,
-                )
-            }
             notificationCenter.send(NotificationCenterEvent.ResetExplore)
             notificationCenter.send(NotificationCenterEvent.ResetHome)
             emitEffect(LoginMviModel.Effect.LoginSuccess)

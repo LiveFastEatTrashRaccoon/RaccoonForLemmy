@@ -30,13 +30,22 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.PlaceholderImage
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.calendar_month_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_monthly_active_users
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_info_subscribers
+import com.livefast.eattrash.raccoonforlemmy.core.resources.group
+import com.livefast.eattrash.raccoonforlemmy.core.resources.info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_info
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_million_short
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_thousand_short
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.getPrettyNumber
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableName
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 private const val ASPECT_RATIO = 3.5f
 
@@ -144,14 +153,14 @@ fun CommunityHeader(
                     if (community.subscribers >= 0) {
                         Icon(
                             modifier = Modifier.size(iconSize),
-                            imageVector = LocalResources.current.group,
-                            contentDescription = LocalStrings.current.communityInfoSubscribers,
+                            imageVector = vectorResource(CoreRes.drawable.group),
+                            contentDescription = stringResource(CoreRes.string.community_info_subscribers),
                         )
                         Text(
                             text =
                             community.subscribers.getPrettyNumber(
-                                thousandLabel = LocalStrings.current.profileThousandShort,
-                                millionLabel = LocalStrings.current.profileMillionShort,
+                                thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                                millionLabel = stringResource(CoreRes.string.profile_million_short),
                             ),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -160,14 +169,14 @@ fun CommunityHeader(
                     if (community.monthlyActiveUsers >= 0) {
                         Icon(
                             modifier = Modifier.size(iconSize),
-                            imageVector = LocalResources.current.calendarMonthFill,
-                            contentDescription = LocalStrings.current.communityInfoMonthlyActiveUsers,
+                            imageVector = vectorResource(CoreRes.drawable.calendar_month_fill),
+                            contentDescription = stringResource(CoreRes.string.community_info_monthly_active_users),
                         )
                         Text(
                             text =
                             community.monthlyActiveUsers.getPrettyNumber(
-                                thousandLabel = LocalStrings.current.profileThousandShort,
-                                millionLabel = LocalStrings.current.profileMillionShort,
+                                thousandLabel = stringResource(CoreRes.string.profile_thousand_short),
+                                millionLabel = stringResource(CoreRes.string.profile_million_short),
                             ),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -184,8 +193,8 @@ fun CommunityHeader(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.info,
-                                contentDescription = LocalStrings.current.moreInfo,
+                                imageVector = vectorResource(CoreRes.drawable.info),
+                                contentDescription = stringResource(CoreRes.string.more_info),
                             )
                         }
                     }

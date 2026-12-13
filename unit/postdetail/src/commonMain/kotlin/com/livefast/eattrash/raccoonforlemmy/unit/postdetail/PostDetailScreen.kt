@@ -47,7 +47,6 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,11 +75,10 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
@@ -93,20 +91,74 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommentCardPl
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_copy_clipboard
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_exit_search
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_navigate_to_next_comment
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_navigate_to_next_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_navigate_to_previous_comment
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_navigate_to_previous_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_restore
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_search_in_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_mark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_purge
+import com.livefast.eattrash.raccoonforlemmy.core.resources.admin_action_unmark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_retry
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_both
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_text
+import com.livefast.eattrash.raccoonforlemmy.core.resources.copy_title
+import com.livefast.eattrash.raccoonforlemmy.core.resources.edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_arrow_down
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_arrow_left
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_arrow_right
+import com.livefast.eattrash.raccoonforlemmy.core.resources.keyboard_arrow_up
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_error_loading_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_add_mod
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_allow
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_ban
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_lock
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_mark_as_distinguished
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_mark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_remove
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_remove_mod
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unlock
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unmark_as_distinguished
+import com.livefast.eattrash.raccoonforlemmy.core.resources.mod_action_unmark_as_featured
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_vert
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_cross_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_report
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_detail_cross_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_detail_load_more_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.toTimestamp
-import com.livefast.eattrash.raccoonforlemmy.core.utils.di.rememberClipboardHelper
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
@@ -119,11 +171,13 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.ModerateWithReasonAction
 import com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason.toInt
-import com.livefast.eattrash.raccoonforlemmy.unit.postdetail.di.PostDetailMviModelParams
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -134,31 +188,33 @@ fun PostDetailScreen(
     otherInstance: String = "",
     highlightCommentId: Long? = null,
     isMod: Boolean = false,
-) {
-    val model: PostDetailMviModel =
-        getViewModel<PostDetailViewModel>(
-            PostDetailMviModelParams(
+    model: PostDetailMviModel =
+        assistedMetroViewModel<PostDetailViewModel>(
+            extras =
+            PostDetailViewModel.getExtras(
                 postId = postId,
                 otherInstance = otherInstance,
                 highlightCommentId = highlightCommentId ?: 0L,
                 isModerator = isMod,
             ),
-        )
-    val uiState by model.uiState.collectAsState()
+        ),
+) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val isOnOtherInstance = remember { otherInstance.isNotEmpty() }
     val otherInstanceName = remember { otherInstance }
     val commentIdToHighlight = remember { highlightCommentId }
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val canPopState by navigationCoordinator.canPop.collectAsState()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val canPopState by navigationCoordinator.canPop.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val themeRepository = rememberThemeRepository()
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
-    val replyColor by themeRepository.replyColor.collectAsState()
-    val saveColor by themeRepository.saveColor.collectAsState()
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
+    val themeRepository = uiDeps.themeRepository
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
+    val replyColor by themeRepository.replyColor.collectAsStateWithLifecycle()
+    val saveColor by themeRepository.saveColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultReplyColor = MaterialTheme.colorScheme.secondary
     val defaultSaveColor = MaterialTheme.colorScheme.secondaryContainer
@@ -167,11 +223,11 @@ fun PostDetailScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
+    val mainRouter = uiDeps.mainRouter
     val clipboard = LocalClipboard.current
-    val clipboardHelper = rememberClipboardHelper(clipboard)
+    val clipboardHelper = remember(uiDeps, clipboard) { uiDeps.getClipboardHelper(clipboard) }
     val focusManager = LocalFocusManager.current
     val keyboardScrollConnection =
         remember {
@@ -222,13 +278,13 @@ fun PostDetailScreen(
                     }
 
                     is PostDetailMviModel.Effect.ScrollToComment -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(effect.index)
                         }
                     }
 
                     PostDetailMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
@@ -283,47 +339,47 @@ fun PostDetailScreen(
                                 this +=
                                     Option(
                                         OptionId.Share,
-                                        LocalStrings.current.postActionShare,
+                                        stringResource(CoreRes.string.post_action_share),
                                     )
                                 this +=
                                     Option(
                                         OptionId.Copy,
-                                        LocalStrings.current.actionCopyClipboard,
+                                        stringResource(CoreRes.string.action_copy_clipboard),
                                     )
                                 this +=
                                     Option(
                                         OptionId.SeeRaw,
-                                        LocalStrings.current.postActionSeeRaw,
+                                        stringResource(CoreRes.string.post_action_see_raw),
                                     )
                                 if (uiState.isLogged && !isOnOtherInstance) {
                                     this +=
                                         Option(
                                             OptionId.CrossPost,
-                                            LocalStrings.current.postActionCrossPost,
+                                            stringResource(CoreRes.string.post_action_cross_post),
                                         )
                                     this +=
                                         Option(
                                             OptionId.Report,
-                                            LocalStrings.current.postActionReport,
+                                            stringResource(CoreRes.string.post_action_report),
                                         )
                                 }
                                 if (uiState.post.creator?.id == uiState.currentUserId && !isOnOtherInstance) {
                                     this +=
                                         Option(
                                             OptionId.Edit,
-                                            LocalStrings.current.postActionEdit,
+                                            stringResource(CoreRes.string.post_action_edit),
                                         )
                                     if (uiState.post.deleted) {
                                         this +=
                                             Option(
                                                 OptionId.Restore,
-                                                LocalStrings.current.actionRestore,
+                                                stringResource(CoreRes.string.action_restore),
                                             )
                                     } else {
                                         this +=
                                             Option(
                                                 OptionId.Delete,
-                                                LocalStrings.current.commentActionDelete,
+                                                stringResource(CoreRes.string.comment_action_delete),
                                             )
                                     }
                                 }
@@ -332,32 +388,32 @@ fun PostDetailScreen(
                                         Option(
                                             OptionId.FeaturePost,
                                             if (uiState.post.featuredCommunity) {
-                                                LocalStrings.current.modActionUnmarkAsFeatured
+                                                stringResource(CoreRes.string.mod_action_unmark_as_featured)
                                             } else {
-                                                LocalStrings.current.modActionMarkAsFeatured
+                                                stringResource(CoreRes.string.mod_action_mark_as_featured)
                                             },
                                         )
                                     this +=
                                         Option(
                                             OptionId.LockPost,
                                             if (uiState.post.locked) {
-                                                LocalStrings.current.modActionUnlock
+                                                stringResource(CoreRes.string.mod_action_unlock)
                                             } else {
-                                                LocalStrings.current.modActionLock
+                                                stringResource(CoreRes.string.mod_action_lock)
                                             },
                                         )
                                     this +=
                                         Option(
                                             OptionId.Remove,
-                                            LocalStrings.current.modActionRemove,
+                                            stringResource(CoreRes.string.mod_action_remove),
                                         )
                                     this +=
                                         Option(
                                             OptionId.BanUser,
                                             if (uiState.post.creator?.banned == true) {
-                                                LocalStrings.current.modActionAllow
+                                                stringResource(CoreRes.string.mod_action_allow)
                                             } else {
-                                                LocalStrings.current.modActionBan
+                                                stringResource(CoreRes.string.mod_action_ban)
                                             },
                                         )
                                     uiState.post.creator?.id?.also { creatorId ->
@@ -366,9 +422,9 @@ fun PostDetailScreen(
                                                 Option(
                                                     OptionId.AddMod,
                                                     if (uiState.moderators.containsId(creatorId)) {
-                                                        LocalStrings.current.modActionRemoveMod
+                                                        stringResource(CoreRes.string.mod_action_remove_mod)
                                                     } else {
-                                                        LocalStrings.current.modActionAddMod
+                                                        stringResource(CoreRes.string.mod_action_add_mod)
                                                     },
                                                 )
                                         }
@@ -378,14 +434,14 @@ fun PostDetailScreen(
                                     this +=
                                         Option(
                                             OptionId.Purge,
-                                            LocalStrings.current.adminActionPurge,
+                                            stringResource(CoreRes.string.admin_action_purge),
                                         )
                                     uiState.post.creator?.also { creator ->
                                         this +=
                                             Option(
                                                 OptionId.PurgeCreator,
                                                 buildString {
-                                                    append(LocalStrings.current.adminActionPurge)
+                                                    append(stringResource(CoreRes.string.admin_action_purge))
                                                     append(" ")
                                                     append(creator.readableName(uiState.preferNicknames))
                                                 },
@@ -395,9 +451,9 @@ fun PostDetailScreen(
                                         Option(
                                             OptionId.AdminFeaturePost,
                                             if (uiState.post.featuredLocal) {
-                                                LocalStrings.current.adminActionUnmarkAsFeatured
+                                                stringResource(CoreRes.string.admin_action_unmark_as_featured)
                                             } else {
-                                                LocalStrings.current.adminActionMarkAsFeatured
+                                                stringResource(CoreRes.string.admin_action_mark_as_featured)
                                             },
                                         )
                                 }
@@ -405,10 +461,10 @@ fun PostDetailScreen(
                                     Option(
                                         OptionId.Search,
                                         if (uiState.searching) {
-                                            LocalStrings.current.actionExitSearch
+                                            stringResource(CoreRes.string.action_exit_search)
                                         } else {
                                             buildString {
-                                                append(LocalStrings.current.actionSearchInComments)
+                                                append(stringResource(CoreRes.string.action_search_in_comments))
                                             }
                                         },
                                     )
@@ -426,8 +482,8 @@ fun PostDetailScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.moreVert,
-                                contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                                imageVector = vectorResource(CoreRes.drawable.more_vert),
+                                contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                             )
                         }
 
@@ -581,8 +637,8 @@ fun PostDetailScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.arrowBack,
-                                contentDescription = LocalStrings.current.actionGoBack,
+                                imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                                contentDescription = stringResource(CoreRes.string.action_go_back),
                             )
                         }
                     }
@@ -616,11 +672,11 @@ fun PostDetailScreen(
                     buildList {
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
@@ -631,8 +687,8 @@ fun PostDetailScreen(
                         if (uiState.isLogged && !isOnOtherInstance) {
                             this +=
                                 FloatingActionButtonMenuItem(
-                                    icon = LocalResources.current.reply,
-                                    text = LocalStrings.current.actionReply,
+                                    icon = vectorResource(CoreRes.drawable.reply),
+                                    text = stringResource(CoreRes.string.action_reply),
                                     onSelected = {
                                         mainRouter.openReply(
                                             originalPost = uiState.post,
@@ -683,7 +739,7 @@ fun PostDetailScreen(
                                 horizontal = Spacing.xs,
                                 vertical = Spacing.s,
                             ).fillMaxWidth(),
-                        hint = LocalStrings.current.exploreSearchPlaceholder,
+                        hint = stringResource(CoreRes.string.explore_search_placeholder),
                         value = uiState.searchText,
                         onValueChange = { value ->
                             model.reduce(PostDetailMviModel.Intent.SetSearch(value))
@@ -820,7 +876,7 @@ fun PostDetailScreen(
                                     horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
                                 ) {
                                     Text(
-                                        text = LocalStrings.current.postDetailCrossPosts,
+                                        text = stringResource(CoreRes.string.post_detail_cross_posts),
                                         style = MaterialTheme.typography.bodyMedium,
                                     )
                                     uiState.post.crossPosts.forEachIndexed { index, crossPost ->
@@ -882,8 +938,8 @@ fun PostDetailScreen(
                                 ) {
                                     @Composable
                                     fun List<ActionOnSwipe>.toSwipeActions(canEdit: Boolean): List<SwipeAction> =
-                                        mapNotNull {
-                                            when (it) {
+                                        mapNotNull { action ->
+                                            when (action) {
                                                 ActionOnSwipe.UpVote ->
                                                     SwipeAction(
                                                         swipeContent = {
@@ -891,7 +947,7 @@ fun PostDetailScreen(
                                                                 modifier = VoteAction.UpVote.toModifier(),
                                                                 imageVector = VoteAction.UpVote.toIcon(),
                                                                 contentDescription =
-                                                                LocalStrings.current.actionUpvote,
+                                                                stringResource(CoreRes.string.action_upvote),
                                                                 tint = Color.White,
                                                             )
                                                         },
@@ -914,7 +970,7 @@ fun PostDetailScreen(
                                                                 modifier = VoteAction.DownVote.toModifier(),
                                                                 imageVector = VoteAction.DownVote.toIcon(),
                                                                 contentDescription =
-                                                                LocalStrings.current.actionDownvote,
+                                                                stringResource(CoreRes.string.action_downvote),
                                                                 tint = Color.White,
                                                             )
                                                         },
@@ -934,9 +990,9 @@ fun PostDetailScreen(
                                                     SwipeAction(
                                                         swipeContent = {
                                                             Icon(
-                                                                imageVector = LocalResources.current.reply,
+                                                                imageVector = vectorResource(CoreRes.drawable.reply),
                                                                 contentDescription =
-                                                                LocalStrings.current.actionReply,
+                                                                stringResource(CoreRes.string.action_reply),
                                                                 tint = Color.White,
                                                             )
                                                         },
@@ -955,9 +1011,9 @@ fun PostDetailScreen(
                                                     SwipeAction(
                                                         swipeContent = {
                                                             Icon(
-                                                                imageVector = LocalResources.current.bookmark,
+                                                                imageVector = vectorResource(CoreRes.drawable.bookmark),
                                                                 contentDescription =
-                                                                LocalStrings.current.actionAddToBookmarks,
+                                                                stringResource(CoreRes.string.action_add_to_bookmarks),
                                                                 tint = Color.White,
                                                             )
                                                         },
@@ -977,9 +1033,9 @@ fun PostDetailScreen(
                                                     SwipeAction(
                                                         swipeContent = {
                                                             Icon(
-                                                                imageVector = LocalResources.current.edit,
+                                                                imageVector = vectorResource(CoreRes.drawable.edit),
                                                                 contentDescription =
-                                                                LocalStrings.current.postActionEdit,
+                                                                stringResource(CoreRes.string.post_action_edit),
                                                                 tint = Color.White,
                                                             )
                                                         },
@@ -1150,103 +1206,96 @@ fun PostDetailScreen(
                                                         this +=
                                                             Option(
                                                                 OptionId.Share,
-                                                                LocalStrings.current.postActionShare,
+                                                                stringResource(CoreRes.string.post_action_share),
                                                             )
                                                         this +=
                                                             Option(
                                                                 OptionId.SeeRaw,
-                                                                LocalStrings.current.postActionSeeRaw,
+                                                                stringResource(CoreRes.string.post_action_see_raw),
                                                             )
                                                         this +=
                                                             Option(
                                                                 OptionId.Report,
-                                                                LocalStrings.current.postActionReport,
+                                                                stringResource(CoreRes.string.post_action_report),
                                                             )
                                                         if (comment.creator?.id == uiState.currentUserId) {
                                                             this +=
                                                                 Option(
                                                                     OptionId.Edit,
-                                                                    LocalStrings.current.postActionEdit,
+                                                                    stringResource(CoreRes.string.post_action_edit),
                                                                 )
                                                             if (comment.deleted) {
                                                                 this +=
                                                                     Option(
                                                                         OptionId.Restore,
-                                                                        LocalStrings.current.actionRestore,
+                                                                        stringResource(CoreRes.string.action_restore),
                                                                     )
                                                             } else {
                                                                 this +=
                                                                     Option(
                                                                         OptionId.Delete,
-                                                                        LocalStrings.current.commentActionDelete,
+                                                                        stringResource(
+                                                                            CoreRes.string.comment_action_delete,
+                                                                        ),
                                                                     )
                                                             }
                                                         }
                                                         if (uiState.isModerator) {
+                                                            val distinguishRes =
+                                                                if (comment.distinguished) {
+                                                                    CoreRes.string.mod_action_unmark_as_distinguished
+                                                                } else {
+                                                                    CoreRes.string.mod_action_mark_as_distinguished
+                                                                }
                                                             this +=
                                                                 Option(
                                                                     OptionId.DistinguishComment,
-                                                                    if (comment.distinguished) {
-                                                                        LocalStrings
-                                                                            .current
-                                                                            .modActionUnmarkAsDistinguished
-                                                                    } else {
-                                                                        LocalStrings
-                                                                            .current
-                                                                            .modActionMarkAsDistinguished
-                                                                    },
+                                                                    stringResource(distinguishRes),
                                                                 )
                                                             this +=
                                                                 Option(
                                                                     OptionId.Remove,
-                                                                    LocalStrings.current.modActionRemove,
+                                                                    stringResource(CoreRes.string.mod_action_remove),
                                                                 )
                                                             this +=
                                                                 Option(
                                                                     OptionId.BanUser,
                                                                     if (comment.creator?.banned == true) {
-                                                                        LocalStrings.current.modActionAllow
+                                                                        stringResource(CoreRes.string.mod_action_allow)
                                                                     } else {
-                                                                        LocalStrings.current.modActionBan
+                                                                        stringResource(CoreRes.string.mod_action_ban)
                                                                     },
                                                                 )
                                                             comment.creator?.id?.also { creatorId ->
                                                                 if (uiState.currentUserId != creatorId) {
+                                                                    val modRes =
+                                                                        if (uiState.moderators.containsId(creatorId)) {
+                                                                            CoreRes.string.mod_action_remove_mod
+                                                                        } else {
+                                                                            CoreRes.string.mod_action_add_mod
+                                                                        }
                                                                     this +=
                                                                         Option(
                                                                             OptionId.AddMod,
-                                                                            if (uiState.moderators.containsId(
-                                                                                    creatorId,
-                                                                                )
-                                                                            ) {
-                                                                                LocalStrings
-                                                                                    .current
-                                                                                    .modActionRemoveMod
-                                                                            } else {
-                                                                                LocalStrings
-                                                                                    .current
-                                                                                    .modActionAddMod
-                                                                            },
+                                                                            stringResource(modRes),
                                                                         )
                                                                 }
                                                             }
                                                         }
                                                         if (uiState.isAdmin) {
+                                                            val purgeLabel =
+                                                                stringResource(CoreRes.string.admin_action_purge)
                                                             this +=
                                                                 Option(
                                                                     OptionId.Purge,
-                                                                    LocalStrings.current.adminActionPurge,
+                                                                    purgeLabel,
                                                                 )
                                                             comment.creator?.also { creator ->
                                                                 this +=
                                                                     Option(
                                                                         OptionId.PurgeCreator,
                                                                         buildString {
-                                                                            append(
-                                                                                LocalStrings
-                                                                                    .current
-                                                                                    .adminActionPurge,
-                                                                            )
+                                                                            append(purgeLabel)
                                                                             append(" ")
                                                                             append(
                                                                                 creator.readableName(
@@ -1448,30 +1497,30 @@ fun PostDetailScreen(
                                                 this +=
                                                     Option(
                                                         OptionId.SeeRaw,
-                                                        LocalStrings.current.postActionSeeRaw,
+                                                        stringResource(CoreRes.string.post_action_see_raw),
                                                     )
                                                 this +=
                                                     Option(
                                                         OptionId.Report,
-                                                        LocalStrings.current.postActionReport,
+                                                        stringResource(CoreRes.string.post_action_report),
                                                     )
                                                 if (comment.creator?.id == uiState.currentUserId) {
                                                     this +=
                                                         Option(
                                                             OptionId.Edit,
-                                                            LocalStrings.current.postActionEdit,
+                                                            stringResource(CoreRes.string.post_action_edit),
                                                         )
                                                     if (comment.deleted) {
                                                         this +=
                                                             Option(
                                                                 OptionId.Restore,
-                                                                LocalStrings.current.actionRestore,
+                                                                stringResource(CoreRes.string.action_restore),
                                                             )
                                                     } else {
                                                         this +=
                                                             Option(
                                                                 OptionId.Delete,
-                                                                LocalStrings.current.commentActionDelete,
+                                                                stringResource(CoreRes.string.comment_action_delete),
                                                             )
                                                     }
                                                 }
@@ -1480,29 +1529,27 @@ fun PostDetailScreen(
                                                         Option(
                                                             OptionId.DistinguishComment,
                                                             if (comment.distinguished) {
-                                                                LocalStrings
-                                                                    .current
-                                                                    .modActionUnmarkAsDistinguished
+                                                                stringResource(
+                                                                    CoreRes.string.mod_action_unmark_as_distinguished,
+                                                                )
                                                             } else {
-                                                                LocalStrings
-                                                                    .current
-                                                                    .modActionMarkAsDistinguished
+                                                                stringResource(
+                                                                    CoreRes.string.mod_action_mark_as_distinguished,
+                                                                )
                                                             },
                                                         )
                                                     this +=
                                                         Option(
                                                             OptionId.Remove,
-                                                            LocalStrings
-                                                                .current
-                                                                .modActionRemove,
+                                                            stringResource(CoreRes.string.mod_action_remove),
                                                         )
                                                     this +=
                                                         Option(
                                                             OptionId.BanUser,
                                                             if (comment.creator?.banned == true) {
-                                                                LocalStrings.current.modActionAllow
+                                                                stringResource(CoreRes.string.mod_action_allow)
                                                             } else {
-                                                                LocalStrings.current.modActionBan
+                                                                stringResource(CoreRes.string.mod_action_ban)
                                                             },
                                                         )
                                                     comment.creator?.id?.also { creatorId ->
@@ -1514,11 +1561,13 @@ fun PostDetailScreen(
                                                                             creatorId,
                                                                         )
                                                                     ) {
-                                                                        LocalStrings
-                                                                            .current
-                                                                            .modActionRemoveMod
+                                                                        stringResource(
+                                                                            CoreRes.string.mod_action_remove_mod,
+                                                                        )
                                                                     } else {
-                                                                        LocalStrings.current.modActionAddMod
+                                                                        stringResource(
+                                                                            CoreRes.string.mod_action_add_mod,
+                                                                        )
                                                                     },
                                                                 )
                                                         }
@@ -1630,7 +1679,9 @@ fun PostDetailScreen(
                                             Text(
                                                 text =
                                                 buildString {
-                                                    append(LocalStrings.current.postDetailLoadMoreComments)
+                                                    append(
+                                                        stringResource(CoreRes.string.post_detail_load_more_comments),
+                                                    )
                                                     comment.comments
                                                         ?.takeIf { it > 0 }
                                                         ?.also { count ->
@@ -1677,7 +1728,7 @@ fun PostDetailScreen(
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageEmptyComments,
+                                            text = stringResource(CoreRes.string.message_empty_comments),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -1688,7 +1739,7 @@ fun PostDetailScreen(
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageEmptyList,
+                                            text = stringResource(CoreRes.string.message_empty_list),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -1699,7 +1750,7 @@ fun PostDetailScreen(
                                                 .fillMaxWidth()
                                                 .padding(top = Spacing.xs),
                                             textAlign = TextAlign.Center,
-                                            text = LocalStrings.current.messageErrorLoadingComments,
+                                            text = stringResource(CoreRes.string.message_error_loading_comments),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onBackground,
                                         )
@@ -1711,7 +1762,7 @@ fun PostDetailScreen(
                                                 },
                                             ) {
                                                 Text(
-                                                    text = LocalStrings.current.buttonRetry,
+                                                    text = stringResource(CoreRes.string.button_retry),
                                                 )
                                             }
                                             Spacer(modifier = Modifier.weight(1f))
@@ -1756,8 +1807,8 @@ fun PostDetailScreen(
                                         model.reduce(PostDetailMviModel.Intent.NavigatePrevious)
                                     },
                                 ),
-                            imageVector = LocalResources.current.keyboardArrowLeft,
-                            contentDescription = LocalStrings.current.actionNavigateToPreviousPost,
+                            imageVector = vectorResource(CoreRes.drawable.keyboard_arrow_left),
+                            contentDescription = stringResource(CoreRes.string.action_navigate_to_previous_post),
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
@@ -1774,8 +1825,8 @@ fun PostDetailScreen(
                                     )
                                 },
                             ),
-                        imageVector = LocalResources.current.keyboardArrowUp,
-                        contentDescription = LocalStrings.current.actionNavigateToPreviousComment,
+                        imageVector = vectorResource(CoreRes.drawable.keyboard_arrow_up),
+                        contentDescription = stringResource(CoreRes.string.action_navigate_to_previous_comment),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                     Icon(
@@ -1791,8 +1842,8 @@ fun PostDetailScreen(
                                     )
                                 },
                             ),
-                        imageVector = LocalResources.current.keyboardArrowDown,
-                        contentDescription = LocalStrings.current.actionNavigateToNextComment,
+                        imageVector = vectorResource(CoreRes.drawable.keyboard_arrow_down),
+                        contentDescription = stringResource(CoreRes.string.action_navigate_to_next_comment),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                     if (uiState.isNavigationSupported) {
@@ -1806,8 +1857,8 @@ fun PostDetailScreen(
                                         model.reduce(PostDetailMviModel.Intent.NavigateNext)
                                     },
                                 ),
-                            imageVector = LocalResources.current.keyboardArrowRight,
-                            contentDescription = LocalStrings.current.actionNavigateToNextPost,
+                            imageVector = vectorResource(CoreRes.drawable.keyboard_arrow_right),
+                            contentDescription = stringResource(CoreRes.string.action_navigate_to_next_post),
                             tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
@@ -1890,7 +1941,7 @@ fun PostDetailScreen(
                         postToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -1900,11 +1951,11 @@ fun PostDetailScreen(
                         postToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }
@@ -1919,7 +1970,7 @@ fun PostDetailScreen(
                         commentIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -1929,18 +1980,18 @@ fun PostDetailScreen(
                         commentIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }
 
     shareBottomSheetUrls?.also { values ->
         CustomModalBottomSheet(
-            title = LocalStrings.current.postActionShare,
+            title = stringResource(CoreRes.string.post_action_share),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)
@@ -1974,11 +2025,11 @@ fun PostDetailScreen(
         val values = mutableListOf<CustomModalBottomSheetItem>()
         if (titleCanBeCopied) {
             texts += post.title
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyTitle)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_title))
         }
         if (textCanBeCopied) {
             texts += post.text
-            values += CustomModalBottomSheetItem(label = LocalStrings.current.copyText)
+            values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_text))
             if (titleCanBeCopied) {
                 texts +=
                     buildString {
@@ -1986,11 +2037,11 @@ fun PostDetailScreen(
                         append("\n")
                         append(post.text)
                     }
-                values += CustomModalBottomSheetItem(label = LocalStrings.current.copyBoth)
+                values += CustomModalBottomSheetItem(label = stringResource(CoreRes.string.copy_both))
             }
         }
         CustomModalBottomSheet(
-            title = LocalStrings.current.actionCopyClipboard,
+            title = stringResource(CoreRes.string.action_copy_clipboard),
             items = values,
             onSelect = { index ->
                 copyPostBottomSheet = null

@@ -126,7 +126,7 @@ fun SwipeActionCard(
                 val direction = dismissState.dismissDirection
                 val actions =
                     when (dismissState.targetValue) {
-                        SwipeToDismissBoxValue.Settled -> listOf()
+                        SwipeToDismissBoxValue.Settled -> emptyList()
                         SwipeToDismissBoxValue.StartToEnd -> swipeToEndActions
                         SwipeToDismissBoxValue.EndToStart -> swipeToStartActions
                     }

@@ -2,10 +2,17 @@ package com.livefast.eattrash.raccoonforlemmy.core.persistence.key
 
 import android.util.Base64
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.runBlocking
 import java.security.SecureRandom
 
-internal class DefaultDatabaseKeyProvider(private val keyStore: TemporaryKeyStore) : DatabaseKeyProvider {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class DefaultDatabaseKeyProvider(private val keyStore: TemporaryKeyStore) : DatabaseKeyProvider {
     override fun getKey(): ByteArray {
         val savedKey = retrieveStoreKey()
         return if (savedKey.isEmpty()) {

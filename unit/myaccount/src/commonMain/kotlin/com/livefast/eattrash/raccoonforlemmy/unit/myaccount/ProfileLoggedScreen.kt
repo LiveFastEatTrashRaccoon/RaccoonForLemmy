@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,10 +40,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.ProgressHud
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SectionSelector
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommentCard
@@ -57,19 +56,38 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ProfileLogged
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserHeader
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.notifications.di.rememberNotificationCenter
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.di.rememberSettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_restore
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_auth_issue
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_auth_issue_segue_0
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_auth_issue_segue_1
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_auth_issue_segue_2
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_auth_issue_segue_3
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_cross_post
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_see_raw
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_share
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_detail_load_more_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_list_load_more_posts
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_comments
+import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_posts
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.unit.rawcontent.RawContentDialog
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
 
 private object AuthIssueAnnotations {
     const val ACTION_REFRESH = "refresh"
@@ -80,17 +98,18 @@ private object AuthIssueAnnotations {
 @Composable
 fun ProfileLoggedScreen(
     modifier: Modifier = Modifier,
-    model: ProfileLoggedMviModel = getViewModel<ProfileLoggedViewModel>(),
+    model: ProfileLoggedMviModel = metroViewModel<ProfileLoggedViewModel>(),
     lazyListState: LazyListState = rememberLazyListState(),
     onLogout: (() -> Unit)? = null,
 ) {
-    val uiState by model.uiState.collectAsState()
-    val notificationCenter = rememberNotificationCenter()
-    val navigationCoordinator = rememberNavigationCoordinator()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val notificationCenter = uiDeps.notificationCenter
+    val navigationCoordinator = uiDeps.navigationCoordinator
     var rawContent by remember { mutableStateOf<Any?>(null) }
-    val mainRouter = rememberMainRouter()
-    val settingsRepository = rememberSettingsRepository()
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val mainRouter = uiDeps.mainRouter
+    val settingsRepository = uiDeps.settingsRepository
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     var postIdToDelete by remember { mutableStateOf<Long?>(null) }
     var commentIdToDelete by remember { mutableStateOf<Long?>(null) }
     var shareBottomSheetUrls by remember { mutableStateOf<List<String>?>(null) }
@@ -98,7 +117,7 @@ fun ProfileLoggedScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                runCatching {
+                safeCallSuspend {
                     if (section == TabNavigationSection.Profile) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
@@ -157,7 +176,7 @@ fun ProfileLoggedScreen(
                         Text(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s),
                             textAlign = TextAlign.Center,
-                            text = LocalStrings.current.messageAuthIssue,
+                            text = stringResource(CoreRes.string.message_auth_issue),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -170,7 +189,7 @@ fun ProfileLoggedScreen(
                                         textDecoration = TextDecoration.Underline,
                                     )
                                 withStyle(SpanStyle(color = MaterialTheme.colorScheme.onBackground)) {
-                                    append(LocalStrings.current.messageAuthIssueSegue0)
+                                    append(stringResource(CoreRes.string.message_auth_issue_segue_0))
                                     append("\n• ")
                                     pushLink(
                                         LinkAnnotation.Clickable(
@@ -181,7 +200,7 @@ fun ProfileLoggedScreen(
                                         ),
                                     )
                                     withStyle(linkStyle) {
-                                        append(LocalStrings.current.messageAuthIssueSegue1)
+                                        append(stringResource(CoreRes.string.message_auth_issue_segue_1))
                                     }
                                     pop()
                                     append("\n• ")
@@ -194,11 +213,11 @@ fun ProfileLoggedScreen(
                                         ),
                                     )
                                     withStyle(linkStyle) {
-                                        append(LocalStrings.current.messageAuthIssueSegue2)
+                                        append(stringResource(CoreRes.string.message_auth_issue_segue_2))
                                     }
                                     pop()
                                     append("\n• ")
-                                    append(LocalStrings.current.messageAuthIssueSegue3)
+                                    append(stringResource(CoreRes.string.message_auth_issue_segue_3))
                                 }
                             }
                         Box(
@@ -244,8 +263,8 @@ fun ProfileLoggedScreen(
                             modifier = Modifier.padding(bottom = Spacing.s),
                             titles =
                             listOf(
-                                LocalStrings.current.profileSectionPosts,
-                                LocalStrings.current.profileSectionComments,
+                                stringResource(CoreRes.string.profile_section_posts),
+                                stringResource(CoreRes.string.profile_section_comments),
                             ),
                             currentSection =
                             when (uiState.section) {
@@ -357,34 +376,34 @@ fun ProfileLoggedScreen(
                                     this +=
                                         Option(
                                             OptionId.Share,
-                                            LocalStrings.current.postActionShare,
+                                            stringResource(CoreRes.string.post_action_share),
                                         )
                                     this +=
                                         Option(
                                             OptionId.CrossPost,
-                                            LocalStrings.current.postActionCrossPost,
+                                            stringResource(CoreRes.string.post_action_cross_post),
                                         )
                                     this +=
                                         Option(
                                             OptionId.SeeRaw,
-                                            LocalStrings.current.postActionSeeRaw,
+                                            stringResource(CoreRes.string.post_action_see_raw),
                                         )
                                     this +=
                                         Option(
                                             OptionId.Edit,
-                                            LocalStrings.current.postActionEdit,
+                                            stringResource(CoreRes.string.post_action_edit),
                                         )
                                     if (post.deleted) {
                                         this +=
                                             Option(
                                                 OptionId.Restore,
-                                                LocalStrings.current.actionRestore,
+                                                stringResource(CoreRes.string.action_restore),
                                             )
                                     } else {
                                         this +=
                                             Option(
                                                 OptionId.Delete,
-                                                LocalStrings.current.commentActionDelete,
+                                                stringResource(CoreRes.string.comment_action_delete),
                                             )
                                     }
                                 },
@@ -455,7 +474,7 @@ fun ProfileLoggedScreen(
                                         .fillMaxWidth()
                                         .padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -537,29 +556,29 @@ fun ProfileLoggedScreen(
                                     this +=
                                         Option(
                                             OptionId.SeeRaw,
-                                            LocalStrings.current.postActionSeeRaw,
+                                            stringResource(CoreRes.string.post_action_see_raw),
                                         )
                                     this +=
                                         Option(
                                             OptionId.SeeRaw,
-                                            LocalStrings.current.postActionSeeRaw,
+                                            stringResource(CoreRes.string.post_action_see_raw),
                                         )
                                     this +=
                                         Option(
                                             OptionId.Edit,
-                                            LocalStrings.current.postActionEdit,
+                                            stringResource(CoreRes.string.post_action_edit),
                                         )
                                     if (comment.deleted) {
                                         this +=
                                             Option(
                                                 OptionId.Restore,
-                                                LocalStrings.current.actionRestore,
+                                                stringResource(CoreRes.string.action_restore),
                                             )
                                     } else {
                                         this +=
                                             Option(
                                                 OptionId.Delete,
-                                                LocalStrings.current.commentActionDelete,
+                                                stringResource(CoreRes.string.comment_action_delete),
                                             )
                                     }
                                 },
@@ -623,7 +642,7 @@ fun ProfileLoggedScreen(
                                         .fillMaxWidth()
                                         .padding(top = Spacing.xs),
                                     textAlign = TextAlign.Center,
-                                    text = LocalStrings.current.messageEmptyList,
+                                    text = stringResource(CoreRes.string.message_empty_list),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
@@ -647,9 +666,9 @@ fun ProfileLoggedScreen(
                                         Text(
                                             text =
                                             if (uiState.section == ProfileLoggedSection.Posts) {
-                                                LocalStrings.current.postListLoadMorePosts
+                                                stringResource(CoreRes.string.post_list_load_more_posts)
                                             } else {
-                                                LocalStrings.current.postDetailLoadMoreComments
+                                                stringResource(CoreRes.string.post_detail_load_more_comments)
                                             },
                                             style = MaterialTheme.typography.labelSmall,
                                         )
@@ -749,7 +768,7 @@ fun ProfileLoggedScreen(
                         postIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -759,11 +778,11 @@ fun ProfileLoggedScreen(
                         postIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }
@@ -778,7 +797,7 @@ fun ProfileLoggedScreen(
                         commentIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -788,18 +807,18 @@ fun ProfileLoggedScreen(
                         commentIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }
 
     shareBottomSheetUrls?.also { values ->
         CustomModalBottomSheet(
-            title = LocalStrings.current.postActionShare,
+            title = stringResource(CoreRes.string.post_action_share),
             items =
             values.map { value ->
                 CustomModalBottomSheetItem(label = value)

@@ -14,7 +14,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,9 +26,9 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.formatToReadableValue
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
@@ -39,14 +38,28 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAl
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FeedbackButton
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark
+import com.livefast.eattrash.raccoonforlemmy.core.resources.bookmark_fill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.chatFill
+import com.livefast.eattrash.raccoonforlemmy.core.resources.creation_date
+import com.livefast.eattrash.raccoonforlemmy.core.resources.more_vert
+import com.livefast.eattrash.raccoonforlemmy.core.resources.schedule
+import com.livefast.eattrash.raccoonforlemmy.core.resources.update
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.prettifyDate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun PostCardFooter(
@@ -77,9 +90,9 @@ fun PostCardFooter(
     onSelectOption: ((OptionId) -> Unit)? = null,
 ) {
     var optionsOffset by remember { mutableStateOf(Offset.Zero) }
-    val themeRepository = rememberThemeRepository()
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
+    val themeRepository = LocalUiDeps.current.themeRepository
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val additionalAlphaFactor = if (markRead) readContentAlpha else 1f
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
@@ -124,8 +137,8 @@ fun PostCardFooter(
                             },
                         ) {
                             Icon(
-                                imageVector = LocalResources.current.chatFill,
-                                contentDescription = LocalStrings.current.actionReply,
+                                imageVector = vectorResource(CoreRes.drawable.chatFill),
+                                contentDescription = stringResource(CoreRes.string.action_reply),
                                 tint = ancillaryColor,
                             )
                         }
@@ -156,7 +169,7 @@ fun PostCardFooter(
                     publishDate.orEmpty(),
                 ).firstOrNull {
                     it.isNotBlank()
-                }?.also { publishDate ->
+                }?.also { date ->
                     Row(
                         modifier = Modifier.padding(start = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
@@ -173,16 +186,16 @@ fun PostCardFooter(
                             ),
                             imageVector =
                             if (isShowingUpdateDate) {
-                                LocalResources.current.update
+                                vectorResource(CoreRes.drawable.update)
                             } else {
-                                LocalResources.current.schedule
+                                vectorResource(CoreRes.drawable.schedule)
                             },
-                            contentDescription = LocalStrings.current.creationDate,
+                            contentDescription = stringResource(CoreRes.string.creation_date),
                             tint = ancillaryColor,
                         )
                         Text(
                             modifier = Modifier.padding(start = Spacing.xxs),
-                            text = publishDate.prettifyDate(),
+                            text = date.prettifyDate(),
                             style = MaterialTheme.typography.labelMedium,
                             color = ancillaryColor,
                         )
@@ -202,8 +215,8 @@ fun PostCardFooter(
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.moreVert,
-                            contentDescription = LocalStrings.current.actionOpenOptionMenu,
+                            imageVector = vectorResource(CoreRes.drawable.more_vert),
+                            contentDescription = stringResource(CoreRes.string.action_open_option_menu),
                             tint = ancillaryColor,
                         )
                     }
@@ -219,9 +232,9 @@ fun PostCardFooter(
                         ),
                         imageVector =
                         if (!saved) {
-                            LocalResources.current.bookmark
+                            vectorResource(CoreRes.drawable.bookmark)
                         } else {
-                            LocalResources.current.bookmarkFill
+                            vectorResource(CoreRes.drawable.bookmark_fill)
                         },
                         tintColor =
                         if (saved) {
@@ -230,7 +243,7 @@ fun PostCardFooter(
                             ancillaryColor
                         },
                         enabled = actionButtonsActive,
-                        contentDescription = LocalStrings.current.actionAddToBookmarks,
+                        contentDescription = stringResource(CoreRes.string.action_add_to_bookmarks),
                         onClick = {
                             onSave?.invoke()
                         },
@@ -249,7 +262,7 @@ fun PostCardFooter(
                         ancillaryColor
                     },
                     enabled = actionButtonsActive,
-                    contentDescription = LocalStrings.current.actionUpvote,
+                    contentDescription = stringResource(CoreRes.string.action_upvote),
                     onClick = {
                         onUpVote?.invoke()
                     },
@@ -288,7 +301,7 @@ fun PostCardFooter(
                             ancillaryColor
                         },
                         enabled = actionButtonsActive,
-                        contentDescription = LocalStrings.current.actionDownvote,
+                        contentDescription = stringResource(CoreRes.string.action_downvote),
                         onClick = {
                             onDownVote?.invoke()
                         },

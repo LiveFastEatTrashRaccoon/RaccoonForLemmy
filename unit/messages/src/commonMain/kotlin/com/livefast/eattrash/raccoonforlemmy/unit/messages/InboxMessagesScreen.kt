@@ -17,37 +17,42 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.otherUser
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.components.ChatCard
 import com.livefast.eattrash.raccoonforlemmy.unit.messages.components.ChatCardPlaceholder
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboxMessagesScreen(modifier: Modifier = Modifier) {
-    val model: InboxMessagesMviModel = getViewModel<InboxMessagesViewModel>()
-    val uiState by model.uiState.collectAsState()
-    val navigationCoordinator = rememberNavigationCoordinator()
-    val mainRouter = rememberMainRouter()
+fun InboxMessagesScreen(
+    modifier: Modifier = Modifier,
+    model: InboxMessagesMviModel = metroViewModel<InboxMessagesViewModel>(),
+) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val navigationCoordinator = uiDeps.navigationCoordinator
+    val mainRouter = uiDeps.mainRouter
     val lazyListState = rememberLazyListState()
 
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                runCatching {
+                safeCallSuspend {
                     if (section == TabNavigationSection.Inbox) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
@@ -64,7 +69,7 @@ fun InboxMessagesScreen(modifier: Modifier = Modifier) {
                     }
 
                     InboxMessagesMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                         }
@@ -94,7 +99,7 @@ fun InboxMessagesScreen(modifier: Modifier = Modifier) {
                     Text(
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                         textAlign = TextAlign.Center,
-                        text = LocalStrings.current.messageEmptyList,
+                        text = stringResource(CoreRes.string.message_empty_list),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                     )

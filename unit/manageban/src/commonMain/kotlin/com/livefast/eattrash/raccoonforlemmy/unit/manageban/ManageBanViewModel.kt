@@ -8,6 +8,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Account
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.DomainBlocklistRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.StopWordRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.AccountBansModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
@@ -17,6 +18,11 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
@@ -31,6 +37,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
+@ContributesIntoMap(
+    scope = AppScope::class,
+    binding = binding<@ViewModelKey ViewModel>(),
+)
+@Inject
 class ManageBanViewModel(
     private val identityRepository: IdentityRepository,
     private val accountRepository: AccountRepository,
@@ -95,12 +106,19 @@ class ManageBanViewModel(
             }
 
             is ManageBanMviModel.Intent.UnblockCommunity -> unbanCommunity(intent.id)
+
             is ManageBanMviModel.Intent.UnblockInstance -> unbanInstance(intent.id)
+
             is ManageBanMviModel.Intent.UnblockUser -> unbanUser(intent.id)
+
             is ManageBanMviModel.Intent.BlockDomain -> blockDomain(intent.value)
+
             is ManageBanMviModel.Intent.UnblockDomain -> unblockDomain(intent.value)
+
             is ManageBanMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+
             is ManageBanMviModel.Intent.AddStopWord -> addStopWord(intent.value)
+
             is ManageBanMviModel.Intent.RemoveStopWord -> removeStopWord(intent.value)
         }
     }
@@ -121,7 +139,7 @@ class ManageBanViewModel(
     private fun unbanUser(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
-            try {
+            safeCallSuspend {
                 userRepository.block(
                     id = id,
                     blocked = false,
@@ -131,16 +149,14 @@ class ManageBanViewModel(
                     it.copy(bannedUsers = it.bannedUsers.filter { e -> e.id != id })
                 }
                 emitEffect(ManageBanMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(ManageBanMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(ManageBanMviModel.Effect.Failure)
         }
     }
 
     private fun unbanCommunity(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
-            try {
+            safeCallSuspend {
                 communityRepository.block(
                     id = id,
                     blocked = false,
@@ -150,16 +166,14 @@ class ManageBanViewModel(
                     it.copy(bannedCommunities = it.bannedCommunities.filter { e -> e.id != id })
                 }
                 emitEffect(ManageBanMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(ManageBanMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(ManageBanMviModel.Effect.Failure)
         }
     }
 
     private fun unbanInstance(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
-            try {
+            safeCallSuspend {
                 siteRepository.block(
                     id = id,
                     blocked = false,
@@ -169,9 +183,7 @@ class ManageBanViewModel(
                     it.copy(bannedInstances = it.bannedInstances.filter { e -> e.id != id })
                 }
                 emitEffect(ManageBanMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(ManageBanMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(ManageBanMviModel.Effect.Failure)
         }
     }
 

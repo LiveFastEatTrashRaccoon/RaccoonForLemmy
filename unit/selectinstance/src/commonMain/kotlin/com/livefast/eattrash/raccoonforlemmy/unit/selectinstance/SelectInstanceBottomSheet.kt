@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,18 +37,28 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.dialog_title_change_instance
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.components.SelectInstanceItem
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.dialog.ChangeInstanceDialog
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -60,9 +69,9 @@ fun SelectInstanceBottomSheet(
     sheetScope: CoroutineScope = rememberCoroutineScope(),
     state: SheetState = rememberModalBottomSheetState(),
     onSelect: ((String?) -> Unit)? = null,
+    model: SelectInstanceMviModel = metroViewModel<SelectInstanceViewModel>(),
 ) {
-    val model: SelectInstanceMviModel = getViewModel<SelectInstanceViewModel>()
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     var changeInstanceDialogOpen by remember {
         mutableStateOf(false)
     }
@@ -116,7 +125,7 @@ fun SelectInstanceBottomSheet(
                 Text(
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
-                    text = LocalStrings.current.dialogTitleChangeInstance,
+                    text = stringResource(CoreRes.string.dialog_title_change_instance),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -128,8 +137,8 @@ fun SelectInstanceBottomSheet(
                     },
                 ) {
                     Icon(
-                        imageVector = LocalResources.current.addCircle,
-                        contentDescription = LocalStrings.current.buttonAdd,
+                        imageVector = vectorResource(CoreRes.drawable.add_circle),
+                        contentDescription = stringResource(CoreRes.string.button_add),
                     )
                 }
             }
@@ -144,7 +153,7 @@ fun SelectInstanceBottomSheet(
                         Text(
                             modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                             textAlign = TextAlign.Center,
-                            text = LocalStrings.current.messageEmptyList,
+                            text = stringResource(CoreRes.string.message_empty_list),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -193,7 +202,7 @@ fun SelectInstanceBottomSheet(
                                         this +=
                                             Option(
                                                 OptionId.Delete,
-                                                LocalStrings.current.commentActionDelete,
+                                                stringResource(CoreRes.string.comment_action_delete),
                                             )
                                     }
                                 },
@@ -241,7 +250,7 @@ fun SelectInstanceBottomSheet(
                             instanceToDelete = null
                         },
                     ) {
-                        Text(text = LocalStrings.current.buttonCancel)
+                        Text(text = stringResource(CoreRes.string.button_cancel))
                     }
                 },
                 confirmButton = {
@@ -251,11 +260,11 @@ fun SelectInstanceBottomSheet(
                             instanceToDelete = null
                         },
                     ) {
-                        Text(text = LocalStrings.current.buttonConfirm)
+                        Text(text = stringResource(CoreRes.string.button_confirm))
                     }
                 },
                 text = {
-                    Text(text = LocalStrings.current.messageAreYouSure)
+                    Text(text = stringResource(CoreRes.string.message_are_you_sure))
                 },
             )
         }

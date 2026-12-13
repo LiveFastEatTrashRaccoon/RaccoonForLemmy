@@ -34,7 +34,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,9 +48,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.di.getViewModel
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenuItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.SearchField
@@ -60,30 +59,54 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CommunityItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.MultiCommunityItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
-import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.Destination
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberMainRouter
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.di.rememberNavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.resources.LocalResources
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.add_circle
+import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_add
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_cancel
+import com.livefast.eattrash.raccoonforlemmy.core.resources.button_confirm
+import com.livefast.eattrash.raccoonforlemmy.core.resources.comment_action_delete
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_add_favorite
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_remove_favorite
+import com.livefast.eattrash.raccoonforlemmy.core.resources.community_action_unsubscribe
+import com.livefast.eattrash.raccoonforlemmy.core.resources.explore_search_placeholder
+import com.livefast.eattrash.raccoonforlemmy.core.resources.manage_subscriptions_header_multicommunities
+import com.livefast.eattrash.raccoonforlemmy.core.resources.manage_subscriptions_header_subscriptions
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_are_you_sure
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_empty_list
+import com.livefast.eattrash.raccoonforlemmy.core.resources.message_operation_successful
+import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_drawer_title_subscriptions
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_action_edit
+import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
-    val model: ManageSubscriptionsMviModel = getViewModel<ManageSubscriptionsViewModel>()
-    val uiState by model.uiState.collectAsState()
-    val navigatorCoordinator = rememberNavigationCoordinator()
+fun ManageSubscriptionsScreen(
+    modifier: Modifier = Modifier,
+    model: ManageSubscriptionsMviModel = metroViewModel<ManageSubscriptionsViewModel>(),
+) {
+    val uiState by model.uiState.collectAsStateWithLifecycle()
+    val uiDeps = LocalUiDeps.current
+    val navigatorCoordinator = uiDeps.navigationCoordinator
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val fabNestedScrollConnection = rememberFabNestedScrollConnection()
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
-    val mainRouter = rememberMainRouter()
+    val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
+    val mainRouter = uiDeps.mainRouter
     val focusManager = LocalFocusManager.current
     val keyboardScrollConnection =
         remember {
@@ -96,14 +119,14 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
         }
     var multiCommunityIdToDelete by remember { mutableStateOf<Long?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val successMessage = LocalStrings.current.messageOperationSuccessful
+    val successMessage = stringResource(CoreRes.string.message_operation_successful)
 
     LaunchedEffect(model) {
         model.effects
             .onEach { event ->
                 when (event) {
                     ManageSubscriptionsMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
@@ -125,7 +148,7 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                 title = {
                     Text(
                         modifier = Modifier.padding(horizontal = Spacing.s),
-                        text = LocalStrings.current.navigationDrawerTitleSubscriptions,
+                        text = stringResource(CoreRes.string.navigation_drawer_title_subscriptions),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -137,8 +160,8 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                         },
                     ) {
                         Icon(
-                            imageVector = LocalResources.current.arrowBack,
-                            contentDescription = LocalStrings.current.actionGoBack,
+                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                            contentDescription = stringResource(CoreRes.string.action_go_back),
                         )
                     }
                 },
@@ -161,11 +184,11 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                     buildList {
                         this +=
                             FloatingActionButtonMenuItem(
-                                icon = LocalResources.current.unfoldLess,
-                                text = LocalStrings.current.actionBackToTop,
+                                icon = vectorResource(CoreRes.drawable.unfold_less),
+                                text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
@@ -200,7 +223,7 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                         horizontal = Spacing.s,
                         vertical = Spacing.s,
                     ).fillMaxWidth(),
-                hint = LocalStrings.current.exploreSearchPlaceholder,
+                hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
                     model.reduce(ManageSubscriptionsMviModel.Intent.SetSearch(value))
@@ -234,7 +257,7 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                         ) {
                             Text(
                                 modifier = Modifier.padding(vertical = Spacing.xs),
-                                text = LocalStrings.current.manageSubscriptionsHeaderMulticommunities,
+                                text = stringResource(CoreRes.string.manage_subscriptions_header_multicommunities),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -245,8 +268,8 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                                 },
                             ) {
                                 Icon(
-                                    imageVector = LocalResources.current.addCircle,
-                                    contentDescription = LocalStrings.current.buttonAdd,
+                                    imageVector = vectorResource(CoreRes.drawable.add_circle),
+                                    contentDescription = stringResource(CoreRes.string.button_add),
                                 )
                             }
                         }
@@ -271,12 +294,12 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                                 this +=
                                     Option(
                                         OptionId.Edit,
-                                        LocalStrings.current.postActionEdit,
+                                        stringResource(CoreRes.string.post_action_edit),
                                     )
                                 this +=
                                     Option(
                                         OptionId.Delete,
-                                        LocalStrings.current.commentActionDelete,
+                                        stringResource(CoreRes.string.comment_action_delete),
                                     )
                             },
                             onSelectOption = { optionId ->
@@ -303,7 +326,7 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                         ) {
                             Text(
                                 modifier = Modifier.padding(vertical = Spacing.xs),
-                                text = LocalStrings.current.manageSubscriptionsHeaderSubscriptions,
+                                text = stringResource(CoreRes.string.manage_subscriptions_header_subscriptions),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -333,15 +356,15 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                                 this +=
                                     Option(
                                         OptionId.Unsubscribe,
-                                        LocalStrings.current.communityActionUnsubscribe,
+                                        stringResource(CoreRes.string.community_action_unsubscribe),
                                     )
                                 this +=
                                     Option(
                                         OptionId.Favorite,
                                         if (community.favorite) {
-                                            LocalStrings.current.communityActionRemoveFavorite
+                                            stringResource(CoreRes.string.community_action_remove_favorite)
                                         } else {
-                                            LocalStrings.current.communityActionAddFavorite
+                                            stringResource(CoreRes.string.community_action_add_favorite)
                                         },
                                     )
                             },
@@ -374,7 +397,7 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                             Text(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                                 textAlign = TextAlign.Center,
-                                text = LocalStrings.current.messageEmptyList,
+                                text = stringResource(CoreRes.string.message_empty_list),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
@@ -413,7 +436,7 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                         multiCommunityIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonCancel)
+                    Text(text = stringResource(CoreRes.string.button_cancel))
                 }
             },
             confirmButton = {
@@ -427,11 +450,11 @@ fun ManageSubscriptionsScreen(modifier: Modifier = Modifier) {
                         multiCommunityIdToDelete = null
                     },
                 ) {
-                    Text(text = LocalStrings.current.buttonConfirm)
+                    Text(text = stringResource(CoreRes.string.button_confirm))
                 }
             },
             text = {
-                Text(text = LocalStrings.current.messageAreYouSure)
+                Text(text = stringResource(CoreRes.string.message_are_you_sure))
             },
         )
     }

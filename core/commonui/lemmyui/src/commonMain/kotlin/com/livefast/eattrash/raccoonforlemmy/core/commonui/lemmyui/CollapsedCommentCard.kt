@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,15 +21,26 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.di.rememberThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.l10n.LocalStrings
+import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_collapse
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_downvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_expand
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_open_option_menu
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_remove_from_bookmarks
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_reply
+import com.livefast.eattrash.raccoonforlemmy.core.resources.action_upvote
+import com.livefast.eattrash.raccoonforlemmy.core.resources.post_reply_source_account
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
+import org.jetbrains.compose.resources.stringResource
 
 private val BAR_BASE_WIDTH_UNIT = 1.25.dp
 
@@ -64,8 +74,8 @@ fun CollapsedCommentCard(
     onSelectOption: ((OptionId) -> Unit)? = null,
     onToggleExpand: (() -> Unit)? = null,
 ) {
-    val themeRepository = rememberThemeRepository()
-    val commentBarTheme by themeRepository.commentBarTheme.collectAsState()
+    val themeRepository = LocalUiDeps.current.themeRepository
+    val commentBarTheme by themeRepository.commentBarTheme.collectAsStateWithLifecycle()
     var commentHeight by remember { mutableFloatStateOf(0f) }
     val barColor =
         themeRepository.getCommentBarColor(
@@ -79,44 +89,44 @@ fun CollapsedCommentCard(
             0.dp
         }
     var optionsMenuOpen by remember { mutableStateOf(false) }
-    val optionsActionLabel = LocalStrings.current.actionOpenOptionMenu
+    val optionsActionLabel = stringResource(CoreRes.string.action_open_option_menu)
     val openUserActionLabel =
         buildString {
-            append(LocalStrings.current.postReplySourceAccount)
+            append(stringResource(CoreRes.string.post_reply_source_account))
             append(" ")
             append(comment.creator?.name.orEmpty())
         }
     val upVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionUpvote)
+            append(stringResource(CoreRes.string.action_upvote))
             append(": ")
             append(comment.upvotes)
         }
     val downVoteActionLabel =
         buildString {
-            append(LocalStrings.current.actionDownvote)
+            append(stringResource(CoreRes.string.action_downvote))
             append(": ")
             append(comment.downvotes)
         }
     val saveActionLabel =
         buildString {
             if (comment.saved) {
-                append(LocalStrings.current.actionRemoveFromBookmarks)
+                append(stringResource(CoreRes.string.action_remove_from_bookmarks))
             } else {
-                append(LocalStrings.current.actionAddToBookmarks)
+                append(stringResource(CoreRes.string.action_add_to_bookmarks))
             }
         }
     val toggleExpandedActionLabel =
         buildString {
             if (comment.expanded) {
-                append(LocalStrings.current.actionCollapse)
+                append(stringResource(CoreRes.string.action_collapse))
             } else {
-                append(LocalStrings.current.actionExpand)
+                append(stringResource(CoreRes.string.action_expand))
             }
         }
     val replyActionLabel =
         buildString {
-            append(LocalStrings.current.actionReply)
+            append(stringResource(CoreRes.string.action_reply))
         }
 
     Row(
