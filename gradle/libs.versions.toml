@@ -30,10 +30,11 @@ ktlint-compose-rules = "0.6.10"
 ktor = "3.6.2"
 materialKolor = "5.0.1"
 metro = "1.6.1"
-mockk = "1.14.11"
+mokkery = "3.7.0"
 multiplatform-markdown-renderer = "0.43.0"
 multiplatform-settings = "1.3.0"
 reorderable = "3.1.0"
+robolectric = "4.18.1"
 spotless = "8.12.0"
 stately = "2.1.0"
 sqlcipher = "4.17.0"
@@ -118,6 +119,7 @@ multiplatform-markdown-renderer-coil3 = { module = "com.mikepenz:multiplatform-m
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
 
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 spotless-gradlePlugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
 stately-common = { module = "co.touchlab:stately-common", version.ref = "stately" }
@@ -126,8 +128,6 @@ sqlcipher = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher
 sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 sqldelight-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
 
-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 [plugins]
@@ -146,6 +146,7 @@ kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", vers
 
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
+mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
 
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 
@@ -155,4 +156,5 @@ sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 
 compose-ui = ["compose-runtime", "compose-foundation", "compose-ui", "compose-ui-tooling-preview", "compose-m3", "compose-components-resources"]
 compose-navigation = ["androidx-lifecycle-viewmodel-nav3", "androidx-nav3-ui", "compose-navigationevent"]
+compose-test = ["compose-ui-test", "compose-ui-test-manifest", "robolectric"]
 coroutines-test = ["kotlinx-coroutines-test", "turbine"]
