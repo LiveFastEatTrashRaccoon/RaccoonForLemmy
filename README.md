@@ -11,7 +11,7 @@
 <br />
 
 <div align="center">
-  <img alt="application icon" src="https://github.com/user-attachments/assets/47265cc3-2bb0-4c9b-8dfa-4923dea22571" width="180" height="auto" />
+  <img alt="Raccoon for Lemmy cover" src="docs/assets/cover.png" />
 </div>
 
 # Raccoon for Lemmy

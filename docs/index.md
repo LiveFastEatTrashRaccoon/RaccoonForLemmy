@@ -1,4 +1,9 @@
 # Raccoon for Lemmy
+
+<div align="center">
+  <img alt="Raccoon for Lemmy cover" src="assets/cover.png" />
+</div>
+
 Welcome to the homepage of Raccoon for Lemmy!
 
 If you need some guidance about how to use the app, please have a look at
