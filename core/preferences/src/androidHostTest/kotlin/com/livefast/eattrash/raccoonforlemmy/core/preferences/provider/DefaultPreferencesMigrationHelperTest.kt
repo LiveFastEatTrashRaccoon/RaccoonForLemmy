@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.provider
 
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -8,10 +7,10 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class DefaultPreferencesMigrationHelperTest {
-    private val sut = DefaultPreferencesMigrationHelper(context = mockk(relaxed = true))
+    private val sut = DefaultPreferencesMigrationHelper.Companion
 
     @Test
-    fun givenLegacyDoesNotExist_whenMigrateIfNeeded_thenSkipsOpeningAndDeletingLegacy() {
+    fun `given legacy does not exist when migrate if needed then skips opening and deleting legacy`() {
         val target = InMemorySharedPreferences()
         val encryptionHelper = FakeAesEncryptionHelper()
         var opened = false
@@ -36,7 +35,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenLegacyWithDatabaseKeyAndAllTypes_whenMigrateIfNeeded_thenPreservesAllValuesEncryptedAndDeletesLegacy() {
+    fun `given legacy with database key when migrate then preserves all encrypted values and deletes legacy`() {
         val databaseKey = "VGhpcyBpcyBhIDY0LWJ5dGUgU1FMQ2lwaGVyIGtleSBmb3IgdGVzdGluZyE="
         val doubleValue = 1.61803398875
         val legacy =
@@ -91,7 +90,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenEmptyLegacy_whenMigrateIfNeeded_thenDeletesLegacyAndLeavesTargetEmpty() {
+    fun `given empty legacy when migrate if needed then deletes legacy and leaves target empty`() {
         val target = InMemorySharedPreferences()
         val encryptionHelper = FakeAesEncryptionHelper()
         var deleted = false
@@ -111,7 +110,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenKeyAlreadyInTarget_whenMigrateIfNeeded_thenDoesNotOverwriteExistingTargetValue() {
+    fun `given key already in target when migrate if needed then does not overwrite existing target value`() {
         val encryptionHelper = FakeAesEncryptionHelper()
         val target = InMemorySharedPreferences()
         val targetSettings =
@@ -150,7 +149,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenEncryptionFailure_whenMigrateIfNeeded_thenAbortsWithoutCommittingOrDeletingLegacy() {
+    fun `given encryption failure when migrate if needed then aborts without committing or deleting legacy`() {
         val legacy =
             InMemorySharedPreferences(
                 initialValues =
@@ -178,7 +177,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenCommitFailure_whenMigrateIfNeeded_thenDoesNotDeleteLegacy() {
+    fun `given commit failure when migrate if needed then does not delete legacy`() {
         val legacy =
             InMemorySharedPreferences(
                 initialValues = mapOf("database_key" to "precious_key"),
@@ -201,7 +200,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenLegacyOpenThrows_whenMigrateIfNeeded_thenDoesNotCrashOrDeleteLegacy() {
+    fun `given legacy open throws when migrate if needed then does not crash or delete legacy`() {
         val target = InMemorySharedPreferences()
         val encryptionHelper = FakeAesEncryptionHelper()
         var deleted = false

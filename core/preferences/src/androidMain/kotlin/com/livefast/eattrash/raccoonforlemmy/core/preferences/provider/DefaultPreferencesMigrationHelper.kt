@@ -30,72 +30,6 @@ class DefaultPreferencesMigrationHelper(private val context: Context) : Preferen
         )
     }
 
-    @SuppressLint("UseKtx")
-    internal fun migrateIfNeeded(
-        target: SharedPreferences,
-        encryptionHelper: EncryptionHelper,
-        legacyExists: () -> Boolean,
-        openLegacy: () -> SharedPreferences,
-        deleteLegacy: () -> Unit,
-    ) {
-        if (!legacyExists()) {
-            return
-        }
-        try {
-            val legacy = openLegacy()
-            val entries = legacy.all
-            if (entries.isEmpty()) {
-                deleteLegacy()
-                return
-            }
-
-            val editor = target.edit()
-            for ((key, value) in entries) {
-                if (!target.contains(key) && !copyEntry(editor, key, value, encryptionHelper)) {
-                    return
-                }
-            }
-
-            if (editor.commit()) {
-                deleteLegacy()
-            }
-        } catch (_: Throwable) {
-            // Keep legacy preferences untouched on failure so no data is lost
-        }
-    }
-
-    private fun copyEntry(
-        editor: SharedPreferences.Editor,
-        key: String,
-        value: Any?,
-        encryptionHelper: EncryptionHelper,
-    ): Boolean {
-        when (value) {
-            is String -> {
-                val encryptedBytes = encryptionHelper.encrypt(value)
-                val encoded = encryptedBytes?.takeIf { it.isNotEmpty() }?.let { encryptionHelper.encodeToString(it) }
-                if (encoded.isNullOrEmpty()) {
-                    return false
-                }
-                editor.putString(key, encoded)
-            }
-
-            is Boolean -> editor.putBoolean(key, value)
-
-            is Int -> editor.putInt(key, value)
-
-            is Long -> editor.putLong(key, value)
-
-            is Float -> editor.putFloat(key, value)
-
-            is Set<*> -> {
-                val stringSet = value.filterIsInstance<String>().toSet()
-                editor.putStringSet(key, stringSet)
-            }
-        }
-        return true
-    }
-
     @Suppress("DEPRECATION")
     private fun openLegacyEncryptedPreferences(): SharedPreferences {
         val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
@@ -110,5 +44,72 @@ class DefaultPreferencesMigrationHelper(private val context: Context) : Preferen
 
     companion object {
         internal const val LEGACY_PREFERENCES_NAME = "secret_shared_prefs"
+
+        @SuppressLint("UseKtx")
+        internal fun migrateIfNeeded(
+            target: SharedPreferences,
+            encryptionHelper: EncryptionHelper,
+            legacyExists: () -> Boolean,
+            openLegacy: () -> SharedPreferences,
+            deleteLegacy: () -> Unit,
+        ) {
+            if (!legacyExists()) {
+                return
+            }
+            try {
+                val legacy = openLegacy()
+                val entries = legacy.all
+                if (entries.isEmpty()) {
+                    deleteLegacy()
+                    return
+                }
+
+                val editor = target.edit()
+                for ((key, value) in entries) {
+                    if (!target.contains(key) && !copyEntry(editor, key, value, encryptionHelper)) {
+                        return
+                    }
+                }
+
+                if (editor.commit()) {
+                    deleteLegacy()
+                }
+            } catch (_: Throwable) {
+                // Keep legacy preferences untouched on failure so no data is lost
+            }
+        }
+
+        private fun copyEntry(
+            editor: SharedPreferences.Editor,
+            key: String,
+            value: Any?,
+            encryptionHelper: EncryptionHelper,
+        ): Boolean {
+            when (value) {
+                is String -> {
+                    val encryptedBytes = encryptionHelper.encrypt(value)
+                    val encoded =
+                        encryptedBytes?.takeIf { it.isNotEmpty() }?.let { encryptionHelper.encodeToString(it) }
+                    if (encoded.isNullOrEmpty()) {
+                        return false
+                    }
+                    editor.putString(key, encoded)
+                }
+
+                is Boolean -> editor.putBoolean(key, value)
+
+                is Int -> editor.putInt(key, value)
+
+                is Long -> editor.putLong(key, value)
+
+                is Float -> editor.putFloat(key, value)
+
+                is Set<*> -> {
+                    val stringSet = value.filterIsInstance<String>().toSet()
+                    editor.putStringSet(key, stringSet)
+                }
+            }
+            return true
+        }
     }
 }
