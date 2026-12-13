@@ -15,7 +15,7 @@ class DefaultSiteVersionDataSource(
     @Named("custom") private val customServices: ServiceProvider,
 ) : SiteVersionDataSource {
     companion object {
-        private val LEMMY_VERSION_REGEX = Regex("(?<major>\\d+).(?<minor>\\d+)(.(?<patch>\\d+))?")
+        private val LEMMY_VERSION_REGEX = Regex("""(?<major>\d+).(?<minor>\d+)(.(?<patch>\d+))?""")
     }
 
     private val cache = mutableMapOf<String, String>()

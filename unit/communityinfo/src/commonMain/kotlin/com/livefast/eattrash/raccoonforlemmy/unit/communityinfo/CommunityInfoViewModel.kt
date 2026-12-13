@@ -39,8 +39,8 @@ class CommunityInfoViewModel(
                 updateState { it.copy(community = community) }
             }
             settingsRepository.currentSettings
-                .onEach {
-                    updateState { it.copy(autoLoadImages = it.autoLoadImages) }
+                .onEach { settings ->
+                    updateState { it.copy(autoLoadImages = settings.autoLoadImages) }
                 }.launchIn(this)
 
             if (uiState.value.moderators.isEmpty()) {

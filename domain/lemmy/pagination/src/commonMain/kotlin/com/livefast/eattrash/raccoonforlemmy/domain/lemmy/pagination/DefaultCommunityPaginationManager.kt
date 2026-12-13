@@ -81,14 +81,14 @@ class DefaultCommunityPaginationManager(
 
         history.addAll(result)
         // returns a copy of the whole history
-        return history.map { it }
+        return history.toList()
     }
 
     override suspend fun fetchAll(): List<CommunityModel> {
         while (canFetchMore) {
             loadNextPage()
         }
-        return history.map { it }
+        return history.toList()
     }
 
     private fun List<CommunityModel>.deduplicate(): List<CommunityModel> = filter { p1 ->

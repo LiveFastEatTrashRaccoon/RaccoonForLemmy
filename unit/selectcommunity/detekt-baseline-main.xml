@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:SelectCommunityDialog.kt:5</ID>
+    <ID>MagicNumber:SelectCommunityViewModel.kt:SelectCommunityViewModel$1_000</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -14,7 +14,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +26,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.formatToReadableValue
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
@@ -91,8 +91,8 @@ fun PostCardFooter(
 ) {
     var optionsOffset by remember { mutableStateOf(Offset.Zero) }
     val themeRepository = LocalUiDeps.current.themeRepository
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val additionalAlphaFactor = if (markRead) readContentAlpha else 1f
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
@@ -169,7 +169,7 @@ fun PostCardFooter(
                     publishDate.orEmpty(),
                 ).firstOrNull {
                     it.isNotBlank()
-                }?.also { publishDate ->
+                }?.also { date ->
                     Row(
                         modifier = Modifier.padding(start = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
@@ -195,7 +195,7 @@ fun PostCardFooter(
                         )
                         Text(
                             modifier = Modifier.padding(start = Spacing.xxs),
-                            text = publishDate.prettifyDate(),
+                            text = date.prettifyDate(),
                             style = MaterialTheme.typography.labelMedium,
                             color = ancillaryColor,
                         )

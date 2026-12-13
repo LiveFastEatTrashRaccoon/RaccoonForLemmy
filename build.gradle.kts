@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.sqldelight).apply(false)
     alias(libs.plugins.kotlinx.kover).apply(false)
     alias(libs.plugins.spotless).apply(false)
+    alias(libs.plugins.detekt).apply(false)
 }
 
 tasks.withType<AbstractArchiveTask>().configureEach {

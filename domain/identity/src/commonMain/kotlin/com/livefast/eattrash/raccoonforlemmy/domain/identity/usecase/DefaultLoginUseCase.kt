@@ -56,13 +56,13 @@ class DefaultLoginUseCase(
             )
         return response.mapCatching {
             if (it.error != null) {
-                throw Exception("$instance says: ${it.error}")
+                error("$instance says: ${it.error}")
             }
 
             val auth = it.token
             if (auth == null) {
                 apiConfigurationRepository.changeInstance(oldInstance)
-                throw Exception("Unable to log in")
+                error("Unable to log in")
             }
 
             val accountSettings = siteRepository.getAccountSettings(auth)

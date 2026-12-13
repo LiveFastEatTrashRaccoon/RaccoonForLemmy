@@ -20,12 +20,15 @@ jobs:
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
           cache-provider: basic
 
       - name: Spotless check
         run: ./gradlew spotlessCheck
+
+      - name: Detekt check
+        run: ./gradlew detekt
 
       - name: Run unit tests
         run: ./gradlew testAndroidHostTest

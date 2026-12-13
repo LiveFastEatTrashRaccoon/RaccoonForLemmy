@@ -34,7 +34,7 @@ class DefaultAccountRepositoryTest {
 
     @Test
     fun givenNoAccounts_whenGetAll_thenResultIsAsExpected() = runTest {
-        every { query.executeAsList() } returns listOf()
+        every { query.executeAsList() } returns emptyList()
 
         val res = sut.getAll()
 

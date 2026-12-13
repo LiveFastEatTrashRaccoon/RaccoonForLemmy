@@ -14,7 +14,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.formatToReadableValue
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
@@ -93,8 +93,8 @@ fun InboxReplySubtitle(
 ) {
     val buttonModifier = Modifier.size(IconSize.l).clearAndSetSemantics { }
     val themeRepository = LocalUiDeps.current.themeRepository
-    val upVoteColor by themeRepository.upVoteColor.collectAsState()
-    val downVoteColor by themeRepository.downVoteColor.collectAsState()
+    val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
+    val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
     var optionsOffset by remember { mutableStateOf(Offset.Zero) }
@@ -230,7 +230,7 @@ fun InboxReplySubtitle(
                             )
                             Text(
                                 modifier = Modifier.padding(start = Spacing.xxs),
-                                text = date?.prettifyDate() ?: "",
+                                text = date?.prettifyDate().orEmpty(),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = ancillaryColor,
                             )

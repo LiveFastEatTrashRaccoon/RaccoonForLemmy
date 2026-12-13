@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DefaultCommentPaginationManager.kt:DefaultCommentPaginationManager$override suspend fun loadNextPage: List&lt;CommentModel&gt;</ID>
+    <ID>CyclomaticComplexMethod:DefaultExplorePaginationManager.kt:DefaultExplorePaginationManager$override suspend fun loadNextPage: List&lt;SearchResult&gt;</ID>
+    <ID>CyclomaticComplexMethod:DefaultPostPaginationManager.kt:DefaultPostPaginationManager$override suspend fun loadNextPage: List&lt;PostModel&gt;</ID>
+    <ID>LongMethod:DefaultExplorePaginationManager.kt:DefaultExplorePaginationManager$override suspend fun loadNextPage: List&lt;SearchResult&gt;</ID>
+    <ID>LongMethod:DefaultPostPaginationManager.kt:DefaultPostPaginationManager$override suspend fun loadNextPage: List&lt;PostModel&gt;</ID>
+    <ID>UnusedImport:DefaultCommentPaginationManager.kt:import kotlinx.coroutines.IO</ID>
+    <ID>UnusedImport:DefaultPostPaginationManager.kt:import kotlinx.coroutines.IO</ID>
+  </CurrentIssues>
+</SmellBaseline>

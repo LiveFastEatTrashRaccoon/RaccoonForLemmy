@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InjectDispatcher:DefaultTemporaryKeyStore.kt:DefaultTemporaryKeyStore$IO</ID>
+    <ID>TooManyFunctions:TemporaryKeyStore.kt:TemporaryKeyStore</ID>
+    <ID>UnusedImport:DefaultAppConfigStore.kt:import kotlinx.coroutines.IO</ID>
+    <ID>UnusedImport:DefaultTemporaryKeyStore.kt:import kotlinx.coroutines.IO</ID>
+  </CurrentIssues>
+</SmellBaseline>

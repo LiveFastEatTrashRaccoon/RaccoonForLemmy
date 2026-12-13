@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:MainScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun MainScreen</ID>
+    <ID>LongMethod:App.kt:@OptIn(FlowPreview::class, ExperimentalComposeUiApi::class) @Composable fun App</ID>
+    <ID>LongMethod:GetEntryProvider.kt:internal fun getEntryProvider: (NavKey) -&gt; NavEntry&lt;NavKey&gt;</ID>
+    <ID>LongMethod:MainScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun MainScreen</ID>
+    <ID>LongParameterList:BottomGetEntryProvider.kt:internal fun bottomGetEntryProvider: (NavKey) -&gt; NavEntry&lt;NavKey&gt;</ID>
+  </CurrentIssues>
+</SmellBaseline>

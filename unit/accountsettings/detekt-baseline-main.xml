@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:AccountSettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class) @Composable fun AccountSettingsScreen</ID>
+    <ID>CyclomaticComplexMethod:AccountSettingsViewModel.kt:AccountSettingsViewModel$override fun reduce</ID>
+    <ID>InjectDispatcher:AccountSettingsViewModel.kt:AccountSettingsViewModel$IO</ID>
+    <ID>LongMethod:AccountSettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class) @Composable fun AccountSettingsScreen</ID>
+    <ID>LongMethod:AccountSettingsViewModel.kt:AccountSettingsViewModel$override fun reduce</ID>
+    <ID>LongMethod:DeleteAccountDialog.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun DeleteAccountDialog</ID>
+    <ID>MagicNumber:AccountSettingsScreen.kt:3.5f</ID>
+    <ID>UnusedImport:AccountSettingsViewModel.kt:import kotlinx.coroutines.IO</ID>
+  </CurrentIssues>
+</SmellBaseline>

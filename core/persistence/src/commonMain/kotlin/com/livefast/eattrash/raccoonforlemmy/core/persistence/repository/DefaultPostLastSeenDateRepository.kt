@@ -15,7 +15,7 @@ class DefaultPostLastSeenDateRepository(
 ) : PostLastSeenDateRepository {
     override suspend fun get(postId: Long): Long? {
         val map =
-            keyStore.get(SETTINGS_KEY, listOf()).let {
+            keyStore.get(SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         return map[postId]
@@ -23,7 +23,7 @@ class DefaultPostLastSeenDateRepository(
 
     override suspend fun save(postId: Long, timestamp: Long) {
         val map =
-            keyStore.get(SETTINGS_KEY, listOf()).let {
+            keyStore.get(SETTINGS_KEY, emptyList()).let {
                 serializer.deserializeMap(it)
             }
         map[postId] = timestamp

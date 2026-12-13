@@ -122,7 +122,7 @@ class DefaultPostPaginationManager(
                                     page = currentPage,
                                     sortType = specification.sortType,
                                     resultType = SearchResultType.Posts,
-                                    query = specification.query.orEmpty(),
+                                    query = specification.query,
                                 ).mapNotNull {
                                     (it as? SearchResult.Post)?.model
                                 } to null
@@ -266,7 +266,7 @@ class DefaultPostPaginationManager(
 
         history.addAll(result)
         // returns a copy of the whole history
-        return history.map { it }
+        return history.toList()
     }
 
     override fun extractState(): PostPaginationManagerState = DefaultPostPaginationManagerState(

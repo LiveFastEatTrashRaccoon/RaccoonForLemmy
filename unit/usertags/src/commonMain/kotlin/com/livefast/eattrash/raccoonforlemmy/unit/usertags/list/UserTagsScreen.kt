@@ -24,7 +24,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FloatingActionButtonMenu
@@ -74,14 +74,14 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metroViewModel<UserTagsViewModel>()) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
     val mainRouter = uiDeps.mainRouter
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection
-    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsState()
+    val isFabVisible by fabNestedScrollConnection.isFabVisible.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var addTagDialogOpen by remember { mutableStateOf(false) }
@@ -94,11 +94,11 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
             .onEach { event ->
                 when (event) {
                     UserTagsMviModel.Effect.BackToTop ->
-                        runCatching {
+                        try {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        }
+                        } catch (_: Throwable) {}
                 }
             }.launchIn(this)
     }
@@ -151,11 +151,11 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        runCatching {
+                                        try {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        }
+                                        } catch (_: Throwable) {}
                                     }
                                 },
                             )

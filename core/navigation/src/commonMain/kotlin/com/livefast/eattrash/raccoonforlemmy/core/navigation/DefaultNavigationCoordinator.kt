@@ -103,20 +103,20 @@ class DefaultNavigationCoordinator(
     override fun submitDeeplink(url: String) {
         scope.launch {
             delay(DEEP_LINK_DELAY)
-            runCatching {
+            try {
                 ensureActive()
                 deepLinkUrl.emit(url)
-            }
+            } catch (_: Throwable) {}
         }
     }
 
     override fun submitComposeEvent(event: ComposeEvent) {
         scope.launch {
             delay(DEEP_LINK_DELAY)
-            runCatching {
+            try {
                 ensureActive()
                 composeEvents.emit(event)
-            }
+            } catch (_: Throwable) {}
         }
     }
 

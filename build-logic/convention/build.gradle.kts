@@ -16,6 +16,7 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.spotless.gradlePlugin)
+    compileOnly(libs.detekt.gradlePlugin)
 }
 
 gradlePlugin {
@@ -48,6 +49,11 @@ gradlePlugin {
         register("spotlessPlugin") {
             id = "com.livefast.eattrash.spotless"
             implementationClass = "plugins.SpotlessPlugin"
+        }
+
+        register("detektPlugin") {
+            id = "com.livefast.eattrash.detekt"
+            implementationClass = "plugins.DetektPlugin"
         }
     }
 }

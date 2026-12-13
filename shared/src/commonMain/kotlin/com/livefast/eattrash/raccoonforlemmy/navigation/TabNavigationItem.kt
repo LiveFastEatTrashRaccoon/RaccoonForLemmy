@@ -14,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -41,8 +41,8 @@ internal fun RowScope.TabNavigationItem(
     onLongPress: (() -> Unit)? = null,
 ) {
     val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
-    val unread by navigationCoordinator.inboxUnread.collectAsState()
-    val currentSection by navigationCoordinator.currentSection.collectAsState()
+    val unread by navigationCoordinator.inboxUnread.collectAsStateWithLifecycle()
+    val currentSection by navigationCoordinator.currentSection.collectAsStateWithLifecycle()
     val interactionSource = remember { MutableInteractionSource() }
 
     val pointerInputModifier =

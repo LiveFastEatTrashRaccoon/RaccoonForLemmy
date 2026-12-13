@@ -20,7 +20,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenSave_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY, emptyList()) } returns emptyList()
 
         sut.save("!raccoonforlemmy@lemmy.world", 1)
 
@@ -31,7 +31,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenCommunityAlreadyExisting_whenSave_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!raccoonforlemmy@lemmy.world:0")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!raccoonforlemmy@lemmy.world:0")
 
         sut.save("!raccoonforlemmy@lemmy.world", 1)
 
@@ -42,7 +42,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenCommunityAlreadyExisting_whenSaveNull_thenValueIsRemoved() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!raccoonforlemmy@lemmy.world:0")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!raccoonforlemmy@lemmy.world:0")
 
         sut.save("!raccoonforlemmy@lemmy.world", null)
 
@@ -53,7 +53,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenOtherCommunityAlreadyExisting_whenSave_thenBothValuesAreStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!test@lemmy.world:1")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!test@lemmy.world:1")
 
         sut.save("!raccoonforlemmy@lemmy.world", 1)
 
@@ -64,7 +64,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenOtherCommunityAlreadyExisting_whenSaveNull_thenValueIsRemovedButTheOtherIsNot() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!test@lemmy.world:1")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!test@lemmy.world:1")
 
         sut.save("!raccoonforlemmy@lemmy.world", null)
 
@@ -75,7 +75,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY, emptyList()) } returns emptyList()
 
         val res = sut.get("!raccoonforlemmy@lemmy.world")
 
@@ -84,7 +84,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenCommunityExists_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!raccoonforlemmy@lemmy.world:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!raccoonforlemmy@lemmy.world:2")
 
         val res = sut.get("!raccoonforlemmy@lemmy.world")
 
@@ -93,7 +93,7 @@ class DefaultCommunityPreferredLanguageRepositoryTest {
 
     @Test
     fun givenCommunityDoesNotExist_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!test@lemmy.world:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!test@lemmy.world:2")
 
         val res = sut.get("!raccoonforlemmy@lemmy.world")
 

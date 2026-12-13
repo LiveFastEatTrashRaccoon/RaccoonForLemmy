@@ -45,7 +45,11 @@ class PostListScreenTest {
     private val uiDeps =
         object : DummyUiDeps() {
             override val themeRepository = DefaultThemeRepository()
-            override val navigationCoordinator = DefaultNavigationCoordinator()
+            override val navigationCoordinator =
+                DefaultNavigationCoordinator(
+                    navigationAdapterFactory = mockk(relaxed = true),
+                    bottomNavigationAdapterFactory = mockk(relaxed = true),
+                )
             override val drawerCoordinator = DefaultDrawerCoordinator()
             override val notificationCenter = DefaultNotificationCenter()
             override val fabNestedScrollConnection = DefaultFabNestedScrollConnection()

@@ -32,38 +32,46 @@ private fun String.removeHtmlEntities(): String = replace("&amp;", "&")
     .replace("&nbsp;", " ")
     .replace("&hellip;", "…")
 
-private fun String.spoilerFixUp(): String = run {
+private fun String.spoilerFixUp(): String {
     val finalLines = mutableListOf<String>()
     var isInsideSpoiler = false
-    lines().forEach { line ->
-        if (line.contains(SpoilerRegex.spoilerOpening)) {
-            if (finalLines.lastOrNull()?.isEmpty() == false) {
+    for (line in lines()) {
+        when {
+            line.contains(SpoilerRegex.spoilerOpening) -> {
+                if (finalLines.lastOrNull()?.isEmpty() == false) {
+                    finalLines += ""
+                }
+                finalLines += line
+                isInsideSpoiler = true
+            }
+
+            line.contains(SpoilerRegex.spoilerClosing) -> {
+                isInsideSpoiler = false
+            }
+
+            line.isNotBlank() -> {
+                if (isInsideSpoiler) {
+                    // spoilers must be treated as a single paragraph, so if inside spoilers it is necessary to remove
+                    // all bulleted lists, numbered lists and blank lines in general
+                    val cleanLine =
+                        line
+                            .replace(Regex("^\\s*?-\\s*?"), "")
+                            .replace(Regex("""^\s*?\d?\.\s*?"""), "")
+                            .trim()
+                    if (cleanLine.isNotBlank()) {
+                        finalLines += cleanLine
+                    }
+                } else {
+                    finalLines += line
+                }
+            }
+
+            !isInsideSpoiler -> {
                 finalLines += ""
             }
-            finalLines += line
-            isInsideSpoiler = true
-        } else if (line.contains(SpoilerRegex.spoilerClosing)) {
-            isInsideSpoiler = false
-        } else if (line.isNotBlank()) {
-            if (isInsideSpoiler) {
-                // spoilers must be treated as a single paragraph, so if inside spoilers it is necessary to remove
-                // all bulleted lists, numbered lists and blank lines in general
-                val cleanLine =
-                    line
-                        .replace(Regex("^\\s*?-\\s*?"), "")
-                        .replace(Regex("^\\s*?\\d?\\.\\s*?"), "")
-                        .trim()
-                if (cleanLine.isNotBlank()) {
-                    finalLines += cleanLine
-                }
-            } else {
-                finalLines += line
-            }
-        } else if (!isInsideSpoiler) {
-            finalLines += ""
         }
     }
-    finalLines.joinToString("\n")
+    return finalLines.joinToString("\n")
 }
 
 private fun String.quoteFixUp(): String = lines().joinToString("\n") { originalLine ->
@@ -91,8 +99,8 @@ private fun String.imageBeforeFixup(): String =
 
 private fun String.imageAfterFixup(): String = ImageRegex.imageAddNewLineAfter.replace(this, "$1$2\n\n$3")
 
-private fun String.unescapeMarkdown(): String =
-    // due to a bug in the library, markdown escapes are NOT recognized, quick workaround to replace them with similar characters
+private fun String.unescapeMarkdown(): String = // due to a bug in the library, markdown escapes are NOT recognized,
+    // quick workaround to replace them with similar characters
     replace("\\*", "\u2217")
         .replace("\\_", "\uff3f")
         .replace("\\~", "\u2035")

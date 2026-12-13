@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:ExploreScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
+    <ID>CyclomaticComplexMethod:ExploreScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ExploreScreen</ID>
+    <ID>CyclomaticComplexMethod:ExploreViewModel.kt:ExploreViewModel$override fun reduce</ID>
+    <ID>LargeClass:ExploreViewModel.kt:ExploreViewModel : ViewModelMviModelDelegateExploreMviModel</ID>
+    <ID>LongMethod:ExploreScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ExploreScreen</ID>
+    <ID>LongMethod:ExploreTopBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ExploreTopBar</ID>
+    <ID>MagicNumber:ExploreScreen.kt:5</ID>
+    <ID>MagicNumber:ExploreViewModel.kt:ExploreViewModel$1_000</ID>
+    <ID>PrintStackTrace:ExploreViewModel.kt:ExploreViewModel$e</ID>
+    <ID>TooGenericExceptionCaught:ExploreViewModel.kt:ExploreViewModel$e: Throwable</ID>
+    <ID>TooManyFunctions:ExploreViewModel.kt:ExploreViewModel : ViewModelMviModelDelegateExploreMviModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

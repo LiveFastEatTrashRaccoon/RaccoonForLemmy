@@ -20,7 +20,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
@@ -68,7 +68,7 @@ fun ProfileMainScreen(
     loggedModel: ProfileLoggedMviModel = metroViewModel<ProfileLoggedViewModel>(),
     loggedLazyListState: LazyListState = rememberLazyListState(),
 ) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val uiDeps = LocalUiDeps.current
@@ -76,7 +76,7 @@ fun ProfileMainScreen(
     val navigationCoordinator = uiDeps.navigationCoordinator
     val mainRouter = uiDeps.mainRouter
     val settingsRepository = uiDeps.settingsRepository
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val connection = navigationCoordinator.getBottomBarScrollConnection()
     val scope = rememberCoroutineScope()
     val fabNestedScrollConnection = uiDeps.fabNestedScrollConnection

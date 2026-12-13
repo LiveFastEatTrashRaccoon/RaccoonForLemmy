@@ -34,7 +34,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +45,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -122,18 +122,18 @@ fun AccountSettingsScreen(
     modifier: Modifier = Modifier,
     model: AccountSettingsMviModel = metroViewModel<AccountSettingsViewModel>(),
 ) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
-    val canPopState by navigationCoordinator.canPop.collectAsState()
+    val canPopState by navigationCoordinator.canPop.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val scrollState = rememberScrollState()
     val themeRepository = uiDeps.themeRepository
-    val contentFontFamily by themeRepository.contentFontFamily.collectAsState()
+    val contentFontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val contentTypography = contentFontFamily.toTypography()
     val settingsRepository = uiDeps.settingsRepository
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     var openDisplayNameEditDialog by remember { mutableStateOf(false) }
     var openEmailEditDialog by remember { mutableStateOf(false) }
     var openMatrixUserIdEditDialog by remember { mutableStateOf(false) }

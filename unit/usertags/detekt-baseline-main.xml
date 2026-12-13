@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:UserTagsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun UserTagsScreen</ID>
+    <ID>LongMethod:UserTagsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun UserTagsScreen</ID>
+    <ID>MagicNumber:UserTagDetailScreen.kt:5</ID>
+    <ID>MagicNumber:UserTagsScreen.kt:5</ID>
+  </CurrentIssues>
+</SmellBaseline>

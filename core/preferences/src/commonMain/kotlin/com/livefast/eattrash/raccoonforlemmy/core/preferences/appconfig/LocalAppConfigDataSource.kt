@@ -24,12 +24,6 @@ internal class LocalAppConfigDataSource(private val keyStore: TemporaryKeyStore)
         keyStore.save(getKey(name), value)
     }
 
-    private suspend fun read(name: String, default: String): String = keyStore.get(getKey(name), default)
-
-    private suspend fun write(name: String, value: String) {
-        keyStore.save(getKey(name), value)
-    }
-
     private fun getKey(segment: String) = "$PREFIX.$segment"
 
     companion object {

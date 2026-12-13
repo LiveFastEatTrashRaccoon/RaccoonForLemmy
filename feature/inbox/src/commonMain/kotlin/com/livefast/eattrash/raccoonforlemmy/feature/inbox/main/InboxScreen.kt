@@ -18,7 +18,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toWindowInsets
@@ -61,14 +61,14 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewModel<InboxViewModel>()) {
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
     val uiDeps = LocalUiDeps.current
     val drawerCoordinator = uiDeps.drawerCoordinator
     val navigationCoordinator = uiDeps.navigationCoordinator
     val settingsRepository = uiDeps.settingsRepository
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val connection = navigationCoordinator.getBottomBarScrollConnection()
     var inboxTypeBottomSheetOpened by remember { mutableStateOf(false) }

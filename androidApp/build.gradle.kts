@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.metro)
     id("com.livefast.eattrash.spotless")
+    id("com.livefast.eattrash.detekt")
 }
 
 android {
@@ -39,11 +40,14 @@ android {
     signingConfigs {
         create("release") {
             storeFile = File(projectDir, "keystore.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("KEYSTORE_ALIAS")
-            keyPassword = System.getenv("KEY_PASSWORD")
+            storePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
+            keyAlias = System.getenv("KEYSTORE_ALIAS").orEmpty()
+            keyPassword = System.getenv("KEY_PASSWORD").orEmpty()
         }
     }
+
+    val isCiBuild = project.findProperty("ciBuild")?.toString()?.toBoolean() == true
+    val releaseKeystoreFile = File(projectDir, "keystore.jks")
     buildTypes {
         getByName("debug") {
             resValue("string", "app_name", "Raccoon (dev)")
@@ -51,14 +55,17 @@ android {
         }
         getByName("release") {
             resValue("string", "app_name", "Raccoon")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = !isCiBuild
             setProguardFiles(
                 listOf(
                     getDefaultProguardFile("proguard-android-optimize.txt"),
                     "proguard-rules.pro",
                 ),
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseKeystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
@@ -67,7 +74,7 @@ android {
     }
     splits {
         abi {
-            isEnable = true
+            isEnable = isCiBuild
             reset()
             include("arm64-v8a", "x86_64")
             isUniversalApk = true

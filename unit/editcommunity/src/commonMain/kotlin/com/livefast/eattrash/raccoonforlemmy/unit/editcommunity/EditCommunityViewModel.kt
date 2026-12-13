@@ -227,7 +227,7 @@ class EditCommunityViewModel(
                 emitEffect(
                     EditCommunityMviModel.Effect.Success,
                 )
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 updateState { it.copy(loading = false) }
                 emitEffect(
                     EditCommunityMviModel.Effect.Failure,

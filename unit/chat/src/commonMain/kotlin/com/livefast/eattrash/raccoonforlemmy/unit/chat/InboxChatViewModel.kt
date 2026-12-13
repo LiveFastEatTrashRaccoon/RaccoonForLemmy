@@ -266,7 +266,7 @@ class InboxChatViewModel(
                             }
                         }
                     } else {
-                        (newMessage?.let { listOf(it) } ?: emptyList()) + uiState.value.messages
+                        listOfNotNull(newMessage) + uiState.value.messages
                     }
                 updateState {
                     it.copy(
@@ -290,7 +290,7 @@ class InboxChatViewModel(
     private fun deleteMessage(message: PrivateMessageModel) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
-            runCatching {
+            try {
                 messageRepository.delete(
                     messageId = message.id,
                     auth = auth,
@@ -298,7 +298,7 @@ class InboxChatViewModel(
                 updateState {
                     it.copy(messages = it.messages.filter { msg -> msg.id != message.id })
                 }
-            }
+            } catch (_: Throwable) {}
         }
     }
 

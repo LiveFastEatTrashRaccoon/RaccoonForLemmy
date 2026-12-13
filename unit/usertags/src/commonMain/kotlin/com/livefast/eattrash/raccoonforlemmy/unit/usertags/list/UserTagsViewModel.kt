@@ -114,5 +114,3 @@ class UserTagsViewModel(
         }
     }
 }
-
-private val UserTagModel.sortKey: Int get() = if (isSpecial) 0 else 1

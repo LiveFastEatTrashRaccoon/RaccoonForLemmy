@@ -3,7 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.core.markdown
 internal object SpoilerRegex {
     val spoilerOpening = Regex("(:{3,}\\s?spoiler\\s+)(?<title>.*)")
     val spoilerClosing = Regex(":{3,}")
-    val spoilerFull = Regex(":{3,}\\s?spoiler\\s.*(?=\\n)(.|\\n)+?(:{3,}\\v|\\Z)")
+    val spoilerFull = Regex(""":{3,}\s?spoiler\s.*(?=\n)(.|\n)+?(:{3,}\v|\Z)""")
 }
 
 internal object LemmyLinkRegex {
@@ -20,7 +20,7 @@ internal object LemmyLinkRegex {
 }
 
 internal object ImageRegex {
-    val image = Regex("!\\[[^]]*]\\((?<url>.*?)\\)")
-    val imageNotAfter2Newlines = Regex("(?<before>[^\n])\n(?<image>!\\[[^]]*]\\(.*?\\))")
-    val imageAddNewLineAfter = Regex("(?<image>!\\[[^]]*]\\(.*?\\))(?<newline>\n?)(?<after>.+)")
+    val image = Regex("""!\[[^]]*]\((?<url>.*?)\)""")
+    val imageNotAfter2Newlines = Regex("""(?<before>[^\n])\n(?<image>!\[[^]]*]\(.*?\))""")
+    val imageAddNewLineAfter = Regex("""(?<image>!\[[^]]*]\(.*?\))(?<newline>\n?)(?<after>.+)""")
 }

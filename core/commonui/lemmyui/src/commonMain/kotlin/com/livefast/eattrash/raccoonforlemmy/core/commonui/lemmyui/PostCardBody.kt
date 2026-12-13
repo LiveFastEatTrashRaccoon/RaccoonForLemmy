@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -12,6 +11,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
@@ -40,12 +40,12 @@ fun PostCardBody(
     val uiDeps = LocalUiDeps.current
     val settingsRepository = uiDeps.settingsRepository
     val themeRepository = uiDeps.themeRepository
-    val fontFamily by themeRepository.contentFontFamily.collectAsState()
+    val fontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = fontFamily.toTypography()
     val additionalAlphaFactor = if (markRead) readContentAlpha else 1f
     val enableAlternateMarkdownRendering by settingsRepository.currentSettings
         .map { it.enableAlternateMarkdownRendering }
-        .collectAsState(false)
+        .collectAsStateWithLifecycle(false)
 
     if (text.isNotEmpty()) {
         SelectionContainer(modifier = modifier.preventScrollOnSelection()) {

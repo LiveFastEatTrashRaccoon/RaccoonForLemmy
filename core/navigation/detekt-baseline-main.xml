@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:MainRouter.kt:MainRouter$fun openCreatePost</ID>
+    <ID>MagicNumber:TabNavigationSection.kt:3</ID>
+    <ID>MagicNumber:TabNavigationSection.kt:4</ID>
+    <ID>MagicNumber:TabNavigationSection.kt:5</ID>
+    <ID>TooManyFunctions:MainRouter.kt:MainRouter</ID>
+    <ID>TooManyFunctions:NavigationCoordinator.kt:NavigationCoordinator</ID>
+  </CurrentIssues>
+</SmellBaseline>

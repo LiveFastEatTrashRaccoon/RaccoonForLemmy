@@ -38,10 +38,13 @@ class DefaultSwitchAccountUseCase(
     private val postLastSeenDateRepository: PostLastSeenDateRepository,
 ) : SwitchAccountUseCase {
     override suspend fun invoke(account: AccountModel) {
-        val accountId = account.id ?: return
-        val jwt = account.jwt.takeIf { it.isNotEmpty() } ?: return
-        val instance = account.instance.takeIf { it.isNotEmpty() } ?: return
-        val oldActiveAccountId = accountRepository.getActive()?.id.takeIf { it != accountId } ?: return
+        val accountId = account.id
+        val jwt = account.jwt
+        val instance = account.instance
+        val oldActiveAccountId = accountRepository.getActive()?.id.takeIf { it != accountId }
+        if (accountId == null || jwt.isEmpty() || instance.isEmpty() || oldActiveAccountId == null) {
+            return
+        }
 
         accountRepository.setActive(oldActiveAccountId, false)
         accountRepository.setActive(accountId, true)

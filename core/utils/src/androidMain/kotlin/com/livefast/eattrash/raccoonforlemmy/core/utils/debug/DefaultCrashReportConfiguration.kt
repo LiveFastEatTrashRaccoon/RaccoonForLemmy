@@ -23,8 +23,10 @@ class DefaultCrashReportConfiguration(
             .getBoolean(KEY, false)
 
     override fun setEnabled(value: Boolean) {
-        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).apply {
-            edit().putBoolean(KEY, value).apply()
-        }
+        context
+            .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY, value)
+            .apply()
     }
 }

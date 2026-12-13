@@ -272,7 +272,7 @@ private fun ReportFooter(
                 )
                 Text(
                     modifier = Modifier.padding(start = Spacing.xxs),
-                    text = date?.prettifyDate() ?: "",
+                    text = date?.prettifyDate().orEmpty(),
                     style = MaterialTheme.typography.labelLarge,
                     color = ancillaryColor,
                 )

@@ -22,6 +22,8 @@ internal fun Project.configureKotlinMultiplatform(extension: KotlinMultiplatform
             freeCompilerArgs.addAll(
                 buildList {
                     this += "-Xexpect-actual-classes"
+                    this += "-Xreturn-value-checker=check"
+                    this += "-Xname-based-destructuring=only-syntax"
                 },
             )
         }

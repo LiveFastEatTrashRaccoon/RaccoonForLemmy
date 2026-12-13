@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:FilteredContentsScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
+    <ID>CyclomaticComplexMethod:FilteredContentsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FilteredContentsScreen</ID>
+    <ID>CyclomaticComplexMethod:FilteredContentsViewModel.kt:FilteredContentsViewModel$override fun reduce</ID>
+    <ID>LongMethod:FilteredContentsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FilteredContentsScreen</ID>
+    <ID>LongMethod:FilteredContentsViewModel.kt:FilteredContentsViewModel$override fun reduce</ID>
+    <ID>MagicNumber:FilteredContentsMviModel.kt:3</ID>
+    <ID>MagicNumber:FilteredContentsScreen.kt:5</ID>
+    <ID>PrintStackTrace:FilteredContentsViewModel.kt:FilteredContentsViewModel$e</ID>
+    <ID>TooGenericExceptionCaught:FilteredContentsViewModel.kt:FilteredContentsViewModel$e: Throwable</ID>
+    <ID>TooManyFunctions:FilteredContentsViewModel.kt:FilteredContentsViewModel : ViewModelMviModelDelegateFilteredContentsMviModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

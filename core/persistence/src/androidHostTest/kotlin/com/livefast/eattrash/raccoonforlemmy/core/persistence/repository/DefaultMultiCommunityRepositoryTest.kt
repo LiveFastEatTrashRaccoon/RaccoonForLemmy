@@ -32,7 +32,7 @@ class DefaultMultiCommunityRepositoryTest {
 
     @Test
     fun givenEmpty_whenGetAll_thenResultIsAsExpected() = runTest {
-        every { query.executeAsList() } returns listOf()
+        every { query.executeAsList() } returns emptyList()
 
         val res = sut.getAll(1)
 

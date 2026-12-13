@@ -42,7 +42,7 @@ class DefaultPostLastSeenDateRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenSave_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY, emptyList()) } returns emptyList()
         sut.save(1L, 2L)
 
         coVerify {
@@ -52,7 +52,7 @@ class DefaultPostLastSeenDateRepositoryTest {
 
     @Test
     fun givenEntryAlreadyExisting_whenSave_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("1:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("1:2")
 
         sut.save(1, 3)
 
@@ -63,7 +63,7 @@ class DefaultPostLastSeenDateRepositoryTest {
 
     @Test
     fun givenOtherEntryAlreadyExisting_whenSave_thenBothValuesAreStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("1:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("1:2")
 
         sut.save(3, 4)
 
@@ -74,7 +74,7 @@ class DefaultPostLastSeenDateRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY, emptyList()) } returns emptyList()
 
         val res = sut.get(1L)
 
@@ -83,7 +83,7 @@ class DefaultPostLastSeenDateRepositoryTest {
 
     @Test
     fun givenCommunityExists_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("1:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("1:2")
 
         val res = sut.get(1L)
 
@@ -92,7 +92,7 @@ class DefaultPostLastSeenDateRepositoryTest {
 
     @Test
     fun givenCommunityDoesNotExist_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("1:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("1:2")
 
         val res = sut.get(3L)
 

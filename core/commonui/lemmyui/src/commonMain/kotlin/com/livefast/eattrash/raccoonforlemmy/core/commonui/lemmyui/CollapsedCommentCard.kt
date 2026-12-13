@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
@@ -75,7 +75,7 @@ fun CollapsedCommentCard(
     onToggleExpand: (() -> Unit)? = null,
 ) {
     val themeRepository = LocalUiDeps.current.themeRepository
-    val commentBarTheme by themeRepository.commentBarTheme.collectAsState()
+    val commentBarTheme by themeRepository.commentBarTheme.collectAsStateWithLifecycle()
     var commentHeight by remember { mutableFloatStateOf(0f) }
     val barColor =
         themeRepository.getCommentBarColor(

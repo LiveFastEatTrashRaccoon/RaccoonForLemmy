@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:AdvancedSettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun AdvancedSettingsScreen</ID>
+    <ID>CyclomaticComplexMethod:AdvancedSettingsViewModel.kt:AdvancedSettingsViewModel$override fun reduce</ID>
+    <ID>CyclomaticComplexMethod:SettingsColorAndFontScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsColorAndFontScreen</ID>
+    <ID>CyclomaticComplexMethod:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen</ID>
+    <ID>LongMethod:AdvancedSettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun AdvancedSettingsScreen</ID>
+    <ID>LongMethod:SettingsColorAndFontScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsColorAndFontScreen</ID>
+    <ID>LongMethod:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen</ID>
+    <ID>MatchingDeclarationName:SettingsColorAndFontScreen.kt:CustomColorType</ID>
+    <ID>TooManyFunctions:AdvancedSettingsViewModel.kt:AdvancedSettingsViewModel : ViewModelMviModelDelegateAdvancedSettingsMviModel</ID>
+    <ID>TooManyFunctions:SettingsColorAndFontViewModel.kt:SettingsColorAndFontViewModel : ViewModelMviModelDelegateSettingsColorAndFontMviModel</ID>
+    <ID>TooManyFunctions:SettingsViewModel.kt:SettingsViewModel : ViewModelMviModelDelegateSettingsMviModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

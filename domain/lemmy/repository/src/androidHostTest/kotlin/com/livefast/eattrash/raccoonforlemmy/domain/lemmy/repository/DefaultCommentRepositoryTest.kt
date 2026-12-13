@@ -231,7 +231,7 @@ class DefaultCommentRepositoryTest {
         } returns
             CommentResponse(
                 commentView = mockk(relaxed = true),
-                recipientIds = listOf(),
+                recipientIds = emptyList(),
             )
 
         val res = sut.upVote(comment, token, true)
@@ -301,7 +301,7 @@ class DefaultCommentRepositoryTest {
         } returns
             CommentResponse(
                 commentView = mockk(relaxed = true),
-                recipientIds = listOf(),
+                recipientIds = emptyList(),
             )
 
         val res = sut.downVote(comment, token, true)

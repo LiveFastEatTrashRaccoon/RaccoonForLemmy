@@ -282,7 +282,7 @@ class InboxRepliesViewModel(
                     handleItemUpdate(newMention.copy(read = true))
                     updateUnreadItems()
                 }
-            } catch (e: Throwable) {
+            } catch (_: Throwable) {
                 handleItemUpdate(mention)
             }
         }
@@ -314,7 +314,7 @@ class InboxRepliesViewModel(
                     handleItemUpdate(newMention.copy(read = true))
                     updateUnreadItems()
                 }
-            } catch (e: Throwable) {
+            } catch (_: Throwable) {
                 handleItemUpdate(mention)
             }
         }

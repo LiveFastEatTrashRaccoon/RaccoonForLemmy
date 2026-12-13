@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
@@ -110,7 +110,7 @@ fun CommentCard(
     val uiDeps = LocalUiDeps.current
     val themeRepository = uiDeps.themeRepository
     var commentHeight by remember { mutableFloatStateOf(0f) }
-    val commentBarTheme by themeRepository.commentBarTheme.collectAsState()
+    val commentBarTheme by themeRepository.commentBarTheme.collectAsStateWithLifecycle()
     var textSelection by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val barColor =

@@ -21,7 +21,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
@@ -59,12 +59,12 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
             key = "instance_info_$url",
             extras = InstanceInfoViewModel.getExtras(url),
         )
-    val uiState by model.uiState.collectAsState()
+    val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val settingsRepository = uiDeps.settingsRepository
-    val settings by settingsRepository.currentSettings.collectAsState()
+    val settings by settingsRepository.currentSettings.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val mainRouter = uiDeps.mainRouter
     var sortBottomSheetOpened by remember { mutableStateOf(false) }
@@ -75,9 +75,9 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
             .onEach { effect ->
                 when (effect) {
                     InstanceInfoMviModel.Effect.BackToTop -> {
-                        runCatching {
+                        try {
                             listState.scrollToItem(0)
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
             }.launchIn(this)

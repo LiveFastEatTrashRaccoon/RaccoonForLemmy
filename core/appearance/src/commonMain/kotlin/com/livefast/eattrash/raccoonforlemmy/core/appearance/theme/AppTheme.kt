@@ -3,7 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.core.appearance.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiBarTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
@@ -17,8 +17,8 @@ fun AppTheme(
     barTheme: UiBarTheme = UiBarTheme.Solid,
     content: @Composable () -> Unit,
 ) {
-    val themeState by repository.uiTheme.collectAsState()
-    val customSeedColor by repository.customSeedColor.collectAsState()
+    val themeState by repository.uiTheme.collectAsStateWithLifecycle()
+    val customSeedColor by repository.customSeedColor.collectAsStateWithLifecycle()
 
     val colorScheme =
         colorSchemeProvider.getColorScheme(
@@ -28,7 +28,7 @@ fun AppTheme(
             isSystemInDarkTheme = isSystemInDarkTheme(),
         )
 
-    val fontFamily by repository.uiFontFamily.collectAsState()
+    val fontFamily by repository.uiFontFamily.collectAsStateWithLifecycle()
     val typography = fontFamily.toTypography()
 
     barColorProvider.setBarColorAccordingToTheme(

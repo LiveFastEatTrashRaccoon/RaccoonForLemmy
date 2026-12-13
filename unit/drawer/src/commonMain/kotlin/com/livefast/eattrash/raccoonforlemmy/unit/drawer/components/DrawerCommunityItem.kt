@@ -111,9 +111,9 @@ internal fun DrawerCommunityItem(
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                 )
-                subtitle.takeIf { it != title }?.also { subtitle ->
+                subtitle.takeIf { it != title }?.also { text ->
                     Text(
-                        text = subtitle,
+                        text = text,
                         color = ancillaryColor,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,

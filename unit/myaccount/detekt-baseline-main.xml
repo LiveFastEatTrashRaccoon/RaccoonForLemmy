@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:ProfileLoggedScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
+    <ID>CyclomaticComplexMethod:ProfileLoggedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ProfileLoggedScreen</ID>
+    <ID>CyclomaticComplexMethod:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$override fun reduce</ID>
+    <ID>InjectDispatcher:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$IO</ID>
+    <ID>LongMethod:ProfileLoggedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ProfileLoggedScreen</ID>
+    <ID>MagicNumber:ProfileLoggedScreen.kt:5</ID>
+    <ID>MagicNumber:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$2000</ID>
+    <ID>MagicNumber:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$500</ID>
+    <ID>PrintStackTrace:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$e</ID>
+    <ID>TooGenericExceptionCaught:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$e: Throwable</ID>
+    <ID>TooManyFunctions:ProfileLoggedViewModel.kt:ProfileLoggedViewModel : ViewModelMviModelDelegateProfileLoggedMviModel</ID>
+    <ID>UnusedImport:ProfileLoggedViewModel.kt:import kotlinx.coroutines.IO</ID>
+  </CurrentIssues>
+</SmellBaseline>

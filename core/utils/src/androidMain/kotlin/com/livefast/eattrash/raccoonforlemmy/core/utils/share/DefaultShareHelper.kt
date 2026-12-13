@@ -38,7 +38,7 @@ class DefaultShareHelper(
         path: Any?,
         mimeType: String,
     ) {
-        val uri = path as? Uri ?: throw Exception("Path must be an Uri")
+        val uri = requireNotNull(path as? Uri) { "Path must be an Uri" }
         val sendIntent: Intent =
             Intent().apply {
                 action = Intent.ACTION_SEND

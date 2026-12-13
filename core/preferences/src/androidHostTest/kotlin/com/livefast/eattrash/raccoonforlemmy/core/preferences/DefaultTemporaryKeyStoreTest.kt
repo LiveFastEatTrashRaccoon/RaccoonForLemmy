@@ -27,7 +27,7 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun givenNonExistingKey_whenContainsKey_thenInteractionsAreAsExpected() = runTest {
         every { settings.contains(any()) } returns false
-        every { settings.keys } returns setOf()
+        every { settings.keys } returns emptySet()
 
         val res = sut.containsKey("key")
 
@@ -49,12 +49,12 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun whenGetInt_thenResultIsAsExpected() = runTest {
         every { settings.hasKey(any()) } returns true
-        every { settings.get("key", defaultValue = any<Int>()) } returns 2
+        every { settings["key", any<Int>()] } returns 2
 
         val res = sut.get("key", 1)
         assertEquals(2, res)
         verify {
-            settings.get(key = "key", defaultValue = 1)
+            settings["key", 1]
         }
     }
 
@@ -70,12 +70,12 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun whenGetLong_thenResultIsAsExpected() = runTest {
         every { settings.hasKey(any()) } returns true
-        every { settings.get("key", defaultValue = any<Long>()) } returns 2L
+        every { settings["key", any<Long>()] } returns 2L
 
         val res = sut.get("key", 1L)
         assertEquals(2L, res)
         verify {
-            settings.get(key = "key", defaultValue = 1L)
+            settings["key", 1L]
         }
     }
 
@@ -90,12 +90,12 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun whenGetBoolean_thenResultIsAsExpected() = runTest {
         every { settings.hasKey(any()) } returns true
-        every { settings.get("key", defaultValue = any<Boolean>()) } returns true
+        every { settings["key", any<Boolean>()] } returns true
 
         val res = sut.get("key", false)
         assertTrue(res)
         verify {
-            settings.get(key = "key", defaultValue = false)
+            settings["key", false]
         }
     }
 
@@ -111,12 +111,12 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun whenGetString_thenResultIsAsExpected() = runTest {
         every { settings.hasKey(any()) } returns true
-        every { settings.get("key", defaultValue = any<String>()) } returns "b"
+        every { settings["key", any<String>()] } returns "b"
 
         val res = sut.get("key", "a")
         assertEquals("b", res)
         verify {
-            settings.get(key = "key", defaultValue = "a")
+            settings["key", "a"]
         }
     }
 
@@ -132,12 +132,12 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun whenGetFloat_thenResultIsAsExpected() = runTest {
         every { settings.hasKey(any()) } returns true
-        every { settings.get("key", defaultValue = any<Float>()) } returns 2.0f
+        every { settings["key", any<Float>()] } returns 2.0f
 
         val res = sut.get("key", 1.0f)
         assertEquals(2.0f, res)
         verify {
-            settings.get(key = "key", defaultValue = 1.0f)
+            settings["key", 1.0f]
         }
     }
 
@@ -152,12 +152,12 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun whenGetDouble_thenResultIsAsExpected() = runTest {
         every { settings.hasKey(any()) } returns true
-        every { settings.get("key", defaultValue = any<Double>()) } returns 2.0
+        every { settings["key", any<Double>()] } returns 2.0
 
         val res = sut.get("key", 1.0)
         assertEquals(2.0, res)
         verify {
-            settings.get(key = "key", defaultValue = 1.0)
+            settings["key", 1.0]
         }
     }
 
@@ -181,14 +181,14 @@ class DefaultTemporaryKeyStoreTest {
     @Test
     fun givenExistingKey_whenGetStringList_thenResultIsAsExpected() = runTest {
         every { settings.hasKey(any()) } returns true
-        every { settings.get("key", defaultValue = any<String>()) } returns "a, b"
+        every { settings["key", any<String>()] } returns "a, b"
 
         val res = sut.get("key", listOf("c", "d"))
         assertEquals(2, res.size)
         assertEquals("a", res.first())
         assertEquals("b", res[1])
         verify {
-            settings.get(key = "key", defaultValue = "")
+            settings["key", ""]
         }
     }
 

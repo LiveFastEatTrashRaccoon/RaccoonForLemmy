@@ -42,7 +42,7 @@ class DefaultCommunitySortRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenSave_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY, emptyList()) } returns emptyList()
         sut.save(HANDLE, 1)
 
         coVerify {
@@ -52,7 +52,7 @@ class DefaultCommunitySortRepositoryTest {
 
     @Test
     fun givenCommunityAlreadyExisting_whenSave_thenValueIsStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("$HANDLE:0")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("$HANDLE:0")
 
         sut.save(HANDLE, 1)
 
@@ -63,7 +63,7 @@ class DefaultCommunitySortRepositoryTest {
 
     @Test
     fun givenOtherCommunityAlreadyExisting_whenSave_thenBothValuesAreStored() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!test@lemmy.world:1")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!test@lemmy.world:1")
 
         sut.save(HANDLE, 1)
 
@@ -74,7 +74,7 @@ class DefaultCommunitySortRepositoryTest {
 
     @Test
     fun givenEmptyInitialState_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf()
+        coEvery { keyStore.get(KEY, emptyList()) } returns emptyList()
 
         val res = sut.get(HANDLE)
 
@@ -83,7 +83,7 @@ class DefaultCommunitySortRepositoryTest {
 
     @Test
     fun givenCommunityExists_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("$HANDLE:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("$HANDLE:2")
 
         val res = sut.get(HANDLE)
 
@@ -92,7 +92,7 @@ class DefaultCommunitySortRepositoryTest {
 
     @Test
     fun givenCommunityDoesNotExist_whenGet_thenResultIsAsExpected() = runTest {
-        coEvery { keyStore.get(KEY, listOf()) } returns listOf("!test@lemmy.world:2")
+        coEvery { keyStore.get(KEY, emptyList()) } returns listOf("!test@lemmy.world:2")
 
         val res = sut.get(HANDLE)
 
