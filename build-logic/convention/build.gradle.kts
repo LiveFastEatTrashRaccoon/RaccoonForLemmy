@@ -41,11 +41,6 @@ gradlePlugin {
             implementationClass = "plugins.SerializationPlugin"
         }
 
-        register("androidTestPlugin") {
-            id = "com.livefast.eattrash.androidTest"
-            implementationClass = "plugins.AndroidTestPlugin"
-        }
-
         register("spotlessPlugin") {
             id = "com.livefast.eattrash.spotless"
             implementationClass = "plugins.SpotlessPlugin"
@@ -54,6 +49,16 @@ gradlePlugin {
         register("detektPlugin") {
             id = "com.livefast.eattrash.detekt"
             implementationClass = "plugins.DetektPlugin"
+        }
+
+        register("testPlugin") {
+            id = "com.livefast.eattrash.test"
+            implementationClass = "plugins.TestPlugin"
+        }
+
+        register("uiTestPlugin") {
+            id = "com.livefast.eattrash.uiTest"
+            implementationClass = "plugins.UiTestPlugin"
         }
     }
 }

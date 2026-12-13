@@ -17,7 +17,7 @@ class EncryptingSharedPreferencesSettingsTest {
         )
 
     @Test
-    fun givenString_whenPutString_thenStoredValueIsEncryptedInUnderlyingPreferences() {
+    fun `given String when put String then stored value is encrypted in underlying preferences`() {
         val key = "database_key"
         val value = "super_secret_database_passphrase"
 
@@ -29,7 +29,7 @@ class EncryptingSharedPreferencesSettingsTest {
     }
 
     @Test
-    fun givenKeyExists_whenGetString_thenResultIsDecrypted() {
+    fun `given key exists when get String then result is decrypted`() {
         val key = "key"
         val expectedValue = "test value with unicode: àèìòù"
         sut.putString(key, expectedValue)
@@ -40,7 +40,7 @@ class EncryptingSharedPreferencesSettingsTest {
     }
 
     @Test
-    fun givenEmptyStringSaved_whenGetString_thenResultIsEmptyStringNotDefault() {
+    fun `given empty String saved when get String then result is empty String not default`() {
         val key = "empty_key"
         sut.putString(key, "")
 
@@ -50,14 +50,14 @@ class EncryptingSharedPreferencesSettingsTest {
     }
 
     @Test
-    fun givenKeyDoesNotExist_whenGetString_thenResultIsDefault() {
+    fun `given key does not exist when get String then result is default`() {
         val res = sut.getString("missing", "default")
 
         assertEquals("default", res)
     }
 
     @Test
-    fun givenKeyExists_whenGetStringOrNull_thenResultIsDecrypted() {
+    fun `given key exists when get String or null then result is decrypted`() {
         val key = "key"
         val expectedValue = "test"
         sut.putString(key, expectedValue)
@@ -68,14 +68,14 @@ class EncryptingSharedPreferencesSettingsTest {
     }
 
     @Test
-    fun givenKeyDoesNotExist_whenGetStringOrNull_thenResultIsNull() {
+    fun `given key does not exist when get String or null then result is null`() {
         val res = sut.getStringOrNull("missing")
 
         assertNull(res)
     }
 
     @Test
-    fun givenCorruptedCiphertext_whenGetString_thenReturnsDefaultAndNull() {
+    fun `given corrupted ciphertext when get String then returns default and null`() {
         preferences.edit().putString("corrupted", "not-valid-base64!!!").commit()
 
         assertEquals("fallback", sut.getString("corrupted", "fallback"))
@@ -83,7 +83,7 @@ class EncryptingSharedPreferencesSettingsTest {
     }
 
     @Test
-    fun whenPutAndGetPrimitives_thenValuesRoundTrip() {
+    fun `when put and get primitives then values round trip`() {
         sut.putBoolean("bool", true)
         sut.putInt("int", 42)
         sut.putLong("long", 1234567890123L)
@@ -106,7 +106,7 @@ class EncryptingSharedPreferencesSettingsTest {
     }
 
     @Test
-    fun givenStringListener_whenValueChanges_thenReceivesDecryptedValueUntilDeactivated() {
+    fun `given String listener when value changes then receives decrypted value until deactivated`() {
         val observed = mutableListOf<String>()
         val listener = sut.addStringListener("secret", "default") { observed.add(it) }
 
@@ -119,7 +119,7 @@ class EncryptingSharedPreferencesSettingsTest {
     }
 
     @Test
-    fun givenStoredTypeMismatch_whenGetTyped_thenReturnsDefaultOrNullInsteadOfThrowing() {
+    fun `given stored type mismatch when get typed then returns default or null instead of throwing`() {
         sut.putLong("long_key", 1000L)
         sut.putBoolean("bool_key", true)
         sut.putInt("int_key", 7)

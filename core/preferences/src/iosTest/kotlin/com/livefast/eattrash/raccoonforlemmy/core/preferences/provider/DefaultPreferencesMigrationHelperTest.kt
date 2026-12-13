@@ -36,7 +36,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenLegacySettings_whenMigrateIfNeeded_thenCopiesAllTypesEncryptsStringsAndClearsLegacy() {
+    fun `given legacy settings when migrate if needed then copies all types encrypts strings and clears legacy`() {
         val legacy =
             InMemorySettings().apply {
                 putString("instance", "lemmy.world")
@@ -60,7 +60,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenKeyAlreadyPresentInTarget_whenMigrateIfNeeded_thenPreservesTargetValue() {
+    fun `given key already present in target when migrate if needed then preserves target value`() {
         target.putString("instance", "new.instance")
         val legacy =
             InMemorySettings().apply {
@@ -76,7 +76,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenEmptyLegacy_whenMigrateIfNeeded_thenDoesNothing() {
+    fun `given empty legacy when migrate if needed then does nothing`() {
         val legacy = InMemorySettings()
 
         sut.migrateIfNeeded(target = target, openLegacy = { legacy })
@@ -85,7 +85,7 @@ class DefaultPreferencesMigrationHelperTest {
     }
 
     @Test
-    fun givenLegacyOpenThrows_whenMigrateIfNeeded_thenDoesNotCrash() {
+    fun `given legacy open throws when migrate if needed then does not crash`() {
         sut.migrateIfNeeded(target = target, openLegacy = { error("Keychain unavailable") })
 
         assertFalse(target.hasKey("instance"))

@@ -35,7 +35,7 @@ class EncryptingSettingsTest {
     }
 
     @Test
-    fun givenStringSetting_whenSaved_thenStoredEncryptedInUnderlyingSettings() {
+    fun `given String setting when saved then stored encrypted in underlying settings`() {
         val key = "secret_key"
         val value = "my_secret_password"
 
@@ -47,7 +47,7 @@ class EncryptingSettingsTest {
     }
 
     @Test
-    fun givenStringSetting_whenRetrieved_thenProperlyDecrypted() {
+    fun `given String setting when retrieved then properly decrypted`() {
         val key = "secret_key"
         val value = "my_secret_password"
 
@@ -58,7 +58,7 @@ class EncryptingSettingsTest {
     }
 
     @Test
-    fun givenEmptyString_whenSavedAndRetrieved_thenReturnsEmptyStringNotDefault() {
+    fun `given empty String when saved and retrieved then returns empty String not default`() {
         val key = "empty_key"
         sut.putString(key, "")
 
@@ -67,13 +67,13 @@ class EncryptingSettingsTest {
     }
 
     @Test
-    fun givenMissingKey_whenGetStringOrNull_thenReturnsNull() {
+    fun `given missing key when get String or null then returns null`() {
         assertNull(sut.getStringOrNull("missing"))
         assertEquals("fallback", sut.getString("missing", "fallback"))
     }
 
     @Test
-    fun givenBooleanSetting_whenSavedAndRetrieved_thenMatches() {
+    fun `given Boolean setting when saved and retrieved then matches`() {
         val key = "bool_key"
 
         sut.putBoolean(key, value = true)
@@ -84,7 +84,7 @@ class EncryptingSettingsTest {
     }
 
     @Test
-    fun givenStringListener_whenValueChanges_thenReceivesDecryptedValue() {
+    fun `given String listener when value changes then receives decrypted value`() {
         val key = "observed_key"
         var notifiedValue: String? = null
 
@@ -100,7 +100,7 @@ class EncryptingSettingsTest {
     }
 
     @Test
-    fun givenBooleanListener_whenValueChanges_thenReceivesNewValue() {
+    fun `given Boolean listener when value changes then receives new value`() {
         val key = "observed_bool"
         var notifiedValue: Boolean? = null
 

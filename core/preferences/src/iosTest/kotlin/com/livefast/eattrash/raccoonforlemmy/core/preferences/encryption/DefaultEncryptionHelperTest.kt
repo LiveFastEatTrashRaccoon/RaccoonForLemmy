@@ -9,7 +9,7 @@ class DefaultEncryptionHelperTest {
     private val sut = DefaultEncryptionHelper()
 
     @Test
-    fun givenString_whenEncryptedAndDecrypted_thenReturnsOriginalValue() {
+    fun `given String when encrypted and decrypted then returns original value`() {
         val originalText = "Sample text"
 
         val encryptedData = sut.encrypt(originalText)
@@ -22,7 +22,7 @@ class DefaultEncryptionHelperTest {
     }
 
     @Test
-    fun givenEmptyString_whenEncryptedAndDecrypted_thenReturnsEmptyString() {
+    fun `given empty String when encrypted and decrypted then returns empty String`() {
         val encryptedData = sut.encrypt("")
         assertNotNull(encryptedData)
 
@@ -31,7 +31,7 @@ class DefaultEncryptionHelperTest {
     }
 
     @Test
-    fun givenStringEncryptedWithAnotherInstance_whenDecrypted_thenReturnsOriginalValue() {
+    fun `given String encrypted with another instance when decrypted then returns original value`() {
         val otherInstance = DefaultEncryptionHelper()
         val originalText = "Sample text"
         val encryptedData = otherInstance.encrypt(originalText)
@@ -44,7 +44,7 @@ class DefaultEncryptionHelperTest {
     }
 
     @Test
-    fun givenByteArray_whenEncodedAndDecoded_thenReturnsOriginalValues() {
+    fun `given byte array when encoded and decoded then returns original values`() {
         val originalBytes = "Sample text".encodeToByteArray()
 
         val encodedString = sut.encodeToString(originalBytes)

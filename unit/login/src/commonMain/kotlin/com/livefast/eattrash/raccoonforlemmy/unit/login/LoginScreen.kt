@@ -27,6 +27,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -68,6 +69,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_button_login
 import com.livefast.eattrash.raccoonforlemmy.core.resources.support
 import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility
 import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility_off
+import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.autofill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
@@ -78,20 +80,12 @@ import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewModel<LoginViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
-    val topAppBarState = rememberTopAppBarState()
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
     val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
-    val uriHandler = LocalUriHandler.current
-    val instanceFocusRequester = remember { FocusRequester() }
-    val usernameFocusRequester = remember { FocusRequester() }
-    val passwordFocusRequester = remember { FocusRequester() }
-    val tokenFocusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(model) {
         model.effects
@@ -110,48 +104,42 @@ fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewM
             }.launchIn(this)
     }
 
+    LoginScreenContent(
+        uiState = uiState,
+        modifier = modifier,
+        snackbarHostState = snackbarHostState,
+        onIntent = model::reduce,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun LoginScreenContent(
+    uiState: LoginMviModel.UiState,
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onIntent: (LoginMviModel.Intent) -> Unit = {},
+) {
+    val topAppBarState = rememberTopAppBarState()
+    val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
+    val uriHandler = LocalUriHandler.current
+    val instanceFocusRequester = remember { FocusRequester() }
+    val usernameFocusRequester = remember { FocusRequester() }
+    val passwordFocusRequester = remember { FocusRequester() }
+    val tokenFocusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+
     Scaffold(
         modifier = modifier.navigationBarsPadding(),
         topBar = {
-            TopAppBar(
-                windowInsets = topAppBarState.toWindowInsets(),
-                title = {
-                    Text(
-                        text = stringResource(CoreRes.string.profile_button_login),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            navigationCoordinator.pop()
-                        },
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(CoreRes.drawable.arrow_back),
-                            contentDescription = stringResource(CoreRes.string.action_go_back),
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = {
-                            uriHandler.openUri(HELP_URL)
-                        },
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(CoreRes.drawable.support),
-                            contentDescription = stringResource(CoreRes.string.more_info),
-                        )
-                    }
-                },
+            LoginTopBar(
+                topAppBarState = topAppBarState,
+                onBack = { navigationCoordinator.pop() },
+                onHelp = { uriHandler.openUri(HELP_URL) },
             )
         },
         snackbarHost = {
-            SnackbarHost(
-                hostState = snackbarHostState,
-            ) { data ->
+            SnackbarHost(hostState = snackbarHostState) { data ->
                 Snackbar(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -175,202 +163,34 @@ fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewM
             ) {
                 Spacer(modifier = Modifier.height(Spacing.m))
 
-                // instance name
-                TextField(
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .focusRequester(instanceFocusRequester),
-                    label = {
-                        Text(text = stringResource(CoreRes.string.login_field_instance_name))
-                    },
-                    singleLine = true,
+                LoginInstanceField(
                     value = uiState.instanceName,
-                    isError = uiState.instanceNameError != null,
-                    keyboardActions =
-                    KeyboardActions(
-                        onNext = {
-                            usernameFocusRequester.requestFocus()
-                        },
-                    ),
-                    keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next,
-                    ),
-                    onValueChange = { value ->
-                        model.reduce(LoginMviModel.Intent.SetInstanceName(value))
-                    },
-                    supportingText = {
-                        val error = uiState.instanceNameError
-                        if (error != null) {
-                            Text(
-                                text = error.toReadableMessage(),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    },
-                    trailingIcon = {
-                        if (uiState.instanceName.isNotEmpty()) {
-                            Icon(
-                                modifier =
-                                Modifier.onClick(
-                                    onClick = {
-                                        model.reduce(
-                                            LoginMviModel.Intent.SetInstanceName(""),
-                                        )
-                                    },
-                                ),
-                                imageVector = vectorResource(CoreRes.drawable.cancel),
-                                contentDescription = stringResource(CoreRes.string.action_clear),
-                            )
-                        }
-                    },
+                    error = uiState.instanceNameError,
+                    focusRequester = instanceFocusRequester,
+                    onNext = { usernameFocusRequester.requestFocus() },
+                    onValueChange = { onIntent(LoginMviModel.Intent.SetInstanceName(it)) },
                 )
 
-                // user name
-                TextField(
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .autofill(
-                            autofillTypes =
-                            listOf(
-                                AutofillType.Username,
-                                AutofillType.EmailAddress,
-                            ),
-                            onFill = { value ->
-                                model.reduce(LoginMviModel.Intent.SetUsername(value))
-                            },
-                        ).focusRequester(usernameFocusRequester),
-                    label = {
-                        Text(text = stringResource(CoreRes.string.login_field_user_name))
-                    },
-                    singleLine = true,
+                LoginUsernameField(
                     value = uiState.username,
-                    isError = uiState.usernameError != null,
-                    keyboardActions =
-                    KeyboardActions(
-                        onNext = {
-                            passwordFocusRequester.requestFocus()
-                        },
-                    ),
-                    keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next,
-                    ),
-                    onValueChange = { value ->
-                        model.reduce(LoginMviModel.Intent.SetUsername(value))
-                    },
-                    supportingText = {
-                        val error = uiState.usernameError
-                        if (error != null) {
-                            Text(
-                                text = error.toReadableMessage(),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    },
+                    error = uiState.usernameError,
+                    focusRequester = usernameFocusRequester,
+                    onNext = { passwordFocusRequester.requestFocus() },
+                    onValueChange = { onIntent(LoginMviModel.Intent.SetUsername(it)) },
                 )
 
-                // password
-                var transformation: VisualTransformation by remember {
-                    mutableStateOf(PasswordVisualTransformation())
-                }
-                TextField(
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .autofill(
-                            autofillTypes = listOf(AutofillType.Password),
-                            onFill = { value ->
-                                model.reduce(LoginMviModel.Intent.SetPassword(value))
-                            },
-                        ).focusRequester(passwordFocusRequester),
-                    label = {
-                        Text(text = stringResource(CoreRes.string.login_field_password))
-                    },
-                    singleLine = true,
+                LoginPasswordField(
                     value = uiState.password,
-                    isError = uiState.passwordError != null,
-                    keyboardActions =
-                    KeyboardActions(
-                        onNext = {
-                            tokenFocusRequester.requestFocus()
-                        },
-                    ),
-                    keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Next,
-                    ),
-                    onValueChange = { value ->
-                        model.reduce(LoginMviModel.Intent.SetPassword(value))
-                    },
-                    visualTransformation = transformation,
-                    trailingIcon = {
-                        IconButton(
-                            onClick = {
-                                transformation =
-                                    if (transformation == VisualTransformation.None) {
-                                        PasswordVisualTransformation()
-                                    } else {
-                                        VisualTransformation.None
-                                    }
-                            },
-                        ) {
-                            Icon(
-                                imageVector =
-                                if (transformation == VisualTransformation.None) {
-                                    vectorResource(CoreRes.drawable.visibility_off)
-                                } else {
-                                    vectorResource(CoreRes.drawable.visibility)
-                                },
-                                contentDescription = stringResource(CoreRes.string.action_toggle_visibility),
-                            )
-                        }
-                    },
-                    supportingText = {
-                        val error = uiState.passwordError
-                        if (error != null) {
-                            Text(
-                                text = error.toReadableMessage(),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    },
+                    error = uiState.passwordError,
+                    focusRequester = passwordFocusRequester,
+                    onNext = { tokenFocusRequester.requestFocus() },
+                    onValueChange = { onIntent(LoginMviModel.Intent.SetPassword(it)) },
                 )
 
-                // TOTP 2FA token
-                TextField(
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .focusRequester(tokenFocusRequester),
-                    label = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                            verticalAlignment = Alignment.Bottom,
-                        ) {
-                            Text(text = stringResource(CoreRes.string.login_field_token))
-                            Text(
-                                text = stringResource(CoreRes.string.login_field_label_optional),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
-                    },
-                    singleLine = true,
+                LoginTotpField(
                     value = uiState.totp2faToken,
-                    keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
-                    onValueChange = { value ->
-                        model.reduce(LoginMviModel.Intent.SetTotp2faToken(value))
-                    },
-                    visualTransformation = PasswordVisualTransformation(),
+                    focusRequester = tokenFocusRequester,
+                    onValueChange = { onIntent(LoginMviModel.Intent.SetTotp2faToken(it)) },
                 )
 
                 Spacer(modifier = Modifier.height(Spacing.m))
@@ -379,7 +199,7 @@ fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewM
                     modifier = Modifier.padding(top = Spacing.l),
                     onClick = {
                         focusManager.clearFocus()
-                        model.reduce(LoginMviModel.Intent.Confirm)
+                        onIntent(LoginMviModel.Intent.Confirm)
                     },
                 ) {
                     Row(
@@ -397,6 +217,218 @@ fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewM
                 }
             }
         },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LoginTopBar(topAppBarState: TopAppBarState, onBack: () -> Unit, onHelp: () -> Unit) {
+    TopAppBar(
+        windowInsets = topAppBarState.toWindowInsets(),
+        title = {
+            Text(
+                text = stringResource(CoreRes.string.profile_button_login),
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = vectorResource(CoreRes.drawable.arrow_back),
+                    contentDescription = stringResource(CoreRes.string.action_go_back),
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onHelp) {
+                Icon(
+                    imageVector = vectorResource(CoreRes.drawable.support),
+                    contentDescription = stringResource(CoreRes.string.more_info),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun LoginInstanceField(
+    value: String,
+    error: ValidationError?,
+    focusRequester: FocusRequester,
+    onNext: () -> Unit,
+    onValueChange: (String) -> Unit,
+) {
+    TextField(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .focusRequester(focusRequester),
+        label = { Text(text = stringResource(CoreRes.string.login_field_instance_name)) },
+        singleLine = true,
+        value = value,
+        isError = error != null,
+        keyboardActions = KeyboardActions(onNext = { onNext() }),
+        keyboardOptions =
+        KeyboardOptions(
+            keyboardType = KeyboardType.Email,
+            imeAction = ImeAction.Next,
+        ),
+        onValueChange = onValueChange,
+        supportingText = {
+            if (error != null) {
+                Text(
+                    text = error.toReadableMessage(),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        trailingIcon = {
+            if (value.isNotEmpty()) {
+                Icon(
+                    modifier = Modifier.onClick(onClick = { onValueChange("") }),
+                    imageVector = vectorResource(CoreRes.drawable.cancel),
+                    contentDescription = stringResource(CoreRes.string.action_clear),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun LoginUsernameField(
+    value: String,
+    error: ValidationError?,
+    focusRequester: FocusRequester,
+    onNext: () -> Unit,
+    onValueChange: (String) -> Unit,
+) {
+    TextField(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .autofill(
+                autofillTypes =
+                listOf(
+                    AutofillType.Username,
+                    AutofillType.EmailAddress,
+                ),
+                onFill = onValueChange,
+            ).focusRequester(focusRequester),
+        label = { Text(text = stringResource(CoreRes.string.login_field_user_name)) },
+        singleLine = true,
+        value = value,
+        isError = error != null,
+        keyboardActions = KeyboardActions(onNext = { onNext() }),
+        keyboardOptions =
+        KeyboardOptions(
+            keyboardType = KeyboardType.Email,
+            imeAction = ImeAction.Next,
+        ),
+        onValueChange = onValueChange,
+        supportingText = {
+            if (error != null) {
+                Text(
+                    text = error.toReadableMessage(),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun LoginPasswordField(
+    value: String,
+    error: ValidationError?,
+    focusRequester: FocusRequester,
+    onNext: () -> Unit,
+    onValueChange: (String) -> Unit,
+) {
+    var transformation: VisualTransformation by remember {
+        mutableStateOf(PasswordVisualTransformation())
+    }
+    TextField(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .autofill(
+                autofillTypes = listOf(AutofillType.Password),
+                onFill = onValueChange,
+            ).focusRequester(focusRequester),
+        label = { Text(text = stringResource(CoreRes.string.login_field_password)) },
+        singleLine = true,
+        value = value,
+        isError = error != null,
+        keyboardActions = KeyboardActions(onNext = { onNext() }),
+        keyboardOptions =
+        KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Next,
+        ),
+        onValueChange = onValueChange,
+        visualTransformation = transformation,
+        trailingIcon = {
+            IconButton(
+                onClick = {
+                    transformation =
+                        if (transformation == VisualTransformation.None) {
+                            PasswordVisualTransformation()
+                        } else {
+                            VisualTransformation.None
+                        }
+                },
+            ) {
+                Icon(
+                    imageVector =
+                    if (transformation == VisualTransformation.None) {
+                        vectorResource(CoreRes.drawable.visibility_off)
+                    } else {
+                        vectorResource(CoreRes.drawable.visibility)
+                    },
+                    contentDescription = stringResource(CoreRes.string.action_toggle_visibility),
+                )
+            }
+        },
+        supportingText = {
+            if (error != null) {
+                Text(
+                    text = error.toReadableMessage(),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun LoginTotpField(value: String, focusRequester: FocusRequester, onValueChange: (String) -> Unit) {
+    TextField(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .focusRequester(focusRequester),
+        label = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Text(text = stringResource(CoreRes.string.login_field_token))
+                Text(
+                    text = stringResource(CoreRes.string.login_field_label_optional),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        },
+        singleLine = true,
+        value = value,
+        keyboardOptions =
+        KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done,
+        ),
+        onValueChange = onValueChange,
+        visualTransformation = PasswordVisualTransformation(),
     )
 }
 

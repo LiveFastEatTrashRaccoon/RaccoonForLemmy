@@ -8,14 +8,14 @@ class DefaultL10nManagerTest {
     private val sut = DefaultL10nManager()
 
     @Test
-    fun whenInitial_thenResultIsAsExpected() {
+    fun `when initial then result is as expected`() {
         val res = sut.lang.value
 
         assertEquals(Locales.EN, res)
     }
 
     @Test
-    fun whenChangeLanguage_thenResultIsAsExpected() {
+    fun `when change language then result is as expected`() {
         sut.changeLanguage(Locales.IT)
 
         val res = sut.lang.value
