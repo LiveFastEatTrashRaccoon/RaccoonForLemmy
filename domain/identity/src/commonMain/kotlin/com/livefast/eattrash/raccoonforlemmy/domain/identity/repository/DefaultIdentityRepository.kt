@@ -56,6 +56,7 @@ class DefaultIdentityRepository(
                 }
             isLogged.value = newIsLogged
         } else {
+            cachedUser = null
             isLogged.value = false
         }
     }

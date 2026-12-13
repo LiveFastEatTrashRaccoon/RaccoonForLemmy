@@ -1,7 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.LoginResponse
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.BottomNavItemsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.AccountModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
@@ -10,12 +9,11 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Communi
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.PostLastSeenDateRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserSortRepository
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.usecase.CreateSpecialTagsUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.AuthRepository
-import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
-import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -38,7 +36,6 @@ class DefaultLoginUseCaseTest {
         mock<ApiConfigurationRepository>(MockMode.autoUnit) {
             every { instance } returns MutableStateFlow("")
         }
-    private val identityRepository = mock<IdentityRepository>(MockMode.autoUnit)
     private val accountRepository = mock<AccountRepository>(MockMode.autoUnit)
     private val settingsRepository = mock<SettingsRepository>(MockMode.autoUnit)
     private val siteRepository = mock<SiteRepository>(MockMode.autoUnit)
@@ -47,79 +44,28 @@ class DefaultLoginUseCaseTest {
         mock<CommunityPreferredLanguageRepository>(MockMode.autoUnit)
     private val userSortRepository = mock<UserSortRepository>(MockMode.autoUnit)
     private val postLastSeenDateRepository = mock<PostLastSeenDateRepository>(MockMode.autoUnit)
-    private val bottomNavItemsRepository =
-        mock<BottomNavItemsRepository>(MockMode.autoUnit) {
-            everySuspend { get(accountId = any()) } returns BottomNavItemsRepository.DEFAULT_ITEMS
-        }
-    private val lemmyValueCache = mock<LemmyValueCache>(MockMode.autoUnit)
-    private val createSpecialTagsUseCase = mock<CreateSpecialTagsUseCase>(MockMode.autoUnit)
+    private val userTagHelper = mock<UserTagHelper>(MockMode.autoUnit)
+    private val activeAccountMonitor = mock<ActiveAccountMonitor>(MockMode.autoUnit)
     private val sut =
         DefaultLoginUseCase(
             authRepository = authRepository,
             apiConfigurationRepository = apiConfigurationRepository,
-            identityRepository = identityRepository,
             accountRepository = accountRepository,
             settingsRepository = settingsRepository,
             siteRepository = siteRepository,
             communitySortRepository = communitySortRepository,
             communityPreferredLanguageRepository = communityPreferredLanguageRepository,
-            bottomNavItemsRepository = bottomNavItemsRepository,
-            lemmyValueCache = lemmyValueCache,
-            createSpecialTagsUseCase = createSpecialTagsUseCase,
             userSortRepository = userSortRepository,
             postLastSeenDateRepository = postLastSeenDateRepository,
+            userTagHelper = userTagHelper,
+            activeAccountMonitor = activeAccountMonitor,
         )
 
     @Test
     fun `given new account when execute then interactions are as expected`() = runTest {
-        val accountId = 1L
-        val anonymousSettings = SettingsModel()
-        everySuspend {
-            authRepository.login(any(), any())
-        } returns Result.success(LoginResponse("fake-token", registrationCreated = false, verifyEmailSent = true))
-        everySuspend {
-            siteRepository.getAccountSettings(any())
-        } returns null
-        everySuspend {
-            accountRepository.getBy(any(), any())
-        } returns null
-        everySuspend {
-            accountRepository.getActive()
-        } returns null
-        everySuspend {
-            accountRepository.createAccount(any())
-        } returns accountId
-        everySuspend {
-            settingsRepository.getSettings(any())
-        } returns anonymousSettings
-
-        val res = sut("fake-instance", "fake-username", "fake-password")
-
-        assertTrue(res.isSuccess)
-        verify {
-            apiConfigurationRepository.changeInstance("fake-instance")
-            settingsRepository.changeCurrentSettings(anonymousSettings)
-        }
-        verifySuspend {
-            authRepository.login("fake-username", "fake-password")
-            siteRepository.getAccountSettings("fake-token")
-            accountRepository.getBy("fake-username", "fake-instance")
-            accountRepository.createAccount(
-                matches { it.username == "fake-username" },
-            )
-            accountRepository.setActive(accountId, true)
-            settingsRepository.createSettings(anonymousSettings, accountId)
-            communitySortRepository.clear()
-            userSortRepository.clear()
-            postLastSeenDateRepository.clear()
-        }
-    }
-
-    @Test
-    fun `given previous different account when execute then interactions are as expected`() = runTest {
         val accountId = 2L
-        val oldAccountId = 1L
-        val anonymousSettings = SettingsModel()
+        val anonymousAccountId = 1L
+        val anonymousSettings = SettingsModel(theme = 2)
         everySuspend {
             authRepository.login(any(), any())
         } returns Result.success(LoginResponse("fake-token", registrationCreated = false, verifyEmailSent = true))
@@ -127,22 +73,19 @@ class DefaultLoginUseCaseTest {
             siteRepository.getAccountSettings(any())
         } returns null
         everySuspend {
-            accountRepository.getBy(any(), any())
+            siteRepository.getCurrentUser(any())
+        } returns UserModel(id = 1, avatar = "fake-avatar")
+        everySuspend {
+            accountRepository.getBy("fake-username", "fake-instance")
         } returns null
         everySuspend {
-            accountRepository.getActive()
-        } returns
-            AccountModel(
-                id = oldAccountId,
-                username = "old-username",
-                instance = "old-instance",
-                jwt = "old-token",
-            )
+            accountRepository.getBy("", "")
+        } returns AccountModel(id = anonymousAccountId, username = "", instance = "", jwt = "")
         everySuspend {
             accountRepository.createAccount(any())
         } returns accountId
         everySuspend {
-            settingsRepository.getSettings(any())
+            settingsRepository.getSettings(anonymousAccountId)
         } returns anonymousSettings
 
         val res = sut("fake-instance", "fake-username", "fake-password")
@@ -150,28 +93,31 @@ class DefaultLoginUseCaseTest {
         assertTrue(res.isSuccess)
         verify {
             apiConfigurationRepository.changeInstance("fake-instance")
-            settingsRepository.changeCurrentSettings(anonymousSettings)
         }
         verifySuspend {
             authRepository.login("fake-username", "fake-password")
             siteRepository.getAccountSettings("fake-token")
+            siteRepository.getCurrentUser("fake-token")
             accountRepository.getBy("fake-username", "fake-instance")
             accountRepository.createAccount(
-                matches { it.username == "fake-username" },
+                matches { it.username == "fake-username" && it.avatar == "fake-avatar" },
             )
-            accountRepository.setActive(oldAccountId, false)
-            accountRepository.setActive(accountId, true)
+            accountRepository.getBy("", "")
+            settingsRepository.getSettings(anonymousAccountId)
             settingsRepository.createSettings(anonymousSettings, accountId)
             communitySortRepository.clear()
+            communityPreferredLanguageRepository.clear()
             userSortRepository.clear()
             postLastSeenDateRepository.clear()
+            userTagHelper.clear()
+            accountRepository.setActive(accountId, true)
+            activeAccountMonitor.syncActiveAccount()
         }
     }
 
     @Test
     fun `given previous existing account when execute then interactions are as expected`() = runTest {
         val accountId = 2L
-        val oldSettings = SettingsModel(id = 1)
         everySuspend {
             authRepository.login(any(), any())
         } returns Result.success(LoginResponse("fake-token", registrationCreated = false, verifyEmailSent = true))
@@ -179,40 +125,37 @@ class DefaultLoginUseCaseTest {
             siteRepository.getAccountSettings(any())
         } returns null
         everySuspend {
-            accountRepository.getBy(any(), any())
+            siteRepository.getCurrentUser(any())
+        } returns UserModel(id = 1, avatar = "new-avatar")
+        everySuspend {
+            accountRepository.getBy("fake-username", "fake-instance")
         } returns
             AccountModel(
                 id = accountId,
-                username = "old-username",
-                instance = "old-instance",
+                username = "fake-username",
+                instance = "fake-instance",
                 jwt = "old-token",
             )
-        everySuspend {
-            accountRepository.getActive()
-        } returns null
-        everySuspend {
-            accountRepository.createAccount(any())
-        } returns accountId
-        everySuspend {
-            settingsRepository.getSettings(accountId)
-        } returns oldSettings
 
         val res = sut("fake-instance", "fake-username", "fake-password")
 
         assertTrue(res.isSuccess)
         verify {
             apiConfigurationRepository.changeInstance("fake-instance")
-            settingsRepository.changeCurrentSettings(oldSettings)
         }
         verifySuspend {
             authRepository.login("fake-username", "fake-password")
             siteRepository.getAccountSettings("fake-token")
+            siteRepository.getCurrentUser("fake-token")
             accountRepository.getBy("fake-username", "fake-instance")
-            accountRepository.setActive(accountId, true)
+            accountRepository.update(id = accountId, avatar = "new-avatar", jwt = "fake-token")
             communitySortRepository.clear()
             communityPreferredLanguageRepository.clear()
             userSortRepository.clear()
             postLastSeenDateRepository.clear()
+            userTagHelper.clear()
+            accountRepository.setActive(accountId, true)
+            activeAccountMonitor.syncActiveAccount()
         }
         verifySuspend(VerifyMode.not) {
             accountRepository.createAccount(any())

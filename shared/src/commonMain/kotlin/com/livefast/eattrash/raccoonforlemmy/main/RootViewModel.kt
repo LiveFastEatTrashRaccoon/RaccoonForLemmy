@@ -1,29 +1,24 @@
 package com.livefast.eattrash.raccoonforlemmy.main
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toColor
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toCommentBarTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toPostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiTheme
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.AppColorRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.BottomNavItemsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.ComposeEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.MainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.NavigationCoordinator
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.toInts
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig.AppConfigStore
 import com.livefast.eattrash.raccoonforlemmy.core.resources.L10nManager
-import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.ActiveAccountMonitor
+import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.SetupAnonymousAccountUseCase
 import com.livefast.eattrash.raccoonforlemmy.unit.drawer.cache.SubscriptionsCache
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -34,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -54,13 +50,11 @@ private val COMPOSE_EVENT_DEBOUNCE = 750.milliseconds
 )
 @Inject
 class RootViewModel(
-    private val accountRepository: AccountRepository,
+    private val setupAnonymousAccount: SetupAnonymousAccountUseCase,
+    private val activeAccountMonitor: ActiveAccountMonitor,
     private val settingsRepository: SettingsRepository,
-    private val appColorRepository: AppColorRepository,
-    private val apiConfigurationRepository: ApiConfigurationRepository,
     private val themeRepository: ThemeRepository,
     private val l10nManager: L10nManager,
-    private val bottomNavItemsRepository: BottomNavItemsRepository,
     private val subscriptionsCache: SubscriptionsCache,
     private val appConfigStore: AppConfigStore,
     private val navigationCoordinator: NavigationCoordinator,
@@ -95,25 +89,9 @@ class RootViewModel(
     }
 
     private suspend fun initializeApp() {
-        val lastActiveAccount = accountRepository.getActive()
-        val lastInstance = lastActiveAccount?.instance?.takeIf { it.isNotEmpty() }
-        val accountId = lastActiveAccount?.id
-        val currentSettings = settingsRepository.getSettings(accountId)
-        val seedColor =
-            if (currentSettings.randomThemeColor) {
-                appColorRepository
-                    .getRandomColor()
-                    .toColor()
-                    .toArgb()
-            } else {
-                currentSettings.customSeedColor
-            }
-        settingsRepository.changeCurrentSettings(currentSettings.copy(customSeedColor = seedColor))
-        val bottomBarSections = bottomNavItemsRepository.get(accountId)
-        settingsRepository.changeCurrentBottomBarSections(bottomBarSections.toInts())
-        if (lastInstance != null) {
-            apiConfigurationRepository.changeInstance(lastInstance)
-        }
+        setupAnonymousAccount()
+        activeAccountMonitor.start()
+        activeAccountMonitor.isReady.first { it }
 
         subscriptionsCache.initialize()
         appConfigStore.initialize()

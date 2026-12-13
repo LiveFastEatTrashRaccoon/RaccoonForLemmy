@@ -12,6 +12,9 @@ import dev.zacsweers.metro.SingleIn
 @Inject
 class DefaultDeleteAccountUseCase(private val accountRepository: AccountRepository) : DeleteAccountUseCase {
     override suspend fun invoke(account: AccountModel) {
+        if (account.isAnonymous) {
+            return
+        }
         account.id?.also { id ->
             accountRepository.delete(id)
         }
