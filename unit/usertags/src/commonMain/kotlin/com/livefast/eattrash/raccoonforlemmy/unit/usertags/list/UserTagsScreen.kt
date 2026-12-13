@@ -64,6 +64,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tags_special_se
 import com.livefast.eattrash.raccoonforlemmy.core.resources.user_tags_title
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -94,11 +95,11 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
             .onEach { event ->
                 when (event) {
                     UserTagsMviModel.Effect.BackToTop ->
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                 }
             }.launchIn(this)
     }
@@ -151,11 +152,11 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )

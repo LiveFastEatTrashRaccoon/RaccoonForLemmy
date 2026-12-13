@@ -42,6 +42,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.arrow_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.instance_detail_communities
 import com.livefast.eattrash.raccoonforlemmy.core.resources.instance_detail_title
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.getAdditionalLabel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toIcon
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toReadableName
@@ -75,9 +76,9 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
             .onEach { effect ->
                 when (effect) {
                     InstanceInfoMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             listState.scrollToItem(0)
-                        } catch (_: Throwable) {}
+                        }
                     }
                 }
             }.launchIn(this)

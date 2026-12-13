@@ -79,6 +79,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.post_detail_load_mor
 import com.livefast.eattrash.raccoonforlemmy.core.resources.post_list_load_more_posts
 import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_comments
 import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_section_posts
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
@@ -116,12 +117,12 @@ fun ProfileLoggedScreen(
     LaunchedEffect(navigationCoordinator) {
         navigationCoordinator.onDoubleTabSelection
             .onEach { section ->
-                try {
+                safeCallSuspend {
                     if (section == TabNavigationSection.Profile) {
                         lazyListState.scrollToItem(0)
                         navigationCoordinator.showBottomBar()
                     }
-                } catch (_: Throwable) {}
+                }
             }.launchIn(this)
     }
     LaunchedEffect(notificationCenter) {
