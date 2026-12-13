@@ -29,4 +29,4 @@ information.
 ## 5. Contact us
 
 If you have any questions about this policy, please contact:
-[livefast.eattrash.raccoon at gmail.com](mailto://livefast.eattrash.raccoon@gmail.com)
+[livefast.eattrash.raccoon at gmail.com](mailto:livefast.eattrash.raccoon@gmail.com)

@@ -76,7 +76,7 @@ from the [Releases](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/r
 Reach out to the community on Lemmy, Matrix or file a report in the
 [issue tracker](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/issues)
 here on GitHub. Alternatively, you can always write an
-[email](mailto://livefast.eattrash.raccoon@gmail.com).
+[email](mailto:livefast.eattrash.raccoon@gmail.com).
 
 Please remember: every contribution is welcome and everyone's opinion matters here. This is a
 community project, open source, ad-free and free of charge, and it belongs to us all so don't be
