@@ -60,8 +60,10 @@ For full verification, run:
 
 ## Testing & Code Conventions
 
-- **Unit tests**: located in `androidHostTest` using `kotlin.test`, `kotlinx-coroutines-test`,
-  Turbine, and MockK.
+- **Unit tests**: located in `commonTest` (`com.livefast.eattrash.test`) using `kotlin.test`,
+  `kotlinx-coroutines-test`, Turbine, and Mokkery (`3.7.0`). Android-specific host tests (e.g.,
+  locale/preferences) and Compose UI tests (`com.livefast.eattrash.uiTest`, Robolectric `4.18.1` +
+  `ProvideAppCompositionLocals(uiDeps = DummyUiDeps, ...)`) live in `androidHostTest`.
 - **Style & linting**: Spotless enforces ktlint `1.8.0` + `ktlint-compose-rules` `0.6.10`
   (120-char max line length, trailing commas enabled, no wildcard imports per `.editorconfig`).
   Detekt 2 rules live in `detekt/detekt.yml`.
