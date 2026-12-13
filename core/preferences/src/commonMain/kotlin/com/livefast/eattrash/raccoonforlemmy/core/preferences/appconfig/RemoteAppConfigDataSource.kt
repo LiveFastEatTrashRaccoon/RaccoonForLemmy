@@ -1,5 +1,10 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
+import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -8,7 +13,11 @@ import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-internal class RemoteAppConfigDataSource(engine: HttpClientEngine, private val json: Json) : AppConfigDataSource {
+@SingleIn(AppScope::class)
+@Named("remote")
+@ContributesBinding(AppScope::class)
+@Inject
+class RemoteAppConfigDataSource(engine: HttpClientEngine, private val json: Json) : AppConfigDataSource {
     private val client: HttpClient =
         HttpClient(engine) {
             install(HttpTimeout) {
