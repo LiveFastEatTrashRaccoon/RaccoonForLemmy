@@ -22,8 +22,7 @@ INSERT OR IGNORE INTO AccountEntity (
 
 setActive:
 UPDATE AccountEntity
-SET active = 1
-WHERE id = ?;
+SET active = CASE WHEN id = ? THEN 1 ELSE 0 END;
 
 setInactive:
 UPDATE AccountEntity
@@ -47,7 +46,8 @@ WHERE id = ?;
 getActive:
 SELECT *
 FROM AccountEntity
-WHERE active = 1;
+WHERE active = 1
+LIMIT 1;
 
 delete:
 DELETE

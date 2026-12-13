@@ -38,7 +38,7 @@ class DefaultAccountRepository(private val dao: AccountDao) : AccountRepository 
             dao
                 .getAll()
                 .executeAsList()
-                .firstOrNull { it.jwt == account.jwt }
+                .firstOrNull { it.jwt.orEmpty() == account.jwt }
         return entity?.id ?: 0
     }
 
@@ -51,6 +51,8 @@ class DefaultAccountRepository(private val dao: AccountDao) : AccountRepository 
     }
 
     override suspend fun getActive(): AccountModel? = dao.getActive().executeAsOneOrNull()?.toModel()
+
+    override fun observeActive(): Flow<AccountModel?> = dao.observeActive().map { it?.toModel() }
 
     override suspend fun update(id: Long, avatar: String?, jwt: String?) {
         dao.update(
