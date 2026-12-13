@@ -12,6 +12,5 @@
     <ID>MatchingDeclarationName:SettingsColorAndFontScreen.kt:CustomColorType</ID>
     <ID>TooManyFunctions:AdvancedSettingsViewModel.kt:AdvancedSettingsViewModel : ViewModelMviModelDelegateAdvancedSettingsMviModel</ID>
     <ID>TooManyFunctions:SettingsColorAndFontViewModel.kt:SettingsColorAndFontViewModel : ViewModelMviModelDelegateSettingsColorAndFontMviModel</ID>
-    <ID>TooManyFunctions:SettingsViewModel.kt:SettingsViewModel : ViewModelMviModelDelegateSettingsMviModel</ID>
   </CurrentIssues>
 </SmellBaseline>

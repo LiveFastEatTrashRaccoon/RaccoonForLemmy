@@ -4,6 +4,5 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:CreatePostScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun CreatePostScreen</ID>
     <ID>LongMethod:CreatePostScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun CreatePostScreen</ID>
-    <ID>TooGenericExceptionCaught:CreatePostViewModel.kt:CreatePostViewModel$e: Throwable</ID>
   </CurrentIssues>
 </SmellBaseline>

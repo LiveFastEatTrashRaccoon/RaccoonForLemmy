@@ -9,8 +9,6 @@
     <ID>LongMethod:FilteredContentsViewModel.kt:FilteredContentsViewModel$override fun reduce</ID>
     <ID>MagicNumber:FilteredContentsMviModel.kt:3</ID>
     <ID>MagicNumber:FilteredContentsScreen.kt:5</ID>
-    <ID>PrintStackTrace:FilteredContentsViewModel.kt:FilteredContentsViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:FilteredContentsViewModel.kt:FilteredContentsViewModel$e: Throwable</ID>
     <ID>TooManyFunctions:FilteredContentsViewModel.kt:FilteredContentsViewModel : ViewModelMviModelDelegateFilteredContentsMviModel</ID>
   </CurrentIssues>
 </SmellBaseline>

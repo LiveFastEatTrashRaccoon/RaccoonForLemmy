@@ -4,8 +4,6 @@
   <CurrentIssues>
     <ID>InjectDispatcher:ZoomableImageViewModel.kt:ZoomableImageViewModel$IO</ID>
     <ID>LongMethod:ZoomableImageScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ZoomableImageScreen</ID>
-    <ID>PrintStackTrace:ZoomableImageViewModel.kt:ZoomableImageViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:ZoomableImageViewModel.kt:ZoomableImageViewModel$e: Throwable</ID>
     <ID>UnusedImport:ZoomableImageViewModel.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>

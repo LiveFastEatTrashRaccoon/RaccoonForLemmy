@@ -10,8 +10,6 @@
     <ID>LongMethod:ExploreTopBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ExploreTopBar</ID>
     <ID>MagicNumber:ExploreScreen.kt:5</ID>
     <ID>MagicNumber:ExploreViewModel.kt:ExploreViewModel$1_000</ID>
-    <ID>PrintStackTrace:ExploreViewModel.kt:ExploreViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:ExploreViewModel.kt:ExploreViewModel$e: Throwable</ID>
     <ID>TooManyFunctions:ExploreViewModel.kt:ExploreViewModel : ViewModelMviModelDelegateExploreMviModel</ID>
   </CurrentIssues>
 </SmellBaseline>

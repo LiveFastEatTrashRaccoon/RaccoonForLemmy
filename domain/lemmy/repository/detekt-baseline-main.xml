@@ -16,14 +16,6 @@
     <ID>LongParameterList:UserRepository.kt:UserRepository$suspend fun getLikedPosts: Pair&lt;List&lt;PostModel&gt;, String?&gt;?</ID>
     <ID>LongParameterList:UserRepository.kt:UserRepository$suspend fun getPosts: List&lt;PostModel&gt;?</ID>
     <ID>MagicNumber:DefaultUserTagHelper.kt:DefaultUserTagHelper$100</ID>
-    <ID>TooGenericExceptionCaught:DefaultCommentRepository.kt:DefaultCommentRepository$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DefaultCommunityRepository.kt:DefaultCommunityRepository$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DefaultMediaRepository.kt:DefaultMediaRepository$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DefaultModlogRepository.kt:DefaultModlogRepository$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DefaultPostRepository.kt:DefaultPostRepository$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DefaultPrivateMessageRepository.kt:DefaultPrivateMessageRepository$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DefaultSiteRepository.kt:DefaultSiteRepository$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DefaultUserRepository.kt:DefaultUserRepository$e: Exception</ID>
     <ID>TooManyFunctions:CommentRepository.kt:CommentRepository</ID>
     <ID>TooManyFunctions:CommunityRepository.kt:CommunityRepository</ID>
     <ID>TooManyFunctions:Mappings.kt:com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.Mappings.kt</ID>

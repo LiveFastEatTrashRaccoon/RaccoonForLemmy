@@ -3,6 +3,5 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>LongMethod:BanUserScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun BanUserScreen</ID>
-    <ID>TooGenericExceptionCaught:BanUserViewModel.kt:BanUserViewModel$e: Throwable</ID>
   </CurrentIssues>
 </SmellBaseline>

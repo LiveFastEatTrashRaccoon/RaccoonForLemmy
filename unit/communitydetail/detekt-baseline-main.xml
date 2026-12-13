@@ -11,9 +11,6 @@
     <ID>MagicNumber:CommunityDetailScreen.kt:350</ID>
     <ID>MagicNumber:CommunityDetailScreen.kt:5</ID>
     <ID>MagicNumber:CommunityDetailViewModel.kt:CommunityDetailViewModel$1_000</ID>
-    <ID>PrintStackTrace:CommunityDetailViewModel.kt:CommunityDetailViewModel$e</ID>
-    <ID>TooGenericExceptionCaught:CommunityDetailViewModel.kt:CommunityDetailViewModel$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:CommunityDetailViewModel.kt:CommunityDetailViewModel$e: Throwable</ID>
     <ID>TooManyFunctions:CommunityDetailViewModel.kt:CommunityDetailViewModel : ViewModelMviModelDelegateCommunityDetailMviModel</ID>
   </CurrentIssues>
 </SmellBaseline>
