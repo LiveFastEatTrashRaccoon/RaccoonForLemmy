@@ -17,6 +17,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Setting
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.epochMillis
 import com.livefast.eattrash.raccoonforlemmy.core.utils.isValidUrl
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
@@ -310,7 +311,7 @@ class CreatePostViewModel(
 
         viewModelScope.launch {
             updateState { it.copy(loading = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
                 when {
                     editedPostId != 0L -> {
@@ -341,12 +342,8 @@ class CreatePostViewModel(
                     deleteDraft()
                 }
                 emitEffect(CreatePostMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                val message = e.message
-                emitEffect(CreatePostMviModel.Effect.Failure(message))
-            } finally {
-                updateState { it.copy(loading = false) }
-            }
+            } ?: emitEffect(CreatePostMviModel.Effect.Failure)
+            updateState { it.copy(loading = false) }
         }
     }
 

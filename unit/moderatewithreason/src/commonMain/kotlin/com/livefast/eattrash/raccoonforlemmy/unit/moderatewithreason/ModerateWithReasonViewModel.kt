@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
@@ -65,7 +66,7 @@ class ModerateWithReasonViewModel(
         viewModelScope.launch {
             updateState { it.copy(loading = true) }
             val auth = identityRepository.authToken.value.orEmpty()
-            try {
+            safeCallSuspend {
                 when (uiState.value.action) {
                     is ModerateWithReasonAction.HideCommunity -> {
                         communityRepository.hide(
@@ -143,12 +144,8 @@ class ModerateWithReasonViewModel(
                     }
                 }
                 emitEffect(ModerateWithReasonMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                val message = e.message
-                emitEffect(ModerateWithReasonMviModel.Effect.Failure(message))
-            } finally {
-                updateState { it.copy(loading = false) }
-            }
+            } ?: emitEffect(ModerateWithReasonMviModel.Effect.Failure)
+            updateState { it.copy(loading = false) }
         }
     }
 

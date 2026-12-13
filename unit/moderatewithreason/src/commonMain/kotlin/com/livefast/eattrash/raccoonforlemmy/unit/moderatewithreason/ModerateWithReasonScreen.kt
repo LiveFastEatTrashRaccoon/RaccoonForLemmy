@@ -88,8 +88,8 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
         model.effects
             .onEach {
                 when (it) {
-                    is ModerateWithReasonMviModel.Effect.Failure -> {
-                        snackbarHostState.showSnackbar(it.message ?: genericError)
+                    ModerateWithReasonMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(genericError)
                     }
 
                     ModerateWithReasonMviModel.Effect.Success -> {

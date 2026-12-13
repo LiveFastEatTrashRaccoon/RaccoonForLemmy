@@ -100,8 +100,8 @@ fun BanUserScreen(
         model.effects
             .onEach {
                 when (it) {
-                    is BanUserMviModel.Effect.Failure -> {
-                        snackbarHostState.showSnackbar(it.message ?: genericError)
+                    BanUserMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(genericError)
                     }
 
                     BanUserMviModel.Effect.Success -> {

@@ -6,6 +6,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRep
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.MediaModel
@@ -131,7 +132,7 @@ class MediaListViewModel(
 
     private fun deleteMedia(media: MediaModel) {
         viewModelScope.launch {
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 mediaRepository.delete(
                     auth = auth,
@@ -139,9 +140,7 @@ class MediaListViewModel(
                 )
                 updateState { it.copy(media = it.media.filter { m -> m.alias != media.alias }) }
                 emitEffect(MediaListMviModel.Effect.Success)
-            } catch (e: Exception) {
-                emitEffect(MediaListMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(MediaListMviModel.Effect.Failure)
         }
     }
 }

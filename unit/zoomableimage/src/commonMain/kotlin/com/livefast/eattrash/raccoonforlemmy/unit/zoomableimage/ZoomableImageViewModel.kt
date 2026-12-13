@@ -11,6 +11,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.epochMillis
 import com.livefast.eattrash.raccoonforlemmy.core.utils.gallery.GalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.gallery.download
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -69,7 +71,7 @@ class ZoomableImageViewModel(
         viewModelScope.launch {
             updateState { it.copy(loading = true) }
             val imageSourcePath = settingsRepository.currentSettings.value.imageSourcePath
-            try {
+            safeCallSuspend {
                 val bytes = galleryHelper.download(url)
                 val extension = url.extractExtension()
                 withContext(Dispatchers.IO) {
@@ -81,8 +83,7 @@ class ZoomableImageViewModel(
                 }
                 updateState { it.copy(loading = false) }
                 emitEffect(ZoomableImageMviModel.Effect.ShareSuccess)
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } ?: run {
                 updateState { it.copy(loading = false) }
                 emitEffect(ZoomableImageMviModel.Effect.ShareFailure)
             }
@@ -90,9 +91,9 @@ class ZoomableImageViewModel(
     }
 
     private fun shareUrl(url: String) {
-        try {
+        safeCall {
             shareHelper.share(url)
-        } catch (_: Throwable) {}
+        }
     }
 
     private fun shareFile(url: String, folder: String) {
@@ -102,7 +103,7 @@ class ZoomableImageViewModel(
         viewModelScope.launch {
             updateState { it.copy(loading = true) }
             val imageSourcePath = settingsRepository.currentSettings.value.imageSourcePath
-            try {
+            safeCallSuspend {
                 val bytes = galleryHelper.download(url)
                 val extension = url.extractExtension()
                 val path =
@@ -119,8 +120,7 @@ class ZoomableImageViewModel(
                 } else {
                     emitEffect(ZoomableImageMviModel.Effect.ShareFailure)
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } ?: run {
                 updateState { it.copy(loading = false) }
                 emitEffect(ZoomableImageMviModel.Effect.ShareFailure)
             }

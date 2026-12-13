@@ -73,6 +73,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_section_stop_words
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_manage_ban_stop_word_placeholder
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.unit.manageban.components.ManageBanItem
 import com.livefast.eattrash.raccoonforlemmy.unit.manageban.components.ManageBanItemPlaceholder
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -117,8 +118,8 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
         model.effects
             .onEach { evt ->
                 when (evt) {
-                    is ManageBanMviModel.Effect.Failure -> {
-                        snackbarHostState.showSnackbar(evt.message ?: errorMessage)
+                    ManageBanMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(errorMessage)
                     }
 
                     ManageBanMviModel.Effect.Success -> {
@@ -126,11 +127,11 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                     }
 
                     ManageBanMviModel.Effect.BackToTop -> {
-                        try {
+                        safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
                             topAppBarState.contentOffset = 0f
-                        } catch (_: Throwable) {}
+                        }
                     }
                 }
             }.launchIn(this)
@@ -196,11 +197,11 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )

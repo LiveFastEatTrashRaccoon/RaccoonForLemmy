@@ -269,13 +269,14 @@ class InboxMentionsViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handleItemUpdate(newMention)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = mention.comment,
                     voted = newValue,
                 )
+            if (success) {
                 if (!mention.read && shouldBeMarkedAsRead) {
                     userRepository.setMentionRead(
                         read = true,
@@ -285,7 +286,7 @@ class InboxMentionsViewModel(
                     handleItemUpdate(newMention.copy(read = true))
                     updateUnreadItems()
                 }
-            } catch (_: Throwable) {
+            } else {
                 handleItemUpdate(mention)
             }
         }
@@ -301,13 +302,14 @@ class InboxMentionsViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handleItemUpdate(newMention)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = mention.comment,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (!mention.read && shouldBeMarkedAsRead) {
                     userRepository.setMentionRead(
                         read = true,
@@ -317,7 +319,7 @@ class InboxMentionsViewModel(
                     handleItemUpdate(newMention.copy(read = true))
                     updateUnreadItems()
                 }
-            } catch (_: Throwable) {
+            } else {
                 handleItemUpdate(mention)
             }
         }

@@ -125,6 +125,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.reply
 import com.livefast.eattrash.raccoonforlemmy.core.resources.unfold_less
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.VoteAction
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toIcon
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
@@ -198,8 +199,8 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is UserDetailMviModel.Effect.Error -> {
-                        snackbarHostState.showSnackbar(effect.message ?: genericError)
+                    UserDetailMviModel.Effect.Failure -> {
+                        snackbarHostState.showSnackbar(genericError)
                     }
 
                     UserDetailMviModel.Effect.Success -> {
@@ -208,11 +209,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
 
                     UserDetailMviModel.Effect.BackToTop -> {
                         scope.launch {
-                            try {
+                            safeCallSuspend {
                                 lazyListState.scrollToItem(0)
                                 topAppBarState.heightOffset = 0f
                                 topAppBarState.contentOffset = 0f
-                            } catch (_: Throwable) {}
+                            }
                         }
                     }
 
@@ -449,11 +450,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                 text = stringResource(CoreRes.string.action_back_to_top),
                                 onSelected = {
                                     scope.launch {
-                                        try {
+                                        safeCallSuspend {
                                             lazyListState.scrollToItem(0)
                                             topAppBarState.heightOffset = 0f
                                             topAppBarState.contentOffset = 0f
-                                        } catch (_: Throwable) {}
+                                        }
                                     }
                                 },
                             )

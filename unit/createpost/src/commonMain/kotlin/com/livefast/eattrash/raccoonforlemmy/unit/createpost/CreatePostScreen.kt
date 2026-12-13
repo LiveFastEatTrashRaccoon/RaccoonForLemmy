@@ -221,8 +221,8 @@ fun CreatePostScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is CreatePostMviModel.Effect.Failure ->
-                        snackbarHostState.showSnackbar(effect.message ?: genericError)
+                    CreatePostMviModel.Effect.Failure ->
+                        snackbarHostState.showSnackbar(genericError)
 
                     CreatePostMviModel.Effect.Success -> {
                         notificationCenter.send(

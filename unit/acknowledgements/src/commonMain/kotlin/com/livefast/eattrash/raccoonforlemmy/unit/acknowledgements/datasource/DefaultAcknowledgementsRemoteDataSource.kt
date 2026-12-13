@@ -1,6 +1,7 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.acknowledgements.datasource
 
 import com.livefast.eattrash.raccoonforlemmy.core.utils.network.provideHttpClientEngine
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -26,12 +27,12 @@ class DefaultAcknowledgementsRemoteDataSource(factory: HttpClientEngine = provid
             }
         }
 
-    override suspend fun getAcknowledgements(): List<Acknowledgement>? = runCatching {
+    override suspend fun getAcknowledgements(): List<Acknowledgement>? = safeCallSuspend {
         client.request(JSON_URL).run {
             val text = bodyAsText()
             Json.decodeFromString<List<Acknowledgement>>(text)
         }
-    }.getOrNull()
+    }
 
     companion object {
         private const val JSON_URL =

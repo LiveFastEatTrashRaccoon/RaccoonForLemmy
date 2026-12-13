@@ -17,6 +17,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Favorit
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
@@ -543,13 +544,14 @@ class CommunityDetailViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     auth = auth,
                     post = post,
                     voted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
@@ -558,8 +560,7 @@ class CommunityDetailViewModel(
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -574,16 +575,16 @@ class CommunityDetailViewModel(
 
     private suspend fun setRead(post: PostModel, read: Boolean) {
         val newPost = post.copy(read = read)
-        try {
-            val auth = identityRepository.authToken.value.orEmpty()
+        val auth = identityRepository.authToken.value.orEmpty()
+        val success =
             postRepository.setRead(
                 read = read,
                 postId = post.id,
                 auth = auth,
             )
+        if (success) {
             handlePostUpdate(newPost)
-        } catch (e: Throwable) {
-            e.printStackTrace()
+        } else {
             handlePostUpdate(post)
         }
     }
@@ -598,13 +599,14 @@ class CommunityDetailViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     auth = auth,
                     post = post,
                     downVoted = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
@@ -613,8 +615,7 @@ class CommunityDetailViewModel(
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -630,13 +631,14 @@ class CommunityDetailViewModel(
         val shouldBeMarkedAsRead = settingsRepository.currentSettings.value.markAsReadOnInteraction
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     auth = auth,
                     post = post,
                     saved = newValue,
                 )
+            if (success) {
                 if (shouldBeMarkedAsRead) {
                     markAsRead(newPost)
                 } else {
@@ -645,8 +647,7 @@ class CommunityDetailViewModel(
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            } else {
                 handlePostUpdate(post)
             }
         }
@@ -712,7 +713,7 @@ class CommunityDetailViewModel(
     private fun blockCommunity() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 communityRepository.block(
                     id = communityId,
@@ -720,28 +721,22 @@ class CommunityDetailViewModel(
                     auth = auth,
                 )
                 emitEffect(CommunityDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(CommunityDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
     private fun blockInstance() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val community = uiState.value.community
                 val instanceId = community.instanceId
                 val auth = identityRepository.authToken.value
                 siteRepository.block(instanceId, true, auth)
                 emitEffect(CommunityDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(CommunityDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
@@ -759,21 +754,20 @@ class CommunityDetailViewModel(
 
     private fun hide(post: PostModel) {
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.hide(
                     hidden = true,
                     postId = post.id,
                     auth = auth,
                 )
+            if (success) {
                 updateState {
                     val newPosts = it.posts.filter { e -> e.id != post.id }
                     it.copy(
                         posts = newPosts,
                     )
                 }
-            } catch (e: Throwable) {
-                e.printStackTrace()
             }
         }
     }
@@ -869,16 +863,14 @@ class CommunityDetailViewModel(
     private fun unhideCommunity() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
-            try {
+            safeCallSuspend {
                 communityRepository.hide(
                     auth = auth,
                     communityId = communityId,
                     hidden = false,
                 )
                 emitEffect(CommunityDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(CommunityDetailMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
         }
     }
 
@@ -895,15 +887,13 @@ class CommunityDetailViewModel(
     private fun deleteCommunity() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
-            try {
+            safeCallSuspend {
                 communityRepository.delete(
                     auth = auth,
                     communityId = communityId,
                 )
                 emitEffect(CommunityDetailMviModel.Effect.Back)
-            } catch (e: Exception) {
-                emitEffect(CommunityDetailMviModel.Effect.Failure(e.message))
-            }
+            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
         }
     }
 

@@ -16,6 +16,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Setting
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserSortRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.imageload.ImagePreloadManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.core.utils.share.ShareHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
@@ -480,15 +481,14 @@ class UserDetailViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.upVote(
                     post = post,
                     auth = auth,
                     voted = newVote,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -503,15 +503,14 @@ class UserDetailViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.downVote(
                     post = post,
                     auth = auth,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -526,15 +525,14 @@ class UserDetailViewModel(
             )
         handlePostUpdate(newPost)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 postRepository.save(
                     post = post,
                     auth = auth,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handlePostUpdate(post)
             }
         }
@@ -549,15 +547,14 @@ class UserDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.upVote(
                     auth = auth,
                     comment = comment,
                     voted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -568,15 +565,14 @@ class UserDetailViewModel(
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.downVote(
                     auth = auth,
                     comment = comment,
                     downVoted = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -591,15 +587,14 @@ class UserDetailViewModel(
             )
         handleCommentUpdate(newComment)
         viewModelScope.launch {
-            try {
-                val auth = identityRepository.authToken.value.orEmpty()
+            val auth = identityRepository.authToken.value.orEmpty()
+            val success =
                 commentRepository.save(
                     auth = auth,
                     comment = comment,
                     saved = newValue,
                 )
-            } catch (e: Throwable) {
-                e.printStackTrace()
+            if (!success) {
                 handleCommentUpdate(comment)
             }
         }
@@ -642,7 +637,7 @@ class UserDetailViewModel(
     private fun blockUser() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val auth = identityRepository.authToken.value
                 userRepository.block(
                     id = userId,
@@ -650,18 +645,15 @@ class UserDetailViewModel(
                     auth = auth,
                 )
                 emitEffect(UserDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(UserDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(UserDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
     private fun blockInstance() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
-            try {
+            safeCallSuspend {
                 val user = uiState.value.user
                 val instanceId = user.instanceId
                 val auth = identityRepository.authToken.value
@@ -671,11 +663,8 @@ class UserDetailViewModel(
                     auth = auth,
                 )
                 emitEffect(UserDetailMviModel.Effect.Success)
-            } catch (e: Throwable) {
-                emitEffect(UserDetailMviModel.Effect.Error(e.message))
-            } finally {
-                updateState { it.copy(asyncInProgress = false) }
-            }
+            } ?: emitEffect(UserDetailMviModel.Effect.Failure)
+            updateState { it.copy(asyncInProgress = false) }
         }
     }
 
