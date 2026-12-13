@@ -11,9 +11,9 @@ interface SettingsRepository {
 
     suspend fun createSettings(settings: SettingsModel, accountId: Long)
 
-    suspend fun getSettings(accountId: Long?): SettingsModel
+    suspend fun getSettings(accountId: Long): SettingsModel
 
-    suspend fun updateSettings(settings: SettingsModel, accountId: Long?)
+    suspend fun updateSettings(settings: SettingsModel, accountId: Long)
 
     fun changeCurrentSettings(settings: SettingsModel)
 

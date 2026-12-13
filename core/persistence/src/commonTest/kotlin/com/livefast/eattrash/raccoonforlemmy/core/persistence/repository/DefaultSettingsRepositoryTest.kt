@@ -1,7 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toLong
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.SettingsDao
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
@@ -15,12 +14,12 @@ import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
-import dev.mokkery.verifyNoMoreCalls
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
@@ -39,13 +38,14 @@ class DefaultSettingsRepositoryTest {
         )
 
     @Test
-    fun `given account when get settings then result is as expected`() = runTest {
+    fun `given existing settings when get settings then result is as expected`() = runTest {
         query.setItem(createFake(id = 2))
-        everySuspend { keyStore.get(any(), any<Boolean>()) } returns false
+        everySuspend { keyStore.get("enableAlternateMarkdownRendering", false) } returns true
 
         val res = sut.getSettings(1)
 
         assertEquals(2, res.id)
+        assertTrue(res.enableAlternateMarkdownRendering)
 
         verify {
             dao.getBy(accountId = 1)
@@ -53,19 +53,18 @@ class DefaultSettingsRepositoryTest {
     }
 
     @Test
-    fun `given no account when get settings then result is as expected`() = runTest {
-        everySuspend { keyStore.get(any(), any<Long>()) } returns 0
-        everySuspend { keyStore.get(any(), any<Int>()) } returns 0
-        everySuspend { keyStore.get(any(), any<Float>()) } returns 1f
-        everySuspend { keyStore.get(any(), any<String>()) } returns ""
-        everySuspend { keyStore.get(any(), any<Boolean>()) } returns false
-        everySuspend { keyStore.containsKey(any()) } returns true
+    fun `given missing settings when get settings then default model is returned`() = runTest {
+        query.setItem(null)
+        everySuspend { keyStore.get("enableAlternateMarkdownRendering", false) } returns true
 
-        val res = sut.getSettings(null)
+        val res = sut.getSettings(1)
 
-        assertNotNull(res)
+        assertNull(res.id)
+        assertTrue(res.enableAlternateMarkdownRendering)
 
-        verifyNoMoreCalls(dao)
+        verify {
+            dao.getBy(accountId = 1)
+        }
     }
 
     @Test
@@ -164,8 +163,12 @@ class DefaultSettingsRepositoryTest {
     }
 
     @Test
-    fun `given logged user when update then result is as expected`() = runTest {
-        val model = SettingsModel(defaultListingType = 1)
+    fun `when update then result is as expected`() = runTest {
+        val model =
+            SettingsModel(
+                defaultListingType = 1,
+                enableAlternateMarkdownRendering = true,
+            )
         sut.updateSettings(model, 1)
 
         verify {
@@ -240,73 +243,8 @@ class DefaultSettingsRepositoryTest {
                 markAsReadOnInteraction = model.markAsReadOnInteraction.toFlag(),
             )
         }
-    }
-
-    @Test
-    fun `given anonymous user when update then result is as expected`() = runTest {
-        val model =
-            SettingsModel(
-                theme = 1,
-                defaultListingType = 1,
-            )
-        sut.updateSettings(model, null)
-
         verifySuspend {
-            keyStore.save("uiTheme", model.theme)
-            keyStore.save("uiFontFamily", model.uiFontFamily)
-            keyStore.save("uiFontSize", model.uiFontScale)
-            keyStore.save("titleFontSize", model.contentFontScale.title)
-            keyStore.save("contentFontSize", model.contentFontScale.body)
-            keyStore.save("commentFontSize", model.contentFontScale.comment)
-            keyStore.save("ancillaryFontSize", model.contentFontScale.ancillary)
-            keyStore.save("defaultListingType", model.defaultListingType)
-            keyStore.save("defaultPostSortType", model.defaultPostSortType)
-            keyStore.save("defaultInboxType", model.defaultInboxType)
-            keyStore.save("defaultCommentSortType", model.defaultCommentSortType)
-            keyStore.save("defaultExploreType", model.defaultExploreType)
-            keyStore.save("includeNsfw", model.includeNsfw)
-            keyStore.save("blurNsfw", model.blurNsfw)
-            keyStore.save("navItemTitlesVisible", model.navigationTitlesVisible)
-            keyStore.save("dynamicColors", model.dynamicColors)
-            keyStore.save("openUrlsInExternalBrowser", model.urlOpeningMode)
-            keyStore.save("enableSwipeActions", model.enableSwipeActions)
-            keyStore.save("enableDoubleTapAction", model.enableDoubleTapAction)
-            keyStore.save("postLayout", model.postLayout)
-            keyStore.save("separateUpAndDownVotes", model.voteFormat.toLong())
-            keyStore.save("autoLoadImages", model.autoLoadImages)
-            keyStore.save("autoExpandComments", model.autoExpandComments)
-            keyStore.save("fullHeightImages", model.fullHeightImages)
-            keyStore.save(
-                "hideNavigationBarWhileScrolling",
-                model.hideNavigationBarWhileScrolling,
-            )
-            keyStore.save("zombieModeInterval", model.zombieModeInterval.inWholeMilliseconds)
-            keyStore.save("zombieModeScrollAmount", model.zombieModeScrollAmount)
-            keyStore.save("markAsReadWhileScrolling", model.markAsReadWhileScrolling)
-            keyStore.save("commentBarTheme", model.commentBarTheme)
-            keyStore.save("searchPostTitleOnly", model.searchPostTitleOnly)
-            keyStore.save("contentFontFamily", model.contentFontFamily)
-            keyStore.save("edgeToEdge", model.edgeToEdge)
-            keyStore.save("infiniteScrollEnabled", model.infiniteScrollEnabled)
-            keyStore.save("opaqueSystemBars", model.systemBarTheme)
-            keyStore.save("showScores", model.showScores)
-            keyStore.save("preferUserNicknames", model.preferUserNicknames)
-            keyStore.save("commentBarThickness", model.commentBarThickness)
-            keyStore.save("imageSourcePath", model.imageSourcePath)
-            keyStore.save("fadeReadPosts", model.fadeReadPosts)
-            keyStore.save(
-                "enableButtonsToScrollBetweenComments",
-                model.enableButtonsToScrollBetweenComments,
-            )
-            keyStore.save("fullWidthImages", model.fullWidthImages)
-            keyStore.save("commentIndentAmount", model.commentIndentAmount)
-            keyStore.save("defaultExploreResultType", model.defaultExploreResultType)
-            keyStore.save("randomThemeColor", model.randomThemeColor)
-            keyStore.save("openPostWebPageOnImageClick", model.openPostWebPageOnImageClick)
-            keyStore.save(
-                "enableAlternateMarkdownRendering",
-                model.enableAlternateMarkdownRendering,
-            )
+            keyStore.save("enableAlternateMarkdownRendering", true)
         }
     }
 
