@@ -1,5 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.preferences
 
+import com.livefast.eattrash.raccoonforlemmy.core.preferences.provider.SettingsProvider
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.DefaultTemporaryKeyStore
 import com.russhwolf.settings.Settings
 import dev.mokkery.MockMode
@@ -16,8 +17,9 @@ import kotlin.test.assertTrue
 
 class DefaultTemporaryKeyStoreTest {
     private val settings = mock<Settings>(MockMode.autoUnit)
+    private val settingsProvider = mock<SettingsProvider> { every { provide() } returns settings }
 
-    private val sut = DefaultTemporaryKeyStore(settings)
+    private val sut = DefaultTemporaryKeyStore(settingsProvider)
 
     @Test
     fun `given non existing key when contains key then interactions are as expected`() = runTest {
