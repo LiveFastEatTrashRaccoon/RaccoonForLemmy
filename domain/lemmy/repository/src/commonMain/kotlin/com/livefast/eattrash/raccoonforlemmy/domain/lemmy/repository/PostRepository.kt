@@ -26,15 +26,15 @@ interface PostRepository {
 
     fun asUpVoted(post: PostModel, voted: Boolean): PostModel
 
-    suspend fun upVote(post: PostModel, auth: String, voted: Boolean): Result<Unit>
+    suspend fun upVote(post: PostModel, auth: String, voted: Boolean): Boolean
 
     fun asDownVoted(post: PostModel, downVoted: Boolean): PostModel
 
-    suspend fun downVote(post: PostModel, auth: String, downVoted: Boolean): Result<Unit>
+    suspend fun downVote(post: PostModel, auth: String, downVoted: Boolean): Boolean
 
     fun asSaved(post: PostModel, saved: Boolean): PostModel
 
-    suspend fun save(post: PostModel, auth: String, saved: Boolean): Result<Unit>
+    suspend fun save(post: PostModel, auth: String, saved: Boolean): Boolean
 
     suspend fun create(
         communityId: Long,
@@ -56,9 +56,9 @@ interface PostRepository {
         auth: String,
     )
 
-    suspend fun setRead(read: Boolean, postId: Long, auth: String? = null): Result<Unit>
+    suspend fun setRead(read: Boolean, postId: Long, auth: String? = null): Boolean
 
-    suspend fun hide(hidden: Boolean, postId: Long, auth: String? = null): Result<Unit>
+    suspend fun hide(hidden: Boolean, postId: Long, auth: String? = null): Boolean
 
     suspend fun delete(id: Long, auth: String): PostModel?
 

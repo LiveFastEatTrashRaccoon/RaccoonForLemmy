@@ -1,6 +1,7 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.MediaModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toModel
@@ -13,13 +14,12 @@ import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
-import kotlinx.coroutines.CancellationException
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
 class DefaultMediaRepository(@Named("default") private val services: ServiceProvider) : MediaRepository {
-    override suspend fun uploadImage(auth: String, bytes: ByteArray): String? = try {
+    override suspend fun uploadImage(auth: String, bytes: ByteArray): String? = safeCallSuspend {
         val url = "https://${services.currentInstance}/pictrs/image"
         val multipart =
             MultiPartFormDataContent(
@@ -43,12 +43,9 @@ class DefaultMediaRepository(@Named("default") private val services: ServiceProv
                 content = multipart,
             )
         "$url/${images.files?.firstOrNull()?.file}"
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun getAll(auth: String?, page: Int, limit: Int): List<MediaModel> = try {
+    override suspend fun getAll(auth: String?, page: Int, limit: Int): List<MediaModel> = safeCallSuspend {
         val response =
             services.v3.user.listMedia(
                 authHeader = auth.toAuthHeader(),
@@ -56,10 +53,7 @@ class DefaultMediaRepository(@Named("default") private val services: ServiceProv
                 limit = limit,
             )
         response.images.map { it.toModel() }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        emptyList()
-    }
+    }.orEmpty()
 
     override suspend fun delete(auth: String?, media: MediaModel) {
         val url =

@@ -230,7 +230,7 @@ class DefaultCommentRepositoryTest {
 
         val res = sut.upVote(comment, token, true)
 
-        assertNotNull(res)
+        assertTrue(res)
         verifySuspend {
             commentServiceV3.like(
                 authHeader = token.toAuthHeader(),
@@ -296,7 +296,7 @@ class DefaultCommentRepositoryTest {
 
         val res = sut.downVote(comment, token, true)
 
-        assertNotNull(res)
+        assertTrue(res)
         verifySuspend {
             commentServiceV3.like(
                 authHeader = token.toAuthHeader(),

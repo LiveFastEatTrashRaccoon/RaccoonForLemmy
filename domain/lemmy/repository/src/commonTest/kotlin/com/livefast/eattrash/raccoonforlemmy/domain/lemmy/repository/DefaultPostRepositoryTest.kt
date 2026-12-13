@@ -224,7 +224,7 @@ class DefaultPostRepositoryTest {
                 voted = true,
             )
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             postServiceV3.like(
                 authHeader = AUTH_TOKEN.toAuthHeader(),
@@ -255,7 +255,7 @@ class DefaultPostRepositoryTest {
                 voted = false,
             )
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             postServiceV3.like(
                 authHeader = AUTH_TOKEN.toAuthHeader(),
@@ -319,7 +319,7 @@ class DefaultPostRepositoryTest {
                 downVoted = true,
             )
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             postServiceV3.like(
                 authHeader = AUTH_TOKEN.toAuthHeader(),
@@ -350,7 +350,7 @@ class DefaultPostRepositoryTest {
                 downVoted = false,
             )
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             postServiceV3.like(
                 authHeader = AUTH_TOKEN.toAuthHeader(),
@@ -394,7 +394,7 @@ class DefaultPostRepositoryTest {
                 saved = true,
             )
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             postServiceV3.save(
                 authHeader = AUTH_TOKEN.toAuthHeader(),
@@ -422,7 +422,7 @@ class DefaultPostRepositoryTest {
                 saved = false,
             )
 
-        assertTrue(res.isSuccess)
+        assertTrue(res)
         verifySuspend {
             postServiceV3.save(
                 authHeader = AUTH_TOKEN.toAuthHeader(),
@@ -518,11 +518,14 @@ class DefaultPostRepositoryTest {
         } returns fakePostResponse()
 
         val postId = 1L
-        sut.setRead(
-            postId = postId,
-            read = true,
-            auth = AUTH_TOKEN,
-        )
+        val res =
+            sut.setRead(
+                postId = postId,
+                read = true,
+                auth = AUTH_TOKEN,
+            )
+
+        assertTrue(res)
 
         verifySuspend {
             postServiceV3.markAsRead(
@@ -599,11 +602,14 @@ class DefaultPostRepositoryTest {
         } returns fakePostResponse()
 
         val postId = 1L
-        sut.hide(
-            postId = postId,
-            hidden = true,
-            auth = AUTH_TOKEN,
-        )
+        val res =
+            sut.hide(
+                postId = postId,
+                hidden = true,
+                auth = AUTH_TOKEN,
+            )
+
+        assertTrue(res)
 
         verifySuspend {
             postServiceV3.hide(

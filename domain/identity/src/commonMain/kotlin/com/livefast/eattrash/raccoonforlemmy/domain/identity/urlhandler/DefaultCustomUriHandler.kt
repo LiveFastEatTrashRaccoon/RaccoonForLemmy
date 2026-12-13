@@ -3,6 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.domain.identity.urlhandler
 import androidx.compose.ui.platform.UriHandler
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.MainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.CustomTabsHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.UrlOpeningMode
 import com.livefast.eattrash.raccoonforlemmy.core.utils.url.toUrlOpeningMode
@@ -60,9 +61,9 @@ class DefaultCustomUriHandler(
                         mainRouter.openWebInternal(uri)
 
                     openingMode == UrlOpeningMode.CustomTabs && allowOpenExternal ->
-                        try {
+                        safeCall {
                             customTabsHelper.handle(uri)
-                        } catch (_: Throwable) {}
+                        }
 
                     allowOpenExternal -> fallbackHandler.openUri(uri)
 

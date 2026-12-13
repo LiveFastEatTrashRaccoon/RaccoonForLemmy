@@ -10,6 +10,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.FollowCommunityForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.HideCommunityForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.PurgeCommunityForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
+import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
@@ -24,7 +25,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CancellationException
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -43,7 +43,7 @@ class DefaultCommunityRepository(
         listingType: ListingType,
         sortType: SortType,
         resultType: SearchResultType,
-    ): List<SearchResult> = try {
+    ): List<SearchResult> = safeCallSuspend {
         val searchResponse =
             if (instance.isNullOrEmpty()) {
                 services.v3.search.search(
@@ -84,13 +84,10 @@ class DefaultCommunityRepository(
             val users = searchResponse.users.map { it.toModel() }
             this += users.map { SearchResult.User(it) }
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        emptyList()
-    }
+    }.orEmpty()
 
     override suspend fun getList(instance: String, page: Int, limit: Int, sortType: SortType): List<CommunityModel> =
-        try {
+        safeCallSuspend {
             customServices.changeInstance(instance)
             val response =
                 customServices.v3.community.getAll(
@@ -101,25 +98,19 @@ class DefaultCommunityRepository(
             response.communities.map {
                 it.toModel()
             }
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            emptyList()
-        }
+        }.orEmpty()
 
-    override suspend fun getResolved(query: String, auth: String?): CommunityModel? = try {
+    override suspend fun getResolved(query: String, auth: String?): CommunityModel? = safeCallSuspend {
         val resolveResponse =
             services.v3.search.resolveObject(
                 authHeader = auth.toAuthHeader(),
                 q = query,
             )
         resolveResponse.community?.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun getSubscribed(auth: String?, page: Int, limit: Int, query: String): List<CommunityModel> =
-        try {
+        safeCallSuspend {
             val response =
                 services.v3.search.search(
                     authHeader = auth.toAuthHeader(),
@@ -131,31 +122,26 @@ class DefaultCommunityRepository(
                     listingType = ListingType.Subscribed.toDto(),
                 )
             response.communities.map { it.toModel() }
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            emptyList()
+        }.orEmpty()
+
+    override suspend fun get(auth: String?, id: Long?, name: String?, instance: String?): CommunityModel? =
+        safeCallSuspend {
+            val response =
+                if (instance.isNullOrEmpty()) {
+                    services.v3.community.get(
+                        authHeader = auth.toAuthHeader(),
+                        auth = auth,
+                        id = id,
+                        name = name,
+                    )
+                } else {
+                    customServices.changeInstance(instance)
+                    customServices.v3.community.get(name = name)
+                }
+            response.communityView.toModel()
         }
 
-    override suspend fun get(auth: String?, id: Long?, name: String?, instance: String?): CommunityModel? = try {
-        val response =
-            if (instance.isNullOrEmpty()) {
-                services.v3.community.get(
-                    authHeader = auth.toAuthHeader(),
-                    auth = auth,
-                    id = id,
-                    name = name,
-                )
-            } else {
-                customServices.changeInstance(instance)
-                customServices.v3.community.get(name = name)
-            }
-        response.communityView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
-    }
-
-    override suspend fun getModerators(auth: String?, id: Long?): List<UserModel> = try {
+    override suspend fun getModerators(auth: String?, id: Long?): List<UserModel> = safeCallSuspend {
         val response =
             services.v3.community.get(
                 authHeader = auth.toAuthHeader(),
@@ -165,12 +151,9 @@ class DefaultCommunityRepository(
         response.moderators.map {
             it.moderator.toModel()
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        emptyList()
-    }
+    }.orEmpty()
 
-    override suspend fun subscribe(auth: String?, id: Long): CommunityModel? = try {
+    override suspend fun subscribe(auth: String?, id: Long): CommunityModel? = safeCallSuspend {
         val data =
             FollowCommunityForm(
                 auth = auth.orEmpty(),
@@ -183,12 +166,9 @@ class DefaultCommunityRepository(
                 form = data,
             )
         response.communityView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
-    override suspend fun unsubscribe(auth: String?, id: Long): CommunityModel? = try {
+    override suspend fun unsubscribe(auth: String?, id: Long): CommunityModel? = safeCallSuspend {
         val data =
             FollowCommunityForm(
                 auth = auth.orEmpty(),
@@ -201,9 +181,6 @@ class DefaultCommunityRepository(
                 form = data,
             )
         response.communityView.toModel()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun block(id: Long, blocked: Boolean, auth: String?) {
@@ -227,7 +204,7 @@ class DefaultCommunityRepository(
         removeData: Boolean,
         reason: String?,
         expires: Long?,
-    ): UserModel? = try {
+    ): UserModel? = safeCallSuspend {
         val data =
             BanFromCommunityForm(
                 auth = auth.orEmpty(),
@@ -244,9 +221,6 @@ class DefaultCommunityRepository(
                 form = data,
             )
         response.personView.toModel().copy(banned = ban)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        null
     }
 
     override suspend fun addModerator(
@@ -254,7 +228,7 @@ class DefaultCommunityRepository(
         communityId: Long,
         userId: Long,
         added: Boolean,
-    ): List<UserModel> = try {
+    ): List<UserModel> = safeCallSuspend {
         val data =
             AddModToCommunityForm(
                 auth = auth.orEmpty(),
@@ -271,10 +245,7 @@ class DefaultCommunityRepository(
             ?.map {
                 it.moderator.toModel()
             }.orEmpty()
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        emptyList()
-    }
+    }.orEmpty()
 
     override suspend fun create(auth: String?, community: CommunityModel): CommunityModel {
         val data =

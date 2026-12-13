@@ -49,7 +49,7 @@ class DefaultLogoutUseCaseTest {
 
     @Test
     fun `given anonymous account exists when execute then anonymous account is activated`() = runTest {
-        everySuspend { authRepository.logout() } returns Result.success(Unit)
+        everySuspend { authRepository.logout() } returns true
         val anonymousAccountId = 1L
         everySuspend {
             accountRepository.getBy("", "")
@@ -84,7 +84,7 @@ class DefaultLogoutUseCaseTest {
 
     @Test
     fun `given no anonymous account when execute then active account is deactivated`() = runTest {
-        everySuspend { authRepository.logout() } returns Result.success(Unit)
+        everySuspend { authRepository.logout() } returns true
         val accountId = 2L
         everySuspend {
             accountRepository.getBy("", "")
