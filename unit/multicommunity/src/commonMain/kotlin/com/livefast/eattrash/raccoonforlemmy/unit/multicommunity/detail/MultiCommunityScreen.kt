@@ -59,7 +59,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ScrolledPastItemsEffect
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toLazyListKey
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
@@ -133,6 +135,14 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                 }
             }.launchIn(this)
     }
+
+    ScrolledPastItemsEffect(
+        lazyListState = lazyListState,
+        items = uiState.posts,
+        key = { it.toLazyListKey() },
+        enabled = settings.markAsReadWhileScrolling,
+        onItemScrolledPast = { post -> model.reduce(MultiCommunityMviModel.Intent.MarkAsRead(post.id)) },
+    )
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -274,16 +284,8 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                 }
                 items(
                     items = uiState.posts,
-                    key = {
-                        it.id.toString() + (it.updateDate ?: it.publishDate)
-                    },
+                    key = { it.toLazyListKey() },
                 ) { post ->
-                    LaunchedEffect(post.id) {
-                        if (settings.markAsReadWhileScrolling && !post.read) {
-                            model.reduce(MultiCommunityMviModel.Intent.MarkAsRead(post.id))
-                        }
-                    }
-
                     @Composable
                     fun List<ActionOnSwipe>.toSwipeActions(): List<SwipeAction> = mapNotNull {
                         when (it) {

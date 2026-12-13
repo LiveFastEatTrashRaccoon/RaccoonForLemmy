@@ -64,7 +64,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.Option
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.OptionId
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCard
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.PostCardPlaceholder
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ScrolledPastItemsEffect
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.di.rememberFabNestedScrollConnection
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toLazyListKey
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBottomSheetItem
@@ -195,6 +197,14 @@ fun PostListScreen(
             keepScreenOn.deactivate()
         }
     }
+
+    ScrolledPastItemsEffect(
+        lazyListState = lazyListState,
+        items = uiState.posts,
+        key = { it.toPostListKey(uiState.isLogged) },
+        enabled = settings.markAsReadWhileScrolling,
+        onItemScrolledPast = { post -> model.reduce(PostListMviModel.Intent.MarkAsRead(post.id)) },
+    )
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -357,19 +367,8 @@ fun PostListScreen(
                     }
                     items(
                         items = uiState.posts,
-                        // isLogged is added to the key to force swipe action refresh
-                        key = {
-                            it.id.toString() + (
-                                it.updateDate ?: it.publishDate
-                                ) + uiState.isLogged
-                        },
+                        key = { it.toPostListKey(uiState.isLogged) },
                     ) { post ->
-                        LaunchedEffect(post.id) {
-                            if (settings.markAsReadWhileScrolling && !post.read) {
-                                model.reduce(PostListMviModel.Intent.MarkAsRead(post.id))
-                            }
-                        }
-
                         @Composable
                         fun List<ActionOnSwipe>.toSwipeActions(canEdit: Boolean): List<SwipeAction> = mapNotNull {
                             when (it) {
@@ -1062,3 +1061,6 @@ fun PostListScreen(
         )
     }
 }
+
+// isLogged is part of the key to force the swipe actions to refresh on login and logout
+private fun PostModel.toPostListKey(isLogged: Boolean): String = toLazyListKey() + isLogged
