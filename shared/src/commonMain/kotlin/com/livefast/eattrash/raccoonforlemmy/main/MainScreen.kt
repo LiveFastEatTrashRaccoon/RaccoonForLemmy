@@ -144,6 +144,18 @@ internal fun MainScreen() {
         }.launchIn(this)
     }
 
+    LaunchedEffect(navigationCoordinator) {
+        // reset the bottom bar offset to the default value when:
+        // - the current tab changes
+        // - a screen explicitly asks for it
+        merge(
+            navigationCoordinator.currentSection.map {},
+            navigationCoordinator.showBottomBarRequests,
+        ).onEach {
+            model.reduce(MainMviModel.Intent.SetBottomBarOffsetHeightPx(0f))
+        }.launchIn(this)
+    }
+
     LaunchedEffect(navigationCoordinator, bottomBackStack) {
         navigationCoordinator.setupBottomNavigationAdapter(bottomBackStack)
     }
