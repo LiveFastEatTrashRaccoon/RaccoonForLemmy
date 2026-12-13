@@ -61,6 +61,20 @@ class DefaultAccountRepositoryTest {
     }
 
     @Test
+    fun `given active account when observe active then result is as expected`() = runTest {
+        val account = createFakeEntity(id = 1, active = true, username = "user", instance = "inst", jwt = "jwt")
+        every { dao.observeActive() } returns flowOf(account)
+
+        sut.observeActive().test {
+            val res = awaitItem()
+            assertNotNull(res)
+            assertEquals(1, res.id)
+            assertEquals("jwt", res.jwt)
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    @Test
     fun `given no active account when get active then result is as expected`() = runTest {
         query.setItem(null)
 
@@ -118,6 +132,25 @@ class DefaultAccountRepositoryTest {
                 username = username,
                 instance = instance,
                 jwt = jwt,
+                avatar = null,
+            )
+        }
+    }
+
+    @Test
+    fun `when create anonymous account then id is returned`() = runTest {
+        val account = AccountModel(username = "", instance = "", jwt = "")
+        query.setItems(listOf(createFakeEntity(id = 1, jwt = "")))
+
+        val id = sut.createAccount(account)
+
+        assertEquals(1, id)
+        assertTrue(account.isAnonymous)
+        verify {
+            dao.create(
+                username = "",
+                instance = "",
+                jwt = "",
                 avatar = null,
             )
         }

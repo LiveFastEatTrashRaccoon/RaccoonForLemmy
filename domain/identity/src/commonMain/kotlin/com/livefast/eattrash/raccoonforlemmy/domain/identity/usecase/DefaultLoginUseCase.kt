@@ -1,21 +1,19 @@
 package com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase
 
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.BottomNavItemsRepository
-import com.livefast.eattrash.raccoonforlemmy.core.navigation.toInts
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.AccountModel
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.CommunityPreferredLanguageRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.CommunitySortRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.PostLastSeenDateRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserSortRepository
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.usecase.CreateSpecialTagsUseCase
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.AuthRepository
-import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
-import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.AccountSettingsModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -27,17 +25,15 @@ import dev.zacsweers.metro.SingleIn
 class DefaultLoginUseCase(
     private val authRepository: AuthRepository,
     private val apiConfigurationRepository: ApiConfigurationRepository,
-    private val identityRepository: IdentityRepository,
     private val accountRepository: AccountRepository,
     private val settingsRepository: SettingsRepository,
     private val siteRepository: SiteRepository,
     private val communitySortRepository: CommunitySortRepository,
     private val communityPreferredLanguageRepository: CommunityPreferredLanguageRepository,
-    private val bottomNavItemsRepository: BottomNavItemsRepository,
-    private val lemmyValueCache: LemmyValueCache,
-    private val createSpecialTagsUseCase: CreateSpecialTagsUseCase,
     private val userSortRepository: UserSortRepository,
     private val postLastSeenDateRepository: PostLastSeenDateRepository,
+    private val userTagHelper: UserTagHelper,
+    private val activeAccountMonitor: ActiveAccountMonitor,
 ) : LoginUseCase {
     override suspend operator fun invoke(
         instance: String,
@@ -66,73 +62,89 @@ class DefaultLoginUseCase(
             }
 
             val accountSettings = siteRepository.getAccountSettings(auth)
-            identityRepository.storeToken(auth)
-            identityRepository.refreshLoggedState()
-            lemmyValueCache.refresh(auth)
+            val avatar = siteRepository.getCurrentUser(auth)?.avatar
 
-            val account =
-                AccountModel(
-                    username = username,
-                    instance = instance,
-                    jwt = auth,
-                )
             val existing = accountRepository.getBy(username = username, instance = instance)
             val accountId =
                 if (existing == null) {
-                    // new account with a copy of the anonymous settings
-                    // (except a couple of fields from the Lemmy account)
-                    val newAccountId = accountRepository.createAccount(account)
-                    val anonymousSettings =
-                        settingsRepository
-                            .getSettings(null)
-                            .copy(
-                                showScores = accountSettings?.showScores ?: true,
-                                includeNsfw = accountSettings?.showNsfw ?: false,
-                                voteFormat =
-                                accountSettings?.let { settings ->
-                                    val showPercentage = settings.showUpVotePercentage == true
-                                    val separate =
-                                        settings.showUpVotes == true &&
-                                            settings.showDownVotes == true &&
-                                            settings.showScores == false
-                                    val hidden =
-                                        settings.showUpVotes == false &&
-                                            settings.showDownVotes == false &&
-                                            settings.showScores == false
-                                    when {
-                                        showPercentage -> VoteFormat.Percentage
-                                        separate -> VoteFormat.Separated
-                                        hidden -> VoteFormat.Hidden
-                                        else -> VoteFormat.Aggregated
-                                    }
-                                } ?: VoteFormat.Aggregated,
-                            )
-                    settingsRepository.createSettings(
-                        settings = anonymousSettings,
-                        accountId = newAccountId,
+                    createAccountWithInitialSettings(
+                        username = username,
+                        instance = instance,
+                        auth = auth,
+                        avatar = avatar,
+                        accountSettings = accountSettings,
                     )
-                    newAccountId
                 } else {
-                    existing.id ?: 0
+                    val existingId = existing.id ?: 0
+                    accountRepository.update(
+                        id = existingId,
+                        avatar = avatar,
+                        jwt = auth,
+                    )
+                    existingId
                 }
-            val oldActiveAccountId = accountRepository.getActive()?.id
-            if (oldActiveAccountId != null) {
-                accountRepository.setActive(oldActiveAccountId, false)
-            }
-            accountRepository.setActive(accountId, true)
 
             communitySortRepository.clear()
             communityPreferredLanguageRepository.clear()
             userSortRepository.clear()
             postLastSeenDateRepository.clear()
+            userTagHelper.clear()
 
-            val newSettings = settingsRepository.getSettings(accountId)
-            settingsRepository.changeCurrentSettings(newSettings)
-
-            val bottomBarSections = bottomNavItemsRepository.get(accountId)
-            settingsRepository.changeCurrentBottomBarSections(bottomBarSections.toInts())
-
-            createSpecialTagsUseCase()
+            accountRepository.setActive(accountId, true)
+            activeAccountMonitor.syncActiveAccount()
         }
     }
+
+    private suspend fun createAccountWithInitialSettings(
+        username: String,
+        instance: String,
+        auth: String,
+        avatar: String?,
+        accountSettings: AccountSettingsModel?,
+    ): Long {
+        val account =
+            AccountModel(
+                username = username,
+                instance = instance,
+                jwt = auth,
+                avatar = avatar,
+            )
+        val newAccountId = accountRepository.createAccount(account)
+        val anonymousAccountId = accountRepository.getBy(username = "", instance = "")?.id
+        val baseSettings =
+            if (anonymousAccountId != null) {
+                settingsRepository.getSettings(anonymousAccountId)
+            } else {
+                SettingsModel()
+            }
+        val initialSettings =
+            baseSettings.copy(
+                showScores = accountSettings?.showScores ?: true,
+                includeNsfw = accountSettings?.showNsfw ?: false,
+                voteFormat = accountSettings.toVoteFormat(),
+            )
+        settingsRepository.createSettings(
+            settings = initialSettings,
+            accountId = newAccountId,
+        )
+        return newAccountId
+    }
 }
+
+private fun AccountSettingsModel?.toVoteFormat(): VoteFormat = this?.let { settings ->
+    val showPercentage = settings.showUpVotePercentage == true
+    val separate =
+        settings.showUpVotes == true &&
+            settings.showDownVotes == true &&
+            settings.showScores == false
+    val hidden =
+        settings.showUpVotes == false &&
+            settings.showDownVotes == false &&
+            settings.showScores == false
+    when {
+        showPercentage -> VoteFormat.Percentage
+        separate -> VoteFormat.Separated
+        hidden -> VoteFormat.Hidden
+        else -> VoteFormat.Aggregated
+    }
+} ?: VoteFormat.Aggregated

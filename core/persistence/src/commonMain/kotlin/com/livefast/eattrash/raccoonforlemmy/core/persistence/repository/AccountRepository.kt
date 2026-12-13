@@ -18,6 +18,8 @@ interface AccountRepository {
 
     suspend fun getActive(): AccountModel?
 
+    fun observeActive(): Flow<AccountModel?>
+
     suspend fun update(id: Long, avatar: String?, jwt: String?)
 
     suspend fun delete(id: Long)

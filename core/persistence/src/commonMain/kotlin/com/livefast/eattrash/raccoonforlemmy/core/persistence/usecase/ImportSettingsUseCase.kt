@@ -21,7 +21,7 @@ class DefaultImportSettingsUseCase(
     override suspend fun invoke(content: String) {
         val data: SerializableSettings = jsonSerializationStrategy.decodeFromString(content)
         val settings = data.toModel()
-        val accountId = accountRepository.getActive()?.id
+        val accountId = accountRepository.getActive()?.id ?: return
         settingsRepository.updateSettings(settings, accountId)
         settingsRepository.changeCurrentSettings(settings)
     }

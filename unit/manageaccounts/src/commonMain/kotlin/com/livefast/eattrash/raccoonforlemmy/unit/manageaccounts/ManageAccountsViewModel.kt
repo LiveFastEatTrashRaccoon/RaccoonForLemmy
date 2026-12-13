@@ -55,7 +55,8 @@ class ManageAccountsViewModel(
                 accountRepository
                     .observeAll()
                     .onEach { accounts ->
-                        updateState { it.copy(accounts = accounts) }
+                        val nonAnonymousAccounts = accounts.filter { !it.isAnonymous }
+                        updateState { it.copy(accounts = nonAnonymousAccounts) }
                     }.launchIn(this)
             }
         }

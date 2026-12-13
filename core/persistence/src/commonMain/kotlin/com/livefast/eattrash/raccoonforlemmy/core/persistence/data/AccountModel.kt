@@ -7,4 +7,7 @@ data class AccountModel(
     val instance: String,
     val jwt: String,
     val active: Boolean = false,
-)
+) {
+    val isAnonymous: Boolean
+        get() = jwt.isEmpty()
+}

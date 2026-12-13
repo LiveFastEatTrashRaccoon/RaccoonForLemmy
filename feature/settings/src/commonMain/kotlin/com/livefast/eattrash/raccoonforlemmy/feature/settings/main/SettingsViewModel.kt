@@ -72,10 +72,20 @@ class SettingsViewModel(
                     updateState { it.copy(isLogged = logged ?: false) }
                 }.launchIn(this)
 
-            notificationCenter
-                .subscribe(NotificationCenterEvent.Logout::class)
-                .onEach {
-                    handleLogout()
+            settingsRepository.currentSettings
+                .onEach { settings ->
+                    updateState {
+                        it.copy(
+                            defaultListingType = settings.defaultListingType.toListingType(),
+                            defaultPostSortType = settings.defaultPostSortType.toSortType(),
+                            defaultCommentSortType = settings.defaultCommentSortType.toSortType(),
+                            defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toSortType(),
+                            includeNsfw = settings.includeNsfw,
+                            blurNsfw = settings.blurNsfw,
+                            urlOpeningMode = settings.urlOpeningMode.toUrlOpeningMode(),
+                            enableSwipeActions = settings.enableSwipeActions,
+                        )
+                    }
                 }.launchIn(this)
 
             val availableSortTypesForPosts = getSortTypesUseCase.getTypesForPosts()
@@ -90,20 +100,6 @@ class SettingsViewModel(
                     availableSortTypesForCommentsInProfile = availableSortTypesForComments - SortType.Top.Generic,
                     supportsHiddenPosts = supportsHiddenPosts,
                     supportsMediaList = supportsMediaList,
-                )
-            }
-
-            val settings = settingsRepository.currentSettings.value
-            updateState {
-                it.copy(
-                    defaultListingType = settings.defaultListingType.toListingType(),
-                    defaultPostSortType = settings.defaultPostSortType.toSortType(),
-                    defaultCommentSortType = settings.defaultCommentSortType.toSortType(),
-                    defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toSortType(),
-                    includeNsfw = settings.includeNsfw,
-                    blurNsfw = settings.blurNsfw,
-                    urlOpeningMode = settings.urlOpeningMode.toUrlOpeningMode(),
-                    enableSwipeActions = settings.enableSwipeActions,
                     crashReportEnabled = crashReportConfiguration.isEnabled(),
                     customTabsEnabled = customTabsHelper.isSupported,
                 )
@@ -237,22 +233,8 @@ class SettingsViewModel(
     }
 
     private suspend fun saveSettings(settings: SettingsModel) {
-        val accountId = accountRepository.getActive()?.id
+        val accountId = accountRepository.getActive()?.id ?: return
         settingsRepository.updateSettings(settings, accountId)
         settingsRepository.changeCurrentSettings(settings)
-    }
-
-    private fun handleLogout() {
-        viewModelScope.launch {
-            val settings = settingsRepository.getSettings(null)
-            updateState {
-                it.copy(
-                    defaultListingType = settings.defaultListingType.toListingType(),
-                    defaultPostSortType = settings.defaultPostSortType.toSortType(),
-                    defaultCommentSortType = settings.defaultCommentSortType.toSortType(),
-                    defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toSortType(),
-                )
-            }
-        }
     }
 }
