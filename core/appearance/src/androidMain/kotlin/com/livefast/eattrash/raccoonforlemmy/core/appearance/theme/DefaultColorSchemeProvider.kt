@@ -9,8 +9,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
-import com.materialkolor.PaletteStyle
-import com.materialkolor.dynamicColorScheme
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -23,90 +21,31 @@ class DefaultColorSchemeProvider(
     private val context: Context,
 ) : ColorSchemeProvider {
     override val supportsDynamicColors: Boolean
-        @ChecksSdkIntAtLeast(31)
-        get() {
-            return Build.VERSION.SDK_INT >= 31
-        }
+        @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
+        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    @SuppressLint("NewApi")
     override fun getColorScheme(
         theme: UiTheme,
         dynamic: Boolean,
         customSeed: Color?,
         isSystemInDarkTheme: Boolean,
     ): ColorScheme =
-        when (theme) {
-            UiTheme.Dark -> {
-                when {
-                    dynamic -> {
-                        dynamicDarkColorScheme(context)
-                    }
-
-                    customSeed != null -> {
-                        dynamicColorScheme(
-                            seedColor = customSeed,
-                            isDark = true,
-                            isAmoled = false,
-                            style = PALETTE_STYLE,
-                        )
-                    }
-
-                    else -> {
-                        DarkColors
-                    }
-                }
-            }
-
-            UiTheme.Black -> {
-                when {
-                    dynamic -> {
-                        dynamicDarkColorScheme(context).blackify()
-                    }
-
-                    customSeed != null -> {
-                        dynamicColorScheme(
-                            seedColor = customSeed,
-                            isDark = true,
-                            isAmoled = true,
-                            style = PALETTE_STYLE,
-                        )
-                    }
-
-                    else -> {
-                        BlackColors
-                    }
-                }
-            }
-
-            else -> {
-                when {
-                    dynamic -> {
-                        if (isSystemInDarkTheme) {
-                            dynamicDarkColorScheme(context)
-                        } else {
-                            dynamicLightColorScheme(context)
-                        }
-                    }
-
-                    customSeed != null -> {
-                        dynamicColorScheme(
-                            seedColor = customSeed,
-                            isDark = isSystemInDarkTheme,
-                            isAmoled = false,
-                            style = PALETTE_STYLE,
-                        )
-                    }
-
-                    else -> {
-                        if (isSystemInDarkTheme) {
-                            DarkColors
-                        } else {
-                            LightColors
-                        }
-                    }
-                }
-            }
+        if (dynamic) {
+            getDynamicColorScheme(
+                isDark = theme.isDark(isSystemInDarkTheme),
+                isAmoled = theme == UiTheme.Black,
+            )
+        } else {
+            getStaticOrCustomColorScheme(
+                theme = theme,
+                customSeed = customSeed,
+                isSystemInDarkTheme = isSystemInDarkTheme,
+            )
         }
-}
 
-private val PALETTE_STYLE = PaletteStyle.Expressive
+    @SuppressLint("NewApi")
+    private fun getDynamicColorScheme(isDark: Boolean, isAmoled: Boolean): ColorScheme {
+        val scheme = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        return if (isAmoled) scheme.blackify() else scheme
+    }
+}
