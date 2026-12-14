@@ -2,9 +2,11 @@ package com.livefast.eattrash.raccoonforlemmy.core.appearance.repository
 
 import androidx.compose.ui.graphics.Color
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.CommentBarTheme
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.FontScale
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.scaleFactor
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -17,7 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class DefaultThemeRepository : ThemeRepository {
     override val uiTheme = MutableStateFlow<UiTheme>(UiTheme.Default)
     override val uiFontFamily = MutableStateFlow(UiFontFamily.Poppins)
-    override val uiFontScale = MutableStateFlow(1f)
+    override val uiFontScale = MutableStateFlow(FontScale.Normal.scaleFactor)
     override val contentFontScale = MutableStateFlow(ContentFontScales())
     override val contentFontFamily = MutableStateFlow(UiFontFamily.Poppins)
     override val navItemTitles = MutableStateFlow(false)

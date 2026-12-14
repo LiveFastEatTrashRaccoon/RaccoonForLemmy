@@ -30,11 +30,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.formatToReadableValue
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ANCILLARY_TEXT_ALPHA
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.CornerSize
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.READ_CONTENT_ALPHA
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomDropDown
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.FeedbackButton
@@ -94,10 +94,10 @@ fun PostCardFooter(
     val upVoteColor by themeRepository.upVoteColor.collectAsStateWithLifecycle()
     val downVoteColor by themeRepository.downVoteColor.collectAsStateWithLifecycle()
     val defaultUpvoteColor = MaterialTheme.colorScheme.primary
-    val additionalAlphaFactor = if (markRead) readContentAlpha else 1f
+    val additionalAlphaFactor = if (markRead) READ_CONTENT_ALPHA else 1f
     val defaultDownVoteColor = MaterialTheme.colorScheme.tertiary
     val ancillaryColor =
-        MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha * additionalAlphaFactor)
+        MaterialTheme.colorScheme.onBackground.copy(alpha = ANCILLARY_TEXT_ALPHA * additionalAlphaFactor)
 
     CustomizedContent(ContentFontClass.AncillaryText) {
         Box(

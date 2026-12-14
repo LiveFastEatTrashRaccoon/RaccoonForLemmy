@@ -1,5 +1,7 @@
 package com.livefast.eattrash.raccoonforlemmy.main
 
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.FontScale
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.scaleFactor
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 
@@ -10,7 +12,7 @@ interface RootMviModel : MviModel<RootMviModel.Intent, RootMviModel.UiState, Roo
         val currentSettings: SettingsModel = SettingsModel(),
         val lang: String = "en",
         val useDynamicColors: Boolean = false,
-        val uiFontScale: Float = 1f,
+        val uiFontScale: Float = FontScale.Normal.scaleFactor,
         val isInitialized: Boolean = false,
     )
 

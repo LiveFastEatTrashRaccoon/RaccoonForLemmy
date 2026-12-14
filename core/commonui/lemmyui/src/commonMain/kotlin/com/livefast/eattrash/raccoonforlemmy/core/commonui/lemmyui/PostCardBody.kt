@@ -12,8 +12,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.READ_CONTENT_ALPHA
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.markdown.CustomMarkdownWrapperController
@@ -42,7 +42,7 @@ fun PostCardBody(
     val themeRepository = uiDeps.themeRepository
     val fontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = fontFamily.toTypography()
-    val additionalAlphaFactor = if (markRead) readContentAlpha else 1f
+    val additionalAlphaFactor = if (markRead) READ_CONTENT_ALPHA else 1f
     val enableAlternateMarkdownRendering by settingsRepository.currentSettings
         .map { it.enableAlternateMarkdownRendering }
         .collectAsStateWithLifecycle(false)

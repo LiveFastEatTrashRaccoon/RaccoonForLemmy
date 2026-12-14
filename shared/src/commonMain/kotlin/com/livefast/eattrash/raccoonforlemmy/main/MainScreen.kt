@@ -14,7 +14,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -30,7 +29,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -56,7 +54,6 @@ import com.livefast.eattrash.raccoonforlemmy.unit.postlist.PostListViewModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -78,7 +75,6 @@ internal fun MainScreen() {
     val mainRouter = uiDeps.mainRouter
     val model: MainMviModel = metroViewModel<MainViewModel>()
     val uiState by model.uiState.collectAsStateWithLifecycle()
-    val uiFontScale by themeRepository.uiFontScale.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val exitMessage = stringResource(CoreRes.string.message_confirm_exit)
     val drawerCoordinator = uiDeps.drawerCoordinator
@@ -223,97 +219,77 @@ internal fun MainScreen() {
             }
         },
         bottomBar = {
-            CompositionLocalProvider(
-                LocalDensity provides
-                    Density(
-                        density = LocalDensity.current.density,
-                        fontScale = uiFontScale,
-                    ),
+            val titleVisible by themeRepository.navItemTitles.collectAsStateWithLifecycle()
+
+            fun handleOnLongPress(
+                section: TabNavigationSection,
             ) {
-                val titleVisible by themeRepository.navItemTitles.collectAsStateWithLifecycle()
-                var uiFontSizeWorkaround by remember { mutableStateOf(true) }
-                LaunchedEffect(themeRepository) {
-                    themeRepository.uiFontScale
-                        .drop(1)
-                        .onEach {
-                            uiFontSizeWorkaround = false
-                            delay(50.milliseconds)
-                            uiFontSizeWorkaround = true
-                        }.launchIn(this)
-                }
-
-                fun handleOnLongPress(
-                    section: TabNavigationSection,
-                ) {
-                    when (section) {
-                        TabNavigationSection.Explore -> {
-                            navigationCoordinator.setBottomNavigationSection(TabNavigationSection.Explore)
-                            scope.launch {
-                                notificationCenter.send(NotificationCenterEvent.OpenSearchInExplore)
-                            }
+                when (section) {
+                    TabNavigationSection.Explore -> {
+                        navigationCoordinator.setBottomNavigationSection(TabNavigationSection.Explore)
+                        scope.launch {
+                            notificationCenter.send(NotificationCenterEvent.OpenSearchInExplore)
                         }
-
-                        TabNavigationSection.Inbox -> {
-                            if (uiState.isLogged) {
-                                model.reduce(MainMviModel.Intent.ReadAllInbox)
-                            }
-                        }
-
-                        TabNavigationSection.Profile -> {
-                            if (uiState.isLogged) {
-                                manageAccountsBottomSheetOpened = true
-                            }
-                        }
-
-                        else -> Unit
                     }
-                }
 
-                if (uiFontSizeWorkaround) {
-                    NavigationBar(
-                        modifier =
-                            Modifier
-                                .onGloballyPositioned {
-                                    if (bottomBarHeightPx == 0f) {
-                                        bottomBarHeightPx = it.size.toSize().height
-                                    }
-                                }.offset {
-                                    IntOffset(
-                                        x = 0,
-                                        y = -uiState.bottomBarOffsetHeightPx.roundToInt(),
-                                    )
-                                },
-                        windowInsets =
-                            WindowInsets(
-                                left = 0,
-                                top = 0,
-                                right = 0,
-                                bottom = bottomNavigationInsetPx,
-                            ),
-                        tonalElevation = 0.dp,
-                    ) {
-                        // it must be done so (indexed), otherwise section gets remembered in tap callbacks
-                        uiState.bottomBarSections.forEachIndexed { idx, section ->
-                            TabNavigationItem(
-                                section = section,
-                                withText = titleVisible,
-                                customIconUrl =
-                                    if (section == TabNavigationSection.Profile) {
-                                        uiState.customProfileUrl
-                                    } else {
-                                        null
-                                    },
-                                onClick = {
-                                    val sec = uiState.bottomBarSections[idx]
-                                    navigationCoordinator.setBottomNavigationSection(sec)
-                                },
-                                onLongPress = {
-                                    val sec = uiState.bottomBarSections[idx]
-                                    handleOnLongPress(sec)
-                                },
+                    TabNavigationSection.Inbox -> {
+                        if (uiState.isLogged) {
+                            model.reduce(MainMviModel.Intent.ReadAllInbox)
+                        }
+                    }
+
+                    TabNavigationSection.Profile -> {
+                        if (uiState.isLogged) {
+                            manageAccountsBottomSheetOpened = true
+                        }
+                    }
+
+                    else -> Unit
+                }
+            }
+
+            NavigationBar(
+                modifier =
+                    Modifier
+                        .onGloballyPositioned {
+                            if (bottomBarHeightPx == 0f) {
+                                bottomBarHeightPx = it.size.toSize().height
+                            }
+                        }.offset {
+                            IntOffset(
+                                x = 0,
+                                y = -uiState.bottomBarOffsetHeightPx.roundToInt(),
                             )
-                        }
-                    }
+                        },
+                windowInsets =
+                    WindowInsets(
+                        left = 0,
+                        top = 0,
+                        right = 0,
+                        bottom = bottomNavigationInsetPx,
+                    ),
+                tonalElevation = 0.dp,
+            ) {
+                // it must be done so (indexed), otherwise section gets remembered in tap callbacks
+                uiState.bottomBarSections.forEachIndexed { idx, section ->
+                    TabNavigationItem(
+                        section = section,
+                        withText = titleVisible,
+                        customIconUrl =
+                            if (section == TabNavigationSection.Profile) {
+                                uiState.customProfileUrl
+                            } else {
+                                null
+                            },
+                        onClick = {
+                            val sec = uiState.bottomBarSections[idx]
+                            navigationCoordinator.setBottomNavigationSection(sec)
+                        },
+                        onLongPress = {
+                            val sec = uiState.bottomBarSections[idx]
+                            handleOnLongPress(sec)
+                        },
+                    )
                 }
             }
         },

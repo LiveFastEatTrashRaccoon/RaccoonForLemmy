@@ -56,7 +56,6 @@ import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsB
 import com.livefast.eattrash.raccoonforlemmy.unit.selectinstance.SelectInstanceBottomSheet
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -73,7 +72,6 @@ fun ModalDrawerContent(
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val coordinator = uiDeps.drawerCoordinator
-    val themeRepository = uiDeps.themeRepository
     val scope = rememberCoroutineScope()
     val navigationCoordinator = uiDeps.navigationCoordinator
     val mainRouter = uiDeps.mainRouter
@@ -90,20 +88,6 @@ fun ModalDrawerContent(
         }
     var selectInstanceBottomSheetOpened by remember { mutableStateOf(false) }
     var manageAccountsBottomSheetOpened by remember { mutableStateOf(false) }
-
-    var uiFontSizeWorkaround by remember { mutableStateOf(true) }
-    LaunchedEffect(themeRepository) {
-        themeRepository.uiFontScale
-            .drop(1)
-            .onEach {
-                uiFontSizeWorkaround = false
-                delay(50.milliseconds)
-                uiFontSizeWorkaround = true
-            }.launchIn(this)
-    }
-    if (!uiFontSizeWorkaround) {
-        return
-    }
 
     LaunchedEffect(notificationCenter) {
         notificationCenter

@@ -63,18 +63,17 @@ class DefaultBarColorProvider : BarColorProvider {
     }
 }
 
-private fun UiTheme.getBaseColor(isSystemInDarkTheme: Boolean): Color = when (this) {
-    UiTheme.Light -> Color.White
-    UiTheme.Black, UiTheme.Dark -> Color.Black
-    UiTheme.Default ->
-        if (isSystemInDarkTheme) {
-            Color.Black
-        } else {
-            Color.White
-        }
-
-    else -> Color.Black
-}
+private fun UiTheme.getBaseColor(isSystemInDarkTheme: Boolean): Color =
+    when (this) {
+        UiTheme.Light -> Color.White
+        UiTheme.Black, UiTheme.Dark -> Color.Black
+        UiTheme.Default ->
+            if (isSystemInDarkTheme) {
+                Color.Black
+            } else {
+                Color.White
+            }
+    }
 
 private fun UiBarTheme.getBarColor(baseColor: Color): Color = when (this) {
     UiBarTheme.Opaque -> baseColor.copy(alpha = 0.25f)

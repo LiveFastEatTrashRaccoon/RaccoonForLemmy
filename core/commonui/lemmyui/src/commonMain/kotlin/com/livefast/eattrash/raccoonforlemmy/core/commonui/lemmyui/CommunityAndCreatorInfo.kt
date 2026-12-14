@@ -29,10 +29,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ANCILLARY_TEXT_ALPHA
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.IconSize
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.READ_CONTENT_ALPHA
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.readContentAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomImage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.PlaceholderImage
@@ -90,13 +90,16 @@ fun CommunityAndCreatorInfo(
     onDoubleClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val additionalAlphaFactor = if (markRead) readContentAlpha else 1f
+    val additionalAlphaFactor = if (markRead) READ_CONTENT_ALPHA else 1f
     val communityName = community?.readableName(preferNicknames).orEmpty()
     val communityIcon = community?.icon.orEmpty()
     val creatorName = creator?.readableName(preferNicknames).orEmpty()
     val creatorAvatar = creator?.avatar.orEmpty()
     val fullColor = MaterialTheme.colorScheme.onBackground.copy(alpha = additionalAlphaFactor)
-    val ancillaryColor = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha * additionalAlphaFactor)
+    val ancillaryColor = MaterialTheme.colorScheme.onBackground.copy(
+        alpha =
+        ANCILLARY_TEXT_ALPHA * additionalAlphaFactor,
+    )
 
     CustomizedContent(ContentFontClass.AncillaryText) {
         Row(

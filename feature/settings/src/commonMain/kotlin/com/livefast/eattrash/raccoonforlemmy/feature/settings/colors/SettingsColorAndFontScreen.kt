@@ -22,7 +22,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,13 +78,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_font_sca
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_ui_theme
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_upvote_color
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import kotlin.time.Duration.Companion.milliseconds
 
 enum class CustomColorType {
     UpvoteColor,
@@ -118,7 +112,6 @@ fun SettingsColorAndFontScreen(
         } else {
             UiTheme.Light
         }
-    var uiFontSizeWorkaround by remember { mutableStateOf(true) }
     var uiThemeBottomSheetOpened by remember { mutableStateOf(false) }
     var customColorBottomSheetOpened by remember { mutableStateOf(false) }
     var voteThemeBottomSheetOpened by remember { mutableStateOf(false) }
@@ -127,20 +120,6 @@ fun SettingsColorAndFontScreen(
     var fontScaleBottomSheetOpened by remember { mutableStateOf(false) }
     var customColorPickerDialogOpened by remember { mutableStateOf(false) }
     var customColorTypeSelection by remember { mutableStateOf(CustomColorType.None) }
-
-    LaunchedEffect(themeRepository) {
-        themeRepository.uiFontScale
-            .drop(1)
-            .onEach {
-                uiFontSizeWorkaround = false
-                delay(50.milliseconds)
-                uiFontSizeWorkaround = true
-            }.launchIn(this)
-    }
-
-    if (!uiFontSizeWorkaround) {
-        return
-    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -613,9 +592,7 @@ fun SettingsColorAndFontScreen(
             listOf(
                 FontScale.Largest,
                 FontScale.Larger,
-                FontScale.Large,
                 FontScale.Normal,
-                FontScale.Small,
                 FontScale.Smaller,
                 FontScale.Smallest,
             ).map { it.scaleFactor }

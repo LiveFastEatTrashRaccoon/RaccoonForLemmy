@@ -1,0 +1,43 @@
+package com.livefast.eattrash.raccoonforlemmy.core.appearance.theme
+
+import androidx.compose.material3.ColorScheme
+import kotlin.test.assertEquals
+
+internal fun assertColorSchemeEquals(expected: ColorScheme, actual: ColorScheme) {
+    assertEquals(expected.primary, actual.primary)
+    assertEquals(expected.onPrimary, actual.onPrimary)
+    assertEquals(expected.primaryContainer, actual.primaryContainer)
+    assertEquals(expected.onPrimaryContainer, actual.onPrimaryContainer)
+    assertEquals(expected.inversePrimary, actual.inversePrimary)
+    assertEquals(expected.secondary, actual.secondary)
+    assertEquals(expected.onSecondary, actual.onSecondary)
+    assertEquals(expected.secondaryContainer, actual.secondaryContainer)
+    assertEquals(expected.onSecondaryContainer, actual.onSecondaryContainer)
+    assertEquals(expected.tertiary, actual.tertiary)
+    assertEquals(expected.onTertiary, actual.onTertiary)
+    assertEquals(expected.tertiaryContainer, actual.tertiaryContainer)
+    assertEquals(expected.onTertiaryContainer, actual.onTertiaryContainer)
+    assertEquals(expected.background, actual.background)
+    assertEquals(expected.onBackground, actual.onBackground)
+    assertEquals(expected.surface, actual.surface)
+    assertEquals(expected.onSurface, actual.onSurface)
+    assertEquals(expected.surfaceVariant, actual.surfaceVariant)
+    assertEquals(expected.onSurfaceVariant, actual.onSurfaceVariant)
+    assertEquals(expected.surfaceTint, actual.surfaceTint)
+    assertEquals(expected.inverseSurface, actual.inverseSurface)
+    assertEquals(expected.inverseOnSurface, actual.inverseOnSurface)
+    assertEquals(expected.error, actual.error)
+    assertEquals(expected.onError, actual.onError)
+    assertEquals(expected.errorContainer, actual.errorContainer)
+    assertEquals(expected.onErrorContainer, actual.onErrorContainer)
+    assertEquals(expected.outline, actual.outline)
+    assertEquals(expected.outlineVariant, actual.outlineVariant)
+    assertEquals(expected.scrim, actual.scrim)
+    assertEquals(expected.surfaceBright, actual.surfaceBright)
+    assertEquals(expected.surfaceDim, actual.surfaceDim)
+    assertEquals(expected.surfaceContainer, actual.surfaceContainer)
+    assertEquals(expected.surfaceContainerHigh, actual.surfaceContainerHigh)
+    assertEquals(expected.surfaceContainerHighest, actual.surfaceContainerHighest)
+    assertEquals(expected.surfaceContainerLow, actual.surfaceContainerLow)
+    assertEquals(expected.surfaceContainerLowest, actual.surfaceContainerLowest)
+}

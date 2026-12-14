@@ -16,7 +16,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ANCILLARY_TEXT_ALPHA
 
 @Composable
 fun FeedbackButton(
@@ -24,7 +24,7 @@ fun FeedbackButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentDescription: String?,
-    tintColor: Color = MaterialTheme.colorScheme.background.copy(alpha = ancillaryTextAlpha),
+    tintColor: Color = MaterialTheme.colorScheme.background.copy(alpha = ANCILLARY_TEXT_ALPHA),
     onClick: () -> Unit,
 ) {
     var zoomed by remember { mutableStateOf(false) }
