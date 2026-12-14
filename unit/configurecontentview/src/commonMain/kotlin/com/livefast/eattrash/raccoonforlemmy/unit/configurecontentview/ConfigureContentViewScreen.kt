@@ -395,9 +395,7 @@ fun ConfigureContentViewScreen(
             listOf(
                 FontScale.Largest,
                 FontScale.Larger,
-                FontScale.Large,
                 FontScale.Normal,
-                FontScale.Small,
                 FontScale.Smaller,
                 FontScale.Smallest,
             ).map { it.scaleFactor }

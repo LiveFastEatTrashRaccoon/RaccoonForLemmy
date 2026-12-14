@@ -1,6 +1,8 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.data
 
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.FontScale
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.scaleFactor
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontScales
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -9,7 +11,7 @@ data class SettingsModel(
     val id: Long? = null,
     val theme: Int = 0,
     val uiFontFamily: Int = 0,
-    val uiFontScale: Float = 1f,
+    val uiFontScale: Float = FontScale.Normal.scaleFactor,
     val contentFontScale: ContentFontScales = ContentFontScales(),
     val contentFontFamily: Int = 0,
     val locale: String? = null,

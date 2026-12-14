@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.Density
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.scaleFactor
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toFontScale
 import com.livefast.eattrash.raccoonforlemmy.core.resources.toLanguageDirection
 
 // Forces in-place recomposition of the subtree when the app language changes so Compose
@@ -25,14 +27,15 @@ fun ProvideAppCompositionLocals(
     content: @Composable () -> Unit,
 ) {
     val defaultDensity = LocalDensity.current
+    val scaleFactor = fontScale?.toFontScale()?.scaleFactor ?: 1f
     val targetDensity =
-        remember(defaultDensity, fontScale) {
-            if (fontScale == null) {
+        remember(defaultDensity, scaleFactor) {
+            if (scaleFactor == 1f) {
                 defaultDensity
             } else {
                 Density(
                     density = defaultDensity.density,
-                    fontScale = fontScale,
+                    fontScale = defaultDensity.fontScale * scaleFactor,
                 )
             }
         }
@@ -46,7 +49,7 @@ fun ProvideAppCompositionLocals(
                 add(LocalLayoutDirection provides lang.toLanguageDirection())
                 add(LocalAppLang provides lang)
             }
-            if (fontScale != null) {
+            if (scaleFactor != 1f) {
                 add(LocalDensity provides targetDensity)
             }
             if (uriHandler != null) {

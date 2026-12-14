@@ -2,9 +2,11 @@ package com.livefast.eattrash.raccoonforlemmy.core.appearance.repository
 
 import androidx.compose.ui.graphics.Color
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.CommentBarTheme
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.FontScale
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.scaleFactor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -38,9 +40,9 @@ class DefaultThemeRepositoryTest {
     @Test
     fun `when change UI font scale then value is as expected`() {
         val resBefore = sut.uiFontScale.value
-        assertEquals(1f, resBefore)
+        assertEquals(FontScale.Normal.scaleFactor, resBefore)
 
-        val value = 1.5f
+        val value = 1.25f
         sut.changeUiFontScale(value)
 
         val resAfter = sut.uiFontScale.value

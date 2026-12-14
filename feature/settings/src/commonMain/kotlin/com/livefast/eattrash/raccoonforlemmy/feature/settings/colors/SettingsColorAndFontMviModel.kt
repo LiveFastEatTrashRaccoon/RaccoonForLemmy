@@ -2,8 +2,10 @@ package com.livefast.eattrash.raccoonforlemmy.feature.settings.colors
 
 import androidx.compose.ui.graphics.Color
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.CommentBarTheme
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.FontScale
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.scaleFactor
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.Effect
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.Intent
@@ -39,7 +41,7 @@ interface SettingsColorAndFontMviModel : MviModel<Intent, UiState, Effect> {
         val replyColor: Color? = null,
         val saveColor: Color? = null,
         val commentBarTheme: CommentBarTheme = CommentBarTheme.Blue,
-        val uiFontScale: Float = 1f,
+        val uiFontScale: Float = FontScale.Normal.scaleFactor,
         val uiFontFamily: UiFontFamily = UiFontFamily.Poppins,
         val randomColor: Boolean = false,
     )

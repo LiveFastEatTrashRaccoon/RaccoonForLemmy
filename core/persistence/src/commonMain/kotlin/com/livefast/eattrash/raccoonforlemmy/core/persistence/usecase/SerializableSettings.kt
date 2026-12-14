@@ -1,5 +1,7 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.usecase
 
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.FontScale
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.scaleFactor
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toLong
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toVoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontScales
@@ -21,7 +23,7 @@ internal val jsonSerializationStrategy =
 internal data class SerializableSettings(
     val theme: Int = 0,
     val uiFontFamily: Int = 0,
-    val uiFontScale: Float = 1f,
+    val uiFontScale: Float = FontScale.Normal.scaleFactor,
     val contentFontScale: List<Float> = emptyList(),
     val contentFontFamily: Int = 0,
     val locale: String? = null,
