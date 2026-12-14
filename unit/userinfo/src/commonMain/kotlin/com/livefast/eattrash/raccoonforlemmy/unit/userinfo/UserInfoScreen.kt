@@ -25,8 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ANCILLARY_TEXT_ALPHA
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.Spacing
-import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ancillaryTextAlpha
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.toTypography
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.components.CustomizedContent
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.DetailInfoItem
@@ -191,7 +191,7 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                         Text(
                             text = stringResource(CoreRes.string.settings_web_bio),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = ANCILLARY_TEXT_ALPHA),
                         )
                         CustomizedContent(ContentFontClass.Body) {
                             PostCardBody(
@@ -219,7 +219,7 @@ fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifi
                         Text(
                             text = stringResource(CoreRes.string.settings_web_matrix),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = ancillaryTextAlpha),
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = ANCILLARY_TEXT_ALPHA),
                         )
                         CustomizedContent(ContentFontClass.AncillaryText) {
                             SelectionContainer {
