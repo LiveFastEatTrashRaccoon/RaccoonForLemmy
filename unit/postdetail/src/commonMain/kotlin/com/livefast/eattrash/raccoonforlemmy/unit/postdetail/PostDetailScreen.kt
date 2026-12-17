@@ -96,6 +96,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
@@ -646,8 +647,44 @@ fun PostDetailScreen(
             )
         },
         floatingActionButton = {
+            val backToTopItem =
+                FloatingActionButtonMenuItem(
+                    icon = vectorResource(CoreRes.drawable.unfold_less),
+                    text = stringResource(CoreRes.string.action_back_to_top),
+                    onSelected = {
+                        scope.launch {
+                            safeCallSuspend {
+                                lazyListState.scrollToItem(0)
+                                topAppBarState.heightOffset = 0f
+                                topAppBarState.contentOffset = 0f
+                            }
+                        }
+                    },
+                )
+            val replyItem =
+                if (uiState.isLogged && !isOnOtherInstance) {
+                    FloatingActionButtonMenuItem(
+                        icon = vectorResource(CoreRes.drawable.reply),
+                        text = stringResource(CoreRes.string.action_reply),
+                        onSelected = {
+                            mainRouter.openReply(
+                                originalPost = uiState.post,
+                            )
+                        },
+                    )
+                } else {
+                    null
+                }
+            val fabAction = settings.fabActionPostDetail
+            val primaryItem =
+                when (fabAction) {
+                    FabAction.BackToTop -> backToTopItem
+                    FabAction.Reply -> replyItem
+                    FabAction.OpenMenu, FabAction.Hidden, FabAction.ClearRead, FabAction.CreatePost -> null
+                }
+
             AnimatedVisibility(
-                visible = isFabVisible,
+                visible = isFabVisible && fabAction != FabAction.Hidden,
                 enter =
                 slideInVertically(
                     initialOffsetY = { it * 2 },
@@ -669,34 +706,11 @@ fun PostDetailScreen(
                         },
                     ),
                     items =
-                    buildList {
-                        this +=
-                            FloatingActionButtonMenuItem(
-                                icon = vectorResource(CoreRes.drawable.unfold_less),
-                                text = stringResource(CoreRes.string.action_back_to_top),
-                                onSelected = {
-                                    scope.launch {
-                                        safeCallSuspend {
-                                            lazyListState.scrollToItem(0)
-                                            topAppBarState.heightOffset = 0f
-                                            topAppBarState.contentOffset = 0f
-                                        }
-                                    }
-                                },
-                            )
-                        if (uiState.isLogged && !isOnOtherInstance) {
-                            this +=
-                                FloatingActionButtonMenuItem(
-                                    icon = vectorResource(CoreRes.drawable.reply),
-                                    text = stringResource(CoreRes.string.action_reply),
-                                    onSelected = {
-                                        mainRouter.openReply(
-                                            originalPost = uiState.post,
-                                        )
-                                    },
-                                )
-                        }
-                    },
+                    listOfNotNull(
+                        backToTopItem,
+                        replyItem,
+                    ),
+                    primaryItem = primaryItem,
                 )
             }
         },

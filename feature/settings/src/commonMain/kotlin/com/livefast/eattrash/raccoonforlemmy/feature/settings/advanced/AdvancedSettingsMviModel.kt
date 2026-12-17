@@ -2,6 +2,7 @@ package com.livefast.eattrash.raccoonforlemmy.feature.settings.advanced
 
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiBarTheme
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
 import com.livefast.eattrash.raccoonforlemmy.core.utils.appicon.AppIconVariant
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.LanguageModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
@@ -71,6 +72,8 @@ interface AdvancedSettingsMviModel :
         data class ChangeSystemBarTheme(val value: UiBarTheme) : Intent
 
         data class ChangeAppIconVariant(val value: AppIconVariant) : Intent
+
+        data class ChangeFabAction(val target: FabActionTarget, val value: FabAction) : Intent
     }
 
     data class UiState(
@@ -110,6 +113,9 @@ interface AdvancedSettingsMviModel :
         val isBarThemeSupported: Boolean = false,
         val isBarOpaqueThemeSupported: Boolean = false,
         val markAsReadOnInteraction: Boolean = true,
+        val fabActionHome: FabAction = FabAction.OpenMenu,
+        val fabActionCommunity: FabAction = FabAction.OpenMenu,
+        val fabActionPostDetail: FabAction = FabAction.OpenMenu,
     )
 
     sealed interface Effect {

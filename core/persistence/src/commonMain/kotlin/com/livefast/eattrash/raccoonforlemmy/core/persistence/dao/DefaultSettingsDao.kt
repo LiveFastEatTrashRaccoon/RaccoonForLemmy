@@ -76,6 +76,9 @@ internal class DefaultSettingsDao(private val queries: SettingsQueries) : Settin
         accountId: Long?,
         restrictLocalUserSearch: Long,
         markAsReadOnInteraction: Long,
+        fabActionHome: Long,
+        fabActionCommunity: Long,
+        fabActionPostDetail: Long,
     ) {
         queries.create(
             theme = theme,
@@ -146,6 +149,9 @@ internal class DefaultSettingsDao(private val queries: SettingsQueries) : Settin
             account_id = accountId,
             restrictLocalUserSearch = restrictLocalUserSearch,
             markAsReadOnInteraction = markAsReadOnInteraction,
+            fabActionHome = fabActionHome,
+            fabActionCommunity = fabActionCommunity,
+            fabActionPostDetail = fabActionPostDetail,
         )
     }
 
@@ -217,6 +223,9 @@ internal class DefaultSettingsDao(private val queries: SettingsQueries) : Settin
         openPostWebPageOnImageClick: Long,
         restrictLocalUserSearch: Long,
         markAsReadOnInteraction: Long,
+        fabActionHome: Long,
+        fabActionCommunity: Long,
+        fabActionPostDetail: Long,
         accountId: Long?,
     ) {
         queries.update(
@@ -287,6 +296,9 @@ internal class DefaultSettingsDao(private val queries: SettingsQueries) : Settin
             openPostWebPageOnImageClick = openPostWebPageOnImageClick,
             restrictLocalUserSearch = restrictLocalUserSearch,
             markAsReadOnInteraction = markAsReadOnInteraction,
+            fabActionHome = fabActionHome,
+            fabActionCommunity = fabActionCommunity,
+            fabActionPostDetail = fabActionPostDetail,
             account_id = accountId,
         )
     }

@@ -11,6 +11,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDe
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -126,6 +127,9 @@ class AdvancedSettingsViewModel(
                     isBarThemeSupported = barColorProvider.isBarThemeSupported,
                     isBarOpaqueThemeSupported = barColorProvider.isOpaqueThemeSupported,
                     markAsReadOnInteraction = settings.markAsReadOnInteraction,
+                    fabActionHome = settings.fabActionHome,
+                    fabActionCommunity = settings.fabActionCommunity,
+                    fabActionPostDetail = settings.fabActionPostDetail,
                 )
             }
         }
@@ -196,6 +200,8 @@ class AdvancedSettingsViewModel(
             is AdvancedSettingsMviModel.Intent.ChangeExploreFeedType -> changeExploreType(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeExploreResultType -> changeExploreResultType(intent.value)
+
+            is AdvancedSettingsMviModel.Intent.ChangeFabAction -> changeFabAction(intent.target, intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeInboxBackgroundCheckPeriod ->
                 changeInboxBackgroundCheckPeriod(intent.value)
@@ -456,6 +462,26 @@ class AdvancedSettingsViewModel(
             val settings =
                 settingsRepository.currentSettings.value.copy(restrictLocalUserSearch = value)
             saveSettings(settings)
+        }
+    }
+
+    private fun changeFabAction(target: FabActionTarget, value: FabAction) {
+        viewModelScope.launch {
+            updateState { state ->
+                when (target) {
+                    FabActionTarget.Home -> state.copy(fabActionHome = value)
+                    FabActionTarget.Community -> state.copy(fabActionCommunity = value)
+                    FabActionTarget.PostDetail -> state.copy(fabActionPostDetail = value)
+                }
+            }
+            val currentSettings = settingsRepository.currentSettings.value
+            val newSettings =
+                when (target) {
+                    FabActionTarget.Home -> currentSettings.copy(fabActionHome = value)
+                    FabActionTarget.Community -> currentSettings.copy(fabActionCommunity = value)
+                    FabActionTarget.PostDetail -> currentSettings.copy(fabActionPostDetail = value)
+                }
+            saveSettings(newSettings)
         }
     }
 
