@@ -5,6 +5,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toVoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontScales
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toActionOnSwipe
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toFabAction
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -81,6 +82,9 @@ internal data class SerializableSettings(
     val randomThemeColor: Boolean = false,
     val openPostWebPageOnImageClick: Boolean = true,
     val restrictLocalUserSearch: Boolean = true,
+    val fabActionHome: Int = 0,
+    val fabActionCommunity: Int = 0,
+    val fabActionPostDetail: Int = 0,
 )
 
 internal fun SerializableSettings.toModel() = SettingsModel(
@@ -151,6 +155,9 @@ internal fun SerializableSettings.toModel() = SettingsModel(
     randomThemeColor = randomThemeColor,
     openPostWebPageOnImageClick = openPostWebPageOnImageClick,
     restrictLocalUserSearch = restrictLocalUserSearch,
+    fabActionHome = fabActionHome.toFabAction(),
+    fabActionCommunity = fabActionCommunity.toFabAction(),
+    fabActionPostDetail = fabActionPostDetail.toFabAction(),
 )
 
 internal fun SettingsModel.toData() = SerializableSettings(
@@ -223,4 +230,7 @@ internal fun SettingsModel.toData() = SerializableSettings(
     randomThemeColor = randomThemeColor,
     openPostWebPageOnImageClick = openPostWebPageOnImageClick,
     restrictLocalUserSearch = restrictLocalUserSearch,
+    fabActionHome = fabActionHome.toInt(),
+    fabActionCommunity = fabActionCommunity.toInt(),
+    fabActionPostDetail = fabActionPostDetail.toInt(),
 )

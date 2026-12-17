@@ -3,6 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.SettingsDao
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.settings.GetBy
@@ -50,6 +51,25 @@ class DefaultSettingsRepositoryTest {
         verify {
             dao.getBy(accountId = 1)
         }
+    }
+
+    @Test
+    fun `given stored FAB actions when get settings then they are mapped`() = runTest {
+        query.setItem(
+            createFake(
+                id = 2,
+                fabActionHome = 3,
+                fabActionCommunity = 1,
+                fabActionPostDetail = 5,
+            ),
+        )
+        everySuspend { keyStore.get("enableAlternateMarkdownRendering", false) } returns false
+
+        val res = sut.getSettings(1)
+
+        assertEquals(FabAction.ClearRead, res.fabActionHome)
+        assertEquals(FabAction.Hidden, res.fabActionCommunity)
+        assertEquals(FabAction.Reply, res.fabActionPostDetail)
     }
 
     @Test
@@ -158,6 +178,9 @@ class DefaultSettingsRepositoryTest {
                 openPostWebPageOnImageClick = model.openPostWebPageOnImageClick.toFlag(),
                 restrictLocalUserSearch = model.restrictLocalUserSearch.toFlag(),
                 markAsReadOnInteraction = model.markAsReadOnInteraction.toFlag(),
+                fabActionHome = model.fabActionHome.toInt().toLong(),
+                fabActionCommunity = model.fabActionCommunity.toInt().toLong(),
+                fabActionPostDetail = model.fabActionPostDetail.toInt().toLong(),
             )
         }
     }
@@ -241,6 +264,9 @@ class DefaultSettingsRepositoryTest {
                 openPostWebPageOnImageClick = model.openPostWebPageOnImageClick.toFlag(),
                 restrictLocalUserSearch = model.restrictLocalUserSearch.toFlag(),
                 markAsReadOnInteraction = model.markAsReadOnInteraction.toFlag(),
+                fabActionHome = model.fabActionHome.toInt().toLong(),
+                fabActionCommunity = model.fabActionCommunity.toInt().toLong(),
+                fabActionPostDetail = model.fabActionPostDetail.toInt().toLong(),
             )
         }
         verifySuspend {
@@ -318,6 +344,9 @@ class DefaultSettingsRepositoryTest {
         randomThemeColor: Boolean = true,
         openPostWebPageOnImageClick: Boolean = true,
         restrictLocalUserSearch: Boolean = false,
+        fabActionHome: Long = 0,
+        fabActionCommunity: Long = 0,
+        fabActionPostDetail: Long = 0,
     ) = GetBy(
         id = id,
         theme = theme,
@@ -387,6 +416,9 @@ class DefaultSettingsRepositoryTest {
         openPostWebPageOnImageClick = if (openPostWebPageOnImageClick) 1 else 0,
         restrictLocalUserSearch = if (restrictLocalUserSearch) 1 else 0,
         markAsReadOnInteraction = if (restrictLocalUserSearch) 1 else 0,
+        fabActionHome = fabActionHome,
+        fabActionCommunity = fabActionCommunity,
+        fabActionPostDetail = fabActionPostDetail,
     )
 
     private fun Boolean.toFlag(): Long = if (this) 1L else 0L
