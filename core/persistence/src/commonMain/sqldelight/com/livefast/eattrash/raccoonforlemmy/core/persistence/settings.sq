@@ -68,6 +68,9 @@ CREATE TABLE SettingsEntity (
     openPostWebPageOnImageClick INTEGER NOT NULL DEFAULT 1,
     restrictLocalUserSearch INTEGER NOT NULL DEFAULT 0,
     markAsReadOnInteraction INTEGER NOT NULL DEFAULT 1,
+    fabActionHome INTEGER NOT NULL DEFAULT 0,
+    fabActionCommunity INTEGER NOT NULL DEFAULT 0,
+    fabActionPostDetail INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (account_id) REFERENCES AccountEntity(id) ON DELETE CASCADE,
     UNIQUE(account_id)
 );
@@ -141,8 +144,14 @@ INSERT OR IGNORE INTO SettingsEntity (
     openPostWebPageOnImageClick,
     account_id,
     restrictLocalUserSearch,
-    markAsReadOnInteraction
+    markAsReadOnInteraction,
+    fabActionHome,
+    fabActionCommunity,
+    fabActionPostDetail
 ) VALUES (
+    ?,
+    ?,
+    ?,
     ?,
     ?,
     ?,
@@ -281,7 +290,10 @@ SET theme = ?,
     randomThemeColor = ?,
     openPostWebPageOnImageClick = ?,
     restrictLocalUserSearch = ?,
-    markAsReadOnInteraction = ?
+    markAsReadOnInteraction = ?,
+    fabActionHome = ?,
+    fabActionCommunity = ?,
+    fabActionPostDetail = ?
 WHERE account_id = ?;
 
 getBy:
@@ -353,6 +365,9 @@ SELECT
     randomThemeColor,
     openPostWebPageOnImageClick,
     restrictLocalUserSearch,
-    markAsReadOnInteraction
+    markAsReadOnInteraction,
+    fabActionHome,
+    fabActionCommunity,
+    fabActionPostDetail
 FROM SettingsEntity
 WHERE account_id = ?;

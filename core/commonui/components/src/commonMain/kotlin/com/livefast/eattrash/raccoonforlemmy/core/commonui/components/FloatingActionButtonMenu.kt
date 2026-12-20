@@ -9,7 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
@@ -49,8 +53,22 @@ data class FloatingActionButtonMenuItem(val icon: ImageVector, val text: String,
 
 private const val ANIMATION_DURATION = 50
 
+private val FAB_SIZE = 56.dp
+private val FAB_SHADOW_ELEVATION = 6.dp
+private const val FAB_EXPANDED_ROTATION = 45f
+
+/**
+ * Floating action button that expands into a menu of [items].
+ *
+ * If [primaryItem] is given, tapping the button runs it directly and the button shows its icon, while a long press
+ * opens the menu. Otherwise, tapping the button opens the menu.
+ */
 @Composable
-fun FloatingActionButtonMenu(modifier: Modifier = Modifier, items: List<FloatingActionButtonMenuItem> = emptyList()) {
+fun FloatingActionButtonMenu(
+    modifier: Modifier = Modifier,
+    items: List<FloatingActionButtonMenuItem> = emptyList(),
+    primaryItem: FloatingActionButtonMenuItem? = null,
+) {
     val uiDeps = LocalUiDeps.current
     val themeRepository = uiDeps.themeRepository
     val schemeProvider = uiDeps.colorSchemeProvider
@@ -58,7 +76,7 @@ fun FloatingActionButtonMenu(modifier: Modifier = Modifier, items: List<Floating
     val theme by themeRepository.uiTheme.collectAsStateWithLifecycle()
     val dynamicColors by themeRepository.dynamicColors.collectAsStateWithLifecycle()
     var fabExpanded by remember { mutableStateOf(false) }
-    val fabRotation by animateFloatAsState(if (fabExpanded) 45f else 0f)
+    val fabRotation by animateFloatAsState(if (fabExpanded) FAB_EXPANDED_ROTATION else 0f)
     val enterTransition =
         remember {
             fadeIn(
@@ -165,20 +183,82 @@ fun FloatingActionButtonMenu(modifier: Modifier = Modifier, items: List<Floating
 
                 else -> MaterialTheme.colorScheme.primaryContainer
             }
-        FloatingActionButton(
-            containerColor = fabContainerColor,
-            shape = CircleShape,
-            onClick = {
-                fabExpanded = !fabExpanded
-            },
-            content = {
-                Icon(
-                    modifier = Modifier.rotate(fabRotation),
-                    imageVector = vectorResource(CoreRes.drawable.add),
-                    contentDescription = stringResource(CoreRes.string.action_open_action_menu),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            },
-        )
+        if (primaryItem == null) {
+            FloatingActionButton(
+                containerColor = fabContainerColor,
+                shape = CircleShape,
+                onClick = {
+                    fabExpanded = !fabExpanded
+                },
+                content = {
+                    Icon(
+                        modifier = Modifier.rotate(fabRotation),
+                        imageVector = vectorResource(CoreRes.drawable.add),
+                        contentDescription = stringResource(CoreRes.string.action_open_action_menu),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                },
+            )
+        } else {
+            PrimaryActionButton(
+                item = primaryItem,
+                containerColor = fabContainerColor,
+                menuExpanded = fabExpanded,
+                rotation = fabRotation,
+                onClick = {
+                    if (fabExpanded) {
+                        fabExpanded = false
+                    } else {
+                        primaryItem.onSelected?.invoke()
+                    }
+                },
+                onLongClick = {
+                    fabExpanded = !fabExpanded
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Button running [item] on tap and toggling the menu on long press. While the menu is expanded it shows the same
+ * close icon as the regular menu button.
+ */
+@Composable
+private fun PrimaryActionButton(
+    item: FloatingActionButtonMenuItem,
+    containerColor: Color,
+    menuExpanded: Boolean,
+    rotation: Float,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val icon = if (menuExpanded) vectorResource(CoreRes.drawable.add) else item.icon
+    val iconRotation = if (menuExpanded) rotation else 0f
+    val openMenuLabel = stringResource(CoreRes.string.action_open_action_menu)
+
+    Surface(
+        modifier = Modifier.size(FAB_SIZE),
+        shape = CircleShape,
+        color = containerColor,
+        shadowElevation = FAB_SHADOW_ELEVATION,
+    ) {
+        Box(
+            modifier =
+            Modifier.combinedClickable(
+                onClickLabel = item.text,
+                onLongClickLabel = openMenuLabel,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                modifier = Modifier.rotate(iconRotation),
+                imageVector = icon,
+                contentDescription = item.text,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
     }
 }

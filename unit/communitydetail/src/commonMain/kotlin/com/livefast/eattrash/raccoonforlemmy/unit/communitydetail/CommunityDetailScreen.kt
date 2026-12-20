@@ -83,6 +83,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_activate_zombie_mode
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
@@ -646,8 +647,85 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
             )
         },
         floatingActionButton = {
+            val canEditCommunityContents = uiState.isLogged && !isOnOtherInstance
+            val zombieModeItem =
+                if (uiState.zombieModeActive) {
+                    FloatingActionButtonMenuItem(
+                        icon = vectorResource(CoreRes.drawable.sync_disabled),
+                        text = stringResource(CoreRes.string.action_deactivate_zombie_mode),
+                        onSelected = {
+                            model.reduce(CommunityDetailMviModel.Intent.PauseZombieMode)
+                        },
+                    )
+                } else {
+                    FloatingActionButtonMenuItem(
+                        icon = vectorResource(CoreRes.drawable.sync),
+                        text = stringResource(CoreRes.string.action_activate_zombie_mode),
+                        onSelected = {
+                            model.reduce(
+                                CommunityDetailMviModel.Intent.StartZombieMode(-1),
+                            )
+                        },
+                    )
+                }
+            val backToTopItem =
+                FloatingActionButtonMenuItem(
+                    icon = vectorResource(CoreRes.drawable.unfold_less),
+                    text = stringResource(CoreRes.string.action_back_to_top),
+                    onSelected = {
+                        scope.launch {
+                            safeCallSuspend {
+                                lazyListState.scrollToItem(0)
+                                topAppBarState.heightOffset = 0f
+                                topAppBarState.contentOffset = 0f
+                            }
+                        }
+                    },
+                )
+            val clearReadItem =
+                if (canEditCommunityContents) {
+                    FloatingActionButtonMenuItem(
+                        icon = vectorResource(CoreRes.drawable.clear_all),
+                        text = stringResource(CoreRes.string.action_clear_read),
+                        onSelected = {
+                            model.reduce(CommunityDetailMviModel.Intent.ClearRead)
+                            scope.launch {
+                                safeCallSuspend {
+                                    lazyListState.scrollToItem(0)
+                                    topAppBarState.heightOffset = 0f
+                                    topAppBarState.contentOffset = 0f
+                                }
+                            }
+                        },
+                    )
+                } else {
+                    null
+                }
+            val createPostItem =
+                if (canEditCommunityContents) {
+                    FloatingActionButtonMenuItem(
+                        icon = vectorResource(CoreRes.drawable.add),
+                        text = stringResource(CoreRes.string.action_create_post),
+                        onSelected = {
+                            mainRouter.openCreatePost(
+                                communityId = uiState.community.id,
+                            )
+                        },
+                    )
+                } else {
+                    null
+                }
+            val fabAction = settings.fabActionCommunity
+            val primaryItem =
+                when (fabAction) {
+                    FabAction.BackToTop -> backToTopItem
+                    FabAction.ClearRead -> clearReadItem
+                    FabAction.CreatePost -> createPostItem
+                    FabAction.OpenMenu, FabAction.Hidden, FabAction.Reply -> null
+                }
+
             AnimatedVisibility(
-                visible = isFabVisible,
+                visible = isFabVisible && fabAction != FabAction.Hidden,
                 enter =
                 slideInVertically(
                     initialOffsetY = { it * 2 },
@@ -659,70 +737,13 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
             ) {
                 FloatingActionButtonMenu(
                     items =
-                    buildList {
-                        if (uiState.zombieModeActive) {
-                            this +=
-                                FloatingActionButtonMenuItem(
-                                    icon = vectorResource(CoreRes.drawable.sync_disabled),
-                                    text = stringResource(CoreRes.string.action_deactivate_zombie_mode),
-                                    onSelected = {
-                                        model.reduce(CommunityDetailMviModel.Intent.PauseZombieMode)
-                                    },
-                                )
-                        } else {
-                            this +=
-                                FloatingActionButtonMenuItem(
-                                    icon = vectorResource(CoreRes.drawable.sync),
-                                    text = stringResource(CoreRes.string.action_activate_zombie_mode),
-                                    onSelected = {
-                                        model.reduce(
-                                            CommunityDetailMviModel.Intent.StartZombieMode(-1),
-                                        )
-                                    },
-                                )
-                        }
-                        this +=
-                            FloatingActionButtonMenuItem(
-                                icon = vectorResource(CoreRes.drawable.unfold_less),
-                                text = stringResource(CoreRes.string.action_back_to_top),
-                                onSelected = {
-                                    scope.launch {
-                                        safeCallSuspend {
-                                            lazyListState.scrollToItem(0)
-                                            topAppBarState.heightOffset = 0f
-                                            topAppBarState.contentOffset = 0f
-                                        }
-                                    }
-                                },
-                            )
-                        if (uiState.isLogged && !isOnOtherInstance) {
-                            this +=
-                                FloatingActionButtonMenuItem(
-                                    icon = vectorResource(CoreRes.drawable.clear_all),
-                                    text = stringResource(CoreRes.string.action_clear_read),
-                                    onSelected = {
-                                        model.reduce(CommunityDetailMviModel.Intent.ClearRead)
-                                        scope.launch {
-                                            safeCallSuspend {
-                                                lazyListState.scrollToItem(0)
-                                                topAppBarState.heightOffset = 0f
-                                                topAppBarState.contentOffset = 0f
-                                            }
-                                        }
-                                    },
-                                )
-                            this +=
-                                FloatingActionButtonMenuItem(
-                                    icon = vectorResource(CoreRes.drawable.add),
-                                    text = stringResource(CoreRes.string.action_create_post),
-                                    onSelected = {
-                                        mainRouter.openCreatePost(
-                                            communityId = uiState.community.id,
-                                        )
-                                    },
-                                )
-                        }
-                    },
+                    listOfNotNull(
+                        zombieModeItem,
+                        backToTopItem,
+                        clearReadItem,
+                        createPostItem,
+                    ),
+                    primaryItem = primaryItem,
                 )
             }
         },

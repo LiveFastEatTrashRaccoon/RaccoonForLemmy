@@ -51,6 +51,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectLanguage
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SelectNumberBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SliderBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toReadableName
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_go_back
 import com.livefast.eattrash.raccoonforlemmy.core.resources.advanced_settings_default_language
@@ -169,6 +170,7 @@ fun AdvancedSettingsScreen(
     var inboxTypeBottomSheetOpened by remember { mutableStateOf(false) }
     var exploreListingTypeBottomSheetOpened by remember { mutableStateOf(false) }
     var exploreResultTypeBottomSheetOpened by remember { mutableStateOf(false) }
+    var fabActionBottomSheetTarget by remember { mutableStateOf<FabActionTarget?>(null) }
     var selectInboxPreviewMaxLinesBottomSheetOpened by remember { mutableStateOf(false) }
     var selectZombieModeAmount by remember { mutableStateOf(false) }
 
@@ -276,6 +278,17 @@ fun AdvancedSettingsScreen(
                         )
                     },
                 )
+
+                // floating action button of each screen
+                for (target in FabActionTarget.ALL) {
+                    SettingsRow(
+                        title = target.toReadableName(),
+                        value = uiState.fabAction(target).toReadableName(),
+                        onTap = {
+                            fabActionBottomSheetTarget = target
+                        },
+                    )
+                }
 
                 SettingsHeader(
                     title = stringResource(CoreRes.string.settings_title_reading),
@@ -889,6 +902,30 @@ fun AdvancedSettingsScreen(
                 exploreResultTypeBottomSheetOpened = false
                 if (index != null) {
                     model.reduce(AdvancedSettingsMviModel.Intent.ChangeExploreResultType(value = values[index]))
+                }
+            },
+        )
+    }
+
+    fabActionBottomSheetTarget?.also { target ->
+        val values = target.options()
+        CustomModalBottomSheet(
+            title = target.toReadableName(),
+            items =
+            values.map { value ->
+                CustomModalBottomSheetItem(
+                    label = value.toReadableName(),
+                )
+            },
+            onSelect = { index ->
+                fabActionBottomSheetTarget = null
+                if (index != null) {
+                    model.reduce(
+                        AdvancedSettingsMviModel.Intent.ChangeFabAction(
+                            target = target,
+                            value = values[index],
+                        ),
+                    )
                 }
             },
         )

@@ -7,6 +7,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.SettingsDao
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toActionOnSwipe
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toFabAction
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.settings.GetBy
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
@@ -117,6 +118,9 @@ class DefaultSettingsRepository(private val dao: SettingsDao, private val keySto
             openPostWebPageOnImageClick = if (settings.openPostWebPageOnImageClick) 1L else 0L,
             restrictLocalUserSearch = if (settings.restrictLocalUserSearch) 1L else 0L,
             markAsReadOnInteraction = if (settings.markAsReadOnInteraction) 1L else 0L,
+            fabActionHome = settings.fabActionHome.toInt().toLong(),
+            fabActionCommunity = settings.fabActionCommunity.toInt().toLong(),
+            fabActionPostDetail = settings.fabActionPostDetail.toInt().toLong(),
         )
     }
 
@@ -224,6 +228,9 @@ class DefaultSettingsRepository(private val dao: SettingsDao, private val keySto
             openPostWebPageOnImageClick = if (settings.openPostWebPageOnImageClick) 1L else 0L,
             restrictLocalUserSearch = if (settings.restrictLocalUserSearch) 1L else 0L,
             markAsReadOnInteraction = if (settings.markAsReadOnInteraction) 1L else 0L,
+            fabActionHome = settings.fabActionHome.toInt().toLong(),
+            fabActionCommunity = settings.fabActionCommunity.toInt().toLong(),
+            fabActionPostDetail = settings.fabActionPostDetail.toInt().toLong(),
         )
     }
 
@@ -332,4 +339,7 @@ private fun GetBy.toModel() = SettingsModel(
     openPostWebPageOnImageClick = openPostWebPageOnImageClick == 1L,
     restrictLocalUserSearch = restrictLocalUserSearch == 1L,
     markAsReadOnInteraction = markAsReadOnInteraction == 1L,
+    fabActionHome = fabActionHome.toInt().toFabAction(),
+    fabActionCommunity = fabActionCommunity.toInt().toFabAction(),
+    fabActionPostDetail = fabActionPostDetail.toInt().toFabAction(),
 )

@@ -75,6 +75,9 @@ interface SettingsDao {
         accountId: Long?,
         restrictLocalUserSearch: Long,
         markAsReadOnInteraction: Long,
+        fabActionHome: Long,
+        fabActionCommunity: Long,
+        fabActionPostDetail: Long,
     )
 
     fun update(
@@ -145,6 +148,9 @@ interface SettingsDao {
         openPostWebPageOnImageClick: Long,
         restrictLocalUserSearch: Long,
         markAsReadOnInteraction: Long,
+        fabActionHome: Long,
+        fabActionCommunity: Long,
+        fabActionPostDetail: Long,
         accountId: Long?,
     )
 }

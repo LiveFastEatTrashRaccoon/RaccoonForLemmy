@@ -74,4 +74,7 @@ data class SettingsModel(
     val enableAlternateMarkdownRendering: Boolean = false,
     val restrictLocalUserSearch: Boolean = false,
     val markAsReadOnInteraction: Boolean = true,
+    val fabActionHome: FabAction = FabAction.OpenMenu,
+    val fabActionCommunity: FabAction = FabAction.OpenMenu,
+    val fabActionPostDetail: FabAction = FabAction.OpenMenu,
 )

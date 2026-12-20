@@ -64,6 +64,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.CustomModalBot
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.modals.SortBottomSheet
 import com.livefast.eattrash.raccoonforlemmy.core.di.utils.LocalUiDeps
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
 import com.livefast.eattrash.raccoonforlemmy.core.resources.CoreRes
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_add_to_bookmarks
 import com.livefast.eattrash.raccoonforlemmy.core.resources.action_back_to_top
@@ -223,8 +224,46 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
             )
         },
         floatingActionButton = {
+            val backToTopItem =
+                FloatingActionButtonMenuItem(
+                    icon = vectorResource(CoreRes.drawable.unfold_less),
+                    text = stringResource(CoreRes.string.action_back_to_top),
+                    onSelected = {
+                        scope.launch {
+                            safeCallSuspend {
+                                lazyListState.scrollToItem(0)
+                                topAppBarState.heightOffset = 0f
+                                topAppBarState.contentOffset = 0f
+                            }
+                        }
+                    },
+                )
+            val clearReadItem =
+                FloatingActionButtonMenuItem(
+                    icon = vectorResource(CoreRes.drawable.clear_all),
+                    text = stringResource(CoreRes.string.action_clear_read),
+                    onSelected = {
+                        model.reduce(MultiCommunityMviModel.Intent.ClearRead)
+                        scope.launch {
+                            safeCallSuspend {
+                                lazyListState.scrollToItem(0)
+                                topAppBarState.heightOffset = 0f
+                                topAppBarState.contentOffset = 0f
+                            }
+                        }
+                    },
+                )
+            // multi-communities share the setting of communities
+            val fabAction = settings.fabActionCommunity
+            val primaryItem =
+                when (fabAction) {
+                    FabAction.BackToTop -> backToTopItem
+                    FabAction.ClearRead -> clearReadItem
+                    FabAction.OpenMenu, FabAction.Hidden, FabAction.CreatePost, FabAction.Reply -> null
+                }
+
             AnimatedVisibility(
-                visible = isFabVisible,
+                visible = isFabVisible && fabAction != FabAction.Hidden,
                 enter =
                 slideInVertically(
                     initialOffsetY = { it * 2 },
@@ -236,37 +275,11 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
             ) {
                 FloatingActionButtonMenu(
                     items =
-                    buildList {
-                        this +=
-                            FloatingActionButtonMenuItem(
-                                icon = vectorResource(CoreRes.drawable.unfold_less),
-                                text = stringResource(CoreRes.string.action_back_to_top),
-                                onSelected = {
-                                    scope.launch {
-                                        safeCallSuspend {
-                                            lazyListState.scrollToItem(0)
-                                            topAppBarState.heightOffset = 0f
-                                            topAppBarState.contentOffset = 0f
-                                        }
-                                    }
-                                },
-                            )
-                        this +=
-                            FloatingActionButtonMenuItem(
-                                icon = vectorResource(CoreRes.drawable.clear_all),
-                                text = stringResource(CoreRes.string.action_clear_read),
-                                onSelected = {
-                                    model.reduce(MultiCommunityMviModel.Intent.ClearRead)
-                                    scope.launch {
-                                        safeCallSuspend {
-                                            lazyListState.scrollToItem(0)
-                                            topAppBarState.heightOffset = 0f
-                                            topAppBarState.contentOffset = 0f
-                                        }
-                                    }
-                                },
-                            )
-                    },
+                    listOf(
+                        backToTopItem,
+                        clearReadItem,
+                    ),
+                    primaryItem = primaryItem,
                 )
             }
         },
