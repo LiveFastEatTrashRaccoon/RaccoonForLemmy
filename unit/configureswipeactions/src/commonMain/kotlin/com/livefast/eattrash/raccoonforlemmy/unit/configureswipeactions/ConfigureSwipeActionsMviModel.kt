@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.configureswipeactions
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipeDirection
@@ -9,7 +8,6 @@ import com.livefast.eattrash.raccoonforlemmy.unit.configureswipeactions.Configur
 import com.livefast.eattrash.raccoonforlemmy.unit.configureswipeactions.ConfigureSwipeActionsMviModel.Intent
 import com.livefast.eattrash.raccoonforlemmy.unit.configureswipeactions.ConfigureSwipeActionsMviModel.UiState
 
-@Stable
 interface ConfigureSwipeActionsMviModel : MviModel<Intent, UiState, Effect> {
     sealed interface Intent {
         data object ResetActionsPosts : Intent

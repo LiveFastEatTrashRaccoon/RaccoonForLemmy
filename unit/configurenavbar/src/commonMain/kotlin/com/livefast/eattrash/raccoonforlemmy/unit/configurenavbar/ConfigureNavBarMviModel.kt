@@ -1,10 +1,8 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.configurenavbar
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 
-@Stable
 interface ConfigureNavBarMviModel :
     MviModel<ConfigureNavBarMviModel.Intent, ConfigureNavBarMviModel.UiState, ConfigureNavBarMviModel.Effect> {
     sealed interface Intent {

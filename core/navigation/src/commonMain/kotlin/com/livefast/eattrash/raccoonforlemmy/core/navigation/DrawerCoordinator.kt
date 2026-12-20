@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.MultiCommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
@@ -21,7 +20,6 @@ sealed interface DrawerEvent {
     data class ChangeListingType(val value: ListingType) : DrawerEvent
 }
 
-@Stable
 interface DrawerCoordinator {
     val events: SharedFlow<DrawerEvent>
     val gesturesEnabled: StateFlow<Boolean>

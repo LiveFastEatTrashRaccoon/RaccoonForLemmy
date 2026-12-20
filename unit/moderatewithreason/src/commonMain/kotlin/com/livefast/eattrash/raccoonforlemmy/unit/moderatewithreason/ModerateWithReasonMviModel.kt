@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 
@@ -48,7 +47,6 @@ internal fun Int.toModerateWithReasonAction(): ModerateWithReasonAction = when (
     else -> ModerateWithReasonAction.HideCommunity
 }
 
-@Stable
 interface ModerateWithReasonMviModel :
     MviModel<ModerateWithReasonMviModel.Intent, ModerateWithReasonMviModel.UiState, ModerateWithReasonMviModel.Effect> {
     sealed interface Intent {

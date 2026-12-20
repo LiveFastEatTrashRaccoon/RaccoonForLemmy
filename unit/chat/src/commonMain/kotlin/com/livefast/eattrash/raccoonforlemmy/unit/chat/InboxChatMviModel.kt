@@ -1,10 +1,8 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.chat
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PrivateMessageModel
 
-@Stable
 interface InboxChatMviModel :
     MviModel<InboxChatMviModel.Intent, InboxChatMviModel.UiState, InboxChatMviModel.Effect> {
     sealed interface Intent {

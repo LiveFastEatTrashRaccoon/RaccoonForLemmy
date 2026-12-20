@@ -3,7 +3,6 @@ package extensions
 import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import utils.getBundle
-import utils.getLibrary
 import utils.libs
 
 internal fun Project.configureComposeMultiplatform(extension: KotlinMultiplatformExtension) =
@@ -13,7 +12,6 @@ internal fun Project.configureComposeMultiplatform(extension: KotlinMultiplatfor
                 dependencies {
                     implementation(libs.getBundle("compose-ui"))
                     implementation(libs.getBundle("compose-navigation"))
-                    implementation(libs.getLibrary("androidx-lifecycle-viewmodel-compose"))
                 }
             }
         }

@@ -1,12 +1,10 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 
-@Stable
 interface MainRouter {
     fun openAccountSettings()
 

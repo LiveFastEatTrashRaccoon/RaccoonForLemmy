@@ -1,10 +1,8 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import kotlinx.coroutines.flow.StateFlow
 
-@Stable
 interface SettingsRepository {
     val currentSettings: StateFlow<SettingsModel>
     val currentBottomBarSections: StateFlow<List<Int>>

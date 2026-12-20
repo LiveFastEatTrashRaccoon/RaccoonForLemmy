@@ -11,8 +11,6 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.stately.common)
-
             implementation(projects.core.persistence)
             implementation(projects.core.preferences)
             implementation(projects.core.resources)

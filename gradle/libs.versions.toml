@@ -4,7 +4,7 @@ agp = "9.4.1"
 androidx-activity = "1.13.1"
 androidx-browser = "1.10.0"
 androidx-crypto = "1.1.0"
-androidx-lifecycle-viewmodel-compose = "2.11.0"
+androidx-lifecycle = "2.11.0"
 androidx-nav3 = "1.2.0"
 androidx-splashscreen = "1.2.0"
 androidx-test-ext-junit = "1.3.0"
@@ -36,7 +36,6 @@ multiplatform-settings = "1.3.0"
 reorderable = "3.1.0"
 robolectric = "4.18.1"
 spotless = "8.12.0"
-stately = "2.1.0"
 sqlcipher = "4.17.0"
 sqldelight = "2.3.2"
 turbine = "1.2.1"
@@ -46,8 +45,7 @@ turbine = "1.2.1"
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
 androidx-browser = { module = "androidx.browser:browser", version.ref = "androidx-browser" }
-androidx-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle-viewmodel-compose" }
-androidx-lifecycle-viewmodel-nav3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle-viewmodel-compose" }
+androidx-lifecycle-viewmodel-nav3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle" }
 androidx-nav3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "androidx-nav3" }
 androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "androidx-crypto" }
 androidx-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx-splashscreen" }
@@ -65,7 +63,6 @@ coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-plugin" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-plugin" }
 compose-gradlePlugin = { module = "org.jetbrains.compose:org.jetbrains.compose.gradle.plugin", version.ref = "compose-plugin" }
-compose-material = { module = "org.jetbrains.compose.material:material", version.ref = "compose-plugin" }
 compose-m3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-m3" }
 compose-navigationevent = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "compose-navigationevent" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-plugin" }
@@ -122,7 +119,6 @@ reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reo
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 spotless-gradlePlugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
-stately-common = { module = "co.touchlab:stately-common", version.ref = "stately" }
 
 sqlcipher = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher" }
 sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
