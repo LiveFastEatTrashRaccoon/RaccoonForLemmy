@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.core.appearance.repository
 
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.CommentBarTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
@@ -8,7 +7,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
 import kotlinx.coroutines.flow.StateFlow
 
-@Stable
 interface ThemeRepository {
     val uiTheme: StateFlow<UiTheme>
     val uiFontFamily: StateFlow<UiFontFamily>

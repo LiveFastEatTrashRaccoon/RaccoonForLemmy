@@ -1,11 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.usertags.detail
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagMemberModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagModel
 
-@Stable
 interface UserTagDetailMviModel :
     MviModel<UserTagDetailMviModel.Intent, UserTagDetailMviModel.UiState, UserTagDetailMviModel.Effect> {
     sealed interface Intent {

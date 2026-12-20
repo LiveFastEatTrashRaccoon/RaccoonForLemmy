@@ -1,7 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -21,7 +20,6 @@ sealed interface SideMenuEvents {
     data object Close : SideMenuEvents
 }
 
-@Stable
 interface NavigationCoordinator {
     val currentSection: StateFlow<TabNavigationSection?>
     val onDoubleTabSelection: Flow<TabNavigationSection>

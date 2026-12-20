@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.createcomment
 
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.text.input.TextFieldValue
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
@@ -11,7 +10,6 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.LanguageModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 
-@Stable
 interface CreateCommentMviModel :
     MviModel<CreateCommentMviModel.Intent, CreateCommentMviModel.UiState, CreateCommentMviModel.Effect> {
     sealed interface Intent {

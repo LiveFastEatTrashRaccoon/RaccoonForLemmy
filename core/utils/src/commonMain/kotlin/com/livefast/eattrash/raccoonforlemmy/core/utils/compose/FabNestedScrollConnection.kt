@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.compose
 
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.stateIn
 
 private const val THRESHOLD = 1f
 
-@Stable
 interface FabNestedScrollConnection : NestedScrollConnection {
     val isFabVisible: StateFlow<Boolean>
 }

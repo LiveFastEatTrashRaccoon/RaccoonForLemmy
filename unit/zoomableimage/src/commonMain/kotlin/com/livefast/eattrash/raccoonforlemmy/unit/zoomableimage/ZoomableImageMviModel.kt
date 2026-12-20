@@ -1,10 +1,8 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.zoomableimage
 
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.layout.ContentScale
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
 
-@Stable
 interface ZoomableImageMviModel :
     MviModel<ZoomableImageMviModel.Intent, ZoomableImageMviModel.UiState, ZoomableImageMviModel.Effect> {
     sealed interface Intent {

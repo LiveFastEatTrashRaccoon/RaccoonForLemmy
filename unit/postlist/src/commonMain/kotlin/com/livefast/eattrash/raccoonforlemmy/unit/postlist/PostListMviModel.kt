@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.postlist
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
@@ -9,7 +8,6 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 
-@Stable
 interface PostListMviModel : MviModel<PostListMviModel.Intent, PostListMviModel.UiState, PostListMviModel.Effect> {
     sealed interface Intent {
         data class Refresh(val hardReset: Boolean = false) : Intent

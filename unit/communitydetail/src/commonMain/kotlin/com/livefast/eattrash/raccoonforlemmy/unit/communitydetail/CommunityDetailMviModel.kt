@@ -1,6 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.communitydetail
 
-import androidx.compose.runtime.Stable
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.PostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModel
@@ -17,7 +16,6 @@ sealed interface CommunityNotices {
     data object BannedUser : CommunityNotices
 }
 
-@Stable
 interface CommunityDetailMviModel :
     MviModel<CommunityDetailMviModel.Intent, CommunityDetailMviModel.UiState, CommunityDetailMviModel.Effect> {
     sealed interface Intent {
