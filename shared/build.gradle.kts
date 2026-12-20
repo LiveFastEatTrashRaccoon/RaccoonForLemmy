@@ -12,9 +12,6 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.compose.material)
-                implementation(libs.compose.ui)
-
                 api(projects.core.api)
                 api(projects.core.appearance)
                 api(projects.core.architecture)
