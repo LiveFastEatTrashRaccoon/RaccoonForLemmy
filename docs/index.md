@@ -164,6 +164,9 @@ A special thanks goes to all those who contributed so far (in nearly chronologic
 - [mrpiotr-dev](https://github.com/mrpiotr-dev)
 - [Mo Shuhan](https://hosted.weblate.org/user/Mo_Shuhan)
 - [ZenKappaMoon](https://hosted.weblate.org/user/KappaMoon)
+- [Alkali-V2](https://github.com/Alkali-V2)
+- [Vassili](https://github.com/Rizos-Vassili)
+- [Arka Khorchidian](https://github.com/ArkaKhorchidian)
 - all those who reported feedback and ideas through the Lemmy community, GitHub issues, emails,
   private messages, homing pigeons and every other imaginable media.
 
