@@ -21,6 +21,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -30,6 +31,7 @@ class DefaultServiceProvider(
     private val serviceFactory: ServiceFactory,
     private val appInfoRepository: AppInfoRepository,
     private val json: Json,
+    private val logger: Logger,
 ) : ServiceProvider {
 
     override val defaultInstance: String get() = DEFAULT_INSTANCE
@@ -70,7 +72,7 @@ class DefaultServiceProvider(
                 }
                 if (loggingEnabled) {
                     install(Logging) {
-                        logger = defaultLogger
+                        logger = this@DefaultServiceProvider.logger
                         level = LogLevel.ALL
                     }
                 }
