@@ -1,5 +1,11 @@
 [
   {
+    "title": "Dieguitux",
+    "avatar": "https://avatars.githubusercontent.com/u/177390764?v=4",
+    "subtitle": "Code contributor and maintainer",
+    "url": "https://github.com/AkesiSeli"
+  },
+  {
     "title": "Diego Beraldin",
     "avatar": "https://avatars.githubusercontent.com/u/2738294?v=4",
     "subtitle": "Code contributor",
@@ -30,10 +36,16 @@
     "url": "https://github.com/ivnsch"
   },
   {
-    "title": "Akesi Seli",
-    "avatar": "https://avatars.githubusercontent.com/u/177390764?v=4",
-    "subtitle": "Code contributor and maintainer",
-    "url": "https://github.com/AkesiSeli"
+    "title": "Alkali-V2",
+    "avatar": "https://avatars.githubusercontent.com/u/96125756?v=4",
+    "subtitle": "Code contributor",
+    "url": "https://github.com/Alkali-V2"
+  },
+  {
+    "title": "Vassili",
+    "avatar": "https://avatars.githubusercontent.com/u/122057560?v=4",
+    "subtitle": "Code contributor",
+    "url": "https://github.com/Rizos-Vassili"
   },
   {
     "title": "Lucas A.",
@@ -154,5 +166,11 @@
     "avatar": "https://hosted.weblate.org/avatar/128/KappaMoon.png",
     "subtitle": "Translator (Simplified Chinese)",
     "url": "https://hosted.weblate.org/user/KappaMoon"
+  },
+  {
+    "title": "Arka Khorchidian",
+    "avatar": "https://avatars.githubusercontent.com/u/81264936?v=4",
+    "subtitle": "Translator (French)",
+    "url": "https://github.com/ArkaKhorchidian"
   }
 ]
