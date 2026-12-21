@@ -17,6 +17,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig.AppConfigStore
 import com.livefast.eattrash.raccoonforlemmy.core.resources.L10nManager
+import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.AppInfoRepository
+import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.LogInitializer
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.ActiveAccountMonitor
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.SetupAnonymousAccountUseCase
 import com.livefast.eattrash.raccoonforlemmy.unit.drawer.cache.SubscriptionsCache
@@ -59,6 +61,8 @@ class RootViewModel(
     private val appConfigStore: AppConfigStore,
     private val navigationCoordinator: NavigationCoordinator,
     private val mainRouter: MainRouter,
+    appInfoRepository: AppInfoRepository,
+    logInitializer: LogInitializer,
 ) : ViewModel(),
     MviModelDelegate<RootMviModel.Intent, RootMviModel.UiState, RootMviModel.Effect>
     by DefaultMviModelDelegate(
@@ -75,6 +79,7 @@ class RootViewModel(
     private var initialized = false
 
     init {
+        logInitializer.initialize(isDebug = appInfoRepository.geInfo().isDebug)
         viewModelScope.launch {
             launch {
                 delay(INIT_TIMEOUT)
