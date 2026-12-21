@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.logging.Logger
 import kotlinx.serialization.json.Json
 
 @BindingContainer
@@ -36,11 +37,13 @@ object ApiModule {
         serviceFactory: ServiceFactory,
         appInfoRepository: AppInfoRepository,
         json: Json,
+        logger: Logger,
     ): ServiceProvider = DefaultServiceProvider(
         factory = engine,
         serviceFactory = serviceFactory,
         appInfoRepository = appInfoRepository,
         json = json,
+        logger = logger,
     )
 
     @Provides
@@ -51,10 +54,12 @@ object ApiModule {
         serviceFactory: ServiceFactory,
         appInfoRepository: AppInfoRepository,
         json: Json,
+        logger: Logger,
     ): ServiceProvider = DefaultServiceProvider(
         factory = engine,
         serviceFactory = serviceFactory,
         appInfoRepository = appInfoRepository,
         json = json,
+        logger = logger,
     )
 }

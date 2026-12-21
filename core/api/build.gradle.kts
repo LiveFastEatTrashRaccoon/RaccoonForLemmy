@@ -12,7 +12,7 @@ kotlin {
             dependencies {
                 implementation(libs.ktor.contentnegotiation)
                 implementation(libs.ktor.json)
-                implementation(libs.ktor.logging)
+                api(libs.ktor.logging)
                 implementation(libs.ktor.serialization)
 
                 implementation(projects.core.utils)

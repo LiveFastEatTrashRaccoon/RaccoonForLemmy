@@ -1,3 +1,5 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.debug
 
-expect fun logDebug(message: String)
+interface LogFactory {
+    fun create(tag: String): Log
+}

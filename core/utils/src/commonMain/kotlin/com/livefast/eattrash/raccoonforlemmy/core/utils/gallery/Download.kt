@@ -1,5 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.core.utils.gallery
 
+import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.DefaultLogFactory
 import com.livefast.eattrash.raccoonforlemmy.core.utils.network.provideHttpClientEngine
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -11,6 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.io.readByteArray
+
+private val log = DefaultLogFactory().create("core.utils.gallery")
 
 suspend fun GalleryHelper.download(url: String): ByteArray =
     withContext(Dispatchers.IO) {
@@ -24,7 +27,7 @@ suspend fun GalleryHelper.download(url: String): ByteArray =
                 while (!packet.exhausted()) {
                     val bytes = packet.readByteArray()
                     result += bytes
-                    println("Received ${result.size} bytes / ${httpResponse.contentLength()}")
+                    log.d { "Received ${result.size} bytes / ${httpResponse.contentLength()}" }
                 }
             }
             result

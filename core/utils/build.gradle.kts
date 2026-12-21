@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(libs.kermit)
                 implementation(libs.ktor.cio)
                 implementation(libs.coil)
                 implementation(libs.coil.network.ktor)
