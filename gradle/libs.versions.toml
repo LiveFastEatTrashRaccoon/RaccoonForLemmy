@@ -19,6 +19,7 @@ compose-plugin = "1.13.0"
 compose-multiplatform-media-player = "1.0.53"
 compose-ui-test = "1.13.1"
 detekt = "2.0.0-alpha.8"
+kermit = "2.2.1"
 kotlin = "2.5.0"
 kotlincrypto = "0.8.0"
 kotlinx-coroutines = "1.11.0"
@@ -79,6 +80,8 @@ compose-multiplatform-media-player = { module = "network.chaintech:compose-multi
 detekt-gradlePlugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 
 gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+
+kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 
 kotlincrypto-bom = { module = "org.kotlincrypto.hash:bom", version.ref = "kotlincrypto" }
 kotlincrypto-md5 = { module = "org.kotlincrypto.hash:md" }
