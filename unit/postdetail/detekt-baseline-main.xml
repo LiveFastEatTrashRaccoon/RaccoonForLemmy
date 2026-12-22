@@ -5,13 +5,13 @@
     <ID>ComplexCondition:PostDetailScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:PostDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostDetailScreen</ID>
     <ID>CyclomaticComplexMethod:PostDetailViewModel.kt:PostDetailViewModel$override fun reduce</ID>
-    <ID>LargeClass:PostDetailViewModel.kt:PostDetailViewModel : ViewModelMviModelDelegatePostDetailMviModel</ID>
+    <ID>LargeClass:PostDetailViewModel.kt:PostDetailViewModel : ViewModelMviDelegatePostDetailMvi</ID>
     <ID>LongMethod:PostDetailScreen.kt:@Composable fun List&lt;ActionOnSwipe&gt;.toSwipeActions: List&lt;SwipeAction&gt;</ID>
     <ID>LongMethod:PostDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostDetailScreen</ID>
     <ID>LongMethod:PostDetailViewModel.kt:PostDetailViewModel$override fun reduce</ID>
     <ID>MagicNumber:PostDetailScreen.kt:250</ID>
     <ID>MagicNumber:PostDetailScreen.kt:5</ID>
     <ID>MagicNumber:PostDetailViewModel.kt:PostDetailViewModel$1_000</ID>
-    <ID>TooManyFunctions:PostDetailViewModel.kt:PostDetailViewModel : ViewModelMviModelDelegatePostDetailMviModel</ID>
+    <ID>TooManyFunctions:PostDetailViewModel.kt:PostDetailViewModel : ViewModelMviDelegatePostDetailMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

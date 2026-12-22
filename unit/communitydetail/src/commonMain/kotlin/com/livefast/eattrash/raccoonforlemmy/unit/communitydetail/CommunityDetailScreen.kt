@@ -189,7 +189,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, otherInstance: String = "") {
-    val model: CommunityDetailMviModel =
+    val model: CommunityDetailMvi =
         assistedMetroViewModel<CommunityDetailViewModel>(
             key = "community_${communityId}_$otherInstance",
             extras =
@@ -252,11 +252,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    CommunityDetailMviModel.Effect.Success -> {
+                    CommunityDetailMvi.Effect.Success -> {
                         snackbarHostState.showSnackbar(successMessage)
                     }
 
-                    CommunityDetailMviModel.Effect.BackToTop -> {
+                    CommunityDetailMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -264,7 +264,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         }
                     }
 
-                    is CommunityDetailMviModel.Effect.ZombieModeTick -> {
+                    is CommunityDetailMvi.Effect.ZombieModeTick -> {
                         safeCallSuspend {
                             if (effect.index >= 0) {
                                 lazyListState.animateScrollBy(
@@ -275,13 +275,13 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         }
                     }
 
-                    CommunityDetailMviModel.Effect.Failure -> {
+                    CommunityDetailMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(genericError)
                     }
 
-                    CommunityDetailMviModel.Effect.Back -> navigationCoordinator.pop()
+                    CommunityDetailMvi.Effect.Back -> navigationCoordinator.pop()
 
-                    is CommunityDetailMviModel.Effect.OpenDetail ->
+                    is CommunityDetailMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(effect.post)
                 }
             }.launchIn(this)
@@ -307,7 +307,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
         items = uiState.posts,
         key = { it.toLazyListKey() },
         enabled = settings.markAsReadWhileScrolling,
-        onItemScrolledPast = { post -> model.reduce(CommunityDetailMviModel.Intent.MarkAsRead(post.id)) },
+        onItemScrolledPast = { post -> model.reduce(CommunityDetailMvi.Intent.MarkAsRead(post.id)) },
     )
 
     Scaffold(
@@ -332,7 +332,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         IconButton(
                             onClick = {
                                 when (uiState.community.subscribed) {
-                                    false -> model.reduce(CommunityDetailMviModel.Intent.Subscribe)
+                                    false -> model.reduce(CommunityDetailMvi.Intent.Subscribe)
 
                                     else -> {
                                         unsubscribeConfirmDialogOpen = true
@@ -526,10 +526,10 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         optionsExpanded = false
                                         when (option.id) {
                                             OptionId.BlockInstance ->
-                                                model.reduce(CommunityDetailMviModel.Intent.BlockInstance)
+                                                model.reduce(CommunityDetailMvi.Intent.BlockInstance)
 
                                             OptionId.Block ->
-                                                model.reduce(CommunityDetailMviModel.Intent.Block)
+                                                model.reduce(CommunityDetailMvi.Intent.Block)
 
                                             OptionId.InfoInstance -> {
                                                 mainRouter.openInstanceInfo(uiState.community.instanceUrl)
@@ -540,7 +540,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                             }
 
                                             OptionId.Favorite -> {
-                                                model.reduce(CommunityDetailMviModel.Intent.ToggleFavorite)
+                                                model.reduce(CommunityDetailMvi.Intent.ToggleFavorite)
                                             }
 
                                             OptionId.ViewModlog -> {
@@ -571,7 +571,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                     }
                                                 if (urls.size == 1) {
                                                     model.reduce(
-                                                        CommunityDetailMviModel.Intent.Share(urls.first()),
+                                                        CommunityDetailMvi.Intent.Share(urls.first()),
                                                     )
                                                 } else {
                                                     shareBottomSheetUrls = urls
@@ -584,7 +584,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
 
                                             OptionId.Search -> {
                                                 model.reduce(
-                                                    CommunityDetailMviModel.Intent.ChangeSearching(!uiState.searching),
+                                                    CommunityDetailMvi.Intent.ChangeSearching(!uiState.searching),
                                                 )
                                             }
 
@@ -602,7 +602,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
 
                                             OptionId.Hide -> {
                                                 if (uiState.community.hidden) {
-                                                    model.reduce(CommunityDetailMviModel.Intent.UnhideCommunity)
+                                                    model.reduce(CommunityDetailMvi.Intent.UnhideCommunity)
                                                 } else {
                                                     mainRouter.openModerateWithReason(
                                                         actionId = ModerateWithReasonAction.HideCommunity.toInt(),
@@ -654,7 +654,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         icon = vectorResource(CoreRes.drawable.sync_disabled),
                         text = stringResource(CoreRes.string.action_deactivate_zombie_mode),
                         onSelected = {
-                            model.reduce(CommunityDetailMviModel.Intent.PauseZombieMode)
+                            model.reduce(CommunityDetailMvi.Intent.PauseZombieMode)
                         },
                     )
                 } else {
@@ -663,7 +663,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         text = stringResource(CoreRes.string.action_activate_zombie_mode),
                         onSelected = {
                             model.reduce(
-                                CommunityDetailMviModel.Intent.StartZombieMode(-1),
+                                CommunityDetailMvi.Intent.StartZombieMode(-1),
                             )
                         },
                     )
@@ -688,7 +688,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         icon = vectorResource(CoreRes.drawable.clear_all),
                         text = stringResource(CoreRes.string.action_clear_read),
                         onSelected = {
-                            model.reduce(CommunityDetailMviModel.Intent.ClearRead)
+                            model.reduce(CommunityDetailMvi.Intent.ClearRead)
                             scope.launch {
                                 safeCallSuspend {
                                     lazyListState.scrollToItem(0)
@@ -775,10 +775,10 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         hint = stringResource(CoreRes.string.explore_search_placeholder),
                         value = uiState.searchText,
                         onValueChange = { value ->
-                            model.reduce(CommunityDetailMviModel.Intent.SetSearch(value))
+                            model.reduce(CommunityDetailMvi.Intent.SetSearch(value))
                         },
                         onClear = {
-                            model.reduce(CommunityDetailMviModel.Intent.SetSearch(""))
+                            model.reduce(CommunityDetailMvi.Intent.SetSearch(""))
                         },
                     )
                 }
@@ -797,7 +797,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                         .nestedScroll(keyboardScrollConnection),
                     isRefreshing = uiState.refreshing,
                     onRefresh = {
-                        model.reduce(CommunityDetailMviModel.Intent.Refresh)
+                        model.reduce(CommunityDetailMvi.Intent.Refresh)
                     },
                 ) {
                     LazyColumn(
@@ -891,7 +891,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 ?: defaultUpvoteColor,
                                             onTriggered = {
                                                 model.reduce(
-                                                    CommunityDetailMviModel.Intent.UpVotePost(
+                                                    CommunityDetailMvi.Intent.UpVotePost(
                                                         post.id,
                                                     ),
                                                 )
@@ -913,7 +913,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 ?: defaultDownVoteColor,
                                             onTriggered = {
                                                 model.reduce(
-                                                    CommunityDetailMviModel.Intent.DownVotePost(
+                                                    CommunityDetailMvi.Intent.DownVotePost(
                                                         post.id,
                                                     ),
                                                 )
@@ -950,7 +950,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                             backgroundColor = saveColor ?: defaultSaveColor,
                                             onTriggered = {
                                                 model.reduce(
-                                                    CommunityDetailMviModel.Intent.SavePost(
+                                                    CommunityDetailMvi.Intent.SavePost(
                                                         id = post.id,
                                                     ),
                                                 )
@@ -982,7 +982,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = uiState.swipeActionsEnabled,
                                 onGestureBegin = {
-                                    model.reduce(CommunityDetailMviModel.Intent.HapticIndication)
+                                    model.reduce(CommunityDetailMvi.Intent.HapticIndication)
                                 },
                                 swipeToStartActions =
                                 uiState.actionsOnSwipeToStartPosts.toSwipeActions(
@@ -1020,7 +1020,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         botTagColor = uiState.botTagColor,
                                         meTagColor = uiState.meTagColor,
                                         onClick = {
-                                            model.reduce(CommunityDetailMviModel.Intent.WillOpenDetail(post.id))
+                                            model.reduce(CommunityDetailMvi.Intent.WillOpenDetail(post.id))
                                             mainRouter.openPostDetail(
                                                 post = post,
                                                 otherInstance = otherInstanceName,
@@ -1030,7 +1030,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         onDoubleClick =
                                         {
                                             model.reduce(
-                                                CommunityDetailMviModel.Intent.UpVotePost(
+                                                CommunityDetailMvi.Intent.UpVotePost(
                                                     id = post.id,
                                                     feedback = true,
                                                 ),
@@ -1045,23 +1045,23 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                         },
                                         onUpVote =
                                         {
-                                            model.reduce(CommunityDetailMviModel.Intent.UpVotePost(id = post.id))
+                                            model.reduce(CommunityDetailMvi.Intent.UpVotePost(id = post.id))
                                         }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                         onDownVote =
                                         {
-                                            model.reduce(CommunityDetailMviModel.Intent.DownVotePost(id = post.id))
+                                            model.reduce(CommunityDetailMvi.Intent.DownVotePost(id = post.id))
                                         }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                         onSave =
                                         {
-                                            model.reduce(CommunityDetailMviModel.Intent.SavePost(id = post.id))
+                                            model.reduce(CommunityDetailMvi.Intent.SavePost(id = post.id))
                                         }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                         onReply =
                                         {
-                                            model.reduce(CommunityDetailMviModel.Intent.WillOpenDetail(post.id))
+                                            model.reduce(CommunityDetailMvi.Intent.WillOpenDetail(post.id))
                                             mainRouter.openPostDetail(post)
                                         }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                         onOpenImage = { url ->
-                                            model.reduce(CommunityDetailMviModel.Intent.MarkAsRead(post.id))
+                                            model.reduce(CommunityDetailMvi.Intent.MarkAsRead(post.id))
                                             mainRouter.openImage(
                                                 url = url,
                                                 source = uiState.community.readableHandle,
@@ -1253,7 +1253,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
 
                                                 OptionId.Hide ->
                                                     model.reduce(
-                                                        CommunityDetailMviModel.Intent.Hide(post.id),
+                                                        CommunityDetailMvi.Intent.Hide(post.id),
                                                     )
 
                                                 OptionId.Share -> {
@@ -1264,7 +1264,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                         ).distinct()
                                                     if (urls.size == 1) {
                                                         model.reduce(
-                                                            CommunityDetailMviModel.Intent.Share(
+                                                            CommunityDetailMvi.Intent.Share(
                                                                 urls.first(),
                                                             ),
                                                         )
@@ -1275,21 +1275,21 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
 
                                                 OptionId.FeaturePost ->
                                                     model.reduce(
-                                                        CommunityDetailMviModel.Intent.ModFeaturePost(
+                                                        CommunityDetailMvi.Intent.ModFeaturePost(
                                                             post.id,
                                                         ),
                                                     )
 
                                                 OptionId.AdminFeaturePost ->
                                                     model.reduce(
-                                                        CommunityDetailMviModel.Intent.AdminFeaturePost(
+                                                        CommunityDetailMvi.Intent.AdminFeaturePost(
                                                             post.id,
                                                         ),
                                                     )
 
                                                 OptionId.LockPost ->
                                                     model.reduce(
-                                                        CommunityDetailMviModel.Intent.ModLockPost(
+                                                        CommunityDetailMvi.Intent.ModLockPost(
                                                             post.id,
                                                         ),
                                                     )
@@ -1315,7 +1315,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 OptionId.AddMod -> {
                                                     post.creator?.id?.also { userId ->
                                                         model.reduce(
-                                                            CommunityDetailMviModel.Intent.ModToggleModUser(userId),
+                                                            CommunityDetailMvi.Intent.ModToggleModUser(userId),
                                                         )
                                                     }
                                                 }
@@ -1352,11 +1352,11 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                                 }
 
                                                 OptionId.Restore -> {
-                                                    model.reduce(CommunityDetailMviModel.Intent.RestorePost(post.id))
+                                                    model.reduce(CommunityDetailMvi.Intent.RestorePost(post.id))
                                                 }
 
                                                 OptionId.ToggleRead -> {
-                                                    model.reduce(CommunityDetailMviModel.Intent.ToggleRead(post.id))
+                                                    model.reduce(CommunityDetailMvi.Intent.ToggleRead(post.id))
                                                 }
 
                                                 else -> Unit
@@ -1378,7 +1378,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                 uiState.canFetchMore
                             ) {
                                 if (settings.infiniteScrollEnabled) {
-                                    model.reduce(CommunityDetailMviModel.Intent.LoadNextPage)
+                                    model.reduce(CommunityDetailMvi.Intent.LoadNextPage)
                                 } else {
                                     Row(
                                         modifier =
@@ -1390,7 +1390,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                                     ) {
                                         Button(
                                             onClick = {
-                                                model.reduce(CommunityDetailMviModel.Intent.LoadNextPage)
+                                                model.reduce(CommunityDetailMvi.Intent.LoadNextPage)
                                             },
                                         ) {
                                             Text(
@@ -1506,7 +1506,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(CommunityDetailMviModel.Intent.DeletePost(itemId))
+                        model.reduce(CommunityDetailMvi.Intent.DeletePost(itemId))
                         itemIdToDelete = null
                     },
                 ) {
@@ -1524,7 +1524,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
             languages = uiState.availableLanguages,
             currentLanguageId = uiState.currentPreferredLanguageId,
             onSelect = { langId ->
-                model.reduce(CommunityDetailMviModel.Intent.SelectPreferredLanguage(langId))
+                model.reduce(CommunityDetailMvi.Intent.SelectPreferredLanguage(langId))
                 selectLanguageDialogOpen = false
             },
             onDismiss = {
@@ -1560,7 +1560,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                 Button(
                     onClick = {
                         unsubscribeConfirmDialogOpen = false
-                        model.reduce(CommunityDetailMviModel.Intent.Unsubscribe)
+                        model.reduce(CommunityDetailMvi.Intent.Unsubscribe)
                     },
                 ) {
                     Text(text = stringResource(CoreRes.string.button_confirm))
@@ -1596,7 +1596,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                 Button(
                     onClick = {
                         deleteConfirmDialogOpen = false
-                        model.reduce(CommunityDetailMviModel.Intent.DeleteCommunity)
+                        model.reduce(CommunityDetailMvi.Intent.DeleteCommunity)
                     },
                 ) {
                     Text(text = stringResource(CoreRes.string.button_confirm))
@@ -1615,7 +1615,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
             onSelect = { index ->
                 shareBottomSheetUrls = null
                 if (index != null) {
-                    model.reduce(CommunityDetailMviModel.Intent.Share(values[index]))
+                    model.reduce(CommunityDetailMvi.Intent.Share(values[index]))
                 }
             },
         )
@@ -1631,7 +1631,7 @@ fun CommunityDetailScreen(communityId: Long, modifier: Modifier = Modifier, othe
                 defaultSortBottomSheetOpened = false
                 if (value != null) {
                     model.reduce(
-                        CommunityDetailMviModel.Intent.ChangeSortType(
+                        CommunityDetailMvi.Intent.ChangeSortType(
                             value = value,
                             saveAsDefault = wasDefaultSortBottomSheetOpened,
                         ),

@@ -43,14 +43,14 @@ import org.jetbrains.compose.resources.stringResource
 fun SelectCommunityDialog(
     onSelect: (CommunityModel?) -> Unit,
     modifier: Modifier = Modifier,
-    model: SelectCommunityMviModel = metroViewModel<SelectCommunityViewModel>(),
+    model: SelectCommunityMvi = metroViewModel<SelectCommunityViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
 
     BasicAlertDialog(
         modifier = modifier,
         onDismissRequest = {
-            model.reduce(SelectCommunityMviModel.Intent.SetSearch(""))
+            model.reduce(SelectCommunityMvi.Intent.SetSearch(""))
             onSelect(null)
         },
     ) {
@@ -74,10 +74,10 @@ fun SelectCommunityDialog(
                 hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
-                    model.reduce(SelectCommunityMviModel.Intent.SetSearch(value))
+                    model.reduce(SelectCommunityMvi.Intent.SetSearch(value))
                 },
                 onClear = {
-                    model.reduce(SelectCommunityMviModel.Intent.SetSearch(""))
+                    model.reduce(SelectCommunityMvi.Intent.SetSearch(""))
                 },
             )
 
@@ -116,7 +116,7 @@ fun SelectCommunityDialog(
 
                     item {
                         if (!uiState.initial && !uiState.loading && uiState.canFetchMore) {
-                            model.reduce(SelectCommunityMviModel.Intent.LoadNextPage)
+                            model.reduce(SelectCommunityMvi.Intent.LoadNextPage)
                         }
                         if (!uiState.initial && uiState.loading) {
                             Box(
@@ -135,7 +135,7 @@ fun SelectCommunityDialog(
 
             Button(
                 onClick = {
-                    model.reduce(SelectCommunityMviModel.Intent.SetSearch(""))
+                    model.reduce(SelectCommunityMvi.Intent.SetSearch(""))
                     onSelect(null)
                 },
             ) {

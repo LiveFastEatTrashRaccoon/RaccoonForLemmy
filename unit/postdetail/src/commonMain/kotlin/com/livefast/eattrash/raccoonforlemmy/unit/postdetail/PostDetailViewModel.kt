@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
@@ -85,9 +85,9 @@ class PostDetailViewModel(
     private val postNavigationManager: PostNavigationManager,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<PostDetailMviModel.Intent, PostDetailMviModel.UiState, PostDetailMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = PostDetailMviModel.UiState()),
-    PostDetailMviModel {
+    MviDelegate<PostDetailMvi.Intent, PostDetailMvi.UiState, PostDetailMvi.Effect>
+    by DefaultMviDelegate(initialState = PostDetailMvi.UiState()),
+    PostDetailMvi {
     private var highlightCommentPath: String? = null
     private var commentWasHighlighted = false
     private val initialNavigationEnabled = postNavigationManager.canNavigate.value
@@ -155,7 +155,7 @@ class PostDetailViewModel(
             notificationCenter
                 .subscribe(NotificationCenterEvent.PostRemoved::class)
                 .onEach { _ ->
-                    emitEffect(PostDetailMviModel.Effect.Close)
+                    emitEffect(PostDetailMvi.Effect.Close)
                 }.launchIn(this)
             notificationCenter
                 .subscribe(NotificationCenterEvent.CommentCreated::class)
@@ -200,7 +200,7 @@ class PostDetailViewModel(
                 .onEach { _ ->
                     if (!uiState.value.initial) {
                         updateState { it.copy(loading = false) }
-                        emitEffect(PostDetailMviModel.Effect.BackToTop)
+                        emitEffect(PostDetailMvi.Effect.BackToTop)
                         refresh()
                     }
                 }.launchIn(this)
@@ -336,30 +336,30 @@ class PostDetailViewModel(
             commentWasHighlighted = true
             viewModelScope.launch(Dispatchers.Main) {
                 // skip the first item which is the post
-                emitEffect(PostDetailMviModel.Effect.ScrollToComment(indexOfHighlight + 1))
+                emitEffect(PostDetailMvi.Effect.ScrollToComment(indexOfHighlight + 1))
             }
         }
     }
 
-    override fun reduce(intent: PostDetailMviModel.Intent) {
+    override fun reduce(intent: PostDetailMvi.Intent) {
         when (intent) {
-            PostDetailMviModel.Intent.LoadNextPage ->
+            PostDetailMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     if (!uiState.value.initial) {
                         loadNextPage()
                     }
                 }
 
-            PostDetailMviModel.Intent.Refresh ->
+            PostDetailMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            PostDetailMviModel.Intent.RefreshPost -> refreshPost()
+            PostDetailMvi.Intent.RefreshPost -> refreshPost()
 
-            PostDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            PostDetailMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            is PostDetailMviModel.Intent.DownVoteComment -> {
+            is PostDetailMvi.Intent.DownVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -370,14 +370,14 @@ class PostDetailViewModel(
                     }
             }
 
-            is PostDetailMviModel.Intent.DownVotePost -> {
+            is PostDetailMvi.Intent.DownVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
                 toggleDownVotePost(uiState.value.post)
             }
 
-            is PostDetailMviModel.Intent.SaveComment -> {
+            is PostDetailMvi.Intent.SaveComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -388,16 +388,16 @@ class PostDetailViewModel(
                     }
             }
 
-            is PostDetailMviModel.Intent.SavePost -> {
+            is PostDetailMvi.Intent.SavePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
                 toggleSavePost(intent.post)
             }
 
-            is PostDetailMviModel.Intent.Share -> shareHelper.share(intent.url)
+            is PostDetailMvi.Intent.Share -> shareHelper.share(intent.url)
 
-            is PostDetailMviModel.Intent.UpVoteComment -> {
+            is PostDetailMvi.Intent.UpVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -408,20 +408,20 @@ class PostDetailViewModel(
                     }
             }
 
-            is PostDetailMviModel.Intent.UpVotePost -> {
+            is PostDetailMvi.Intent.UpVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
                 toggleUpVotePost(uiState.value.post)
             }
 
-            is PostDetailMviModel.Intent.FetchMoreComments -> loadMoreComments(intent.parentId)
+            is PostDetailMvi.Intent.FetchMoreComments -> loadMoreComments(intent.parentId)
 
-            is PostDetailMviModel.Intent.DeleteComment -> deleteComment(intent.commentId)
+            is PostDetailMvi.Intent.DeleteComment -> deleteComment(intent.commentId)
 
-            PostDetailMviModel.Intent.DeletePost -> deletePost()
+            PostDetailMvi.Intent.DeletePost -> deletePost()
 
-            is PostDetailMviModel.Intent.ToggleExpandComment -> {
+            is PostDetailMvi.Intent.ToggleExpandComment -> {
                 uiState.value.comments
                     .firstOrNull { it.id == intent.commentId }
                     ?.also { comment ->
@@ -429,13 +429,13 @@ class PostDetailViewModel(
                     }
             }
 
-            PostDetailMviModel.Intent.ModFeaturePost -> feature(uiState.value.post)
+            PostDetailMvi.Intent.ModFeaturePost -> feature(uiState.value.post)
 
-            PostDetailMviModel.Intent.AdminFeaturePost -> featureLocal(uiState.value.post)
+            PostDetailMvi.Intent.AdminFeaturePost -> featureLocal(uiState.value.post)
 
-            PostDetailMviModel.Intent.ModLockPost -> lock(uiState.value.post)
+            PostDetailMvi.Intent.ModLockPost -> lock(uiState.value.post)
 
-            is PostDetailMviModel.Intent.ModDistinguishComment ->
+            is PostDetailMvi.Intent.ModDistinguishComment ->
                 uiState.value.comments
                     .firstOrNull {
                         it.id == intent.commentId
@@ -443,9 +443,9 @@ class PostDetailViewModel(
                         distinguish(comment)
                     }
 
-            is PostDetailMviModel.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
+            is PostDetailMvi.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
 
-            is PostDetailMviModel.Intent.ChangeSearching -> {
+            is PostDetailMvi.Intent.ChangeSearching -> {
                 viewModelScope.launch {
                     updateState { it.copy(searching = intent.value) }
                     if (!intent.value) {
@@ -454,21 +454,21 @@ class PostDetailViewModel(
                 }
             }
 
-            is PostDetailMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+            is PostDetailMvi.Intent.SetSearch -> updateSearchText(intent.value)
 
-            PostDetailMviModel.Intent.NavigatePrevious -> navigateToPreviousPost()
+            PostDetailMvi.Intent.NavigatePrevious -> navigateToPreviousPost()
 
-            PostDetailMviModel.Intent.NavigateNext -> navigateToNextPost()
+            PostDetailMvi.Intent.NavigateNext -> navigateToNextPost()
 
-            is PostDetailMviModel.Intent.NavigatePreviousComment -> navigateToPreviousComment(intent.currentIndex)
+            is PostDetailMvi.Intent.NavigatePreviousComment -> navigateToPreviousComment(intent.currentIndex)
 
-            is PostDetailMviModel.Intent.NavigateNextComment -> navigateToNextComment(intent.currentIndex)
+            is PostDetailMvi.Intent.NavigateNextComment -> navigateToNextComment(intent.currentIndex)
 
-            PostDetailMviModel.Intent.RestorePost -> restorePost()
+            PostDetailMvi.Intent.RestorePost -> restorePost()
 
-            is PostDetailMviModel.Intent.RestoreComment -> restoreComment(intent.commentId)
+            is PostDetailMvi.Intent.RestoreComment -> restoreComment(intent.commentId)
 
-            is PostDetailMviModel.Intent.ChangeSortType -> applySortType(intent.value)
+            is PostDetailMvi.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }
 
@@ -615,7 +615,7 @@ class PostDetailViewModel(
         }
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
-            emitEffect(PostDetailMviModel.Effect.BackToTop)
+            emitEffect(PostDetailMvi.Effect.BackToTop)
             delay(50.milliseconds)
             refresh()
         }
@@ -878,7 +878,7 @@ class PostDetailViewModel(
                 notificationCenter.send(
                     event = NotificationCenterEvent.PostUpdated(newPost),
                 )
-                emitEffect(PostDetailMviModel.Effect.Close)
+                emitEffect(PostDetailMvi.Effect.Close)
             }
         }
     }
@@ -1036,7 +1036,7 @@ class PostDetailViewModel(
         notificationCenter.send(
             event = NotificationCenterEvent.PostUpdated(post.copy(unreadComments = 0)),
         )
-        emitEffect(PostDetailMviModel.Effect.BackToTop)
+        emitEffect(PostDetailMvi.Effect.BackToTop)
         refresh()
     }
 
@@ -1063,7 +1063,7 @@ class PostDetailViewModel(
         // save last scrolled index to make function strictly decreasing
         lastCommentNavigateIndex = viewIndex
         viewModelScope.launch {
-            emitEffect(PostDetailMviModel.Effect.ScrollToComment(viewIndex))
+            emitEffect(PostDetailMvi.Effect.ScrollToComment(viewIndex))
         }
     }
 
@@ -1094,7 +1094,7 @@ class PostDetailViewModel(
             // save last scrolled index to make function strictly increasing
             lastCommentNavigateIndex = viewIndex
             viewModelScope.launch {
-                emitEffect(PostDetailMviModel.Effect.ScrollToComment(viewIndex))
+                emitEffect(PostDetailMvi.Effect.ScrollToComment(viewIndex))
             }
         } else if (uiState.value.canFetchMore) {
             // fetch a new page and try again if possible (terminates on pagination end)

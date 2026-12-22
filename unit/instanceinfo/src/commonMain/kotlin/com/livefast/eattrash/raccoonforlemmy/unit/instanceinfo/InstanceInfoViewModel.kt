@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.instanceinfo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationManager
@@ -30,9 +30,9 @@ class InstanceInfoViewModel(
     private val getSortTypesUseCase: GetSortTypesUseCase,
     private val communityPaginationManager: CommunityPaginationManager,
 ) : ViewModel(),
-    MviModelDelegate<InstanceInfoMviModel.Intent, InstanceInfoMviModel.UiState, InstanceInfoMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = InstanceInfoMviModel.UiState()),
-    InstanceInfoMviModel {
+    MviDelegate<InstanceInfoMvi.Intent, InstanceInfoMvi.UiState, InstanceInfoMvi.Effect>
+    by DefaultMviDelegate(initialState = InstanceInfoMvi.UiState()),
+    InstanceInfoMvi {
     init {
         viewModelScope.launch {
             settingsRepository.currentSettings
@@ -63,15 +63,15 @@ class InstanceInfoViewModel(
         }
     }
 
-    override fun reduce(intent: InstanceInfoMviModel.Intent) {
+    override fun reduce(intent: InstanceInfoMvi.Intent) {
         when (intent) {
-            InstanceInfoMviModel.Intent.LoadNextPage -> loadNextPage()
+            InstanceInfoMvi.Intent.LoadNextPage -> loadNextPage()
 
-            InstanceInfoMviModel.Intent.Refresh -> viewModelScope.launch {
+            InstanceInfoMvi.Intent.Refresh -> viewModelScope.launch {
                 refresh()
             }
 
-            is InstanceInfoMviModel.Intent.ChangeSortType -> changeSortType(intent.value)
+            is InstanceInfoMvi.Intent.ChangeSortType -> changeSortType(intent.value)
         }
     }
 
@@ -120,7 +120,7 @@ class InstanceInfoViewModel(
     private fun changeSortType(value: SortType) {
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
-            emitEffect(InstanceInfoMviModel.Effect.BackToTop)
+            emitEffect(InstanceInfoMvi.Effect.BackToTop)
             refresh()
         }
     }

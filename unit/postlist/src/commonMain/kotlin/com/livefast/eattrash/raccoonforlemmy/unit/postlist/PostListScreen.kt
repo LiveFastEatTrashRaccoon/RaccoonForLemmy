@@ -139,7 +139,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun PostListScreen(
     modifier: Modifier = Modifier,
-    model: PostListMviModel = metroViewModel<PostListViewModel>(),
+    model: PostListMvi = metroViewModel<PostListViewModel>(),
     lazyListState: LazyListState = rememberLazyListState(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
@@ -200,7 +200,7 @@ fun PostListScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    PostListMviModel.Effect.BackToTop -> {
+                    PostListMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
@@ -209,7 +209,7 @@ fun PostListScreen(
                         }
                     }
 
-                    is PostListMviModel.Effect.ZombieModeTick -> {
+                    is PostListMvi.Effect.ZombieModeTick -> {
                         safeCallSuspend {
                             if (effect.index >= 0) {
                                 lazyListState.animateScrollBy(
@@ -220,7 +220,7 @@ fun PostListScreen(
                         }
                     }
 
-                    is PostListMviModel.Effect.OpenDetail ->
+                    is PostListMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(effect.post)
                 }
             }.launchIn(this)
@@ -238,7 +238,7 @@ fun PostListScreen(
         items = uiState.posts,
         key = { it.toPostListKey(uiState.isLogged) },
         enabled = settings.markAsReadWhileScrolling,
-        onItemScrolledPast = { post -> model.reduce(PostListMviModel.Intent.MarkAsRead(post.id)) },
+        onItemScrolledPast = { post -> model.reduce(PostListMvi.Intent.MarkAsRead(post.id)) },
     )
 
     Scaffold(
@@ -275,7 +275,7 @@ fun PostListScreen(
                         icon = vectorResource(CoreRes.drawable.sync_disabled),
                         text = stringResource(CoreRes.string.action_deactivate_zombie_mode),
                         onSelected = {
-                            model.reduce(PostListMviModel.Intent.PauseZombieMode)
+                            model.reduce(PostListMvi.Intent.PauseZombieMode)
                         },
                     )
                 } else {
@@ -284,7 +284,7 @@ fun PostListScreen(
                         text = stringResource(CoreRes.string.action_activate_zombie_mode),
                         onSelected = {
                             model.reduce(
-                                PostListMviModel.Intent.StartZombieMode(
+                                PostListMvi.Intent.StartZombieMode(
                                     -1,
                                 ),
                             )
@@ -312,7 +312,7 @@ fun PostListScreen(
                         icon = vectorResource(CoreRes.drawable.clear_all),
                         text = stringResource(CoreRes.string.action_clear_read),
                         onSelected = {
-                            model.reduce(PostListMviModel.Intent.ClearRead)
+                            model.reduce(PostListMvi.Intent.ClearRead)
                             scope.launch {
                                 safeCallSuspend {
                                     lazyListState.scrollToItem(0)
@@ -398,7 +398,7 @@ fun PostListScreen(
                     ).nestedScroll(fabNestedScrollConnection),
                 isRefreshing = uiState.refreshing,
                 onRefresh = {
-                    model.reduce(PostListMviModel.Intent.Refresh())
+                    model.reduce(PostListMvi.Intent.Refresh())
                 },
             ) {
                 LazyColumn(
@@ -438,7 +438,7 @@ fun PostListScreen(
                                         backgroundColor = upVoteColor ?: defaultUpvoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                PostListMviModel.Intent.UpVotePost(
+                                                PostListMvi.Intent.UpVotePost(
                                                     post.id,
                                                 ),
                                             )
@@ -460,7 +460,7 @@ fun PostListScreen(
                                             ?: defaultDownVoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                PostListMviModel.Intent.DownVotePost(
+                                                PostListMvi.Intent.DownVotePost(
                                                     post.id,
                                                 ),
                                             )
@@ -496,7 +496,7 @@ fun PostListScreen(
                                         backgroundColor = saveColor ?: defaultSaveColor,
                                         onTriggered = {
                                             model.reduce(
-                                                PostListMviModel.Intent.SavePost(
+                                                PostListMvi.Intent.SavePost(
                                                     post.id,
                                                 ),
                                             )
@@ -526,7 +526,7 @@ fun PostListScreen(
                             modifier = Modifier.fillMaxWidth(),
                             enabled = uiState.swipeActionsEnabled,
                             onGestureBegin = {
-                                model.reduce(PostListMviModel.Intent.HapticIndication)
+                                model.reduce(PostListMvi.Intent.HapticIndication)
                             },
                             swipeToStartActions =
                             uiState.actionsOnSwipeToStartPosts.toSwipeActions(
@@ -557,12 +557,12 @@ fun PostListScreen(
                                     botTagColor = uiState.botTagColor,
                                     meTagColor = uiState.meTagColor,
                                     onClick = {
-                                        model.reduce(PostListMviModel.Intent.WillOpenDetail(post.id))
+                                        model.reduce(PostListMvi.Intent.WillOpenDetail(post.id))
                                     },
                                     onDoubleClick =
                                     {
                                         model.reduce(
-                                            PostListMviModel.Intent.UpVotePost(post.id),
+                                            PostListMvi.Intent.UpVotePost(post.id),
                                         )
                                     }.takeIf { uiState.doubleTapActionEnabled && uiState.isLogged },
                                     onOpenCommunity = { community, instance ->
@@ -580,14 +580,14 @@ fun PostListScreen(
                                     onUpVote = {
                                         if (uiState.isLogged) {
                                             model.reduce(
-                                                PostListMviModel.Intent.UpVotePost(post.id),
+                                                PostListMvi.Intent.UpVotePost(post.id),
                                             )
                                         }
                                     },
                                     onDownVote = {
                                         if (uiState.isLogged) {
                                             model.reduce(
-                                                PostListMviModel.Intent.DownVotePost(
+                                                PostListMvi.Intent.DownVotePost(
                                                     post.id,
                                                 ),
                                             )
@@ -595,18 +595,18 @@ fun PostListScreen(
                                     },
                                     onSave = {
                                         if (uiState.isLogged) {
-                                            model.reduce(PostListMviModel.Intent.SavePost(post.id))
+                                            model.reduce(PostListMvi.Intent.SavePost(post.id))
                                         }
                                     },
                                     onReply = {
                                         if (uiState.isLogged) {
                                             model.reduce(
-                                                PostListMviModel.Intent.WillOpenDetail(post.id),
+                                                PostListMvi.Intent.WillOpenDetail(post.id),
                                             )
                                         }
                                     },
                                     onOpenImage = { url ->
-                                        model.reduce(PostListMviModel.Intent.MarkAsRead(post.id))
+                                        model.reduce(PostListMvi.Intent.MarkAsRead(post.id))
                                         mainRouter.openImage(
                                             url = url,
                                             source = post.community?.readableHandle.orEmpty(),
@@ -708,7 +708,7 @@ fun PostListScreen(
 
                                             OptionId.Hide ->
                                                 model.reduce(
-                                                    PostListMviModel.Intent.Hide(post.id),
+                                                    PostListMvi.Intent.Hide(post.id),
                                                 )
 
                                             OptionId.Share -> {
@@ -719,7 +719,7 @@ fun PostListScreen(
                                                     ).distinct()
                                                 if (urls.size == 1) {
                                                     model.reduce(
-                                                        PostListMviModel.Intent.Share(urls.first()),
+                                                        PostListMvi.Intent.Share(urls.first()),
                                                     )
                                                 } else {
                                                     shareBottomSheetUrls = urls
@@ -801,7 +801,7 @@ fun PostListScreen(
 
                                             OptionId.ToggleRead -> {
                                                 model.reduce(
-                                                    PostListMviModel.Intent.ToggleRead(post.id),
+                                                    PostListMvi.Intent.ToggleRead(post.id),
                                                 )
                                             }
 
@@ -820,7 +820,7 @@ fun PostListScreen(
                     item {
                         if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
                             if (settings.infiniteScrollEnabled) {
-                                model.reduce(PostListMviModel.Intent.LoadNextPage)
+                                model.reduce(PostListMvi.Intent.LoadNextPage)
                             } else {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.s),
@@ -829,7 +829,7 @@ fun PostListScreen(
                                 ) {
                                     Button(
                                         onClick = {
-                                            model.reduce(PostListMviModel.Intent.LoadNextPage)
+                                            model.reduce(PostListMvi.Intent.LoadNextPage)
                                         },
                                     ) {
                                         Text(
@@ -886,7 +886,7 @@ fun PostListScreen(
                 Button(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     onClick = {
-                        model.reduce(PostListMviModel.Intent.Refresh(hardReset = true))
+                        model.reduce(PostListMvi.Intent.Refresh(hardReset = true))
                     },
                 ) {
                     Text(stringResource(CoreRes.string.button_retry))
@@ -946,7 +946,7 @@ fun PostListScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(PostListMviModel.Intent.DeletePost(itemId))
+                        model.reduce(PostListMvi.Intent.DeletePost(itemId))
                         itemIdToDelete = null
                     },
                 ) {
@@ -987,7 +987,7 @@ fun PostListScreen(
             onSelect = { index ->
                 listingTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(PostListMviModel.Intent.ChangeFeedType(value = values[index]))
+                    model.reduce(PostListMvi.Intent.ChangeFeedType(value = values[index]))
                 }
             },
         )
@@ -1003,7 +1003,7 @@ fun PostListScreen(
             onSelect = { index ->
                 shareBottomSheetUrls = null
                 if (index != null) {
-                    model.reduce(PostListMviModel.Intent.Share(url = values[index]))
+                    model.reduce(PostListMvi.Intent.Share(url = values[index]))
                 }
             },
         )
@@ -1035,17 +1035,17 @@ fun PostListScreen(
                     val intent =
                         when (value.first) {
                             BlockActionType.Community ->
-                                PostListMviModel.Intent.BlockActionSelected(
+                                PostListMvi.Intent.BlockActionSelected(
                                     communityId = value.second,
                                 )
 
                             BlockActionType.Instance ->
-                                PostListMviModel.Intent.BlockActionSelected(
+                                PostListMvi.Intent.BlockActionSelected(
                                     instanceId = value.second,
                                 )
 
                             BlockActionType.User ->
-                                PostListMviModel.Intent.BlockActionSelected(
+                                PostListMvi.Intent.BlockActionSelected(
                                     userId = value.second,
                                 )
                         }
@@ -1062,7 +1062,7 @@ fun PostListScreen(
             onSelect = { value ->
                 sortBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(PostListMviModel.Intent.ChangeSortType(value = value))
+                    model.reduce(PostListMvi.Intent.ChangeSortType(value = value))
                 }
             },
         )

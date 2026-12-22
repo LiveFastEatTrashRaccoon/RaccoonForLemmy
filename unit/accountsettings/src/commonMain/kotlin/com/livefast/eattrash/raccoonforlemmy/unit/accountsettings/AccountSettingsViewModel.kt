@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.accountsettings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
@@ -37,9 +37,9 @@ class AccountSettingsViewModel(
     private val getSortTypesUseCase: GetSortTypesUseCase,
     private val logout: LogoutUseCase,
 ) : ViewModel(),
-    MviModelDelegate<AccountSettingsMviModel.Intent, AccountSettingsMviModel.UiState, AccountSettingsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = AccountSettingsMviModel.UiState()),
-    AccountSettingsMviModel {
+    MviDelegate<AccountSettingsMvi.Intent, AccountSettingsMvi.UiState, AccountSettingsMvi.Effect>
+    by DefaultMviDelegate(initialState = AccountSettingsMvi.UiState()),
+    AccountSettingsMvi {
     private var accountSettings: AccountSettingsModel? = null
 
     init {
@@ -52,9 +52,9 @@ class AccountSettingsViewModel(
         }
     }
 
-    override fun reduce(intent: AccountSettingsMviModel.Intent) {
+    override fun reduce(intent: AccountSettingsMvi.Intent) {
         when (intent) {
-            is AccountSettingsMviModel.Intent.ChangeDisplayName ->
+            is AccountSettingsMvi.Intent.ChangeDisplayName ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -64,7 +64,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeEmail ->
+            is AccountSettingsMvi.Intent.ChangeEmail ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -74,7 +74,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeMatrixUserId ->
+            is AccountSettingsMvi.Intent.ChangeMatrixUserId ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -84,7 +84,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeBio ->
+            is AccountSettingsMvi.Intent.ChangeBio ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -94,7 +94,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeBot ->
+            is AccountSettingsMvi.Intent.ChangeBot ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -104,7 +104,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeSendNotificationsToEmail ->
+            is AccountSettingsMvi.Intent.ChangeSendNotificationsToEmail ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -114,7 +114,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeShowBotAccounts ->
+            is AccountSettingsMvi.Intent.ChangeShowBotAccounts ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -124,7 +124,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeShowNsfw ->
+            is AccountSettingsMvi.Intent.ChangeShowNsfw ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -134,7 +134,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeShowScores ->
+            is AccountSettingsMvi.Intent.ChangeShowScores ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -144,7 +144,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeShowDownVotes ->
+            is AccountSettingsMvi.Intent.ChangeShowDownVotes ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -154,7 +154,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeShowUpVotePercentage ->
+            is AccountSettingsMvi.Intent.ChangeShowUpVotePercentage ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -164,7 +164,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeShowUpVotes ->
+            is AccountSettingsMvi.Intent.ChangeShowUpVotes ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -174,7 +174,7 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.ChangeShowReadPosts ->
+            is AccountSettingsMvi.Intent.ChangeShowReadPosts ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -184,23 +184,23 @@ class AccountSettingsViewModel(
                     }
                 }
 
-            is AccountSettingsMviModel.Intent.AvatarSelected -> loadImageAvatar(intent.value)
+            is AccountSettingsMvi.Intent.AvatarSelected -> loadImageAvatar(intent.value)
 
-            is AccountSettingsMviModel.Intent.BannerSelected -> loadImageBanner(intent.value)
+            is AccountSettingsMvi.Intent.BannerSelected -> loadImageBanner(intent.value)
 
-            is AccountSettingsMviModel.Intent.DeleteAccount ->
+            is AccountSettingsMvi.Intent.DeleteAccount ->
                 deleteAccount(
                     deleteContent = intent.deleteContent,
                     password = intent.password,
                 )
 
-            AccountSettingsMviModel.Intent.Submit -> submit()
+            AccountSettingsMvi.Intent.Submit -> submit()
 
-            is AccountSettingsMviModel.Intent.ChangeFeedType -> viewModelScope.launch {
+            is AccountSettingsMvi.Intent.ChangeFeedType -> viewModelScope.launch {
                 updateState { it.copy(defaultListingType = intent.value) }
             }
 
-            is AccountSettingsMviModel.Intent.ChangeSortType -> viewModelScope.launch {
+            is AccountSettingsMvi.Intent.ChangeSortType -> viewModelScope.launch {
                 updateState { it.copy(defaultSortType = intent.value) }
             }
         }
@@ -278,7 +278,7 @@ class AccountSettingsViewModel(
         viewModelScope.launch {
             if (password.isEmpty()) {
                 emitEffect(
-                    AccountSettingsMviModel.Effect.SetDeleteAccountValidationError(
+                    AccountSettingsMvi.Effect.SetDeleteAccountValidationError(
                         ValidationError.MissingField,
                     ),
                 )
@@ -289,7 +289,7 @@ class AccountSettingsViewModel(
                 return@launch
             }
 
-            emitEffect(AccountSettingsMviModel.Effect.SetDeleteAccountValidationError(null))
+            emitEffect(AccountSettingsMvi.Effect.SetDeleteAccountValidationError(null))
             updateState { it.copy(operationInProgress = true) }
 
             val auth = identityRepository.authToken.value
@@ -301,14 +301,14 @@ class AccountSettingsViewModel(
                 )
 
             if (success) {
-                emitEffect(AccountSettingsMviModel.Effect.CloseDeleteAccountDialog)
+                emitEffect(AccountSettingsMvi.Effect.CloseDeleteAccountDialog)
                 logout()
                 updateState { it.copy(operationInProgress = false) }
-                emitEffect(AccountSettingsMviModel.Effect.Close)
+                emitEffect(AccountSettingsMvi.Effect.Close)
             } else {
                 updateState { it.copy(operationInProgress = false) }
                 emitEffect(
-                    AccountSettingsMviModel.Effect.SetDeleteAccountValidationError(
+                    AccountSettingsMvi.Effect.SetDeleteAccountValidationError(
                         ValidationError.InvalidField,
                     ),
                 )
@@ -354,12 +354,12 @@ class AccountSettingsViewModel(
                     )
                 }
                 emitEffect(
-                    AccountSettingsMviModel.Effect.Success,
+                    AccountSettingsMvi.Effect.Success,
                 )
             } ?: run {
                 updateState { it.copy(loading = false) }
                 emitEffect(
-                    AccountSettingsMviModel.Effect.Failure,
+                    AccountSettingsMvi.Effect.Failure,
                 )
             }
         }

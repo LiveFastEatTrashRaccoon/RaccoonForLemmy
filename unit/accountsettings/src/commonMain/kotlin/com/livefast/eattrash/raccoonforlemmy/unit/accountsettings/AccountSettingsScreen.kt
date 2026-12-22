@@ -120,7 +120,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun AccountSettingsScreen(
     modifier: Modifier = Modifier,
-    model: AccountSettingsMviModel = metroViewModel<AccountSettingsViewModel>(),
+    model: AccountSettingsMvi = metroViewModel<AccountSettingsViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -155,19 +155,19 @@ fun AccountSettingsScreen(
         model.effects
             .onEach { evt ->
                 when (evt) {
-                    AccountSettingsMviModel.Effect.Failure ->
+                    AccountSettingsMvi.Effect.Failure ->
                         snackbarHostState.showSnackbar(errorMessage)
 
-                    AccountSettingsMviModel.Effect.Success ->
+                    AccountSettingsMvi.Effect.Success ->
                         snackbarHostState.showSnackbar(successMessage)
 
-                    AccountSettingsMviModel.Effect.CloseDeleteAccountDialog ->
+                    AccountSettingsMvi.Effect.CloseDeleteAccountDialog ->
                         deleteAccountDialogOpen = false
 
-                    is AccountSettingsMviModel.Effect.SetDeleteAccountValidationError ->
+                    is AccountSettingsMvi.Effect.SetDeleteAccountValidationError ->
                         deleteAccountValidationError = evt.error
 
-                    AccountSettingsMviModel.Effect.Close -> navigationCoordinator.pop()
+                    AccountSettingsMvi.Effect.Close -> navigationCoordinator.pop()
                 }
             }.launchIn(this)
     }
@@ -246,7 +246,7 @@ fun AccountSettingsScreen(
                 Button(
                     enabled = uiState.hasUnsavedChanges,
                     onClick = {
-                        model.reduce(AccountSettingsMviModel.Intent.Submit)
+                        model.reduce(AccountSettingsMvi.Intent.Submit)
                     },
                 ) {
                     Text(text = stringResource(CoreRes.string.action_save))
@@ -357,7 +357,7 @@ fun AccountSettingsScreen(
                     title = stringResource(CoreRes.string.settings_web_bot),
                     value = uiState.bot,
                     onChangeValue = { value ->
-                        model.reduce(AccountSettingsMviModel.Intent.ChangeBot(value))
+                        model.reduce(AccountSettingsMvi.Intent.ChangeBot(value))
                     },
                 )
 
@@ -389,7 +389,7 @@ fun AccountSettingsScreen(
                     title = stringResource(CoreRes.string.settings_web_show_bot),
                     value = uiState.showBotAccounts,
                     onChangeValue = { value ->
-                        model.reduce(AccountSettingsMviModel.Intent.ChangeShowBotAccounts(value))
+                        model.reduce(AccountSettingsMvi.Intent.ChangeShowBotAccounts(value))
                     },
                 )
 
@@ -398,7 +398,7 @@ fun AccountSettingsScreen(
                     title = stringResource(CoreRes.string.settings_web_show_nsfw),
                     value = uiState.showNsfw,
                     onChangeValue = { value ->
-                        model.reduce(AccountSettingsMviModel.Intent.ChangeShowNsfw(value))
+                        model.reduce(AccountSettingsMvi.Intent.ChangeShowNsfw(value))
                     },
                 )
 
@@ -407,7 +407,7 @@ fun AccountSettingsScreen(
                     title = stringResource(CoreRes.string.settings_web_show_read),
                     value = uiState.showReadPosts,
                     onChangeValue = { value ->
-                        model.reduce(AccountSettingsMviModel.Intent.ChangeShowReadPosts(value))
+                        model.reduce(AccountSettingsMvi.Intent.ChangeShowReadPosts(value))
                     },
                 )
 
@@ -421,7 +421,7 @@ fun AccountSettingsScreen(
                     title = stringResource(CoreRes.string.settings_show_scores),
                     value = uiState.showScores,
                     onChangeValue = { value ->
-                        model.reduce(AccountSettingsMviModel.Intent.ChangeShowScores(value))
+                        model.reduce(AccountSettingsMvi.Intent.ChangeShowScores(value))
                     },
                 )
 
@@ -430,7 +430,7 @@ fun AccountSettingsScreen(
                     title = stringResource(CoreRes.string.action_upvote),
                     value = uiState.showUpVotes,
                     onChangeValue = { value ->
-                        model.reduce(AccountSettingsMviModel.Intent.ChangeShowUpVotes(value))
+                        model.reduce(AccountSettingsMvi.Intent.ChangeShowUpVotes(value))
                     },
                 )
 
@@ -439,7 +439,7 @@ fun AccountSettingsScreen(
                     title = stringResource(CoreRes.string.action_downvote),
                     value = uiState.showDownVotes,
                     onChangeValue = { value ->
-                        model.reduce(AccountSettingsMviModel.Intent.ChangeShowDownVotes(value))
+                        model.reduce(AccountSettingsMvi.Intent.ChangeShowDownVotes(value))
                     },
                 )
 
@@ -449,7 +449,7 @@ fun AccountSettingsScreen(
                     value = uiState.showUpVotePercentage,
                     onChangeValue = { value ->
                         model.reduce(
-                            AccountSettingsMviModel.Intent.ChangeShowUpVotePercentage(
+                            AccountSettingsMvi.Intent.ChangeShowUpVotePercentage(
                                 value,
                             ),
                         )
@@ -467,7 +467,7 @@ fun AccountSettingsScreen(
                     value = uiState.sendNotificationsToEmail,
                     onChangeValue = { value ->
                         model.reduce(
-                            AccountSettingsMviModel.Intent.ChangeSendNotificationsToEmail(
+                            AccountSettingsMvi.Intent.ChangeSendNotificationsToEmail(
                                 value,
                             ),
                         )
@@ -506,7 +506,7 @@ fun AccountSettingsScreen(
             onClose = { newValue ->
                 openDisplayNameEditDialog = false
                 newValue?.also {
-                    model.reduce(AccountSettingsMviModel.Intent.ChangeDisplayName(it))
+                    model.reduce(AccountSettingsMvi.Intent.ChangeDisplayName(it))
                 }
             },
         )
@@ -520,7 +520,7 @@ fun AccountSettingsScreen(
             onClose = { newValue ->
                 openEmailEditDialog = false
                 newValue?.also {
-                    model.reduce(AccountSettingsMviModel.Intent.ChangeEmail(it))
+                    model.reduce(AccountSettingsMvi.Intent.ChangeEmail(it))
                 }
             },
         )
@@ -534,7 +534,7 @@ fun AccountSettingsScreen(
             onClose = { newValue ->
                 openMatrixUserIdEditDialog = false
                 newValue?.also {
-                    model.reduce(AccountSettingsMviModel.Intent.ChangeMatrixUserId(it))
+                    model.reduce(AccountSettingsMvi.Intent.ChangeMatrixUserId(it))
                 }
             },
         )
@@ -547,7 +547,7 @@ fun AccountSettingsScreen(
             onClose = { newValue ->
                 openBioEditDialog = false
                 newValue?.also {
-                    model.reduce(AccountSettingsMviModel.Intent.ChangeBio(it))
+                    model.reduce(AccountSettingsMvi.Intent.ChangeBio(it))
                 }
             },
         )
@@ -557,7 +557,7 @@ fun AccountSettingsScreen(
         galleryHelper.getImageFromGallery { bytes ->
             openAvatarPicker = false
             if (bytes.isNotEmpty()) {
-                model.reduce(AccountSettingsMviModel.Intent.AvatarSelected(bytes))
+                model.reduce(AccountSettingsMvi.Intent.AvatarSelected(bytes))
             }
         }
     }
@@ -565,7 +565,7 @@ fun AccountSettingsScreen(
         galleryHelper.getImageFromGallery { bytes ->
             openBannerPicker = false
             if (bytes.isNotEmpty()) {
-                model.reduce(AccountSettingsMviModel.Intent.BannerSelected(bytes))
+                model.reduce(AccountSettingsMvi.Intent.BannerSelected(bytes))
             }
         }
     }
@@ -626,7 +626,7 @@ fun AccountSettingsScreen(
             onSelect = { index ->
                 defaultListingTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(AccountSettingsMviModel.Intent.ChangeFeedType(value = values[index]))
+                    model.reduce(AccountSettingsMvi.Intent.ChangeFeedType(value = values[index]))
                 }
             },
         )
@@ -639,7 +639,7 @@ fun AccountSettingsScreen(
             onSelect = { value ->
                 sortBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(AccountSettingsMviModel.Intent.ChangeSortType(value = value))
+                    model.reduce(AccountSettingsMvi.Intent.ChangeSortType(value = value))
                 }
             },
         )
@@ -653,7 +653,7 @@ fun AccountSettingsScreen(
             },
             onConfirm = { text, deleteContent ->
                 model.reduce(
-                    AccountSettingsMviModel.Intent.DeleteAccount(
+                    AccountSettingsMvi.Intent.DeleteAccount(
                         deleteContent = deleteContent,
                         password = text,
                     ),

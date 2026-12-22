@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.selectcommunity
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationSpecification
@@ -31,9 +31,9 @@ class SelectCommunityViewModel(
     private val settingsRepository: SettingsRepository,
     private val communityPaginationManager: CommunityPaginationManager,
 ) : ViewModel(),
-    MviModelDelegate<SelectCommunityMviModel.Intent, SelectCommunityMviModel.UiState, SelectCommunityMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = SelectCommunityMviModel.UiState()),
-    SelectCommunityMviModel {
+    MviDelegate<SelectCommunityMvi.Intent, SelectCommunityMvi.UiState, SelectCommunityMvi.Effect>
+    by DefaultMviDelegate(initialState = SelectCommunityMvi.UiState()),
+    SelectCommunityMvi {
     init {
         viewModelScope.launch {
             settingsRepository.currentSettings
@@ -63,11 +63,11 @@ class SelectCommunityViewModel(
         }
     }
 
-    override fun reduce(intent: SelectCommunityMviModel.Intent) {
+    override fun reduce(intent: SelectCommunityMvi.Intent) {
         when (intent) {
-            is SelectCommunityMviModel.Intent.SetSearch -> setSearch(intent.value)
+            is SelectCommunityMvi.Intent.SetSearch -> setSearch(intent.value)
 
-            SelectCommunityMviModel.Intent.LoadNextPage ->
+            SelectCommunityMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }

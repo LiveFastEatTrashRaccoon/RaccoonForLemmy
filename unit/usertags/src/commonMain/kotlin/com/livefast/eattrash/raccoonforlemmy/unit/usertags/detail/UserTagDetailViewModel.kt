@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.usertags.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.UserTagRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -18,9 +18,9 @@ import kotlinx.coroutines.launch
 @AssistedInject
 class UserTagDetailViewModel(@Assisted private val tagId: Long, private val userTagRepository: UserTagRepository) :
     ViewModel(),
-    MviModelDelegate<UserTagDetailMviModel.Intent, UserTagDetailMviModel.UiState, UserTagDetailMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = UserTagDetailMviModel.UiState()),
-    UserTagDetailMviModel {
+    MviDelegate<UserTagDetailMvi.Intent, UserTagDetailMvi.UiState, UserTagDetailMvi.Effect>
+    by DefaultMviDelegate(initialState = UserTagDetailMvi.UiState()),
+    UserTagDetailMvi {
     init {
         viewModelScope.launch {
             if (uiState.value.initial) {
@@ -31,10 +31,10 @@ class UserTagDetailViewModel(@Assisted private val tagId: Long, private val user
         }
     }
 
-    override fun reduce(intent: UserTagDetailMviModel.Intent) {
+    override fun reduce(intent: UserTagDetailMvi.Intent) {
         when (intent) {
-            UserTagDetailMviModel.Intent.Refresh -> viewModelScope.launch { refresh() }
-            is UserTagDetailMviModel.Intent.Remove -> removeUser(intent.username)
+            UserTagDetailMvi.Intent.Refresh -> viewModelScope.launch { refresh() }
+            is UserTagDetailMvi.Intent.Remove -> removeUser(intent.username)
         }
     }
 

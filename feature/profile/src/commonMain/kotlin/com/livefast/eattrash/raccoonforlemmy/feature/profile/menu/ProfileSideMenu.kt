@@ -36,7 +36,7 @@ fun ProfileSideMenu(
     onCreateCommunity: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
-    model: ProfileSideMenuMviModel = metroViewModel<ProfileSideMenuViewModel>(),
+    model: ProfileSideMenuMvi = metroViewModel<ProfileSideMenuViewModel>(),
 ) {
     val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
     val uiState by model.uiState.collectAsStateWithLifecycle()

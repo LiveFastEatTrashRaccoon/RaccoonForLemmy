@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toTabNavigationSections
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
@@ -33,18 +33,18 @@ class MainViewModel(
     private val userRepository: UserRepository,
     private val notificationChecker: InboxNotificationChecker,
 ) : ViewModel(),
-    MviModelDelegate<MainMviModel.Intent, MainMviModel.UiState, MainMviModel.Effect>
-    by DefaultMviModelDelegate(
-        MainMviModel.UiState(
+    MviDelegate<MainMvi.Intent, MainMvi.UiState, MainMvi.Effect>
+    by DefaultMviDelegate(
+        MainMvi.UiState(
             bottomBarSections = settingRepository.currentBottomBarSections.value.toTabNavigationSections(),
         ),
     ),
-    MainMviModel {
+    MainMvi {
     init {
         viewModelScope.launch {
             inboxCoordinator.totalUnread
                 .onEach { unreadCount ->
-                    emitEffect(MainMviModel.Effect.UnreadItemsDetected(unreadCount))
+                    emitEffect(MainMvi.Effect.UnreadItemsDetected(unreadCount))
                 }.launchIn(this)
 
             settingRepository.currentSettings
@@ -78,15 +78,15 @@ class MainViewModel(
         }
     }
 
-    override fun reduce(intent: MainMviModel.Intent) {
+    override fun reduce(intent: MainMvi.Intent) {
         when (intent) {
-            is MainMviModel.Intent.SetBottomBarOffsetHeightPx -> {
+            is MainMvi.Intent.SetBottomBarOffsetHeightPx -> {
                 viewModelScope.launch {
                     updateState { it.copy(bottomBarOffsetHeightPx = intent.value) }
                 }
             }
 
-            MainMviModel.Intent.ReadAllInbox -> markAllRead()
+            MainMvi.Intent.ReadAllInbox -> markAllRead()
         }
     }
 
@@ -113,7 +113,7 @@ class MainViewModel(
             val auth = identityRepository.authToken.value
             userRepository.readAll(auth)
             inboxCoordinator.sendEvent(InboxCoordinator.Event.Refresh)
-            emitEffect(MainMviModel.Effect.ReadAllInboxSuccess)
+            emitEffect(MainMvi.Effect.ReadAllInboxSuccess)
         }
     }
 }

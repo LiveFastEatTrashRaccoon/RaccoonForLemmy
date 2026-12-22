@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.multicommunity.editor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.MultiCommunityModel
@@ -40,13 +40,13 @@ class MultiCommunityEditorViewModel(
     private val settingsRepository: SettingsRepository,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<
-        MultiCommunityEditorMviModel.Intent,
-        MultiCommunityEditorMviModel.UiState,
-        MultiCommunityEditorMviModel.Effect,
+    MviDelegate<
+        MultiCommunityEditorMvi.Intent,
+        MultiCommunityEditorMvi.UiState,
+        MultiCommunityEditorMvi.Effect,
         >
-    by DefaultMviModelDelegate(initialState = MultiCommunityEditorMviModel.UiState()),
-    MultiCommunityEditorMviModel {
+    by DefaultMviDelegate(initialState = MultiCommunityEditorMvi.UiState()),
+    MultiCommunityEditorMvi {
     init {
         viewModelScope.launch {
             settingsRepository.currentSettings
@@ -81,25 +81,25 @@ class MultiCommunityEditorViewModel(
         }
     }
 
-    override fun reduce(intent: MultiCommunityEditorMviModel.Intent) {
+    override fun reduce(intent: MultiCommunityEditorMvi.Intent) {
         when (intent) {
-            is MultiCommunityEditorMviModel.Intent.SelectImage -> selectImage(intent.index)
+            is MultiCommunityEditorMvi.Intent.SelectImage -> selectImage(intent.index)
 
-            is MultiCommunityEditorMviModel.Intent.SetName ->
+            is MultiCommunityEditorMvi.Intent.SetName ->
                 viewModelScope.launch {
                     updateState { it.copy(name = intent.value) }
                 }
 
-            is MultiCommunityEditorMviModel.Intent.ToggleCommunity -> toggleCommunity(intent.id)
+            is MultiCommunityEditorMvi.Intent.ToggleCommunity -> toggleCommunity(intent.id)
 
-            is MultiCommunityEditorMviModel.Intent.SetSearch -> setSearch(intent.value)
+            is MultiCommunityEditorMvi.Intent.SetSearch -> setSearch(intent.value)
 
-            MultiCommunityEditorMviModel.Intent.LoadNextPage ->
+            MultiCommunityEditorMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            MultiCommunityEditorMviModel.Intent.Submit -> submit()
+            MultiCommunityEditorMvi.Intent.Submit -> submit()
         }
     }
 
@@ -236,7 +236,7 @@ class MultiCommunityEditorViewModel(
                 multiCommunityRepository.update(multiCommunity)
                 notificationCenter.send(NotificationCenterEvent.MultiCommunityCreated(multiCommunity))
             }
-            emitEffect(MultiCommunityEditorMviModel.Effect.Close)
+            emitEffect(MultiCommunityEditorMvi.Effect.Close)
         }
     }
 

@@ -103,7 +103,7 @@ import org.jetbrains.compose.resources.vectorResource
 fun ExploreScreen(
     modifier: Modifier = Modifier,
     otherInstance: String = "",
-    model: ExploreMviModel =
+    model: ExploreMvi =
         assistedMetroViewModel<ExploreViewModel>(
             key = "explore_$otherInstance",
             extras = ExploreViewModel.getExtras(otherInstance),
@@ -166,7 +166,7 @@ fun ExploreScreen(
         model.effects
             .onEach {
                 when (it) {
-                    ExploreMviModel.Effect.BackToTop -> {
+                    ExploreMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
@@ -175,11 +175,11 @@ fun ExploreScreen(
                         }
                     }
 
-                    ExploreMviModel.Effect.OperationFailure -> {
+                    ExploreMvi.Effect.OperationFailure -> {
                         snackbarHostState.showSnackbar(errorMessage)
                     }
 
-                    ExploreMviModel.Effect.OpenSearch -> {
+                    ExploreMvi.Effect.OpenSearch -> {
                         searchFocusRequester.requestFocus()
                     }
                 }
@@ -247,10 +247,10 @@ fun ExploreScreen(
                 hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
-                    model.reduce(ExploreMviModel.Intent.SetSearch(value))
+                    model.reduce(ExploreMvi.Intent.SetSearch(value))
                 },
                 onClear = {
-                    model.reduce(ExploreMviModel.Intent.SetSearch(""))
+                    model.reduce(ExploreMvi.Intent.SetSearch(""))
                 },
             )
 
@@ -272,7 +272,7 @@ fun ExploreScreen(
                         },
                     ).nestedScroll(keyboardScrollConnection),
                 isRefreshing = uiState.refreshing,
-                onRefresh = { model.reduce(ExploreMviModel.Intent.Refresh) },
+                onRefresh = { model.reduce(ExploreMvi.Intent.Refresh) },
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -309,7 +309,7 @@ fun ExploreScreen(
                                     showSubscribeButton = !isOnOtherInstance,
                                     onSubscribe = {
                                         model.reduce(
-                                            ExploreMviModel.Intent.ToggleSubscription(
+                                            ExploreMvi.Intent.ToggleSubscription(
                                                 result.model.id,
                                             ),
                                         )
@@ -342,7 +342,7 @@ fun ExploreScreen(
                                                     ?: defaultUpvoteColor,
                                                 onTriggered = {
                                                     model.reduce(
-                                                        ExploreMviModel.Intent.UpVotePost(
+                                                        ExploreMvi.Intent.UpVotePost(
                                                             result.model.id,
                                                         ),
                                                     )
@@ -366,7 +366,7 @@ fun ExploreScreen(
                                                     ?: defaultDownVoteColor,
                                                 onTriggered = {
                                                     model.reduce(
-                                                        ExploreMviModel.Intent.DownVotePost(
+                                                        ExploreMvi.Intent.DownVotePost(
                                                             result.model.id,
                                                         ),
                                                     )
@@ -409,7 +409,7 @@ fun ExploreScreen(
                                                     ?: defaultSaveColor,
                                                 onTriggered = {
                                                     model.reduce(
-                                                        ExploreMviModel.Intent.SavePost(
+                                                        ExploreMvi.Intent.SavePost(
                                                             id = result.model.id,
                                                         ),
                                                     )
@@ -424,7 +424,7 @@ fun ExploreScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     enabled = uiState.swipeActionsEnabled && !isOnOtherInstance,
                                     onGestureBegin = {
-                                        model.reduce(ExploreMviModel.Intent.HapticIndication)
+                                        model.reduce(ExploreMvi.Intent.HapticIndication)
                                     },
                                     swipeToStartActions = uiState.actionsOnSwipeToStartPosts.toSwipeActions(),
                                     swipeToEndActions =
@@ -461,7 +461,7 @@ fun ExploreScreen(
                                             onDoubleClick =
                                             {
                                                 model.reduce(
-                                                    ExploreMviModel.Intent.UpVotePost(
+                                                    ExploreMvi.Intent.UpVotePost(
                                                         id = result.model.id,
                                                         feedback = true,
                                                     ),
@@ -492,13 +492,13 @@ fun ExploreScreen(
                                             onUpVote =
                                             {
                                                 model.reduce(
-                                                    ExploreMviModel.Intent.UpVotePost(result.model.id),
+                                                    ExploreMvi.Intent.UpVotePost(result.model.id),
                                                 )
                                             }.takeIf { uiState.isLogged },
                                             onDownVote =
                                             {
                                                 model.reduce(
-                                                    ExploreMviModel.Intent.DownVotePost(
+                                                    ExploreMvi.Intent.DownVotePost(
                                                         result.model.id,
                                                     ),
                                                 )
@@ -506,7 +506,7 @@ fun ExploreScreen(
                                             onSave =
                                             {
                                                 model.reduce(
-                                                    ExploreMviModel.Intent.SavePost(result.model.id),
+                                                    ExploreMvi.Intent.SavePost(result.model.id),
                                                 )
                                             }.takeIf { uiState.isLogged },
                                             onOpenImage = { url ->
@@ -559,7 +559,7 @@ fun ExploreScreen(
                                                     ?: defaultUpvoteColor,
                                                 onTriggered = {
                                                     model.reduce(
-                                                        ExploreMviModel.Intent.UpVoteComment(
+                                                        ExploreMvi.Intent.UpVoteComment(
                                                             result.model.id,
                                                         ),
                                                     )
@@ -582,7 +582,7 @@ fun ExploreScreen(
                                                     ?: defaultDownVoteColor,
                                                 onTriggered = {
                                                     model.reduce(
-                                                        ExploreMviModel.Intent.DownVoteComment(
+                                                        ExploreMvi.Intent.DownVoteComment(
                                                             result.model.id,
                                                         ),
                                                     )
@@ -627,7 +627,7 @@ fun ExploreScreen(
                                                     ?: defaultSaveColor,
                                                 onTriggered = {
                                                     model.reduce(
-                                                        ExploreMviModel.Intent.SaveComment(
+                                                        ExploreMvi.Intent.SaveComment(
                                                             result.model.id,
                                                         ),
                                                     )
@@ -642,7 +642,7 @@ fun ExploreScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     enabled = uiState.swipeActionsEnabled,
                                     onGestureBegin = {
-                                        model.reduce(ExploreMviModel.Intent.HapticIndication)
+                                        model.reduce(ExploreMvi.Intent.HapticIndication)
                                     },
                                     swipeToStartActions = uiState.actionsOnSwipeToStartComments.toSwipeActions(),
                                     swipeToEndActions =
@@ -679,7 +679,7 @@ fun ExploreScreen(
                                             {
                                                 if (uiState.isLogged) {
                                                     model.reduce(
-                                                        ExploreMviModel.Intent.UpVoteComment(
+                                                        ExploreMvi.Intent.UpVoteComment(
                                                             id = result.model.id,
                                                             feedback = true,
                                                         ),
@@ -689,7 +689,7 @@ fun ExploreScreen(
                                             onUpVote =
                                             {
                                                 model.reduce(
-                                                    ExploreMviModel.Intent.UpVoteComment(
+                                                    ExploreMvi.Intent.UpVoteComment(
                                                         id = result.model.id,
                                                     ),
                                                 )
@@ -697,7 +697,7 @@ fun ExploreScreen(
                                             onDownVote =
                                             {
                                                 model.reduce(
-                                                    ExploreMviModel.Intent.DownVoteComment(
+                                                    ExploreMvi.Intent.DownVoteComment(
                                                         id = result.model.id,
                                                     ),
                                                 )
@@ -705,7 +705,7 @@ fun ExploreScreen(
                                             onSave =
                                             {
                                                 model.reduce(
-                                                    ExploreMviModel.Intent.SaveComment(
+                                                    ExploreMvi.Intent.SaveComment(
                                                         id = result.model.id,
                                                     ),
                                                 )
@@ -757,7 +757,7 @@ fun ExploreScreen(
                     }
                     item {
                         if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                            model.reduce(ExploreMviModel.Intent.LoadNextPage)
+                            model.reduce(ExploreMvi.Intent.LoadNextPage)
                         }
                         if (uiState.loading && !uiState.refreshing) {
                             Box(
@@ -821,7 +821,7 @@ fun ExploreScreen(
                 listingTypeBottomSheetOpened = false
                 if (index != null) {
                     model.reduce(
-                        ExploreMviModel.Intent.ChangeFeedType(value = values[index]),
+                        ExploreMvi.Intent.ChangeFeedType(value = values[index]),
                     )
                 }
             },
@@ -856,7 +856,7 @@ fun ExploreScreen(
             onSelect = { index ->
                 resultTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(ExploreMviModel.Intent.ChangeSearchResultType(value = values[index]))
+                    model.reduce(ExploreMvi.Intent.ChangeSearchResultType(value = values[index]))
                 }
             },
         )
@@ -869,7 +869,7 @@ fun ExploreScreen(
             onSelect = { value ->
                 sortBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(ExploreMviModel.Intent.ChangeSortType(value = value))
+                    model.reduce(ExploreMvi.Intent.ChangeSortType(value = value))
                 }
             },
         )

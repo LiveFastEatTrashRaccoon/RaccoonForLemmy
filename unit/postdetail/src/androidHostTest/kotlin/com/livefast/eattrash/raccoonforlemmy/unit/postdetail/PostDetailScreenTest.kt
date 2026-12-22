@@ -72,10 +72,10 @@ class PostDetailScreenTest {
         val post = PostModel(id = 1L, title = "Detail post title", text = "Detail post body")
         val comment = CommentModel(id = 10L, text = "First comment body", path = "0.10")
         val model =
-            mock<PostDetailMviModel>(MockMode.autoUnit) {
+            mock<PostDetailMvi>(MockMode.autoUnit) {
                 every { uiState } returns
                     MutableStateFlow(
-                        PostDetailMviModel.UiState(
+                        PostDetailMvi.UiState(
                             post = post,
                             comments = listOf(comment),
                             initial = false,

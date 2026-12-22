@@ -91,7 +91,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
-    val model: InboxChatMviModel =
+    val model: InboxChatMvi =
         assistedMetroViewModel<InboxChatViewModel>(
             key = "chat_$otherUserId",
             extras = InboxChatViewModel.getExtras(otherUserId),
@@ -120,14 +120,14 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is InboxChatMviModel.Effect.AddImageToText -> {
+                    is InboxChatMvi.Effect.AddImageToText -> {
                         textFieldValue =
                             textFieldValue.let {
                                 it.copy(text = it.text + "\n![](${effect.url})")
                             }
                     }
 
-                    InboxChatMviModel.Effect.ScrollToBottom -> {
+                    InboxChatMvi.Effect.ScrollToBottom -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                         }
@@ -257,7 +257,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                     lastActionDescription = stringResource(CoreRes.string.action_send),
                     onLastAction = {
                         model.reduce(
-                            InboxChatMviModel.Intent.SubmitNewMessage(
+                            InboxChatMvi.Intent.SubmitNewMessage(
                                 textFieldValue.text,
                             ),
                         )
@@ -332,7 +332,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                                 when (optionId) {
                                     OptionId.Edit -> {
                                         model.reduce(
-                                            InboxChatMviModel.Intent.EditMessage(message.id),
+                                            InboxChatMvi.Intent.EditMessage(message.id),
                                         )
                                         message.content?.also {
                                             textFieldValue = TextFieldValue(text = it)
@@ -355,7 +355,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                     }
                     item {
                         if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                            model.reduce(InboxChatMviModel.Intent.LoadNextPage)
+                            model.reduce(InboxChatMvi.Intent.LoadNextPage)
                         }
                         if (!uiState.initial && uiState.loading && !uiState.refreshing) {
                             Box(
@@ -380,7 +380,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
             galleryHelper.getImageFromGallery { bytes ->
                 openImagePicker = false
                 if (bytes.isNotEmpty()) {
-                    model.reduce(InboxChatMviModel.Intent.ImageSelected(bytes))
+                    model.reduce(InboxChatMvi.Intent.ImageSelected(bytes))
                 }
             }
         }
@@ -418,7 +418,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(InboxChatMviModel.Intent.DeleteMessage(itemId))
+                        model.reduce(InboxChatMvi.Intent.DeleteMessage(itemId))
                         itemIdToDelete = null
                     },
                 ) {

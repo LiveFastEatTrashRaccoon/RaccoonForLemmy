@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.chat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -37,9 +37,9 @@ class InboxChatViewModel(
     private val mediaRepository: MediaRepository,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<InboxChatMviModel.Intent, InboxChatMviModel.UiState, InboxChatMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = InboxChatMviModel.UiState()),
-    InboxChatMviModel {
+    MviDelegate<InboxChatMvi.Intent, InboxChatMvi.UiState, InboxChatMvi.Effect>
+    by DefaultMviDelegate(initialState = InboxChatMvi.UiState()),
+    InboxChatMvi {
     private var currentPage: Int = 1
 
     init {
@@ -84,29 +84,29 @@ class InboxChatViewModel(
         }
     }
 
-    override fun reduce(intent: InboxChatMviModel.Intent) {
+    override fun reduce(intent: InboxChatMvi.Intent) {
         when (intent) {
-            InboxChatMviModel.Intent.LoadNextPage -> {
+            InboxChatMvi.Intent.LoadNextPage -> {
                 viewModelScope.launch {
                     loadNextPage()
                 }
             }
 
-            is InboxChatMviModel.Intent.SubmitNewMessage -> {
+            is InboxChatMvi.Intent.SubmitNewMessage -> {
                 submitNewMessage(intent.value)
             }
 
-            is InboxChatMviModel.Intent.ImageSelected -> {
+            is InboxChatMvi.Intent.ImageSelected -> {
                 loadImageAndAppendUrlInBody(intent.value)
             }
 
-            is InboxChatMviModel.Intent.EditMessage -> {
+            is InboxChatMvi.Intent.EditMessage -> {
                 uiState.value.messages.firstOrNull { it.id == intent.value }?.also { message ->
                     startEditingMessage(message)
                 }
             }
 
-            is InboxChatMviModel.Intent.DeleteMessage -> {
+            is InboxChatMvi.Intent.DeleteMessage -> {
                 uiState.value.messages.firstOrNull { it.id == intent.value }?.also { message ->
                     deleteMessage(message)
                 }
@@ -217,7 +217,7 @@ class InboxChatViewModel(
             val auth = identityRepository.authToken.value.orEmpty()
             val url = mediaRepository.uploadImage(auth, bytes)
             if (url != null) {
-                emitEffect(InboxChatMviModel.Effect.AddImageToText(url))
+                emitEffect(InboxChatMvi.Effect.AddImageToText(url))
             }
             updateState {
                 it.copy(
@@ -276,7 +276,7 @@ class InboxChatViewModel(
                     )
                 }
                 if (!isEditing) {
-                    emitEffect(InboxChatMviModel.Effect.ScrollToBottom)
+                    emitEffect(InboxChatMvi.Effect.ScrollToBottom)
                 }
             }
         }

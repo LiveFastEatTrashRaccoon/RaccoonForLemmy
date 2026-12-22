@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
@@ -58,9 +58,9 @@ class CreatePostViewModel(
     private val communityPreferredLanguageRepository: CommunityPreferredLanguageRepository,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<CreatePostMviModel.Intent, CreatePostMviModel.UiState, CreatePostMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = CreatePostMviModel.UiState()),
-    CreatePostMviModel {
+    MviDelegate<CreatePostMvi.Intent, CreatePostMvi.UiState, CreatePostMvi.Effect>
+    by DefaultMviDelegate(initialState = CreatePostMvi.UiState()),
+    CreatePostMvi {
     init {
         viewModelScope.launch {
             val editedPost =
@@ -114,13 +114,13 @@ class CreatePostViewModel(
         }
     }
 
-    override fun reduce(intent: CreatePostMviModel.Intent) {
+    override fun reduce(intent: CreatePostMvi.Intent) {
         when (intent) {
-            is CreatePostMviModel.Intent.SetCommunity -> {
+            is CreatePostMvi.Intent.SetCommunity -> {
                 updateCommunity(intent.value)
             }
 
-            is CreatePostMviModel.Intent.SetTitle -> {
+            is CreatePostMvi.Intent.SetTitle -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(title = intent.value)
@@ -128,7 +128,7 @@ class CreatePostViewModel(
                 }
             }
 
-            is CreatePostMviModel.Intent.ChangeNsfw -> {
+            is CreatePostMvi.Intent.ChangeNsfw -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(nsfw = intent.value)
@@ -136,7 +136,7 @@ class CreatePostViewModel(
                 }
             }
 
-            is CreatePostMviModel.Intent.SetUrl -> {
+            is CreatePostMvi.Intent.SetUrl -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(url = intent.value)
@@ -144,40 +144,40 @@ class CreatePostViewModel(
                 }
             }
 
-            is CreatePostMviModel.Intent.ImageSelected -> {
+            is CreatePostMvi.Intent.ImageSelected -> {
                 loadImageAndObtainUrl(intent.value)
             }
 
-            is CreatePostMviModel.Intent.InsertImageInBody -> {
+            is CreatePostMvi.Intent.InsertImageInBody -> {
                 loadImageAndAppendUrlInBody(intent.value)
             }
 
-            is CreatePostMviModel.Intent.ChangeSection ->
+            is CreatePostMvi.Intent.ChangeSection ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(section = intent.value)
                     }
                 }
 
-            is CreatePostMviModel.Intent.ChangeLanguage ->
+            is CreatePostMvi.Intent.ChangeLanguage ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(currentLanguageId = intent.value)
                     }
                 }
 
-            is CreatePostMviModel.Intent.ChangeBodyValue ->
+            is CreatePostMvi.Intent.ChangeBodyValue ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(bodyValue = intent.value)
                     }
                 }
 
-            CreatePostMviModel.Intent.Send -> submit()
+            CreatePostMvi.Intent.Send -> submit()
 
-            CreatePostMviModel.Intent.SaveDraft -> saveDraft()
+            CreatePostMvi.Intent.SaveDraft -> saveDraft()
 
-            CreatePostMviModel.Intent.AutoFillTitle -> autofillTitle()
+            CreatePostMvi.Intent.AutoFillTitle -> autofillTitle()
         }
     }
 
@@ -341,8 +341,8 @@ class CreatePostViewModel(
                 if (draftId != 0L) {
                     deleteDraft()
                 }
-                emitEffect(CreatePostMviModel.Effect.Success)
-            } ?: emitEffect(CreatePostMviModel.Effect.Failure)
+                emitEffect(CreatePostMvi.Effect.Success)
+            } ?: emitEffect(CreatePostMvi.Effect.Failure)
             updateState { it.copy(loading = false) }
         }
     }
@@ -389,7 +389,7 @@ class CreatePostViewModel(
                 draftRepository.update(draft)
             }
             updateState { it.copy(loading = false) }
-            emitEffect(CreatePostMviModel.Effect.DraftSaved)
+            emitEffect(CreatePostMvi.Effect.DraftSaved)
         }
     }
 
@@ -408,8 +408,8 @@ class CreatePostViewModel(
             updateState { it.copy(loading = false) }
 
             when {
-                metadata == null -> emitEffect(CreatePostMviModel.Effect.AutoFillError)
-                metadata.title.isEmpty() -> emitEffect(CreatePostMviModel.Effect.AutoFillEmpty)
+                metadata == null -> emitEffect(CreatePostMvi.Effect.AutoFillError)
+                metadata.title.isEmpty() -> emitEffect(CreatePostMvi.Effect.AutoFillEmpty)
                 else -> updateState { it.copy(title = metadata.title) }
             }
         }

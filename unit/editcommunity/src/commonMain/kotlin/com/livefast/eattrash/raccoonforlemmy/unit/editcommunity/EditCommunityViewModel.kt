@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.editcommunity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
@@ -29,23 +29,23 @@ class EditCommunityViewModel(
     private val communityRepository: CommunityRepository,
     private val mediaRepository: MediaRepository,
 ) : ViewModel(),
-    MviModelDelegate<EditCommunityMviModel.Intent, EditCommunityMviModel.UiState, EditCommunityMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = EditCommunityMviModel.UiState()),
-    EditCommunityMviModel {
+    MviDelegate<EditCommunityMvi.Intent, EditCommunityMvi.UiState, EditCommunityMvi.Effect>
+    by DefaultMviDelegate(initialState = EditCommunityMvi.UiState()),
+    EditCommunityMvi {
     private var originalCommunity: CommunityModel? = null
 
-    override fun reduce(intent: EditCommunityMviModel.Intent) {
+    override fun reduce(intent: EditCommunityMvi.Intent) {
         when (intent) {
-            EditCommunityMviModel.Intent.Refresh ->
+            EditCommunityMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            is EditCommunityMviModel.Intent.IconSelected -> loadImageIcon(intent.value)
+            is EditCommunityMvi.Intent.IconSelected -> loadImageIcon(intent.value)
 
-            is EditCommunityMviModel.Intent.BannerSelected -> loadImageBanner(intent.value)
+            is EditCommunityMvi.Intent.BannerSelected -> loadImageBanner(intent.value)
 
-            is EditCommunityMviModel.Intent.ChangeDescription -> {
+            is EditCommunityMvi.Intent.ChangeDescription -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -56,7 +56,7 @@ class EditCommunityViewModel(
                 }
             }
 
-            is EditCommunityMviModel.Intent.ChangeTitle -> {
+            is EditCommunityMvi.Intent.ChangeTitle -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -67,7 +67,7 @@ class EditCommunityViewModel(
                 }
             }
 
-            is EditCommunityMviModel.Intent.ChangeName -> {
+            is EditCommunityMvi.Intent.ChangeName -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -78,7 +78,7 @@ class EditCommunityViewModel(
                 }
             }
 
-            is EditCommunityMviModel.Intent.ChangeNsfw -> {
+            is EditCommunityMvi.Intent.ChangeNsfw -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -89,7 +89,7 @@ class EditCommunityViewModel(
                 }
             }
 
-            is EditCommunityMviModel.Intent.ChangePostingRestrictedToMods -> {
+            is EditCommunityMvi.Intent.ChangePostingRestrictedToMods -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(
@@ -100,9 +100,9 @@ class EditCommunityViewModel(
                 }
             }
 
-            EditCommunityMviModel.Intent.Submit -> submit()
+            EditCommunityMvi.Intent.Submit -> submit()
 
-            is EditCommunityMviModel.Intent.ChangeVisibility -> updateVisibility(intent.value)
+            is EditCommunityMvi.Intent.ChangeVisibility -> updateVisibility(intent.value)
         }
     }
 
@@ -226,12 +226,12 @@ class EditCommunityViewModel(
                     )
                 }
                 emitEffect(
-                    EditCommunityMviModel.Effect.Success,
+                    EditCommunityMvi.Effect.Success,
                 )
             } ?: run {
                 updateState { it.copy(loading = false) }
                 emitEffect(
-                    EditCommunityMviModel.Effect.Failure,
+                    EditCommunityMvi.Effect.Failure,
                 )
             }
         }

@@ -75,7 +75,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
-    val model: MultiCommunityEditorMviModel =
+    val model: MultiCommunityEditorMvi =
         assistedMetroViewModel<MultiCommunityEditorViewModel>(
             extras = MultiCommunityEditorViewModel.getExtras(communityId = communityId),
         )
@@ -88,7 +88,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
         model.effects
             .onEach {
                 when (it) {
-                    MultiCommunityEditorMviModel.Effect.Close -> {
+                    MultiCommunityEditorMvi.Effect.Close -> {
                         navigationCoordinator.pop()
                     }
                 }
@@ -123,7 +123,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                     IconButton(
                         modifier = Modifier.padding(horizontal = Spacing.xs),
                         onClick = {
-                            model.reduce(MultiCommunityEditorMviModel.Intent.Submit)
+                            model.reduce(MultiCommunityEditorMvi.Intent.Submit)
                         },
                     ) {
                         Icon(
@@ -174,7 +174,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                     imeAction = ImeAction.Next,
                 ),
                 onValueChange = { value ->
-                    model.reduce(MultiCommunityEditorMviModel.Intent.SetName(value))
+                    model.reduce(MultiCommunityEditorMvi.Intent.SetName(value))
                 },
                 isError = uiState.nameError != null,
                 supportingText = {
@@ -229,7 +229,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                                     }.onClick(
                                         onClick = {
                                             model.reduce(
-                                                MultiCommunityEditorMviModel.Intent.SelectImage(
+                                                MultiCommunityEditorMvi.Intent.SelectImage(
                                                     idx,
                                                 ),
                                             )
@@ -275,7 +275,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                                 }.onClick(
                                     onClick = {
                                         model.reduce(
-                                            MultiCommunityEditorMviModel.Intent.SelectImage(
+                                            MultiCommunityEditorMvi.Intent.SelectImage(
                                                 null,
                                             ),
                                         )
@@ -315,10 +315,10 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                     hint = stringResource(CoreRes.string.explore_search_placeholder),
                     value = uiState.searchText,
                     onValueChange = { value ->
-                        model.reduce(MultiCommunityEditorMviModel.Intent.SetSearch(value))
+                        model.reduce(MultiCommunityEditorMvi.Intent.SetSearch(value))
                     },
                     onClear = {
-                        model.reduce(MultiCommunityEditorMviModel.Intent.SetSearch(""))
+                        model.reduce(MultiCommunityEditorMvi.Intent.SetSearch(""))
                     },
                 )
             }
@@ -348,7 +348,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
                             checked = selected,
                             onCheckedChange = {
                                 model.reduce(
-                                    MultiCommunityEditorMviModel.Intent.ToggleCommunity(
+                                    MultiCommunityEditorMvi.Intent.ToggleCommunity(
                                         community.id,
                                     ),
                                 )
@@ -359,7 +359,7 @@ fun MultiCommunityEditorScreen(modifier: Modifier = Modifier, communityId: Long?
 
                 item {
                     if (!uiState.loading && uiState.canFetchMore) {
-                        model.reduce(MultiCommunityEditorMviModel.Intent.LoadNextPage)
+                        model.reduce(MultiCommunityEditorMvi.Intent.LoadNextPage)
                     }
                     if (uiState.loading) {
                         Box(

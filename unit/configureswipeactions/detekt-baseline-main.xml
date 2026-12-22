@@ -4,6 +4,6 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ConfigureSwipeActionsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ConfigureSwipeActionsScreen</ID>
     <ID>LongMethod:ConfigureSwipeActionsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ConfigureSwipeActionsScreen</ID>
-    <ID>TooManyFunctions:ConfigureSwipeActionsViewModel.kt:ConfigureSwipeActionsViewModel : ViewModelMviModelDelegateConfigureSwipeActionsMviModel</ID>
+    <ID>TooManyFunctions:ConfigureSwipeActionsViewModel.kt:ConfigureSwipeActionsViewModel : ViewModelMviDelegateConfigureSwipeActionsMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

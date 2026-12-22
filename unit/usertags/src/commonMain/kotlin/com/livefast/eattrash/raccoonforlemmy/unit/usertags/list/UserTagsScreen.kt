@@ -74,7 +74,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metroViewModel<UserTagsViewModel>()) {
+fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMvi = metroViewModel<UserTagsViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
@@ -94,7 +94,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
         model.effects
             .onEach { event ->
                 when (event) {
-                    UserTagsMviModel.Effect.BackToTop ->
+                    UserTagsMvi.Effect.BackToTop ->
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -183,7 +183,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
                 .nestedScroll(fabNestedScrollConnection),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(UserTagsMviModel.Intent.Refresh)
+                model.reduce(UserTagsMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -262,7 +262,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
 
                                 OptionId.Delete ->
                                     tag.id?.also {
-                                        model.reduce(UserTagsMviModel.Intent.Delete(it))
+                                        model.reduce(UserTagsMvi.Intent.Delete(it))
                                     }
 
                                 else -> Unit
@@ -311,7 +311,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
                     addTagDialogOpen = false
                     if (name != null) {
                         model.reduce(
-                            UserTagsMviModel.Intent.Add(
+                            UserTagsMvi.Intent.Add(
                                 name = name,
                                 color = color?.toArgb(),
                             ),
@@ -349,7 +349,7 @@ fun UserTagsScreen(modifier: Modifier = Modifier, model: UserTagsMviModel = metr
                     tagToEdit = null
                     if (tagId != null && name != null) {
                         model.reduce(
-                            UserTagsMviModel.Intent.Edit(
+                            UserTagsMvi.Intent.Edit(
                                 id = tagId,
                                 name = name,
                                 type = type,

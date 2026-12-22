@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.managesubscriptions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FavoriteCommunityModel
@@ -50,13 +50,13 @@ class ManageSubscriptionsViewModel(
     private val hapticFeedback: HapticFeedback,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<
-        ManageSubscriptionsMviModel.Intent,
-        ManageSubscriptionsMviModel.UiState,
-        ManageSubscriptionsMviModel.Effect,
+    MviDelegate<
+        ManageSubscriptionsMvi.Intent,
+        ManageSubscriptionsMvi.UiState,
+        ManageSubscriptionsMvi.Effect,
         >
-    by DefaultMviModelDelegate(initialState = ManageSubscriptionsMviModel.UiState()),
-    ManageSubscriptionsMviModel {
+    by DefaultMviDelegate(initialState = ManageSubscriptionsMvi.UiState()),
+    ManageSubscriptionsMvi {
     init {
         viewModelScope.launch {
             settingsRepository.currentSettings
@@ -86,7 +86,7 @@ class ManageSubscriptionsViewModel(
                 .debounce(1_000)
                 .onEach {
                     if (!uiState.value.initial) {
-                        emitEffect(ManageSubscriptionsMviModel.Effect.BackToTop)
+                        emitEffect(ManageSubscriptionsMvi.Effect.BackToTop)
                         refresh()
                     }
                 }.launchIn(this)
@@ -96,19 +96,19 @@ class ManageSubscriptionsViewModel(
         }
     }
 
-    override fun reduce(intent: ManageSubscriptionsMviModel.Intent) {
+    override fun reduce(intent: ManageSubscriptionsMvi.Intent) {
         when (intent) {
-            ManageSubscriptionsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            ManageSubscriptionsMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            ManageSubscriptionsMviModel.Intent.Refresh -> viewModelScope.launch { refresh() }
+            ManageSubscriptionsMvi.Intent.Refresh -> viewModelScope.launch { refresh() }
 
-            is ManageSubscriptionsMviModel.Intent.Unsubscribe -> {
+            is ManageSubscriptionsMvi.Intent.Unsubscribe -> {
                 uiState.value.communities.firstOrNull { it.id == intent.id }?.also { community ->
                     unsubscribe(community)
                 }
             }
 
-            is ManageSubscriptionsMviModel.Intent.DeleteMultiCommunity -> {
+            is ManageSubscriptionsMvi.Intent.DeleteMultiCommunity -> {
                 uiState.value.multiCommunities
                     .firstOrNull {
                         (it.id ?: 0L) == intent.id
@@ -117,15 +117,15 @@ class ManageSubscriptionsViewModel(
                     }
             }
 
-            is ManageSubscriptionsMviModel.Intent.ToggleFavorite -> {
+            is ManageSubscriptionsMvi.Intent.ToggleFavorite -> {
                 uiState.value.communities.firstOrNull { it.id == intent.id }?.also { community ->
                     toggleFavorite(community)
                 }
             }
 
-            is ManageSubscriptionsMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+            is ManageSubscriptionsMvi.Intent.SetSearch -> updateSearchText(intent.value)
 
-            ManageSubscriptionsMviModel.Intent.LoadNextPage ->
+            ManageSubscriptionsMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
@@ -223,7 +223,7 @@ class ManageSubscriptionsViewModel(
             }
             val newCommunity = community.copy(favorite = newValue)
             handleCommunityUpdate(newCommunity)
-            emitEffect(ManageSubscriptionsMviModel.Effect.Success)
+            emitEffect(ManageSubscriptionsMvi.Effect.Success)
         }
     }
 

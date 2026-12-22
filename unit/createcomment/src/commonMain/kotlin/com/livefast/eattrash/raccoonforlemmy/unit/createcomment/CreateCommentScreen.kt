@@ -95,7 +95,7 @@ fun CreateCommentScreen(
     editedCommentId: Long? = null,
     initialText: String? = null,
 ) {
-    val model: CreateCommentMviModel =
+    val model: CreateCommentMvi =
         assistedMetroViewModel<CreateCommentViewModel>(
             key = "create_comment_${originalPostId}_${originalCommentId}_${editedCommentId}_$draftId",
             extras =
@@ -124,20 +124,20 @@ fun CreateCommentScreen(
 
     LaunchedEffect(uiState.editedComment) {
         uiState.editedComment?.also { editedComment ->
-            model.reduce(CreateCommentMviModel.Intent.ChangeLanguage(editedComment.languageId))
+            model.reduce(CreateCommentMvi.Intent.ChangeLanguage(editedComment.languageId))
             val newValue = TextFieldValue(text = editedComment.text.orEmpty())
-            model.reduce(CreateCommentMviModel.Intent.ChangeTextValue(newValue))
+            model.reduce(CreateCommentMvi.Intent.ChangeTextValue(newValue))
         }
     }
     LaunchedEffect(model) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    CreateCommentMviModel.Effect.Failure -> {
+                    CreateCommentMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(genericError)
                     }
 
-                    is CreateCommentMviModel.Effect.Success -> {
+                    is CreateCommentMvi.Effect.Success -> {
                         notificationCenter.send(event = NotificationCenterEvent.CommentCreated)
                         uiState.originalPost?.also { originalPost ->
                             notificationCenter.send(
@@ -157,13 +157,13 @@ fun CreateCommentScreen(
                         navigationCoordinator.pop()
                     }
 
-                    CreateCommentMviModel.Effect.DraftSaved -> navigationCoordinator.pop()
+                    CreateCommentMvi.Effect.DraftSaved -> navigationCoordinator.pop()
                 }
             }.launchIn(this)
     }
     LaunchedEffect(initialText) {
         if (uiState.textValue.text.isEmpty() && !initialText.isNullOrEmpty()) {
-            model.reduce(CreateCommentMviModel.Intent.ChangeTextValue(TextFieldValue(initialText)))
+            model.reduce(CreateCommentMvi.Intent.ChangeTextValue(TextFieldValue(initialText)))
         }
     }
 
@@ -209,7 +209,7 @@ fun CreateCommentScreen(
                     if (uiState.editedComment == null) {
                         IconButton(
                             onClick = {
-                                model.reduce(CreateCommentMviModel.Intent.SaveDraft)
+                                model.reduce(CreateCommentMvi.Intent.SaveDraft)
                             },
                         ) {
                             Icon(
@@ -221,7 +221,7 @@ fun CreateCommentScreen(
                     IconButton(
                         modifier = Modifier.padding(horizontal = Spacing.xs),
                         onClick = {
-                            model.reduce(CreateCommentMviModel.Intent.Send)
+                            model.reduce(CreateCommentMvi.Intent.Send)
                         },
                     ) {
                         Icon(
@@ -278,7 +278,7 @@ fun CreateCommentScreen(
                         ),
                     textFieldValue = uiState.textValue,
                     onChangeTextFieldValue = { value ->
-                        model.reduce(CreateCommentMviModel.Intent.ChangeTextValue(value))
+                        model.reduce(CreateCommentMvi.Intent.ChangeTextValue(value))
                     },
                     onSelectImage = {
                         openImagePicker = true
@@ -407,7 +407,7 @@ fun CreateCommentScreen(
                                 1 -> CreatePostSection.Preview
                                 else -> CreatePostSection.Edit
                             }
-                        model.reduce(CreateCommentMviModel.Intent.ChangeSection(section))
+                        model.reduce(CreateCommentMvi.Intent.ChangeSection(section))
                     },
                 )
 
@@ -438,7 +438,7 @@ fun CreateCommentScreen(
                             capitalization = KeyboardCapitalization.Sentences,
                         ),
                         onValueChange = { value ->
-                            model.reduce(CreateCommentMviModel.Intent.ChangeTextValue(value))
+                            model.reduce(CreateCommentMvi.Intent.ChangeTextValue(value))
                         },
                         isError = uiState.textError != null,
                         supportingText = {
@@ -479,7 +479,7 @@ fun CreateCommentScreen(
             galleryHelper.getImageFromGallery { bytes ->
                 openImagePicker = false
                 if (bytes.isNotEmpty()) {
-                    model.reduce(CreateCommentMviModel.Intent.ImageSelected(bytes))
+                    model.reduce(CreateCommentMvi.Intent.ImageSelected(bytes))
                 }
             }
         }
@@ -521,7 +521,7 @@ fun CreateCommentScreen(
                 languages = uiState.availableLanguages,
                 currentLanguageId = uiState.currentLanguageId,
                 onSelect = { langId ->
-                    model.reduce(CreateCommentMviModel.Intent.ChangeLanguage(langId))
+                    model.reduce(CreateCommentMvi.Intent.ChangeLanguage(langId))
                     selectLanguageDialogOpen = false
                 },
                 onDismiss = {

@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.feature.profile.menu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toTabNavigationSections
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -27,9 +27,9 @@ class ProfileSideMenuViewModel(
     private val settingsRepository: SettingsRepository,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<ProfileSideMenuMviModel.Intent, ProfileSideMenuMviModel.State, ProfileSideMenuMviModel.Effect>
-    by DefaultMviModelDelegate(ProfileSideMenuMviModel.State()),
-    ProfileSideMenuMviModel {
+    MviDelegate<ProfileSideMenuMvi.Intent, ProfileSideMenuMvi.State, ProfileSideMenuMvi.Effect>
+    by DefaultMviDelegate(ProfileSideMenuMvi.State()),
+    ProfileSideMenuMvi {
     init {
         viewModelScope.launch {
             lemmyValueCache.isCurrentUserModerator

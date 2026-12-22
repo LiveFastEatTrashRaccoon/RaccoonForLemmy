@@ -93,7 +93,7 @@ enum class CustomColorType {
 @Composable
 fun SettingsColorAndFontScreen(
     modifier: Modifier = Modifier,
-    model: SettingsColorAndFontMviModel = metroViewModel<SettingsColorAndFontViewModel>(),
+    model: SettingsColorAndFontMvi = metroViewModel<SettingsColorAndFontViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -178,7 +178,7 @@ fun SettingsColorAndFontScreen(
                         value = uiState.dynamicColors,
                         onChangeValue = { value ->
                             model.reduce(
-                                SettingsColorAndFontMviModel.Intent.ChangeDynamicColors(value),
+                                SettingsColorAndFontMvi.Intent.ChangeDynamicColors(value),
                             )
                         },
                     )
@@ -190,7 +190,7 @@ fun SettingsColorAndFontScreen(
                     value = uiState.randomColor,
                     onChangeValue = { value ->
                         model.reduce(
-                            SettingsColorAndFontMviModel.Intent.ChangeRandomColor(value),
+                            SettingsColorAndFontMvi.Intent.ChangeRandomColor(value),
                         )
                     },
                 )
@@ -306,7 +306,7 @@ fun SettingsColorAndFontScreen(
             onSelect = { index ->
                 uiThemeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(SettingsColorAndFontMviModel.Intent.ChangeTheme(items[index]))
+                    model.reduce(SettingsColorAndFontMvi.Intent.ChangeTheme(items[index]))
                 }
             },
         )
@@ -353,7 +353,7 @@ fun SettingsColorAndFontScreen(
                 if (index != null) {
                     if (index in appColorRepository.getColors().indices) {
                         model.reduce(
-                            SettingsColorAndFontMviModel.Intent.ChangeThemeColor(
+                            SettingsColorAndFontMvi.Intent.ChangeThemeColor(
                                 appColorRepository.getColors()[index].toColor(),
                             ),
                         )
@@ -374,7 +374,7 @@ fun SettingsColorAndFontScreen(
                     customColorPickerDialogOpened = false
                     customColorBottomSheetOpened = false
                     if (newColor != null) {
-                        model.reduce(SettingsColorAndFontMviModel.Intent.ChangeThemeColor(newColor))
+                        model.reduce(SettingsColorAndFontMvi.Intent.ChangeThemeColor(newColor))
                     }
                 },
             )
@@ -468,7 +468,7 @@ fun SettingsColorAndFontScreen(
                 voteThemeBottomSheetOpened = false
                 if (index != null) {
                     if (index in items.indices) {
-                        val intent = SettingsColorAndFontMviModel.Intent.ChangeActionColor(
+                        val intent = SettingsColorAndFontMvi.Intent.ChangeActionColor(
                             value =
                             when (customColorTypeSelection) {
                                 CustomColorType.UpvoteColor -> {
@@ -513,7 +513,7 @@ fun SettingsColorAndFontScreen(
                     voteThemeBottomSheetOpened = false
                     if (newColor != null) {
                         model.reduce(
-                            SettingsColorAndFontMviModel.Intent.ChangeActionColor(
+                            SettingsColorAndFontMvi.Intent.ChangeActionColor(
                                 value = newColor,
                                 type = customColorTypeSelection,
                             ),
@@ -551,7 +551,7 @@ fun SettingsColorAndFontScreen(
             onSelect = { index ->
                 commentBarColorsBottomSheetOpened = false
                 if (index != null && index in items.indices) {
-                    model.reduce(SettingsColorAndFontMviModel.Intent.ChangeCommentBarTheme(value = items[index]))
+                    model.reduce(SettingsColorAndFontMvi.Intent.ChangeCommentBarTheme(value = items[index]))
                 }
             },
         )
@@ -581,7 +581,7 @@ fun SettingsColorAndFontScreen(
             onSelect = { index ->
                 fontFamilyBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(SettingsColorAndFontMviModel.Intent.ChangeFontFamily(items[index].toUiFontFamily()))
+                    model.reduce(SettingsColorAndFontMvi.Intent.ChangeFontFamily(items[index].toUiFontFamily()))
                 }
             },
         )
@@ -611,7 +611,7 @@ fun SettingsColorAndFontScreen(
             onSelect = { index ->
                 fontScaleBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(SettingsColorAndFontMviModel.Intent.ChangeFontSize(items[index]))
+                    model.reduce(SettingsColorAndFontMvi.Intent.ChangeFontSize(items[index]))
                 }
             },
         )

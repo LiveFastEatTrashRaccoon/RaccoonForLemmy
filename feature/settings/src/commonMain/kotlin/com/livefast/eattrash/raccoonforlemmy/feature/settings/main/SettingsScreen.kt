@@ -98,7 +98,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    model: SettingsMviModel = metroViewModel<SettingsViewModel>(),
+    model: SettingsMvi = metroViewModel<SettingsViewModel>(),
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
@@ -258,7 +258,7 @@ fun SettingsScreen(
                         value = uiState.enableSwipeActions,
                         onChangeValue = { value ->
                             model.reduce(
-                                SettingsMviModel.Intent.ChangeEnableSwipeActions(value),
+                                SettingsMvi.Intent.ChangeEnableSwipeActions(value),
                             )
                         },
                     )
@@ -354,14 +354,14 @@ fun SettingsScreen(
                     title = stringResource(CoreRes.string.settings_include_nsfw),
                     value = uiState.includeNsfw,
                     onChangeValue = { value ->
-                        model.reduce(SettingsMviModel.Intent.ChangeIncludeNsfw(value))
+                        model.reduce(SettingsMvi.Intent.ChangeIncludeNsfw(value))
                     },
                 )
                 SettingsSwitchRow(
                     title = stringResource(CoreRes.string.settings_blur_nsfw),
                     value = uiState.blurNsfw,
                     onChangeValue = { value ->
-                        model.reduce(SettingsMviModel.Intent.ChangeBlurNsfw(value))
+                        model.reduce(SettingsMvi.Intent.ChangeBlurNsfw(value))
                     },
                 )
 
@@ -375,7 +375,7 @@ fun SettingsScreen(
                     title = stringResource(CoreRes.string.settings_enable_crash_report),
                     value = uiState.crashReportEnabled,
                     onChangeValue = { value ->
-                        model.reduce(SettingsMviModel.Intent.ChangeCrashReportEnabled(value))
+                        model.reduce(SettingsMvi.Intent.ChangeCrashReportEnabled(value))
                     },
                 )
 
@@ -440,7 +440,7 @@ fun SettingsScreen(
             onSelect = { index ->
                 defaultListingTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(SettingsMviModel.Intent.ChangeFeedType(value = values[index]))
+                    model.reduce(SettingsMvi.Intent.ChangeFeedType(value = values[index]))
                 }
             },
         )
@@ -464,7 +464,7 @@ fun SettingsScreen(
             onSelect = { index ->
                 urlOpeningBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(SettingsMviModel.Intent.ChangeUrlOpeningMode(value = values[index]))
+                    model.reduce(SettingsMvi.Intent.ChangeUrlOpeningMode(value = values[index]))
                 }
             },
         )
@@ -491,7 +491,7 @@ fun SettingsScreen(
             onSelect = { index ->
                 languageBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(SettingsMviModel.Intent.ChangeLanguage(value = values[index]))
+                    model.reduce(SettingsMvi.Intent.ChangeLanguage(value = values[index]))
                 }
             },
         )
@@ -504,7 +504,7 @@ fun SettingsScreen(
             onSelect = { value ->
                 sortPostBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(SettingsMviModel.Intent.ChangePostSortType(value = value))
+                    model.reduce(SettingsMvi.Intent.ChangePostSortType(value = value))
                 }
             },
         )
@@ -517,7 +517,7 @@ fun SettingsScreen(
             onSelect = { value ->
                 sortCommentsBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(SettingsMviModel.Intent.ChangeCommentSortType(value = value))
+                    model.reduce(SettingsMvi.Intent.ChangeCommentSortType(value = value))
                 }
             },
         )
@@ -529,7 +529,7 @@ fun SettingsScreen(
             onSelect = { value ->
                 sortCommentsProfileBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(SettingsMviModel.Intent.ChangeCommentSortTypeProfile(value = value))
+                    model.reduce(SettingsMvi.Intent.ChangeCommentSortTypeProfile(value = value))
                 }
             },
         )

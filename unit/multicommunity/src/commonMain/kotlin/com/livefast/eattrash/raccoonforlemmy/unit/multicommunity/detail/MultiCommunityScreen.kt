@@ -110,7 +110,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
-    val model: MultiCommunityMviModel =
+    val model: MultiCommunityMvi =
         assistedMetroViewModel<MultiCommunityViewModel>(
             extras = MultiCommunityViewModel.getExtras(communityId = communityId),
         )
@@ -145,7 +145,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    MultiCommunityMviModel.Effect.BackToTop -> {
+                    MultiCommunityMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -153,7 +153,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                         }
                     }
 
-                    is MultiCommunityMviModel.Effect.OpenDetail ->
+                    is MultiCommunityMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(effect.post)
                 }
             }.launchIn(this)
@@ -164,7 +164,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
         items = uiState.posts,
         key = { it.toLazyListKey() },
         enabled = settings.markAsReadWhileScrolling,
-        onItemScrolledPast = { post -> model.reduce(MultiCommunityMviModel.Intent.MarkAsRead(post.id)) },
+        onItemScrolledPast = { post -> model.reduce(MultiCommunityMvi.Intent.MarkAsRead(post.id)) },
     )
 
     Scaffold(
@@ -243,7 +243,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                     icon = vectorResource(CoreRes.drawable.clear_all),
                     text = stringResource(CoreRes.string.action_clear_read),
                     onSelected = {
-                        model.reduce(MultiCommunityMviModel.Intent.ClearRead)
+                        model.reduce(MultiCommunityMvi.Intent.ClearRead)
                         scope.launch {
                             safeCallSuspend {
                                 lazyListState.scrollToItem(0)
@@ -298,7 +298,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                 ).nestedScroll(fabNestedScrollConnection),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(MultiCommunityMviModel.Intent.Refresh)
+                model.reduce(MultiCommunityMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -337,7 +337,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                     backgroundColor = upVoteColor ?: defaultUpvoteColor,
                                     onTriggered = {
                                         model.reduce(
-                                            MultiCommunityMviModel.Intent.UpVotePost(post.id),
+                                            MultiCommunityMvi.Intent.UpVotePost(post.id),
                                         )
                                     },
                                 )
@@ -355,7 +355,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                     backgroundColor = downVoteColor ?: defaultDownVoteColor,
                                     onTriggered = {
                                         model.reduce(
-                                            MultiCommunityMviModel.Intent.DownVotePost(
+                                            MultiCommunityMvi.Intent.DownVotePost(
                                                 post.id,
                                             ),
                                         )
@@ -389,7 +389,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                     backgroundColor = saveColor ?: defaultSaveColor,
                                     onTriggered = {
                                         model.reduce(
-                                            MultiCommunityMviModel.Intent.SavePost(
+                                            MultiCommunityMvi.Intent.SavePost(
                                                 id = post.id,
                                             ),
                                         )
@@ -404,7 +404,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                         modifier = Modifier.fillMaxWidth(),
                         enabled = uiState.swipeActionsEnabled,
                         onGestureBegin = {
-                            model.reduce(MultiCommunityMviModel.Intent.HapticIndication)
+                            model.reduce(MultiCommunityMvi.Intent.HapticIndication)
                         },
                         swipeToStartActions = uiState.actionsOnSwipeToStartPosts.toSwipeActions(),
                         swipeToEndActions =
@@ -434,13 +434,13 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 meTagColor = uiState.meTagColor,
                                 onClick = {
                                     model.reduce(
-                                        MultiCommunityMviModel.Intent.WillOpenDetail(post.id),
+                                        MultiCommunityMvi.Intent.WillOpenDetail(post.id),
                                     )
                                 },
                                 onDoubleClick =
                                 {
                                     model.reduce(
-                                        MultiCommunityMviModel.Intent.UpVotePost(
+                                        MultiCommunityMvi.Intent.UpVotePost(
                                             id = post.id,
                                             feedback = true,
                                         ),
@@ -454,26 +454,26 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                 },
                                 onUpVote = {
                                     model.reduce(
-                                        MultiCommunityMviModel.Intent.UpVotePost(id = post.id),
+                                        MultiCommunityMvi.Intent.UpVotePost(id = post.id),
                                     )
                                 },
                                 onDownVote = {
                                     model.reduce(
-                                        MultiCommunityMviModel.Intent.DownVotePost(id = post.id),
+                                        MultiCommunityMvi.Intent.DownVotePost(id = post.id),
                                     )
                                 },
                                 onSave = {
                                     model.reduce(
-                                        MultiCommunityMviModel.Intent.SavePost(id = post.id),
+                                        MultiCommunityMvi.Intent.SavePost(id = post.id),
                                     )
                                 },
                                 onReply = {
                                     model.reduce(
-                                        MultiCommunityMviModel.Intent.WillOpenDetail(post.id),
+                                        MultiCommunityMvi.Intent.WillOpenDetail(post.id),
                                     )
                                 },
                                 onOpenImage = { url ->
-                                    model.reduce(MultiCommunityMviModel.Intent.MarkAsRead(post.id))
+                                    model.reduce(MultiCommunityMvi.Intent.MarkAsRead(post.id))
                                     mainRouter.openImage(
                                         url = url,
                                         source = post.community?.readableHandle.orEmpty(),
@@ -527,14 +527,14 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
 
                                         OptionId.Hide ->
                                             model.reduce(
-                                                MultiCommunityMviModel.Intent.Hide(
+                                                MultiCommunityMvi.Intent.Hide(
                                                     post.id,
                                                 ),
                                             )
 
                                         OptionId.ToggleRead -> {
                                             model.reduce(
-                                                MultiCommunityMviModel.Intent.ToggleRead(post.id),
+                                                MultiCommunityMvi.Intent.ToggleRead(post.id),
                                             )
                                         }
 
@@ -546,7 +546,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                                                 ).distinct()
                                             if (urls.size == 1) {
                                                 model.reduce(
-                                                    MultiCommunityMviModel.Intent.Share(
+                                                    MultiCommunityMvi.Intent.Share(
                                                         urls.first(),
                                                     ),
                                                 )
@@ -585,7 +585,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                 item {
                     if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
                         if (settings.infiniteScrollEnabled) {
-                            model.reduce(MultiCommunityMviModel.Intent.LoadNextPage)
+                            model.reduce(MultiCommunityMvi.Intent.LoadNextPage)
                         } else {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.s),
@@ -593,7 +593,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                             ) {
                                 Button(
                                     onClick = {
-                                        model.reduce(MultiCommunityMviModel.Intent.LoadNextPage)
+                                        model.reduce(MultiCommunityMvi.Intent.LoadNextPage)
                                     },
                                 ) {
                                     Text(
@@ -646,7 +646,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
             onSelect = { index ->
                 shareBottomSheetUrls = null
                 if (index != null) {
-                    model.reduce(MultiCommunityMviModel.Intent.Share(url = values[index]))
+                    model.reduce(MultiCommunityMvi.Intent.Share(url = values[index]))
                 }
             },
         )
@@ -659,7 +659,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
             onSelect = { value ->
                 sortBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(MultiCommunityMviModel.Intent.ChangeSortType(value = value))
+                    model.reduce(MultiCommunityMvi.Intent.ChangeSortType(value = value))
                 }
             },
         )

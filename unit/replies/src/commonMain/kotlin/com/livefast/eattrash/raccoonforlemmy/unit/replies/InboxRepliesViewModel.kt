@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.replies
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -42,9 +42,9 @@ class InboxRepliesViewModel(
     private val settingsRepository: SettingsRepository,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<InboxRepliesMviModel.Intent, InboxRepliesMviModel.UiState, InboxRepliesMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = InboxRepliesMviModel.UiState()),
-    InboxRepliesMviModel {
+    MviDelegate<InboxRepliesMvi.Intent, InboxRepliesMvi.UiState, InboxRepliesMvi.Effect>
+    by DefaultMviDelegate(initialState = InboxRepliesMvi.UiState()),
+    InboxRepliesMvi {
     private var currentPage: Int = 1
 
     init {
@@ -54,7 +54,7 @@ class InboxRepliesViewModel(
                     when (it) {
                         InboxCoordinator.Event.Refresh -> {
                             refresh()
-                            emitEffect(InboxRepliesMviModel.Effect.BackToTop)
+                            emitEffect(InboxRepliesMvi.Effect.BackToTop)
                         }
                     }
                 }.launchIn(this)
@@ -101,38 +101,38 @@ class InboxRepliesViewModel(
         }
     }
 
-    override fun reduce(intent: InboxRepliesMviModel.Intent) {
+    override fun reduce(intent: InboxRepliesMvi.Intent) {
         when (intent) {
-            InboxRepliesMviModel.Intent.LoadNextPage ->
+            InboxRepliesMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            InboxRepliesMviModel.Intent.Refresh ->
+            InboxRepliesMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
-                    emitEffect(InboxRepliesMviModel.Effect.BackToTop)
+                    emitEffect(InboxRepliesMvi.Effect.BackToTop)
                 }
 
-            is InboxRepliesMviModel.Intent.MarkAsRead ->
+            is InboxRepliesMvi.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     val reply = uiState.value.replies.first { it.id == intent.id }
                     markAsRead(read = intent.read, reply = reply)
                 }
 
-            InboxRepliesMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            InboxRepliesMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            is InboxRepliesMviModel.Intent.DownVoteComment -> {
+            is InboxRepliesMvi.Intent.DownVoteComment -> {
                 val reply = uiState.value.replies.first { it.id == intent.id }
                 toggleDownVoteComment(reply)
             }
 
-            is InboxRepliesMviModel.Intent.UpVoteComment -> {
+            is InboxRepliesMvi.Intent.UpVoteComment -> {
                 val reply = uiState.value.replies.first { it.id == intent.id }
                 toggleUpVoteComment(reply)
             }
 
-            is InboxRepliesMviModel.Intent.WillOpenDetail ->
+            is InboxRepliesMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     uiState.value.replies.firstOrNull { it.id == intent.id }?.also { reply ->
                         if (!reply.read) {
@@ -142,7 +142,7 @@ class InboxRepliesViewModel(
                             )
                         }
                         emitEffect(
-                            InboxRepliesMviModel.Effect.OpenDetail(
+                            InboxRepliesMvi.Effect.OpenDetail(
                                 post = intent.post,
                                 commentId = intent.commentId,
                             ),
@@ -170,7 +170,7 @@ class InboxRepliesViewModel(
         viewModelScope.launch {
             updateState { it.copy(unreadOnly = value) }
             refresh(initial = true)
-            emitEffect(InboxRepliesMviModel.Effect.BackToTop)
+            emitEffect(InboxRepliesMvi.Effect.BackToTop)
         }
     }
 
@@ -324,7 +324,7 @@ class InboxRepliesViewModel(
 
     private suspend fun updateUnreadItems() {
         val unreadCount = coordinator.updateUnreadCount()
-        emitEffect(InboxRepliesMviModel.Effect.UpdateUnreadItems(unreadCount))
+        emitEffect(InboxRepliesMvi.Effect.UpdateUnreadItems(unreadCount))
     }
 
     private fun handleLogout() {

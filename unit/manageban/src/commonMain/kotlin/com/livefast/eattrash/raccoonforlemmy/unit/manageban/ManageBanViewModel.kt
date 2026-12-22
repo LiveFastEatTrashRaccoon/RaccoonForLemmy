@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.manageban
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.DomainBlocklistRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -52,9 +52,9 @@ class ManageBanViewModel(
     private val blocklistRepository: DomainBlocklistRepository,
     private val stopWordRepository: StopWordRepository,
 ) : ViewModel(),
-    MviModelDelegate<ManageBanMviModel.Intent, ManageBanMviModel.UiState, ManageBanMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ManageBanMviModel.UiState()),
-    ManageBanMviModel {
+    MviDelegate<ManageBanMvi.Intent, ManageBanMvi.UiState, ManageBanMvi.Effect>
+    by DefaultMviDelegate(initialState = ManageBanMvi.UiState()),
+    ManageBanMvi {
     private var originalBans: AccountBansModel? = null
     private var originalBlockedDomains: List<String> = emptyList()
     private var originalStopWords: List<String> = emptyList()
@@ -79,7 +79,7 @@ class ManageBanViewModel(
                 .debounce(1_000)
                 .onEach { query ->
                     if (!uiState.value.initial) {
-                        emitEffect(ManageBanMviModel.Effect.BackToTop)
+                        emitEffect(ManageBanMvi.Effect.BackToTop)
                         delay(50.milliseconds)
                         filterResults(query)
                     }
@@ -91,35 +91,35 @@ class ManageBanViewModel(
         }
     }
 
-    override fun reduce(intent: ManageBanMviModel.Intent) {
+    override fun reduce(intent: ManageBanMvi.Intent) {
         when (intent) {
-            is ManageBanMviModel.Intent.ChangeSection -> {
+            is ManageBanMvi.Intent.ChangeSection -> {
                 viewModelScope.launch {
                     updateState { it.copy(section = intent.section) }
                 }
             }
 
-            ManageBanMviModel.Intent.Refresh -> {
+            ManageBanMvi.Intent.Refresh -> {
                 viewModelScope.launch {
                     refresh()
                 }
             }
 
-            is ManageBanMviModel.Intent.UnblockCommunity -> unbanCommunity(intent.id)
+            is ManageBanMvi.Intent.UnblockCommunity -> unbanCommunity(intent.id)
 
-            is ManageBanMviModel.Intent.UnblockInstance -> unbanInstance(intent.id)
+            is ManageBanMvi.Intent.UnblockInstance -> unbanInstance(intent.id)
 
-            is ManageBanMviModel.Intent.UnblockUser -> unbanUser(intent.id)
+            is ManageBanMvi.Intent.UnblockUser -> unbanUser(intent.id)
 
-            is ManageBanMviModel.Intent.BlockDomain -> blockDomain(intent.value)
+            is ManageBanMvi.Intent.BlockDomain -> blockDomain(intent.value)
 
-            is ManageBanMviModel.Intent.UnblockDomain -> unblockDomain(intent.value)
+            is ManageBanMvi.Intent.UnblockDomain -> unblockDomain(intent.value)
 
-            is ManageBanMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+            is ManageBanMvi.Intent.SetSearch -> updateSearchText(intent.value)
 
-            is ManageBanMviModel.Intent.AddStopWord -> addStopWord(intent.value)
+            is ManageBanMvi.Intent.AddStopWord -> addStopWord(intent.value)
 
-            is ManageBanMviModel.Intent.RemoveStopWord -> removeStopWord(intent.value)
+            is ManageBanMvi.Intent.RemoveStopWord -> removeStopWord(intent.value)
         }
     }
 
@@ -148,8 +148,8 @@ class ManageBanViewModel(
                 updateState {
                     it.copy(bannedUsers = it.bannedUsers.filter { e -> e.id != id })
                 }
-                emitEffect(ManageBanMviModel.Effect.Success)
-            } ?: emitEffect(ManageBanMviModel.Effect.Failure)
+                emitEffect(ManageBanMvi.Effect.Success)
+            } ?: emitEffect(ManageBanMvi.Effect.Failure)
         }
     }
 
@@ -165,8 +165,8 @@ class ManageBanViewModel(
                 updateState {
                     it.copy(bannedCommunities = it.bannedCommunities.filter { e -> e.id != id })
                 }
-                emitEffect(ManageBanMviModel.Effect.Success)
-            } ?: emitEffect(ManageBanMviModel.Effect.Failure)
+                emitEffect(ManageBanMvi.Effect.Success)
+            } ?: emitEffect(ManageBanMvi.Effect.Failure)
         }
     }
 
@@ -182,8 +182,8 @@ class ManageBanViewModel(
                 updateState {
                     it.copy(bannedInstances = it.bannedInstances.filter { e -> e.id != id })
                 }
-                emitEffect(ManageBanMviModel.Effect.Success)
-            } ?: emitEffect(ManageBanMviModel.Effect.Failure)
+                emitEffect(ManageBanMvi.Effect.Success)
+            } ?: emitEffect(ManageBanMvi.Effect.Failure)
         }
     }
 

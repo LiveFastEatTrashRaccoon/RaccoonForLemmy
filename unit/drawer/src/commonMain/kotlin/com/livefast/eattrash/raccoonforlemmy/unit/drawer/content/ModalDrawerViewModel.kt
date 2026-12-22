@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.drawer.content
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toTabNavigationSections
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
@@ -69,9 +69,9 @@ class ModalDrawerViewModel(
     private val subscriptionsCache: SubscriptionsCache,
     private val hapticFeedback: HapticFeedback,
 ) : ViewModel(),
-    MviModelDelegate<ModalDrawerMviModel.Intent, ModalDrawerMviModel.UiState, ModalDrawerMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ModalDrawerMviModel.UiState()),
-    ModalDrawerMviModel {
+    MviDelegate<ModalDrawerMvi.Intent, ModalDrawerMvi.UiState, ModalDrawerMvi.Effect>
+    by DefaultMviDelegate(initialState = ModalDrawerMvi.UiState()),
+    ModalDrawerMvi {
     init {
         viewModelScope.launch {
             apiConfigurationRepository.instance
@@ -141,23 +141,23 @@ class ModalDrawerViewModel(
         }
     }
 
-    override fun reduce(intent: ModalDrawerMviModel.Intent) {
+    override fun reduce(intent: ModalDrawerMvi.Intent) {
         when (intent) {
-            ModalDrawerMviModel.Intent.Refresh ->
+            ModalDrawerMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            is ModalDrawerMviModel.Intent.SetSearch ->
+            is ModalDrawerMvi.Intent.SetSearch ->
                 viewModelScope.launch {
                     updateState { it.copy(searchText = intent.value) }
                 }
 
-            is ModalDrawerMviModel.Intent.ToggleFavorite -> toggleFavorite(intent.id)
+            is ModalDrawerMvi.Intent.ToggleFavorite -> toggleFavorite(intent.id)
 
-            is ModalDrawerMviModel.Intent.Unsubscribe -> unsubscribe(intent.id)
+            is ModalDrawerMvi.Intent.Unsubscribe -> unsubscribe(intent.id)
 
-            ModalDrawerMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            ModalDrawerMvi.Intent.HapticIndication -> hapticFeedback.vibrate()
         }
     }
 

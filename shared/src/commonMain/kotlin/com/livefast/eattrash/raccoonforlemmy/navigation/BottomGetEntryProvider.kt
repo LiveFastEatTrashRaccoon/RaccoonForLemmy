@@ -7,30 +7,30 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.feature.home.ui.HomeTab
-import com.livefast.eattrash.raccoonforlemmy.feature.inbox.main.InboxMviModel
+import com.livefast.eattrash.raccoonforlemmy.feature.inbox.main.InboxMvi
 import com.livefast.eattrash.raccoonforlemmy.feature.inbox.ui.InboxTab
-import com.livefast.eattrash.raccoonforlemmy.feature.profile.main.ProfileMainMviModel
+import com.livefast.eattrash.raccoonforlemmy.feature.profile.main.ProfileMainMvi
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.ui.ProfileTab
 import com.livefast.eattrash.raccoonforlemmy.feature.search.ui.ExploreTab
 import com.livefast.eattrash.raccoonforlemmy.feature.settings.SettingsTab
-import com.livefast.eattrash.raccoonforlemmy.feature.settings.main.SettingsMviModel
-import com.livefast.eattrash.raccoonforlemmy.unit.explore.ExploreMviModel
-import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.FilteredContentsMviModel
-import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMviModel
-import com.livefast.eattrash.raccoonforlemmy.unit.postlist.PostListMviModel
+import com.livefast.eattrash.raccoonforlemmy.feature.settings.main.SettingsMvi
+import com.livefast.eattrash.raccoonforlemmy.unit.explore.ExploreMvi
+import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.FilteredContentsMvi
+import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMvi
+import com.livefast.eattrash.raccoonforlemmy.unit.postlist.PostListMvi
 
 internal fun bottomGetEntryProvider(
-    postListViewModel: PostListMviModel,
+    postListViewModel: PostListMvi,
     postListLazyListState: LazyListState,
-    exploreViewModel: ExploreMviModel,
+    exploreViewModel: ExploreMvi,
     exploreLazyListState: LazyListState,
-    profileViewModel: ProfileMainMviModel,
-    profileLoggedViewModel: ProfileLoggedMviModel,
+    profileViewModel: ProfileMainMvi,
+    profileLoggedViewModel: ProfileLoggedMvi,
     profileLoggedLazyListState: LazyListState,
-    inboxViewModel: InboxMviModel,
-    settingsViewModel: SettingsMviModel,
+    inboxViewModel: InboxMvi,
+    settingsViewModel: SettingsMvi,
     settingsScrollState: ScrollState,
-    bookmarksViewModel: FilteredContentsMviModel,
+    bookmarksViewModel: FilteredContentsMvi,
     bookmarksLazyListState: LazyListState,
 ): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<TabNavigationSection.Home> {

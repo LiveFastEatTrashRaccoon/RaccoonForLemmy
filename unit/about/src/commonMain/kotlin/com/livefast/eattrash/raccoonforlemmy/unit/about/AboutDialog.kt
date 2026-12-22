@@ -56,7 +56,7 @@ import org.jetbrains.compose.resources.vectorResource
 fun AboutDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AboutDialogMviModel = metroViewModel<AboutDialogViewModel>(),
+    viewModel: AboutDialogMvi = metroViewModel<AboutDialogViewModel>(),
 ) {
     val uriHandler = LocalUriHandler.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

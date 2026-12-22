@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.ban
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
@@ -30,9 +30,9 @@ class BanUserViewModel(
     private val communityRepository: CommunityRepository,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<BanUserMviModel.Intent, BanUserMviModel.UiState, BanUserMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = BanUserMviModel.UiState()),
-    BanUserMviModel {
+    MviDelegate<BanUserMvi.Intent, BanUserMvi.UiState, BanUserMvi.Effect>
+    by DefaultMviDelegate(initialState = BanUserMvi.UiState()),
+    BanUserMvi {
     init {
         viewModelScope.launch {
             updateState {
@@ -41,28 +41,28 @@ class BanUserViewModel(
         }
     }
 
-    override fun reduce(intent: BanUserMviModel.Intent) {
+    override fun reduce(intent: BanUserMvi.Intent) {
         when (intent) {
-            BanUserMviModel.Intent.IncrementDays -> incrementDays()
+            BanUserMvi.Intent.IncrementDays -> incrementDays()
 
-            BanUserMviModel.Intent.DecrementDays -> decrementDays()
+            BanUserMvi.Intent.DecrementDays -> decrementDays()
 
-            is BanUserMviModel.Intent.ChangePermanent ->
+            is BanUserMvi.Intent.ChangePermanent ->
                 viewModelScope.launch {
                     updateState { it.copy(permanent = intent.value) }
                 }
 
-            is BanUserMviModel.Intent.ChangeRemoveData ->
+            is BanUserMvi.Intent.ChangeRemoveData ->
                 viewModelScope.launch {
                     updateState { it.copy(removeData = intent.value) }
                 }
 
-            is BanUserMviModel.Intent.SetText ->
+            is BanUserMvi.Intent.SetText ->
                 viewModelScope.launch {
                     updateState { it.copy(text = intent.value) }
                 }
 
-            BanUserMviModel.Intent.Submit -> submit()
+            BanUserMvi.Intent.Submit -> submit()
         }
     }
 
@@ -121,8 +121,8 @@ class BanUserViewModel(
                         notificationCenter.send(evt)
                     }
                 }
-                emitEffect(BanUserMviModel.Effect.Success)
-            } ?: emitEffect(BanUserMviModel.Effect.Failure)
+                emitEffect(BanUserMvi.Effect.Success)
+            } ?: emitEffect(BanUserMvi.Effect.Failure)
             updateState { it.copy(loading = false) }
         }
     }

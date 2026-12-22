@@ -50,7 +50,7 @@ class LoginScreenContentTest {
                 uiDeps = uiDeps,
                 uriHandler = uriHandler,
             ) {
-                LoginScreenContent(uiState = LoginMviModel.UiState())
+                LoginScreenContent(uiState = LoginMvi.UiState())
             }
         }
 
@@ -71,7 +71,7 @@ class LoginScreenContentTest {
             ) {
                 LoginScreenContent(
                     uiState =
-                    LoginMviModel.UiState(
+                    LoginMvi.UiState(
                         instanceNameError = ValidationError.MissingField,
                     ),
                 )
@@ -83,9 +83,9 @@ class LoginScreenContentTest {
 
     @Test
     fun `when user inputs and confirms then expected intents are dispatched`() {
-        val intents = mutableListOf<LoginMviModel.Intent>()
+        val intents = mutableListOf<LoginMvi.Intent>()
         composeTestRule.setContent {
-            var uiState by remember { mutableStateOf(LoginMviModel.UiState()) }
+            var uiState by remember { mutableStateOf(LoginMvi.UiState()) }
             ProvideAppCompositionLocals(
                 uiDeps = uiDeps,
                 uriHandler = uriHandler,
@@ -94,7 +94,7 @@ class LoginScreenContentTest {
                     uiState = uiState,
                     onIntent = { intent ->
                         intents += intent
-                        if (intent is LoginMviModel.Intent.SetInstanceName) {
+                        if (intent is LoginMvi.Intent.SetInstanceName) {
                             uiState = uiState.copy(instanceName = intent.value)
                         }
                     },
@@ -107,8 +107,8 @@ class LoginScreenContentTest {
 
         assertEquals(
             listOf(
-                LoginMviModel.Intent.SetInstanceName("lemmy.world"),
-                LoginMviModel.Intent.Confirm,
+                LoginMvi.Intent.SetInstanceName("lemmy.world"),
+                LoginMvi.Intent.Confirm,
             ),
             intents,
         )
@@ -121,7 +121,7 @@ class LoginScreenContentTest {
                 uiDeps = uiDeps,
                 uriHandler = uriHandler,
             ) {
-                LoginScreenContent(uiState = LoginMviModel.UiState())
+                LoginScreenContent(uiState = LoginMvi.UiState())
             }
         }
 
@@ -139,7 +139,7 @@ class LoginScreenContentTest {
                 uiDeps = uiDeps,
                 uriHandler = uriHandler,
             ) {
-                LoginScreenContent(uiState = LoginMviModel.UiState())
+                LoginScreenContent(uiState = LoginMvi.UiState())
             }
         }
 

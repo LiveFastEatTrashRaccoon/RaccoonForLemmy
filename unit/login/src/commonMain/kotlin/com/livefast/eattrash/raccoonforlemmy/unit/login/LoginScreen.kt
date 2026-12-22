@@ -82,7 +82,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewModel<LoginViewModel>()) {
+fun LoginScreen(modifier: Modifier = Modifier, model: LoginMvi = metroViewModel<LoginViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val genericError = stringResource(CoreRes.string.message_generic_error)
@@ -92,13 +92,13 @@ fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewM
         model.effects
             .onEach {
                 when (it) {
-                    is LoginMviModel.Effect.LoginError -> {
+                    is LoginMvi.Effect.LoginError -> {
                         snackbarHostState.showSnackbar(
                             message = it.message ?: genericError,
                         )
                     }
 
-                    LoginMviModel.Effect.LoginSuccess -> {
+                    LoginMvi.Effect.LoginSuccess -> {
                         navigationCoordinator.pop()
                     }
                 }
@@ -116,10 +116,10 @@ fun LoginScreen(modifier: Modifier = Modifier, model: LoginMviModel = metroViewM
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LoginScreenContent(
-    uiState: LoginMviModel.UiState,
+    uiState: LoginMvi.UiState,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    onIntent: (LoginMviModel.Intent) -> Unit = {},
+    onIntent: (LoginMvi.Intent) -> Unit = {},
 ) {
     val topAppBarState = rememberTopAppBarState()
     val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
@@ -169,7 +169,7 @@ internal fun LoginScreenContent(
                     error = uiState.instanceNameError,
                     focusRequester = instanceFocusRequester,
                     onNext = { usernameFocusRequester.requestFocus() },
-                    onValueChange = { onIntent(LoginMviModel.Intent.SetInstanceName(it)) },
+                    onValueChange = { onIntent(LoginMvi.Intent.SetInstanceName(it)) },
                 )
 
                 LoginUsernameField(
@@ -177,7 +177,7 @@ internal fun LoginScreenContent(
                     error = uiState.usernameError,
                     focusRequester = usernameFocusRequester,
                     onNext = { passwordFocusRequester.requestFocus() },
-                    onValueChange = { onIntent(LoginMviModel.Intent.SetUsername(it)) },
+                    onValueChange = { onIntent(LoginMvi.Intent.SetUsername(it)) },
                 )
 
                 LoginPasswordField(
@@ -185,13 +185,13 @@ internal fun LoginScreenContent(
                     error = uiState.passwordError,
                     focusRequester = passwordFocusRequester,
                     onNext = { tokenFocusRequester.requestFocus() },
-                    onValueChange = { onIntent(LoginMviModel.Intent.SetPassword(it)) },
+                    onValueChange = { onIntent(LoginMvi.Intent.SetPassword(it)) },
                 )
 
                 LoginTotpField(
                     value = uiState.totp2faToken,
                     focusRequester = tokenFocusRequester,
-                    onValueChange = { onIntent(LoginMviModel.Intent.SetTotp2faToken(it)) },
+                    onValueChange = { onIntent(LoginMvi.Intent.SetTotp2faToken(it)) },
                 )
 
                 Spacer(modifier = Modifier.height(Spacing.m))
@@ -200,7 +200,7 @@ internal fun LoginScreenContent(
                     modifier = Modifier.padding(top = Spacing.l),
                     onClick = {
                         focusManager.clearFocus()
-                        onIntent(LoginMviModel.Intent.Confirm)
+                        onIntent(LoginMvi.Intent.Confirm)
                     },
                 ) {
                     Row(

@@ -65,7 +65,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModlogScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
-    val model: ModlogMviModel =
+    val model: ModlogMvi =
         assistedMetroViewModel<ModlogViewModel>(
             extras = ModlogViewModel.getExtras(communityId = communityId ?: 0L),
         )
@@ -83,7 +83,7 @@ fun ModlogScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    ModlogMviModel.Effect.BackToTop -> {
+                    ModlogMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -149,7 +149,7 @@ fun ModlogScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                     ),
                 isRefreshing = uiState.refreshing,
                 onRefresh = {
-                    model.reduce(ModlogMviModel.Intent.Refresh)
+                    model.reduce(ModlogMvi.Intent.Refresh)
                 },
             ) {
                 LazyColumn(

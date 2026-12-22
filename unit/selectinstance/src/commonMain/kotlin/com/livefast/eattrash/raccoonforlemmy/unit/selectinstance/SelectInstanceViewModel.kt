@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.selectinstance
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.InstanceSelectionRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
@@ -33,9 +33,9 @@ class SelectInstanceViewModel(
     private val apiConfigurationRepository: ApiConfigurationRepository,
     private val hapticFeedback: HapticFeedback,
 ) : ViewModel(),
-    MviModelDelegate<SelectInstanceMviModel.Intent, SelectInstanceMviModel.State, SelectInstanceMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = SelectInstanceMviModel.State()),
-    SelectInstanceMviModel {
+    MviDelegate<SelectInstanceMvi.Intent, SelectInstanceMvi.State, SelectInstanceMvi.Effect>
+    by DefaultMviDelegate(initialState = SelectInstanceMvi.State()),
+    SelectInstanceMvi {
     private val saveOperationChannel = Channel<List<String>>()
 
     init {
@@ -62,25 +62,25 @@ class SelectInstanceViewModel(
         }
     }
 
-    override fun reduce(intent: SelectInstanceMviModel.Intent) {
+    override fun reduce(intent: SelectInstanceMvi.Intent) {
         when (intent) {
-            is SelectInstanceMviModel.Intent.SelectInstance -> {
+            is SelectInstanceMvi.Intent.SelectInstance -> {
                 confirmSelection(intent.value)
             }
 
-            is SelectInstanceMviModel.Intent.ChangeInstanceName -> {
+            is SelectInstanceMvi.Intent.ChangeInstanceName -> {
                 viewModelScope.launch {
                     updateState { it.copy(changeInstanceName = intent.value) }
                 }
             }
 
-            is SelectInstanceMviModel.Intent.SubmitChangeInstanceDialog -> submitChangeInstance()
+            is SelectInstanceMvi.Intent.SubmitChangeInstanceDialog -> submitChangeInstance()
 
-            is SelectInstanceMviModel.Intent.DeleteInstance -> deleteInstance(intent.value)
+            is SelectInstanceMvi.Intent.DeleteInstance -> deleteInstance(intent.value)
 
-            is SelectInstanceMviModel.Intent.SwapIntances -> swapInstances(intent.from, intent.to)
+            is SelectInstanceMvi.Intent.SwapIntances -> swapInstances(intent.from, intent.to)
 
-            SelectInstanceMviModel.Intent.HapticIndication -> hapticFeedback.vibrate()
+            SelectInstanceMvi.Intent.HapticIndication -> hapticFeedback.vibrate()
         }
     }
 
@@ -134,7 +134,7 @@ class SelectInstanceViewModel(
             }
             instanceRepository.add(instanceName)
 
-            emitEffect(SelectInstanceMviModel.Effect.CloseDialog)
+            emitEffect(SelectInstanceMvi.Effect.CloseDialog)
             val instances = instanceRepository.getAll()
             updateState { it.copy(instances = instances) }
             confirmSelection(instanceName)
@@ -158,7 +158,7 @@ class SelectInstanceViewModel(
     private fun confirmSelection(value: String) {
         apiConfigurationRepository.changeInstance(value)
         viewModelScope.launch {
-            emitEffect(SelectInstanceMviModel.Effect.Confirm(value))
+            emitEffect(SelectInstanceMvi.Effect.Confirm(value))
         }
     }
 }

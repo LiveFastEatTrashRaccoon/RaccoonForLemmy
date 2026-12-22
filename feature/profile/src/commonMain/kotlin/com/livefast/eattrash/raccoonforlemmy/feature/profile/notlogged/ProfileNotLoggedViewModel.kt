@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.feature.profile.notlogged
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -21,9 +21,9 @@ import kotlinx.coroutines.launch
 @Inject
 class ProfileNotLoggedViewModel(private val identityRepository: IdentityRepository) :
     ViewModel(),
-    MviModelDelegate<ProfileNotLoggedMviModel.Intent, ProfileNotLoggedMviModel.State, ProfileNotLoggedMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ProfileNotLoggedMviModel.State()),
-    ProfileNotLoggedMviModel {
+    MviDelegate<ProfileNotLoggedMvi.Intent, ProfileNotLoggedMvi.State, ProfileNotLoggedMvi.Effect>
+    by DefaultMviDelegate(initialState = ProfileNotLoggedMvi.State()),
+    ProfileNotLoggedMvi {
     init {
         viewModelScope.launch {
             identityRepository.isLogged
@@ -34,9 +34,9 @@ class ProfileNotLoggedViewModel(private val identityRepository: IdentityReposito
         }
     }
 
-    override fun reduce(intent: ProfileNotLoggedMviModel.Intent) {
+    override fun reduce(intent: ProfileNotLoggedMvi.Intent) {
         when (intent) {
-            ProfileNotLoggedMviModel.Intent.Retry ->
+            ProfileNotLoggedMvi.Intent.Retry ->
                 viewModelScope.launch {
                     identityRepository.refreshLoggedState()
                 }

@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
@@ -56,9 +56,9 @@ class CreateCommentViewModel(
     private val communityPreferredLanguageRepository: CommunityPreferredLanguageRepository,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<CreateCommentMviModel.Intent, CreateCommentMviModel.UiState, CreateCommentMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = CreateCommentMviModel.UiState()),
-    CreateCommentMviModel {
+    MviDelegate<CreateCommentMvi.Intent, CreateCommentMvi.UiState, CreateCommentMvi.Effect>
+    by DefaultMviDelegate(initialState = CreateCommentMvi.UiState()),
+    CreateCommentMvi {
     init {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
@@ -132,33 +132,33 @@ class CreateCommentViewModel(
         }
     }
 
-    override fun reduce(intent: CreateCommentMviModel.Intent) {
+    override fun reduce(intent: CreateCommentMvi.Intent) {
         when (intent) {
-            is CreateCommentMviModel.Intent.ChangeSection -> {
+            is CreateCommentMvi.Intent.ChangeSection -> {
                 viewModelScope.launch {
                     updateState { it.copy(section = intent.value) }
                 }
             }
 
-            is CreateCommentMviModel.Intent.ImageSelected -> {
+            is CreateCommentMvi.Intent.ImageSelected -> {
                 loadImageAndAppendUrlInBody(intent.value)
             }
 
-            is CreateCommentMviModel.Intent.ChangeLanguage -> {
+            is CreateCommentMvi.Intent.ChangeLanguage -> {
                 viewModelScope.launch {
                     updateState { it.copy(currentLanguageId = intent.value) }
                 }
             }
 
-            is CreateCommentMviModel.Intent.ChangeTextValue -> {
+            is CreateCommentMvi.Intent.ChangeTextValue -> {
                 viewModelScope.launch {
                     updateState { it.copy(textValue = intent.value) }
                 }
             }
 
-            is CreateCommentMviModel.Intent.Send -> submit()
+            is CreateCommentMvi.Intent.Send -> submit()
 
-            is CreateCommentMviModel.Intent.SaveDraft -> saveDraft()
+            is CreateCommentMvi.Intent.SaveDraft -> saveDraft()
         }
     }
 
@@ -222,8 +222,8 @@ class CreateCommentViewModel(
                 if (draftId != 0L) {
                     deleteDraft()
                 }
-                emitEffect(CreateCommentMviModel.Effect.Success(new = editedCommentId == 0L))
-            } ?: emitEffect(CreateCommentMviModel.Effect.Failure)
+                emitEffect(CreateCommentMvi.Effect.Success(new = editedCommentId == 0L))
+            } ?: emitEffect(CreateCommentMvi.Effect.Failure)
             updateState { it.copy(loading = false) }
         }
     }
@@ -302,7 +302,7 @@ class CreateCommentViewModel(
                 draftRepository.update(draft)
             }
             updateState { it.copy(loading = false) }
-            emitEffect(CreateCommentMviModel.Effect.DraftSaved)
+            emitEffect(CreateCommentMvi.Effect.DraftSaved)
         }
     }
 

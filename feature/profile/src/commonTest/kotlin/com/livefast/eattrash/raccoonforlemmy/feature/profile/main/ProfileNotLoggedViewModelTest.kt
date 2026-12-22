@@ -1,7 +1,7 @@
 package com.livefast.eattrash.raccoonforlemmy.feature.profile.main
 
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
-import com.livefast.eattrash.raccoonforlemmy.feature.profile.notlogged.ProfileNotLoggedMviModel
+import com.livefast.eattrash.raccoonforlemmy.feature.profile.notlogged.ProfileNotLoggedMvi
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.notlogged.ProfileNotLoggedViewModel
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -63,7 +63,7 @@ class ProfileNotLoggedViewModelTest {
 
         assertFalse(sut.uiState.value.authError)
 
-        sut.reduce(ProfileNotLoggedMviModel.Intent.Retry)
+        sut.reduce(ProfileNotLoggedMvi.Intent.Retry)
 
         verifySuspend {
             identityRepository.refreshLoggedState()

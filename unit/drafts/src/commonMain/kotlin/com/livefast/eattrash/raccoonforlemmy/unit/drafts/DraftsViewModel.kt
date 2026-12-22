@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.drafts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
@@ -33,9 +33,9 @@ class DraftsViewModel(
     private val draftRepository: DraftRepository,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<DraftsMviModel.Intent, DraftsMviModel.State, DraftsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = DraftsMviModel.State()),
-    DraftsMviModel {
+    MviDelegate<DraftsMvi.Intent, DraftsMvi.State, DraftsMvi.Effect>
+    by DefaultMviDelegate(initialState = DraftsMvi.State()),
+    DraftsMvi {
     init {
         viewModelScope.launch {
             themeRepository.postLayout
@@ -55,18 +55,18 @@ class DraftsViewModel(
         }
     }
 
-    override fun reduce(intent: DraftsMviModel.Intent) {
+    override fun reduce(intent: DraftsMvi.Intent) {
         when (intent) {
-            is DraftsMviModel.Intent.ChangeSection ->
+            is DraftsMvi.Intent.ChangeSection ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(section = intent.section)
                     }
                 }
 
-            is DraftsMviModel.Intent.Delete -> deleteDraft(intent.model)
+            is DraftsMvi.Intent.Delete -> deleteDraft(intent.model)
 
-            DraftsMviModel.Intent.Refresh -> refresh()
+            DraftsMvi.Intent.Refresh -> refresh()
         }
     }
 

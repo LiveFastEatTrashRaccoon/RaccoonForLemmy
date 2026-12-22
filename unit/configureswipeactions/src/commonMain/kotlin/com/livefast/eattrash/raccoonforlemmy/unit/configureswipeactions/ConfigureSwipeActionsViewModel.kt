@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.configureswipeactions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipeDirection
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipeTarget
@@ -29,13 +29,13 @@ class ConfigureSwipeActionsViewModel(
     private val accountRepository: AccountRepository,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<
-        ConfigureSwipeActionsMviModel.Intent,
-        ConfigureSwipeActionsMviModel.UiState,
-        ConfigureSwipeActionsMviModel.Effect,
+    MviDelegate<
+        ConfigureSwipeActionsMvi.Intent,
+        ConfigureSwipeActionsMvi.UiState,
+        ConfigureSwipeActionsMvi.Effect,
         >
-    by DefaultMviModelDelegate(initialState = ConfigureSwipeActionsMviModel.UiState()),
-    ConfigureSwipeActionsMviModel {
+    by DefaultMviDelegate(initialState = ConfigureSwipeActionsMvi.UiState()),
+    ConfigureSwipeActionsMvi {
     init {
         viewModelScope.launch {
             lemmyValueCache.isDownVoteEnabled
@@ -49,33 +49,33 @@ class ConfigureSwipeActionsViewModel(
         }
     }
 
-    override fun reduce(intent: ConfigureSwipeActionsMviModel.Intent) {
+    override fun reduce(intent: ConfigureSwipeActionsMvi.Intent) {
         when (intent) {
-            is ConfigureSwipeActionsMviModel.Intent.DeleteActionComments ->
+            is ConfigureSwipeActionsMvi.Intent.DeleteActionComments ->
                 removeActionComments(
                     action = intent.value,
                     direction = intent.direction,
                 )
 
-            is ConfigureSwipeActionsMviModel.Intent.DeleteActionInbox ->
+            is ConfigureSwipeActionsMvi.Intent.DeleteActionInbox ->
                 removeActionInbox(
                     action = intent.value,
                     direction = intent.direction,
                 )
 
-            is ConfigureSwipeActionsMviModel.Intent.DeleteActionPosts ->
+            is ConfigureSwipeActionsMvi.Intent.DeleteActionPosts ->
                 removeActionPosts(
                     action = intent.value,
                     direction = intent.direction,
                 )
 
-            ConfigureSwipeActionsMviModel.Intent.ResetActionsComments -> resetActionsComments()
+            ConfigureSwipeActionsMvi.Intent.ResetActionsComments -> resetActionsComments()
 
-            ConfigureSwipeActionsMviModel.Intent.ResetActionsInbox -> resetActionsInbox()
+            ConfigureSwipeActionsMvi.Intent.ResetActionsInbox -> resetActionsInbox()
 
-            ConfigureSwipeActionsMviModel.Intent.ResetActionsPosts -> resetActionsPosts()
+            ConfigureSwipeActionsMvi.Intent.ResetActionsPosts -> resetActionsPosts()
 
-            is ConfigureSwipeActionsMviModel.Intent.ActionSelected -> handleActionSelected(
+            is ConfigureSwipeActionsMvi.Intent.ActionSelected -> handleActionSelected(
                 action = intent.value,
                 direction = intent.direction,
                 target = intent.target,

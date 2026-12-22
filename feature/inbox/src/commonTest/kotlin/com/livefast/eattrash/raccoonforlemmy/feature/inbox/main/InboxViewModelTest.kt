@@ -130,7 +130,7 @@ class InboxViewModelTest {
     fun `when change inbox read only intent received then interactions and state are as expected`() = runTest {
         val sut = createSut(isLogged = true, defaultInboxType = 0)
 
-        sut.reduce(InboxMviModel.Intent.ChangeInboxType(unreadOnly = false))
+        sut.reduce(InboxMvi.Intent.ChangeInboxType(unreadOnly = false))
 
         assertFalse(sut.uiState.value.unreadOnly)
         verify {
@@ -148,12 +148,12 @@ class InboxViewModelTest {
             )
 
         sut.effects.test {
-            sut.reduce(InboxMviModel.Intent.ReadAll)
+            sut.reduce(InboxMvi.Intent.ReadAll)
 
             val item = awaitItem()
-            assertEquals(InboxMviModel.Effect.Refresh, item)
+            assertEquals(InboxMvi.Effect.Refresh, item)
             val item2 = awaitItem()
-            assertEquals(InboxMviModel.Effect.ReadAllInboxSuccess, item2)
+            assertEquals(InboxMvi.Effect.ReadAllInboxSuccess, item2)
         }
 
         verifySuspend {
@@ -167,7 +167,7 @@ class InboxViewModelTest {
         val sut = createSut(isLogged = true, defaultInboxType = 1)
         val section = InboxSection.Mentions
 
-        sut.reduce(InboxMviModel.Intent.ChangeSection(section))
+        sut.reduce(InboxMvi.Intent.ChangeSection(section))
 
         assertEquals(section, sut.uiState.value.section)
     }

@@ -189,7 +189,7 @@ fun PostDetailScreen(
     otherInstance: String = "",
     highlightCommentId: Long? = null,
     isMod: Boolean = false,
-    model: PostDetailMviModel =
+    model: PostDetailMvi =
         assistedMetroViewModel<PostDetailViewModel>(
             extras =
             PostDetailViewModel.getExtras(
@@ -274,17 +274,17 @@ fun PostDetailScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    PostDetailMviModel.Effect.Close -> {
+                    PostDetailMvi.Effect.Close -> {
                         navigationCoordinator.pop()
                     }
 
-                    is PostDetailMviModel.Effect.ScrollToComment -> {
+                    is PostDetailMvi.Effect.ScrollToComment -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(effect.index)
                         }
                     }
 
-                    PostDetailMviModel.Effect.BackToTop -> {
+                    PostDetailMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -540,20 +540,20 @@ fun PostDetailScreen(
                                                         "https://${uiState.instance}/post/${uiState.post.id}",
                                                     ).distinct()
                                                 if (urls.size == 1) {
-                                                    model.reduce(PostDetailMviModel.Intent.Share(urls.first()))
+                                                    model.reduce(PostDetailMvi.Intent.Share(urls.first()))
                                                 } else {
                                                     shareBottomSheetUrls = urls
                                                 }
                                             }
 
                                             OptionId.FeaturePost ->
-                                                model.reduce(PostDetailMviModel.Intent.ModFeaturePost)
+                                                model.reduce(PostDetailMvi.Intent.ModFeaturePost)
 
                                             OptionId.AdminFeaturePost ->
-                                                model.reduce(PostDetailMviModel.Intent.AdminFeaturePost)
+                                                model.reduce(PostDetailMvi.Intent.AdminFeaturePost)
 
                                             OptionId.LockPost ->
-                                                model.reduce(PostDetailMviModel.Intent.ModLockPost)
+                                                model.reduce(PostDetailMvi.Intent.ModLockPost)
 
                                             OptionId.Remove -> {
                                                 mainRouter.openModerateWithReason(
@@ -575,7 +575,7 @@ fun PostDetailScreen(
 
                                             OptionId.AddMod -> {
                                                 uiState.post.creator?.id?.also { userId ->
-                                                    model.reduce(PostDetailMviModel.Intent.ModToggleModUser(userId))
+                                                    model.reduce(PostDetailMvi.Intent.ModToggleModUser(userId))
                                                 }
                                             }
 
@@ -596,7 +596,7 @@ fun PostDetailScreen(
 
                                             OptionId.Search -> {
                                                 model.reduce(
-                                                    PostDetailMviModel.Intent.ChangeSearching(
+                                                    PostDetailMvi.Intent.ChangeSearching(
                                                         !uiState.searching,
                                                     ),
                                                 )
@@ -619,7 +619,7 @@ fun PostDetailScreen(
                                             }
 
                                             OptionId.Restore -> {
-                                                model.reduce(PostDetailMviModel.Intent.RestorePost)
+                                                model.reduce(PostDetailMvi.Intent.RestorePost)
                                             }
 
                                             else -> Unit
@@ -756,10 +756,10 @@ fun PostDetailScreen(
                         hint = stringResource(CoreRes.string.explore_search_placeholder),
                         value = uiState.searchText,
                         onValueChange = { value ->
-                            model.reduce(PostDetailMviModel.Intent.SetSearch(value))
+                            model.reduce(PostDetailMvi.Intent.SetSearch(value))
                         },
                         onClear = {
-                            model.reduce(PostDetailMviModel.Intent.SetSearch(""))
+                            model.reduce(PostDetailMvi.Intent.SetSearch(""))
                         },
                     )
                 }
@@ -777,7 +777,7 @@ fun PostDetailScreen(
                         .nestedScroll(keyboardScrollConnection),
                     isRefreshing = uiState.refreshing,
                     onRefresh = {
-                        model.reduce(PostDetailMviModel.Intent.Refresh)
+                        model.reduce(PostDetailMvi.Intent.Refresh)
                     },
                 ) {
                     LazyColumn(
@@ -825,20 +825,20 @@ fun PostDetailScreen(
                                     onUpVote = {
                                         if (uiState.isLogged && !isOnOtherInstance) {
                                             model.reduce(
-                                                PostDetailMviModel.Intent.UpVotePost(),
+                                                PostDetailMvi.Intent.UpVotePost(),
                                             )
                                         }
                                     },
                                     onDownVote = {
                                         if (uiState.isLogged && !isOnOtherInstance) {
                                             model.reduce(
-                                                PostDetailMviModel.Intent.DownVotePost(),
+                                                PostDetailMvi.Intent.DownVotePost(),
                                             )
                                         }
                                     },
                                     onSave = {
                                         model.reduce(
-                                            PostDetailMviModel.Intent.SavePost(
+                                            PostDetailMvi.Intent.SavePost(
                                                 post = uiState.post,
                                             ),
                                         )
@@ -970,7 +970,7 @@ fun PostDetailScreen(
                                                             ?: defaultUpvoteColor,
                                                         onTriggered = {
                                                             model.reduce(
-                                                                PostDetailMviModel.Intent.UpVoteComment(
+                                                                PostDetailMvi.Intent.UpVoteComment(
                                                                     comment.id,
                                                                 ),
                                                             )
@@ -993,7 +993,7 @@ fun PostDetailScreen(
                                                             ?: defaultDownVoteColor,
                                                         onTriggered = {
                                                             model.reduce(
-                                                                PostDetailMviModel.Intent.DownVoteComment(
+                                                                PostDetailMvi.Intent.DownVoteComment(
                                                                     comment.id,
                                                                 ),
                                                             )
@@ -1036,7 +1036,7 @@ fun PostDetailScreen(
                                                             ?: defaultSaveColor,
                                                         onTriggered = {
                                                             model.reduce(
-                                                                PostDetailMviModel.Intent.SaveComment(
+                                                                PostDetailMvi.Intent.SaveComment(
                                                                     commentId = comment.id,
                                                                 ),
                                                             )
@@ -1075,7 +1075,7 @@ fun PostDetailScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             enabled = uiState.swipeActionsEnabled,
                                             onGestureBegin = {
-                                                model.reduce(PostDetailMviModel.Intent.HapticIndication)
+                                                model.reduce(PostDetailMvi.Intent.HapticIndication)
                                             },
                                             swipeToStartActions =
                                             uiState.actionsOnSwipeToStartComments.toSwipeActions(
@@ -1149,7 +1149,7 @@ fun PostDetailScreen(
                                                     opTagColor = uiState.opTagColor,
                                                     onToggleExpand = {
                                                         model.reduce(
-                                                            PostDetailMviModel.Intent.ToggleExpandComment(
+                                                            PostDetailMvi.Intent.ToggleExpandComment(
                                                                 comment.id,
                                                             ),
                                                         )
@@ -1157,7 +1157,7 @@ fun PostDetailScreen(
                                                     onDoubleClick =
                                                     {
                                                         model.reduce(
-                                                            PostDetailMviModel.Intent.UpVoteComment(
+                                                            PostDetailMvi.Intent.UpVoteComment(
                                                                 commentId = comment.id,
                                                                 feedback = true,
                                                             ),
@@ -1166,7 +1166,7 @@ fun PostDetailScreen(
                                                     onUpVote =
                                                     {
                                                         model.reduce(
-                                                            PostDetailMviModel.Intent.UpVoteComment(
+                                                            PostDetailMvi.Intent.UpVoteComment(
                                                                 commentId = comment.id,
                                                             ),
                                                         )
@@ -1174,7 +1174,7 @@ fun PostDetailScreen(
                                                     onDownVote =
                                                     {
                                                         model.reduce(
-                                                            PostDetailMviModel.Intent.DownVoteComment(
+                                                            PostDetailMvi.Intent.DownVoteComment(
                                                                 commentId = comment.id,
                                                             ),
                                                         )
@@ -1182,7 +1182,7 @@ fun PostDetailScreen(
                                                     onSave =
                                                     {
                                                         model.reduce(
-                                                            PostDetailMviModel.Intent.SaveComment(
+                                                            PostDetailMvi.Intent.SaveComment(
                                                                 commentId = comment.id,
                                                             ),
                                                         )
@@ -1354,7 +1354,7 @@ fun PostDetailScreen(
 
                                                             OptionId.DistinguishComment ->
                                                                 model.reduce(
-                                                                    PostDetailMviModel.Intent.ModDistinguishComment(
+                                                                    PostDetailMvi.Intent.ModDistinguishComment(
                                                                         comment.id,
                                                                     ),
                                                                 )
@@ -1383,7 +1383,7 @@ fun PostDetailScreen(
                                                             OptionId.AddMod -> {
                                                                 comment.creator?.id?.also { userId ->
                                                                     model.reduce(
-                                                                        PostDetailMviModel.Intent.ModToggleModUser(
+                                                                        PostDetailMvi.Intent.ModToggleModUser(
                                                                             userId,
                                                                         ),
                                                                     )
@@ -1421,7 +1421,7 @@ fun PostDetailScreen(
                                                                     ).distinct()
                                                                 if (urls.size == 1) {
                                                                     model.reduce(
-                                                                        PostDetailMviModel.Intent.Share(urls.first()),
+                                                                        PostDetailMvi.Intent.Share(urls.first()),
                                                                     )
                                                                 } else {
                                                                     shareBottomSheetUrls = urls
@@ -1430,7 +1430,7 @@ fun PostDetailScreen(
 
                                                             OptionId.Restore -> {
                                                                 model.reduce(
-                                                                    PostDetailMviModel.Intent.RestoreComment(
+                                                                    PostDetailMvi.Intent.RestoreComment(
                                                                         comment.id,
                                                                     ),
                                                                 )
@@ -1460,7 +1460,7 @@ fun PostDetailScreen(
                                             barThickness = uiState.commentBarThickness,
                                             onToggleExpand = {
                                                 model.reduce(
-                                                    PostDetailMviModel.Intent.ToggleExpandComment(
+                                                    PostDetailMvi.Intent.ToggleExpandComment(
                                                         comment.id,
                                                     ),
                                                 )
@@ -1468,7 +1468,7 @@ fun PostDetailScreen(
                                             onUpVote = {
                                                 if (uiState.isLogged && !isOnOtherInstance) {
                                                     model.reduce(
-                                                        PostDetailMviModel.Intent.UpVoteComment(
+                                                        PostDetailMvi.Intent.UpVoteComment(
                                                             commentId = comment.id,
                                                         ),
                                                     )
@@ -1477,7 +1477,7 @@ fun PostDetailScreen(
                                             onDownVote = {
                                                 if (uiState.isLogged && !isOnOtherInstance) {
                                                     model.reduce(
-                                                        PostDetailMviModel.Intent.DownVoteComment(
+                                                        PostDetailMvi.Intent.DownVoteComment(
                                                             commentId = comment.id,
                                                         ),
                                                     )
@@ -1486,7 +1486,7 @@ fun PostDetailScreen(
                                             onSave = {
                                                 if (uiState.isLogged && !isOnOtherInstance) {
                                                     model.reduce(
-                                                        PostDetailMviModel.Intent.SaveComment(
+                                                        PostDetailMvi.Intent.SaveComment(
                                                             commentId = comment.id,
                                                         ),
                                                     )
@@ -1620,7 +1620,7 @@ fun PostDetailScreen(
 
                                                     OptionId.DistinguishComment ->
                                                         model.reduce(
-                                                            PostDetailMviModel.Intent.ModDistinguishComment(
+                                                            PostDetailMvi.Intent.ModDistinguishComment(
                                                                 comment.id,
                                                             ),
                                                         )
@@ -1648,7 +1648,7 @@ fun PostDetailScreen(
                                                     OptionId.AddMod -> {
                                                         comment.creator?.id?.also { userId ->
                                                             model.reduce(
-                                                                PostDetailMviModel.Intent.ModToggleModUser(
+                                                                PostDetailMvi.Intent.ModToggleModUser(
                                                                     userId,
                                                                 ),
                                                             )
@@ -1657,7 +1657,7 @@ fun PostDetailScreen(
 
                                                     OptionId.Restore -> {
                                                         model.reduce(
-                                                            PostDetailMviModel.Intent.RestoreComment(
+                                                            PostDetailMvi.Intent.RestoreComment(
                                                                 comment.id,
                                                             ),
                                                         )
@@ -1684,7 +1684,7 @@ fun PostDetailScreen(
                                         Button(
                                             onClick = {
                                                 model.reduce(
-                                                    PostDetailMviModel.Intent.FetchMoreComments(
+                                                    PostDetailMvi.Intent.FetchMoreComments(
                                                         parentId = comment.id,
                                                     ),
                                                 )
@@ -1718,7 +1718,7 @@ fun PostDetailScreen(
                                 !uiState.refreshing &&
                                 uiState.canFetchMore
                             ) {
-                                model.reduce(PostDetailMviModel.Intent.LoadNextPage)
+                                model.reduce(PostDetailMvi.Intent.LoadNextPage)
                             }
                             if (uiState.loading && !uiState.refreshing) {
                                 Box(
@@ -1772,7 +1772,7 @@ fun PostDetailScreen(
                                             Spacer(modifier = Modifier.weight(1f))
                                             Button(
                                                 onClick = {
-                                                    model.reduce(PostDetailMviModel.Intent.Refresh)
+                                                    model.reduce(PostDetailMvi.Intent.Refresh)
                                                 },
                                             ) {
                                                 Text(
@@ -1818,7 +1818,7 @@ fun PostDetailScreen(
                                 .padding(vertical = Spacing.s)
                                 .onClick(
                                     onClick = {
-                                        model.reduce(PostDetailMviModel.Intent.NavigatePrevious)
+                                        model.reduce(PostDetailMvi.Intent.NavigatePrevious)
                                     },
                                 ),
                             imageVector = vectorResource(CoreRes.drawable.keyboard_arrow_left),
@@ -1835,7 +1835,7 @@ fun PostDetailScreen(
                                 onClick = {
                                     val idx = lazyListState.firstVisibleItemIndex
                                     model.reduce(
-                                        PostDetailMviModel.Intent.NavigatePreviousComment(idx),
+                                        PostDetailMvi.Intent.NavigatePreviousComment(idx),
                                     )
                                 },
                             ),
@@ -1852,7 +1852,7 @@ fun PostDetailScreen(
                                 onClick = {
                                     val idx = lazyListState.firstVisibleItemIndex
                                     model.reduce(
-                                        PostDetailMviModel.Intent.NavigateNextComment(idx),
+                                        PostDetailMvi.Intent.NavigateNextComment(idx),
                                     )
                                 },
                             ),
@@ -1868,7 +1868,7 @@ fun PostDetailScreen(
                                 .padding(vertical = Spacing.s)
                                 .onClick(
                                     onClick = {
-                                        model.reduce(PostDetailMviModel.Intent.NavigateNext)
+                                        model.reduce(PostDetailMvi.Intent.NavigateNext)
                                     },
                                 ),
                             imageVector = vectorResource(CoreRes.drawable.keyboard_arrow_right),
@@ -1961,7 +1961,7 @@ fun PostDetailScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(PostDetailMviModel.Intent.DeletePost)
+                        model.reduce(PostDetailMvi.Intent.DeletePost)
                         postToDelete = null
                     },
                 ) {
@@ -1990,7 +1990,7 @@ fun PostDetailScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(PostDetailMviModel.Intent.DeleteComment(itemId))
+                        model.reduce(PostDetailMvi.Intent.DeleteComment(itemId))
                         commentIdToDelete = null
                     },
                 ) {
@@ -2013,7 +2013,7 @@ fun PostDetailScreen(
             onSelect = { index ->
                 shareBottomSheetUrls = null
                 if (index != null) {
-                    model.reduce(PostDetailMviModel.Intent.Share(url = values[index]))
+                    model.reduce(PostDetailMvi.Intent.Share(url = values[index]))
                 }
             },
         )
@@ -2026,7 +2026,7 @@ fun PostDetailScreen(
             onSelect = { value ->
                 sortBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(PostDetailMviModel.Intent.ChangeSortType(value = value))
+                    model.reduce(PostDetailMvi.Intent.ChangeSortType(value = value))
                 }
             },
         )

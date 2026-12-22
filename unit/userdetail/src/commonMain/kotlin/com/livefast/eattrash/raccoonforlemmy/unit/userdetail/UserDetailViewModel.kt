@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.UserDetailSection
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
@@ -88,9 +88,9 @@ class UserDetailViewModel(
     private val lemmyValueCache: LemmyValueCache,
     private val userSortRepository: UserSortRepository,
 ) : ViewModel(),
-    MviModelDelegate<UserDetailMviModel.Intent, UserDetailMviModel.UiState, UserDetailMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = UserDetailMviModel.UiState()),
-    UserDetailMviModel {
+    MviDelegate<UserDetailMvi.Intent, UserDetailMvi.UiState, UserDetailMvi.Effect>
+    by DefaultMviDelegate(initialState = UserDetailMvi.UiState()),
+    UserDetailMvi {
     init {
         viewModelScope.launch {
             updateState {
@@ -213,11 +213,11 @@ class UserDetailViewModel(
         }
     }
 
-    override fun reduce(intent: UserDetailMviModel.Intent) {
+    override fun reduce(intent: UserDetailMvi.Intent) {
         when (intent) {
-            is UserDetailMviModel.Intent.ChangeSection -> changeSection(intent.section)
+            is UserDetailMvi.Intent.ChangeSection -> changeSection(intent.section)
 
-            is UserDetailMviModel.Intent.DownVoteComment -> {
+            is UserDetailMvi.Intent.DownVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -226,7 +226,7 @@ class UserDetailViewModel(
                 }
             }
 
-            is UserDetailMviModel.Intent.DownVotePost -> {
+            is UserDetailMvi.Intent.DownVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -235,19 +235,19 @@ class UserDetailViewModel(
                 }
             }
 
-            UserDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            UserDetailMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            UserDetailMviModel.Intent.LoadNextPage ->
+            UserDetailMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            UserDetailMviModel.Intent.Refresh ->
+            UserDetailMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            is UserDetailMviModel.Intent.SaveComment -> {
+            is UserDetailMvi.Intent.SaveComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -256,7 +256,7 @@ class UserDetailViewModel(
                 }
             }
 
-            is UserDetailMviModel.Intent.SavePost -> {
+            is UserDetailMvi.Intent.SavePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -265,7 +265,7 @@ class UserDetailViewModel(
                 }
             }
 
-            is UserDetailMviModel.Intent.UpVoteComment -> {
+            is UserDetailMvi.Intent.UpVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -274,7 +274,7 @@ class UserDetailViewModel(
                 }
             }
 
-            is UserDetailMviModel.Intent.UpVotePost -> {
+            is UserDetailMvi.Intent.UpVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -283,34 +283,34 @@ class UserDetailViewModel(
                 }
             }
 
-            is UserDetailMviModel.Intent.Share -> {
+            is UserDetailMvi.Intent.Share -> {
                 shareHelper.share(intent.url)
             }
 
-            UserDetailMviModel.Intent.Block -> blockUser()
+            UserDetailMvi.Intent.Block -> blockUser()
 
-            UserDetailMviModel.Intent.BlockInstance -> blockInstance()
+            UserDetailMvi.Intent.BlockInstance -> blockInstance()
 
-            is UserDetailMviModel.Intent.WillOpenDetail ->
+            is UserDetailMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     if (intent.commentId == null) {
                         val state = postPaginationManager.extractState()
                         postNavigationManager.push(state)
                     }
                     emitEffect(
-                        UserDetailMviModel.Effect.OpenDetail(
+                        UserDetailMvi.Effect.OpenDetail(
                             postId = intent.postId,
                             commentId = intent.commentId,
                         ),
                     )
                 }
 
-            is UserDetailMviModel.Intent.AddUserTag ->
+            is UserDetailMvi.Intent.AddUserTag ->
                 addUserTag(name = intent.name, color = intent.color)
 
-            is UserDetailMviModel.Intent.UpdateTags -> updateTags(intent.ids)
+            is UserDetailMvi.Intent.UpdateTags -> updateTags(intent.ids)
 
-            is UserDetailMviModel.Intent.ChangeSortType -> viewModelScope.launch {
+            is UserDetailMvi.Intent.ChangeSortType -> viewModelScope.launch {
                 val userHandle = uiState.value.user.readableHandle
                 val section = uiState.value.section
                 if (intent.saveAsDefault) {
@@ -350,7 +350,7 @@ class UserDetailViewModel(
                     UserDetailSection.Posts -> it.copy(postSortType = value)
                 }
             }
-            emitEffect(UserDetailMviModel.Effect.BackToTop)
+            emitEffect(UserDetailMvi.Effect.BackToTop)
             delay(50.milliseconds)
             refresh()
         }
@@ -644,8 +644,8 @@ class UserDetailViewModel(
                     blocked = true,
                     auth = auth,
                 )
-                emitEffect(UserDetailMviModel.Effect.Success)
-            } ?: emitEffect(UserDetailMviModel.Effect.Failure)
+                emitEffect(UserDetailMvi.Effect.Success)
+            } ?: emitEffect(UserDetailMvi.Effect.Failure)
             updateState { it.copy(asyncInProgress = false) }
         }
     }
@@ -662,8 +662,8 @@ class UserDetailViewModel(
                     blocked = true,
                     auth = auth,
                 )
-                emitEffect(UserDetailMviModel.Effect.Success)
-            } ?: emitEffect(UserDetailMviModel.Effect.Failure)
+                emitEffect(UserDetailMvi.Effect.Success)
+            } ?: emitEffect(UserDetailMvi.Effect.Failure)
             updateState { it.copy(asyncInProgress = false) }
         }
     }

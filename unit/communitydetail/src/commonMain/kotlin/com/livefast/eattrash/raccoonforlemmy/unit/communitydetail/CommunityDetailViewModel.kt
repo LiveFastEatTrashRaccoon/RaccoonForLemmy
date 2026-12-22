@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FavoriteCommunityModel
@@ -89,9 +89,9 @@ class CommunityDetailViewModel(
     private val userTagRepository: UserTagRepository,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<CommunityDetailMviModel.Intent, CommunityDetailMviModel.UiState, CommunityDetailMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = CommunityDetailMviModel.UiState()),
-    CommunityDetailMviModel {
+    MviDelegate<CommunityDetailMvi.Intent, CommunityDetailMvi.UiState, CommunityDetailMvi.Effect>
+    by DefaultMviDelegate(initialState = CommunityDetailMvi.UiState()),
+    CommunityDetailMvi {
     private var hideReadPosts = false
 
     init {
@@ -149,7 +149,7 @@ class CommunityDetailViewModel(
             zombieModeHelper.index
                 .onEach { index ->
                     if (uiState.value.zombieModeActive) {
-                        emitEffect(CommunityDetailMviModel.Effect.ZombieModeTick(index))
+                        emitEffect(CommunityDetailMvi.Effect.ZombieModeTick(index))
                     }
                 }.launchIn(this)
 
@@ -193,7 +193,7 @@ class CommunityDetailViewModel(
                 .onEach { _ ->
                     if (!uiState.value.initial) {
                         updateState { it.copy(loading = false) }
-                        emitEffect(CommunityDetailMviModel.Effect.BackToTop)
+                        emitEffect(CommunityDetailMvi.Effect.BackToTop)
                         delay(50.milliseconds)
                         refresh()
                     }
@@ -244,19 +244,19 @@ class CommunityDetailViewModel(
         updateState { it.copy(availableSortTypes = sortTypes) }
     }
 
-    override fun reduce(intent: CommunityDetailMviModel.Intent) {
+    override fun reduce(intent: CommunityDetailMvi.Intent) {
         when (intent) {
-            CommunityDetailMviModel.Intent.LoadNextPage ->
+            CommunityDetailMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            CommunityDetailMviModel.Intent.Refresh ->
+            CommunityDetailMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            is CommunityDetailMviModel.Intent.DownVotePost ->
+            is CommunityDetailMvi.Intent.DownVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -264,9 +264,9 @@ class CommunityDetailViewModel(
                     toggleDownVotePost(post)
                 }
 
-            is CommunityDetailMviModel.Intent.Share -> shareHelper.share(intent.url)
+            is CommunityDetailMvi.Intent.Share -> shareHelper.share(intent.url)
 
-            is CommunityDetailMviModel.Intent.SavePost ->
+            is CommunityDetailMvi.Intent.SavePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -274,7 +274,7 @@ class CommunityDetailViewModel(
                     toggleSavePost(post)
                 }
 
-            is CommunityDetailMviModel.Intent.UpVotePost ->
+            is CommunityDetailMvi.Intent.UpVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -282,37 +282,37 @@ class CommunityDetailViewModel(
                     toggleUpVotePost(post)
                 }
 
-            CommunityDetailMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            CommunityDetailMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            CommunityDetailMviModel.Intent.Subscribe -> subscribe()
+            CommunityDetailMvi.Intent.Subscribe -> subscribe()
 
-            CommunityDetailMviModel.Intent.Unsubscribe -> unsubscribe()
+            CommunityDetailMvi.Intent.Unsubscribe -> unsubscribe()
 
-            is CommunityDetailMviModel.Intent.DeletePost -> handlePostDelete(intent.id)
+            is CommunityDetailMvi.Intent.DeletePost -> handlePostDelete(intent.id)
 
-            CommunityDetailMviModel.Intent.Block -> blockCommunity()
+            CommunityDetailMvi.Intent.Block -> blockCommunity()
 
-            CommunityDetailMviModel.Intent.BlockInstance -> blockInstance()
+            CommunityDetailMvi.Intent.BlockInstance -> blockInstance()
 
-            is CommunityDetailMviModel.Intent.MarkAsRead ->
+            is CommunityDetailMvi.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     markAsRead(uiState.value.posts.first { it.id == intent.id })
                 }
 
-            CommunityDetailMviModel.Intent.ClearRead -> clearRead()
+            CommunityDetailMvi.Intent.ClearRead -> clearRead()
 
-            is CommunityDetailMviModel.Intent.Hide ->
+            is CommunityDetailMvi.Intent.Hide ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     hide(post)
                 }
 
-            CommunityDetailMviModel.Intent.PauseZombieMode ->
+            CommunityDetailMvi.Intent.PauseZombieMode ->
                 viewModelScope.launch {
                     updateState { it.copy(zombieModeActive = false) }
                     zombieModeHelper.pause()
                 }
 
-            is CommunityDetailMviModel.Intent.StartZombieMode ->
+            is CommunityDetailMvi.Intent.StartZombieMode ->
                 viewModelScope.launch {
                     updateState { it.copy(zombieModeActive = true) }
                     zombieModeHelper.start(
@@ -321,32 +321,32 @@ class CommunityDetailViewModel(
                     )
                 }
 
-            is CommunityDetailMviModel.Intent.ModFeaturePost ->
+            is CommunityDetailMvi.Intent.ModFeaturePost ->
                 uiState.value.posts
                     .firstOrNull { it.id == intent.id }
                     ?.also { post ->
                         feature(post)
                     }
 
-            is CommunityDetailMviModel.Intent.AdminFeaturePost ->
+            is CommunityDetailMvi.Intent.AdminFeaturePost ->
                 uiState.value.posts
                     .firstOrNull { it.id == intent.id }
                     ?.also { post ->
                         featureLocal(post)
                     }
 
-            is CommunityDetailMviModel.Intent.ModLockPost ->
+            is CommunityDetailMvi.Intent.ModLockPost ->
                 uiState.value.posts
                     .firstOrNull { it.id == intent.id }
                     ?.also { post ->
                         lock(post)
                     }
 
-            is CommunityDetailMviModel.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
+            is CommunityDetailMvi.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
 
-            CommunityDetailMviModel.Intent.ToggleFavorite -> toggleFavorite()
+            CommunityDetailMvi.Intent.ToggleFavorite -> toggleFavorite()
 
-            is CommunityDetailMviModel.Intent.ChangeSearching ->
+            is CommunityDetailMvi.Intent.ChangeSearching ->
                 viewModelScope.launch {
                     updateState { it.copy(searching = intent.value) }
                     if (!intent.value) {
@@ -354,9 +354,9 @@ class CommunityDetailViewModel(
                     }
                 }
 
-            is CommunityDetailMviModel.Intent.SetSearch -> updateSearchText(intent.value)
+            is CommunityDetailMvi.Intent.SetSearch -> updateSearchText(intent.value)
 
-            is CommunityDetailMviModel.Intent.WillOpenDetail ->
+            is CommunityDetailMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     uiState.value.posts
                         .firstOrNull { it.id == intent.id }
@@ -367,23 +367,23 @@ class CommunityDetailViewModel(
                         }
                 }
 
-            CommunityDetailMviModel.Intent.UnhideCommunity -> unhideCommunity()
+            CommunityDetailMvi.Intent.UnhideCommunity -> unhideCommunity()
 
-            is CommunityDetailMviModel.Intent.SelectPreferredLanguage ->
+            is CommunityDetailMvi.Intent.SelectPreferredLanguage ->
                 updatePreferredLanguage(intent.languageId)
 
-            CommunityDetailMviModel.Intent.DeleteCommunity -> deleteCommunity()
+            CommunityDetailMvi.Intent.DeleteCommunity -> deleteCommunity()
 
-            is CommunityDetailMviModel.Intent.RestorePost -> restorePost(intent.id)
+            is CommunityDetailMvi.Intent.RestorePost -> restorePost(intent.id)
 
-            is CommunityDetailMviModel.Intent.ToggleRead ->
+            is CommunityDetailMvi.Intent.ToggleRead ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                         setRead(post = post, read = !post.read)
                     }
                 }
 
-            is CommunityDetailMviModel.Intent.ChangeSortType -> viewModelScope.launch {
+            is CommunityDetailMvi.Intent.ChangeSortType -> viewModelScope.launch {
                 val communityHandle = uiState.value.community.readableHandle
                 if (intent.saveAsDefault) {
                     communitySortRepository.save(
@@ -480,7 +480,7 @@ class CommunityDetailViewModel(
         }
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
-            emitEffect(CommunityDetailMviModel.Effect.BackToTop)
+            emitEffect(CommunityDetailMvi.Effect.BackToTop)
             delay(50.milliseconds)
             refresh()
         }
@@ -720,8 +720,8 @@ class CommunityDetailViewModel(
                     blocked = true,
                     auth = auth,
                 )
-                emitEffect(CommunityDetailMviModel.Effect.Success)
-            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+                emitEffect(CommunityDetailMvi.Effect.Success)
+            } ?: emitEffect(CommunityDetailMvi.Effect.Failure)
             updateState { it.copy(asyncInProgress = false) }
         }
     }
@@ -734,8 +734,8 @@ class CommunityDetailViewModel(
                 val instanceId = community.instanceId
                 val auth = identityRepository.authToken.value
                 siteRepository.block(instanceId, true, auth)
-                emitEffect(CommunityDetailMviModel.Effect.Success)
-            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+                emitEffect(CommunityDetailMvi.Effect.Success)
+            } ?: emitEffect(CommunityDetailMvi.Effect.Failure)
             updateState { it.copy(asyncInProgress = false) }
         }
     }
@@ -850,7 +850,7 @@ class CommunityDetailViewModel(
             }
             val newCommunity = uiState.value.community.copy(favorite = newValue)
             updateState { it.copy(community = newCommunity) }
-            emitEffect(CommunityDetailMviModel.Effect.Success)
+            emitEffect(CommunityDetailMvi.Effect.Success)
         }
     }
 
@@ -869,8 +869,8 @@ class CommunityDetailViewModel(
                     communityId = communityId,
                     hidden = false,
                 )
-                emitEffect(CommunityDetailMviModel.Effect.Success)
-            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+                emitEffect(CommunityDetailMvi.Effect.Success)
+            } ?: emitEffect(CommunityDetailMvi.Effect.Failure)
         }
     }
 
@@ -892,8 +892,8 @@ class CommunityDetailViewModel(
                     auth = auth,
                     communityId = communityId,
                 )
-                emitEffect(CommunityDetailMviModel.Effect.Back)
-            } ?: emitEffect(CommunityDetailMviModel.Effect.Failure)
+                emitEffect(CommunityDetailMvi.Effect.Back)
+            } ?: emitEffect(CommunityDetailMvi.Effect.Failure)
         }
     }
 

@@ -73,7 +73,7 @@ internal fun MainScreen() {
     val themeRepository = uiDeps.themeRepository
     val navigationCoordinator = uiDeps.navigationCoordinator
     val mainRouter = uiDeps.mainRouter
-    val model: MainMviModel = metroViewModel<MainViewModel>()
+    val model: MainMvi = metroViewModel<MainViewModel>()
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val exitMessage = stringResource(CoreRes.string.message_confirm_exit)
@@ -94,11 +94,11 @@ internal fun MainScreen() {
         model.effects
             .onEach {
                 when (it) {
-                    is MainMviModel.Effect.UnreadItemsDetected -> {
+                    is MainMvi.Effect.UnreadItemsDetected -> {
                         navigationCoordinator.setInboxUnread(it.value)
                     }
 
-                    MainMviModel.Effect.ReadAllInboxSuccess -> {
+                    MainMvi.Effect.ReadAllInboxSuccess -> {
                         navigationCoordinator.showGlobalMessage(inboxReadAllSuccessMessage)
                     }
                 }
@@ -121,7 +121,7 @@ internal fun MainScreen() {
                             -(bottomBarHeightPx + bottomNavigationInsetPx) * 2,
                             0f,
                         )
-                    model.reduce(MainMviModel.Intent.SetBottomBarOffsetHeightPx(newOffset))
+                    model.reduce(MainMvi.Intent.SetBottomBarOffsetHeightPx(newOffset))
                     return Offset.Zero
                 }
             }
@@ -136,7 +136,7 @@ internal fun MainScreen() {
             navigationCoordinator.currentSection.map {},
             navigationCoordinator.showBottomBarRequests,
         ).onEach {
-            model.reduce(MainMviModel.Intent.SetBottomBarOffsetHeightPx(0f))
+            model.reduce(MainMvi.Intent.SetBottomBarOffsetHeightPx(0f))
         }.launchIn(this)
     }
 
@@ -148,7 +148,7 @@ internal fun MainScreen() {
             navigationCoordinator.currentSection.map {},
             navigationCoordinator.showBottomBarRequests,
         ).onEach {
-            model.reduce(MainMviModel.Intent.SetBottomBarOffsetHeightPx(0f))
+            model.reduce(MainMvi.Intent.SetBottomBarOffsetHeightPx(0f))
         }.launchIn(this)
     }
 
@@ -234,7 +234,7 @@ internal fun MainScreen() {
 
                     TabNavigationSection.Inbox -> {
                         if (uiState.isLogged) {
-                            model.reduce(MainMviModel.Intent.ReadAllInbox)
+                            model.reduce(MainMvi.Intent.ReadAllInbox)
                         }
                     }
 

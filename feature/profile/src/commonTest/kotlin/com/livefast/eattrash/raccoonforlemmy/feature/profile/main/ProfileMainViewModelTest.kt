@@ -66,7 +66,7 @@ class ProfileMainViewModelTest {
     fun `when logout intent received then interactions are as expected`() = runTest {
         val sut = createSut(isLogged = true)
 
-        sut.reduce(ProfileMainMviModel.Intent.Logout)
+        sut.reduce(ProfileMainMvi.Intent.Logout)
 
         verifySuspend {
             logoutUseCase()

@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
@@ -39,9 +39,9 @@ class ReportListViewModel(
     private val settingsRepository: SettingsRepository,
     private val hapticFeedback: HapticFeedback,
 ) : ViewModel(),
-    MviModelDelegate<ReportListMviModel.Intent, ReportListMviModel.UiState, ReportListMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ReportListMviModel.UiState()),
-    ReportListMviModel {
+    MviDelegate<ReportListMvi.Intent, ReportListMvi.UiState, ReportListMvi.Effect>
+    by DefaultMviDelegate(initialState = ReportListMvi.UiState()),
+    ReportListMvi {
     private val currentPage = mutableMapOf<ReportListSection, Int>()
 
     init {
@@ -67,39 +67,39 @@ class ReportListViewModel(
         }
     }
 
-    override fun reduce(intent: ReportListMviModel.Intent) {
+    override fun reduce(intent: ReportListMvi.Intent) {
         when (intent) {
-            is ReportListMviModel.Intent.ChangeSection -> changeSection(intent.value)
+            is ReportListMvi.Intent.ChangeSection -> changeSection(intent.value)
 
-            is ReportListMviModel.Intent.ChangeUnresolvedOnly -> changeUnresolvedOnly(intent.value)
+            is ReportListMvi.Intent.ChangeUnresolvedOnly -> changeUnresolvedOnly(intent.value)
 
-            ReportListMviModel.Intent.Refresh ->
+            ReportListMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            ReportListMviModel.Intent.LoadNextPage ->
+            ReportListMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            is ReportListMviModel.Intent.ResolveComment ->
+            is ReportListMvi.Intent.ResolveComment ->
                 uiState.value.commentReports
                     .firstOrNull { it.id == intent.id }
                     ?.also {
                         resolve(it)
                     }
 
-            is ReportListMviModel.Intent.ResolvePost ->
+            is ReportListMvi.Intent.ResolvePost ->
                 uiState.value.postReports
                     .firstOrNull { it.id == intent.id }
                     ?.also {
                         resolve(it)
                     }
 
-            ReportListMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            ReportListMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            is ReportListMviModel.Intent.ChangeType -> changeUnresolvedOnly(intent.unresolvedOnly)
+            is ReportListMvi.Intent.ChangeType -> changeUnresolvedOnly(intent.unresolvedOnly)
         }
     }
 
@@ -118,7 +118,7 @@ class ReportListViewModel(
             updateState {
                 it.copy(unresolvedOnly = value)
             }
-            emitEffect(ReportListMviModel.Effect.BackToTop)
+            emitEffect(ReportListMvi.Effect.BackToTop)
             delay(50.milliseconds)
             refresh(initial = true)
         }

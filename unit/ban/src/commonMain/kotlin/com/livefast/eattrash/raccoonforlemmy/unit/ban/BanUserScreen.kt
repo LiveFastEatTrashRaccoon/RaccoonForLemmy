@@ -75,7 +75,7 @@ fun BanUserScreen(
     postId: Long? = null,
     commentId: Long? = null,
 ) {
-    val model: BanUserMviModel =
+    val model: BanUserMvi =
         assistedMetroViewModel<BanUserViewModel>(
             key = "ban_${userId}_${communityId}_${newValue}_${postId}_$commentId",
             extras =
@@ -100,11 +100,11 @@ fun BanUserScreen(
         model.effects
             .onEach {
                 when (it) {
-                    BanUserMviModel.Effect.Failure -> {
+                    BanUserMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(genericError)
                     }
 
-                    BanUserMviModel.Effect.Success -> {
+                    BanUserMvi.Effect.Success -> {
                         navigationCoordinator.showGlobalMessage(message = successMessage, delay = 1.seconds)
                         navigationCoordinator.pop()
                     }
@@ -147,7 +147,7 @@ fun BanUserScreen(
                     IconButton(
                         onClick = {
                             focusManager.clearFocus()
-                            model.reduce(BanUserMviModel.Intent.Submit)
+                            model.reduce(BanUserMvi.Intent.Submit)
                         },
                     ) {
                         Icon(
@@ -201,7 +201,7 @@ fun BanUserScreen(
                     autoCorrectEnabled = true,
                 ),
                 onValueChange = { value ->
-                    model.reduce(BanUserMviModel.Intent.SetText(value))
+                    model.reduce(BanUserMvi.Intent.SetText(value))
                 },
                 isError = uiState.textError != null,
                 supportingText = {
@@ -221,7 +221,7 @@ fun BanUserScreen(
                     title = stringResource(CoreRes.string.ban_item_permanent),
                     value = uiState.permanent,
                     onChangeValue = { value ->
-                        model.reduce(BanUserMviModel.Intent.ChangePermanent(value))
+                        model.reduce(BanUserMvi.Intent.ChangePermanent(value))
                     },
                 )
 
@@ -230,10 +230,10 @@ fun BanUserScreen(
                         title = stringResource(CoreRes.string.ban_item_duration_days),
                         value = uiState.days,
                         onIncrement = {
-                            model.reduce(BanUserMviModel.Intent.IncrementDays)
+                            model.reduce(BanUserMvi.Intent.IncrementDays)
                         },
                         onDecrement = {
-                            model.reduce(BanUserMviModel.Intent.DecrementDays)
+                            model.reduce(BanUserMvi.Intent.DecrementDays)
                         },
                     )
                 }
@@ -242,7 +242,7 @@ fun BanUserScreen(
                     title = stringResource(CoreRes.string.ban_item_remove_data),
                     value = uiState.removeData,
                     onChangeValue = { value ->
-                        model.reduce(BanUserMviModel.Intent.ChangeRemoveData(value))
+                        model.reduce(BanUserMvi.Intent.ChangeRemoveData(value))
                     },
                 )
             }

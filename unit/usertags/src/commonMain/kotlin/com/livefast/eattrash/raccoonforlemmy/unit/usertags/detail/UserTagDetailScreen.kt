@@ -43,7 +43,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
-    val model: UserTagDetailMviModel =
+    val model: UserTagDetailMvi =
         assistedMetroViewModel<UserTagDetailViewModel>(
             extras = UserTagDetailViewModel.getExtras(tagId = id),
         )
@@ -90,7 +90,7 @@ fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(UserTagDetailMviModel.Intent.Refresh)
+                model.reduce(UserTagDetailMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -117,7 +117,7 @@ fun UserTagDetailScreen(id: Long, modifier: Modifier = Modifier) {
                             when (optionId) {
                                 OptionId.Delete ->
                                     model.reduce(
-                                        UserTagDetailMviModel.Intent.Remove(user.username),
+                                        UserTagDetailMvi.Intent.Remove(user.username),
                                     )
 
                                 else -> Unit

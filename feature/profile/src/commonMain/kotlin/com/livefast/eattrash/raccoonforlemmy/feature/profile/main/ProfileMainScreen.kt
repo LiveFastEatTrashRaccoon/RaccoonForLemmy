@@ -52,7 +52,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.navigation_profile
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.menu.ProfileSideMenu
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.notlogged.ProfileNotLoggedScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts.ManageAccountsBottomSheet
-import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMviModel
+import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMvi
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -64,8 +64,8 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun ProfileMainScreen(
     modifier: Modifier = Modifier,
-    model: ProfileMainMviModel = metroViewModel<ProfileMainViewModel>(),
-    loggedModel: ProfileLoggedMviModel = metroViewModel<ProfileLoggedViewModel>(),
+    model: ProfileMainMvi = metroViewModel<ProfileMainViewModel>(),
+    loggedModel: ProfileLoggedMvi = metroViewModel<ProfileLoggedViewModel>(),
     loggedLazyListState: LazyListState = rememberLazyListState(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
@@ -227,7 +227,7 @@ fun ProfileMainScreen(
                     onClick = {
                         logoutConfirmDialogOpened = false
                         navigationCoordinator.closeSideMenu()
-                        model.reduce(ProfileMainMviModel.Intent.Logout)
+                        model.reduce(ProfileMainMvi.Intent.Logout)
                     },
                 ) {
                     Text(text = stringResource(CoreRes.string.button_confirm))

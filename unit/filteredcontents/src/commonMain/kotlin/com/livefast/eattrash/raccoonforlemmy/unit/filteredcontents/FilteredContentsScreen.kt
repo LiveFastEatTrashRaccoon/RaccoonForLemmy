@@ -123,7 +123,7 @@ import org.jetbrains.compose.resources.vectorResource
 fun FilteredContentsScreen(
     type: Int,
     modifier: Modifier = Modifier,
-    model: FilteredContentsMviModel =
+    model: FilteredContentsMvi =
         assistedMetroViewModel<FilteredContentsViewModel>(
             key = "filtered_$type",
             extras = FilteredContentsViewModel.getExtras(type),
@@ -171,7 +171,7 @@ fun FilteredContentsScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    FilteredContentsMviModel.Effect.BackToTop -> {
+                    FilteredContentsMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
@@ -180,7 +180,7 @@ fun FilteredContentsScreen(
                         }
                     }
 
-                    is FilteredContentsMviModel.Effect.OpenDetail ->
+                    is FilteredContentsMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(
                             post = PostModel(id = effect.postId),
                             highlightCommentId = effect.commentId,
@@ -344,7 +344,7 @@ fun FilteredContentsScreen(
                 ).nestedScroll(fabNestedScrollConnection),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(FilteredContentsMviModel.Intent.Refresh)
+                model.reduce(FilteredContentsMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -372,7 +372,7 @@ fun FilteredContentsScreen(
                                         else -> FilteredContentsSection.Posts
                                     }
                                 model.reduce(
-                                    FilteredContentsMviModel.Intent.ChangeSection(
+                                    FilteredContentsMvi.Intent.ChangeSection(
                                         section,
                                     ),
                                 )
@@ -428,7 +428,7 @@ fun FilteredContentsScreen(
                                         backgroundColor = upVoteColor ?: defaultUpvoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                FilteredContentsMviModel.Intent.UpVotePost(
+                                                FilteredContentsMvi.Intent.UpVotePost(
                                                     post.id,
                                                 ),
                                             )
@@ -450,7 +450,7 @@ fun FilteredContentsScreen(
                                             ?: defaultDownVoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                FilteredContentsMviModel.Intent.DownVotePost(
+                                                FilteredContentsMvi.Intent.DownVotePost(
                                                     post.id,
                                                 ),
                                             )
@@ -486,7 +486,7 @@ fun FilteredContentsScreen(
                                         backgroundColor = saveColor ?: defaultSaveColor,
                                         onTriggered = {
                                             model.reduce(
-                                                FilteredContentsMviModel.Intent.SavePost(
+                                                FilteredContentsMvi.Intent.SavePost(
                                                     post.id,
                                                 ),
                                             )
@@ -500,7 +500,7 @@ fun FilteredContentsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             enabled = uiState.swipeActionsEnabled,
                             onGestureBegin = {
-                                model.reduce(FilteredContentsMviModel.Intent.HapticIndication)
+                                model.reduce(FilteredContentsMvi.Intent.HapticIndication)
                             },
                             swipeToStartActions = uiState.actionsOnSwipeToStartPosts.toSwipeActions(),
                             swipeToEndActions = uiState.actionsOnSwipeToEndPosts.toSwipeActions(),
@@ -523,7 +523,7 @@ fun FilteredContentsScreen(
                                     meTagColor = uiState.meTagColor,
                                     onClick = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.WillOpenDetail(
+                                            FilteredContentsMvi.Intent.WillOpenDetail(
                                                 postId = post.id,
                                             ),
                                         )
@@ -539,24 +539,24 @@ fun FilteredContentsScreen(
                                     },
                                     onUpVote = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.UpVotePost(post.id),
+                                            FilteredContentsMvi.Intent.UpVotePost(post.id),
                                         )
                                     },
                                     onDownVote = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.DownVotePost(
+                                            FilteredContentsMvi.Intent.DownVotePost(
                                                 post.id,
                                             ),
                                         )
                                     },
                                     onSave = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.SavePost(post.id),
+                                            FilteredContentsMvi.Intent.SavePost(post.id),
                                         )
                                     },
                                     onReply = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.WillOpenDetail(
+                                            FilteredContentsMvi.Intent.WillOpenDetail(
                                                 postId = post.id,
                                             ),
                                         )
@@ -656,21 +656,21 @@ fun FilteredContentsScreen(
 
                                             OptionId.FeaturePost ->
                                                 model.reduce(
-                                                    FilteredContentsMviModel.Intent.ModFeaturePost(
+                                                    FilteredContentsMvi.Intent.ModFeaturePost(
                                                         post.id,
                                                     ),
                                                 )
 
                                             OptionId.AdminFeaturePost ->
                                                 model.reduce(
-                                                    FilteredContentsMviModel.Intent.AdminFeaturePost(
+                                                    FilteredContentsMvi.Intent.AdminFeaturePost(
                                                         post.id,
                                                     ),
                                                 )
 
                                             OptionId.LockPost ->
                                                 model.reduce(
-                                                    FilteredContentsMviModel.Intent.ModLockPost(
+                                                    FilteredContentsMvi.Intent.ModLockPost(
                                                         post.id,
                                                     ),
                                                 )
@@ -767,7 +767,7 @@ fun FilteredContentsScreen(
                                         backgroundColor = upVoteColor ?: defaultUpvoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                FilteredContentsMviModel.Intent.UpVoteComment(
+                                                FilteredContentsMvi.Intent.UpVoteComment(
                                                     comment.id,
                                                 ),
                                             )
@@ -789,7 +789,7 @@ fun FilteredContentsScreen(
                                             ?: defaultDownVoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                FilteredContentsMviModel.Intent.DownVoteComment(
+                                                FilteredContentsMvi.Intent.DownVoteComment(
                                                     comment.id,
                                                 ),
                                             )
@@ -828,7 +828,7 @@ fun FilteredContentsScreen(
                                         backgroundColor = saveColor ?: defaultSaveColor,
                                         onTriggered = {
                                             model.reduce(
-                                                FilteredContentsMviModel.Intent.SaveComment(
+                                                FilteredContentsMvi.Intent.SaveComment(
                                                     comment.id,
                                                 ),
                                             )
@@ -843,7 +843,7 @@ fun FilteredContentsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             enabled = uiState.swipeActionsEnabled,
                             onGestureBegin = {
-                                model.reduce(FilteredContentsMviModel.Intent.HapticIndication)
+                                model.reduce(FilteredContentsMvi.Intent.HapticIndication)
                             },
                             swipeToStartActions = uiState.actionsOnSwipeToStartComments.toSwipeActions(),
                             swipeToEndActions = uiState.actionsOnSwipeToEndComments.toSwipeActions(),
@@ -861,7 +861,7 @@ fun FilteredContentsScreen(
                                     },
                                     onOpen = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.WillOpenDetail(
+                                            FilteredContentsMvi.Intent.WillOpenDetail(
                                                 postId = comment.postId,
                                                 commentId = comment.id,
                                             ),
@@ -869,21 +869,21 @@ fun FilteredContentsScreen(
                                     },
                                     onUpVote = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.UpVoteComment(
+                                            FilteredContentsMvi.Intent.UpVoteComment(
                                                 comment.id,
                                             ),
                                         )
                                     },
                                     onDownVote = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.DownVoteComment(
+                                            FilteredContentsMvi.Intent.DownVoteComment(
                                                 comment.id,
                                             ),
                                         )
                                     },
                                     onSave = {
                                         model.reduce(
-                                            FilteredContentsMviModel.Intent.SaveComment(comment.id),
+                                            FilteredContentsMvi.Intent.SaveComment(comment.id),
                                         )
                                     },
                                     onReply = {
@@ -965,7 +965,7 @@ fun FilteredContentsScreen(
 
                                             OptionId.DistinguishComment ->
                                                 model.reduce(
-                                                    FilteredContentsMviModel.Intent.ModDistinguishComment(
+                                                    FilteredContentsMvi.Intent.ModDistinguishComment(
                                                         comment.id,
                                                     ),
                                                 )
@@ -1016,7 +1016,7 @@ fun FilteredContentsScreen(
 
                 item {
                     if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                        model.reduce(FilteredContentsMviModel.Intent.LoadNextPage)
+                        model.reduce(FilteredContentsMvi.Intent.LoadNextPage)
                     }
                     if (uiState.loading && !uiState.refreshing) {
                         Box(
@@ -1113,7 +1113,7 @@ fun FilteredContentsScreen(
             onSelect = { index ->
                 likedTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(FilteredContentsMviModel.Intent.ChangedLikedType(value = index == 0))
+                    model.reduce(FilteredContentsMvi.Intent.ChangedLikedType(value = index == 0))
                 }
             },
         )

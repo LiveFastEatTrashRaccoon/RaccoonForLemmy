@@ -10,15 +10,15 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.UiTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ColorSchemeProvider
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
-import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.Effect
-import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.Intent
-import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMviModel.UiState
+import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMvi.Effect
+import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMvi.Intent
+import com.livefast.eattrash.raccoonforlemmy.feature.settings.colors.SettingsColorAndFontMvi.UiState
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -40,8 +40,8 @@ class SettingsColorAndFontViewModel(
     private val settingsRepository: SettingsRepository,
     private val accountRepository: AccountRepository,
 ) : ViewModel(),
-    MviModelDelegate<Intent, UiState, Effect> by DefaultMviModelDelegate(initialState = UiState()),
-    SettingsColorAndFontMviModel {
+    MviDelegate<Intent, UiState, Effect> by DefaultMviDelegate(initialState = UiState()),
+    SettingsColorAndFontMvi {
     init {
         viewModelScope.launch {
             themeRepository.uiTheme

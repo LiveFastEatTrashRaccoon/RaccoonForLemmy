@@ -8,8 +8,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toPostLayout
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiFontFamily
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.ComposeEvent
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.MainRouter
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.NavigationCoordinator
@@ -64,17 +64,17 @@ class RootViewModel(
     appInfoRepository: AppInfoRepository,
     logInitializer: LogInitializer,
 ) : ViewModel(),
-    MviModelDelegate<RootMviModel.Intent, RootMviModel.UiState, RootMviModel.Effect>
-    by DefaultMviModelDelegate(
+    MviDelegate<RootMvi.Intent, RootMvi.UiState, RootMvi.Effect>
+    by DefaultMviDelegate(
         initialState =
-            RootMviModel.UiState(
+            RootMvi.UiState(
                 currentSettings = settingsRepository.currentSettings.value,
                 lang = l10nManager.lang.value,
                 useDynamicColors = themeRepository.dynamicColors.value,
                 uiFontScale = themeRepository.uiFontScale.value,
             ),
     ),
-    RootMviModel {
+    RootMvi {
     private val initMutex = Mutex()
     private var initialized = false
 
@@ -174,7 +174,7 @@ class RootViewModel(
         if (!initialized) {
             initialized = true
             updateState { it.copy(isInitialized = true) }
-            emitEffect(RootMviModel.Effect.InitializationFinished)
+            emitEffect(RootMvi.Effect.InitializationFinished)
         }
     }
 }

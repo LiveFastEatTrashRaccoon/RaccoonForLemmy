@@ -10,7 +10,7 @@
     <ID>LongMethod:SettingsColorAndFontScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsColorAndFontScreen</ID>
     <ID>LongMethod:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SettingsScreen</ID>
     <ID>MatchingDeclarationName:SettingsColorAndFontScreen.kt:CustomColorType</ID>
-    <ID>TooManyFunctions:AdvancedSettingsViewModel.kt:AdvancedSettingsViewModel : ViewModelMviModelDelegateAdvancedSettingsMviModel</ID>
-    <ID>TooManyFunctions:SettingsColorAndFontViewModel.kt:SettingsColorAndFontViewModel : ViewModelMviModelDelegateSettingsColorAndFontMviModel</ID>
+    <ID>TooManyFunctions:AdvancedSettingsViewModel.kt:AdvancedSettingsViewModel : ViewModelMviDelegateAdvancedSettingsMvi</ID>
+    <ID>TooManyFunctions:SettingsColorAndFontViewModel.kt:SettingsColorAndFontViewModel : ViewModelMviDelegateSettingsColorAndFontMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

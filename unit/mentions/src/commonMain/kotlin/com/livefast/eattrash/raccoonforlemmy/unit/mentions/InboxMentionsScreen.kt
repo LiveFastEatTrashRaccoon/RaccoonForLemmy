@@ -58,7 +58,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun InboxMentionsScreen(
     modifier: Modifier = Modifier,
-    model: InboxMentionsMviModel = metroViewModel<InboxMentionsViewModel>(),
+    model: InboxMentionsMvi = metroViewModel<InboxMentionsViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -88,18 +88,18 @@ fun InboxMentionsScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is InboxMentionsMviModel.Effect.UpdateUnreadItems -> {
+                    is InboxMentionsMvi.Effect.UpdateUnreadItems -> {
                         navigationCoordinator.setInboxUnread(effect.value)
                     }
 
-                    InboxMentionsMviModel.Effect.BackToTop -> {
+                    InboxMentionsMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                         }
                     }
 
-                    is InboxMentionsMviModel.Effect.OpenDetail ->
+                    is InboxMentionsMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(
                             post = effect.post,
                             highlightCommentId = effect.commentId,
@@ -112,7 +112,7 @@ fun InboxMentionsScreen(
         modifier = modifier,
         isRefreshing = uiState.refreshing,
         onRefresh = {
-            model.reduce(InboxMentionsMviModel.Intent.Refresh)
+            model.reduce(InboxMentionsMvi.Intent.Refresh)
         },
     ) {
         LazyColumn(
@@ -162,7 +162,7 @@ fun InboxMentionsScreen(
                                 backgroundColor = upVoteColor ?: defaultUpvoteColor,
                                 onTriggered = {
                                     model.reduce(
-                                        InboxMentionsMviModel.Intent.UpVoteComment(
+                                        InboxMentionsMvi.Intent.UpVoteComment(
                                             mention.id,
                                         ),
                                     )
@@ -182,7 +182,7 @@ fun InboxMentionsScreen(
                                 backgroundColor = downVoteColor ?: defaultDownVoteColor,
                                 onTriggered = {
                                     model.reduce(
-                                        InboxMentionsMviModel.Intent.DownVoteComment(
+                                        InboxMentionsMvi.Intent.DownVoteComment(
                                             mention.id,
                                         ),
                                     )
@@ -206,7 +206,7 @@ fun InboxMentionsScreen(
                                 backgroundColor = toggleReadColor ?: defaultToggleReadColor,
                                 onTriggered = {
                                     model.reduce(
-                                        InboxMentionsMviModel.Intent.MarkAsRead(
+                                        InboxMentionsMvi.Intent.MarkAsRead(
                                             read = !mention.read,
                                             id = mention.id,
                                         ),
@@ -222,7 +222,7 @@ fun InboxMentionsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = uiState.swipeActionsEnabled,
                     onGestureBegin = {
-                        model.reduce(InboxMentionsMviModel.Intent.HapticIndication)
+                        model.reduce(InboxMentionsMvi.Intent.HapticIndication)
                     },
                     swipeToStartActions = uiState.actionsOnSwipeToStartInbox.toSwipeActions(),
                     swipeToEndActions = uiState.actionsOnSwipeToEndInbox.toSwipeActions(),
@@ -239,7 +239,7 @@ fun InboxMentionsScreen(
                             previewMaxLines = uiState.previewMaxLines,
                             onClick = { post ->
                                 model.reduce(
-                                    InboxMentionsMviModel.Intent.WillOpenDetail(
+                                    InboxMentionsMvi.Intent.WillOpenDetail(
                                         id = mention.id,
                                         post = post,
                                         commentId = mention.comment.id,
@@ -265,11 +265,11 @@ fun InboxMentionsScreen(
                                 )
                             },
                             onUpVote = {
-                                model.reduce(InboxMentionsMviModel.Intent.UpVoteComment(mention.id))
+                                model.reduce(InboxMentionsMvi.Intent.UpVoteComment(mention.id))
                             },
                             onDownVote = {
                                 model.reduce(
-                                    InboxMentionsMviModel.Intent.DownVoteComment(mention.id),
+                                    InboxMentionsMvi.Intent.DownVoteComment(mention.id),
                                 )
                             },
                             onReply = {
@@ -289,7 +289,7 @@ fun InboxMentionsScreen(
             }
             item {
                 if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                    model.reduce(InboxMentionsMviModel.Intent.LoadNextPage)
+                    model.reduce(InboxMentionsMvi.Intent.LoadNextPage)
                 }
                 if (uiState.loading && !uiState.refreshing) {
                     Box(
