@@ -10,6 +10,5 @@
     <ID>LongMethod:ExploreTopBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ExploreTopBar</ID>
     <ID>MagicNumber:ExploreScreen.kt:5</ID>
     <ID>MagicNumber:ExploreViewModel.kt:ExploreViewModel$1_000</ID>
-    <ID>TooManyFunctions:ExploreViewModel.kt:ExploreViewModel : ViewModelMviDelegateExploreMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

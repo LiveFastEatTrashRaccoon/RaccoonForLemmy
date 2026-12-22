@@ -6,9 +6,7 @@
     <ID>CyclomaticComplexMethod:FilteredContentsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FilteredContentsScreen</ID>
     <ID>CyclomaticComplexMethod:FilteredContentsViewModel.kt:FilteredContentsViewModel$override fun reduce</ID>
     <ID>LongMethod:FilteredContentsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FilteredContentsScreen</ID>
-    <ID>LongMethod:FilteredContentsViewModel.kt:FilteredContentsViewModel$override fun reduce</ID>
     <ID>MagicNumber:FilteredContentsMvi.kt:3</ID>
     <ID>MagicNumber:FilteredContentsScreen.kt:5</ID>
-    <ID>TooManyFunctions:FilteredContentsViewModel.kt:FilteredContentsViewModel : ViewModelMviDelegateFilteredContentsMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

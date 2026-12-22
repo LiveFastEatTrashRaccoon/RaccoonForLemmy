@@ -9,6 +9,5 @@
     <ID>LongMethod:PostsTopBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun PostsTopBar</ID>
     <ID>MagicNumber:PostListScreen.kt:350</ID>
     <ID>MagicNumber:PostListScreen.kt:5</ID>
-    <ID>TooManyFunctions:PostListViewModel.kt:PostListViewModel : ViewModelMviDelegatePostListMvi</ID>
   </CurrentIssues>
 </SmellBaseline>
