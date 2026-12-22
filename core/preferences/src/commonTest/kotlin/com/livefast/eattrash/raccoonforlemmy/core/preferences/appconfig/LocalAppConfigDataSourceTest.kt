@@ -9,36 +9,35 @@ import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class LocalAppConfigDataSourceTest {
     private val keyStore = mock<TemporaryKeyStore>(MockMode.autoUnit)
-    private val sut =
-        LocalAppConfigDataSource(
-            keyStore = keyStore,
-        )
+    private val sut = LocalAppConfigDataSource(
+        keyStore = keyStore,
+    )
 
     @Test
     fun `when get then result and interactions are as expected`() = runTest {
         everySuspend {
-            keyStore.get(any<String>(), any<Boolean>())
-        } returns true
+            keyStore.get(any(), any<Int>())
+        } returns 1
 
         val res = sut.get()
 
-        assertTrue(res.alternateMarkdownRenderingSettingsItemEnabled)
+        assertEquals(1, res.version)
 
         verifySuspend {
-            keyStore.get("AppConfig.alternateMarkdownRenderingSettingsItemEnabled", false)
+            keyStore.get("AppConfig.version", 0)
         }
     }
 
     @Test
     fun `when update then interactions are as expected`() = runTest {
-        sut.update(AppConfig(alternateMarkdownRenderingSettingsItemEnabled = true))
+        sut.update(AppConfig(version = 1))
 
         verifySuspend {
-            keyStore.save("AppConfig.alternateMarkdownRenderingSettingsItemEnabled", true)
+            keyStore.save("AppConfig.version", 1)
         }
     }
 }

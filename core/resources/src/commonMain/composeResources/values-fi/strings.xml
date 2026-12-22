@@ -345,7 +345,6 @@
     <string name="settings_inbox_preview_max_lines">Saapuneiden korttien rivien enimmäismäärä</string>
     <string name="settings_include_nsfw">Sisällytä NSFW-sisältö</string>
     <string name="settings_infinite_scroll_disabled">Poista loputon vieritys käytöstä</string>
-    <string name="settings_item_alternate_markdown_rendering">Ota käyttöön vaihtoehtoinen Markdown-renderöinti</string>
     <string name="settings_item_configure_bottom_navigation_bar">Määritä alempi navigointipalkki</string>
     <string name="settings_item_image_source_path">Tallenna kuvat tiettyihin alihakemistoihin</string>
     <string name="settings_item_open_post_web_page_on_image_click">Avaa verkkosivu napsauttamalla kuvan julkaisua</string>

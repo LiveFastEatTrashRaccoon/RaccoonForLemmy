@@ -412,7 +412,6 @@
     <string name="settings_inbox_preview_max_lines">Número máximo de liñas nas previsualizacións de mensaxes</string>
     <string name="settings_include_nsfw">Incluír contido para adultos</string>
     <string name="settings_infinite_scroll_disabled">Desactivar o avance indefinido</string>
-    <string name="settings_item_alternate_markdown_rendering">Activar o intercambio de visualización de Markdown</string>
     <string name="settings_item_configure_bottom_navigation_bar">Botón de configuración da barra de navegación</string>
     <string name="settings_item_image_source_path">Gardar imaxes es subdirectorios específicos</string>
     <string name="settings_item_open_post_web_page_on_image_click">Abrir a páxina web con pulsar as publicacións con imaxe</string>

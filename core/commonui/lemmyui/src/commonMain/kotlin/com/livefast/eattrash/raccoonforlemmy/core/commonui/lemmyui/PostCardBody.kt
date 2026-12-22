@@ -20,7 +20,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.markdown.CustomMarkdownWrapper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.preventScrollOnSelection
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
-import kotlinx.coroutines.flow.map
 
 @Composable
 fun PostCardBody(
@@ -38,14 +37,10 @@ fun PostCardBody(
 ) {
     val uriHandler = LocalUriHandler.current
     val uiDeps = LocalUiDeps.current
-    val settingsRepository = uiDeps.settingsRepository
     val themeRepository = uiDeps.themeRepository
     val fontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = fontFamily.toTypography()
     val additionalAlphaFactor = if (markRead) READ_CONTENT_ALPHA else 1f
-    val enableAlternateMarkdownRendering by settingsRepository.currentSettings
-        .map { it.enableAlternateMarkdownRendering }
-        .collectAsStateWithLifecycle(false)
 
     if (text.isNotEmpty()) {
         SelectionContainer(modifier = modifier.preventScrollOnSelection()) {
@@ -87,7 +82,6 @@ fun PostCardBody(
                     inlineCodeBackground = MaterialTheme.colorScheme.onBackground.copy(alpha = additionalAlphaFactor),
                 ),
                 highlightText = highlightText,
-                enableAlternateRendering = enableAlternateMarkdownRendering,
                 blurImages = blurImages,
                 onOpenUrl = { url ->
                     uriHandler.openUri(url)

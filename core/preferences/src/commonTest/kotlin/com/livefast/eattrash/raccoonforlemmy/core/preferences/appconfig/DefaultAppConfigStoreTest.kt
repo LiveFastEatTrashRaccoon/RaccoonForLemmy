@@ -42,7 +42,7 @@ class DefaultAppConfigStoreTest {
     @Test
     fun `when initialize then result and interactions are as expected`() = runTest {
         val initialConfig = AppConfig()
-        val remoteConfig = AppConfig(alternateMarkdownRenderingSettingsItemEnabled = true)
+        val remoteConfig = AppConfig(version = 1)
         everySuspend {
             localDataSource.get()
         } returns initialConfig

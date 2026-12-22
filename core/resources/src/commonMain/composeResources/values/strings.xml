@@ -379,7 +379,6 @@
     <string name="settings_inbox_preview_max_lines">Inbox card preview max lines</string>
     <string name="settings_include_nsfw">Include NSFW contents</string>
     <string name="settings_infinite_scroll_disabled">Disable infinite scrolling</string>
-    <string name="settings_item_alternate_markdown_rendering">Enable alternate Markdown rendering</string>
     <string name="settings_item_configure_bottom_navigation_bar">Configure bottom navigation bar</string>
     <string name="settings_item_image_source_path">Save images in specific sub-directories</string>
     <string name="settings_item_open_post_web_page_on_image_click">Open web page on post image click</string>

@@ -345,7 +345,6 @@
     <string name="settings_inbox_preview_max_lines">Nombre maximum de lignes dans les cartes de boîte de réception</string>
     <string name="settings_include_nsfw">Inclure contenus NSFW</string>
     <string name="settings_infinite_scroll_disabled">Désactiver le défilement infini</string>
-    <string name="settings_item_alternate_markdown_rendering">Activer le rendu de Markdown alternatif</string>
     <string name="settings_item_configure_bottom_navigation_bar">Configurer la barre de navigation inférieure</string>
     <string name="settings_item_image_source_path">Enregistrez les images dans des sous-répertoires spécifiques</string>
     <string name="settings_item_open_post_web_page_on_image_click">Ouvrir la page web en cliquant sur l\'image de la publication</string>

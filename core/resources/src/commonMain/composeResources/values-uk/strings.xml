@@ -345,7 +345,6 @@
     <string name="settings_inbox_preview_max_lines">Максимальна кількість рядків у картках вхідних повідомлень</string>
     <string name="settings_include_nsfw">Включити вміст NSFW</string>
     <string name="settings_infinite_scroll_disabled">Вимкнути нескінченне прокручування</string>
-    <string name="settings_item_alternate_markdown_rendering">Увімкнути альтернативне відтворення Markdown</string>
     <string name="settings_item_configure_bottom_navigation_bar">Налаштувати нижню панель навігації</string>
     <string name="settings_item_image_source_path">Зберігайте зображення в певних підкаталогах</string>
     <string name="settings_item_open_post_web_page_on_image_click">Відкрити веб-сторінку, клацнувши зображення публікації</string>

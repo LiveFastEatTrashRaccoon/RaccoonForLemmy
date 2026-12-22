@@ -345,7 +345,6 @@
     <string name="settings_inbox_preview_max_lines">Maximale Anzahl von Zeilen in Posteingangskarten</string>
     <string name="settings_include_nsfw">NSFW-Inhalte anzeigen</string>
     <string name="settings_infinite_scroll_disabled">Unendliches Scrollen deaktivieren</string>
-    <string name="settings_item_alternate_markdown_rendering">Aktivieren Sie alternatives Markdown-Rendering</string>
     <string name="settings_item_configure_bottom_navigation_bar">Konfigurieren Sie die untere Navigationsleiste</string>
     <string name="settings_item_image_source_path">Speichere Bilder in einzelnen Unterverzeichnissen</string>
     <string name="settings_item_open_post_web_page_on_image_click">Öffnen Sie die Webseite, indem Sie auf das Beitragsbild klicken</string>

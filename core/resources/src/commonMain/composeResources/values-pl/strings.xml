@@ -345,7 +345,6 @@
     <string name="settings_inbox_preview_max_lines">Maksymalna liczba linii w kartach skrzynki odbiorczej</string>
     <string name="settings_include_nsfw">Dołączanie treści NSFW</string>
     <string name="settings_infinite_scroll_disabled">Wyłącz nieskończone przewijanie</string>
-    <string name="settings_item_alternate_markdown_rendering">Włącz alternatywne renderowanie Markdown</string>
     <string name="settings_item_configure_bottom_navigation_bar">Skonfiguruj dolny pasek nawigacyjny</string>
     <string name="settings_item_image_source_path">Zapisuj obrazy w określonych podkatalogach</string>
     <string name="settings_item_open_post_web_page_on_image_click">Otwórz stronę internetową po kliknięciu obrazu wpisu</string>
