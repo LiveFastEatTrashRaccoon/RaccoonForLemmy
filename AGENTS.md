@@ -45,7 +45,7 @@ For full verification, run:
 
 ## Architecture
 
-- **MVI**: screens follow MVI (`MviModel` / `DefaultMviModel` in `:core:architecture`) with `StateFlow`
+- **MVI**: screens follow MVI (`Mvi` / `MviDelegate` / `DefaultMviDelegate` in `:core:architecture`) with `StateFlow`
   UI state collected via `collectAsStateWithLifecycle()`, `reduce(intent)`, and one-shot effects.
   App-level startup, theme/locale sync, and share/deep-link orchestration live in `RootViewModel` (`:shared`).
 - **DI**: **Metro** (`@DependencyGraph`, `@ContributesBinding`, `metroViewModel` /
