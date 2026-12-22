@@ -267,7 +267,7 @@ fun CustomMarkdownWrapper(
             image = { model ->
                 CustomMarkdownImage(
                     node = model.node,
-                    content = content,
+                    content = model.content,
                     autoLoadImages = autoLoadImages,
                     blurred = blurImages,
                     onOpenImage = onOpenImage,
@@ -376,6 +376,7 @@ internal fun MarkdownParagraphWithHighlights(
         node = node,
         modifier = modifier,
         style = typography.paragraph,
+        sourceContent = content,
     )
 }
 

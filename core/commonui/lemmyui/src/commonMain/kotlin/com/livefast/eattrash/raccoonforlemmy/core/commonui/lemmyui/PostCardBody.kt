@@ -77,6 +77,7 @@ fun PostCardBody(
                         ).toSpanStyle(),
                     ),
                     table = typography.bodyMedium,
+                    alertTitle = typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 ),
                 colors =
                 markdownColor(
