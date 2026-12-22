@@ -7,20 +7,16 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.settings.GetBy
-import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
-import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
-import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
@@ -30,23 +26,18 @@ class DefaultSettingsRepositoryTest {
         mock<SettingsDao>(MockMode.autoUnit) {
             every { getBy(any()) } returns query
         }
-    private val keyStore = mock<TemporaryKeyStore>(MockMode.autoUnit)
-
     private val sut =
         DefaultSettingsRepository(
             dao = dao,
-            keyStore = keyStore,
         )
 
     @Test
     fun `given existing settings when get settings then result is as expected`() = runTest {
         query.setItem(createFake(id = 2))
-        everySuspend { keyStore.get("enableAlternateMarkdownRendering", false) } returns true
 
         val res = sut.getSettings(1)
 
         assertEquals(2, res.id)
-        assertTrue(res.enableAlternateMarkdownRendering)
 
         verify {
             dao.getBy(accountId = 1)
@@ -63,7 +54,6 @@ class DefaultSettingsRepositoryTest {
                 fabActionPostDetail = 5,
             ),
         )
-        everySuspend { keyStore.get("enableAlternateMarkdownRendering", false) } returns false
 
         val res = sut.getSettings(1)
 
@@ -75,12 +65,10 @@ class DefaultSettingsRepositoryTest {
     @Test
     fun `given missing settings when get settings then default model is returned`() = runTest {
         query.setItem(null)
-        everySuspend { keyStore.get("enableAlternateMarkdownRendering", false) } returns true
 
         val res = sut.getSettings(1)
 
         assertNull(res.id)
-        assertTrue(res.enableAlternateMarkdownRendering)
 
         verify {
             dao.getBy(accountId = 1)
@@ -190,7 +178,6 @@ class DefaultSettingsRepositoryTest {
         val model =
             SettingsModel(
                 defaultListingType = 1,
-                enableAlternateMarkdownRendering = true,
             )
         sut.updateSettings(model, 1)
 
@@ -268,9 +255,6 @@ class DefaultSettingsRepositoryTest {
                 fabActionCommunity = model.fabActionCommunity.toInt().toLong(),
                 fabActionPostDetail = model.fabActionPostDetail.toInt().toLong(),
             )
-        }
-        verifySuspend {
-            keyStore.save("enableAlternateMarkdownRendering", true)
         }
     }
 

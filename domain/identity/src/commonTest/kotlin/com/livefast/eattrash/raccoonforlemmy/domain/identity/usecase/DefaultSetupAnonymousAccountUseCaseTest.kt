@@ -161,9 +161,6 @@ class DefaultSetupAnonymousAccountUseCaseTest {
             domainBlocklistRepository.update(anonymousId, legacyBlockedDomains)
             accountRepository.setActive(anonymousId, true)
         }
-        verifySuspend(VerifyMode.not) {
-            keyStore.remove("enableAlternateMarkdownRendering")
-        }
     }
 
     @Test

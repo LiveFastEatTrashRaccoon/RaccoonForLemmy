@@ -92,7 +92,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_import
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_inbox_background_check_period
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_inbox_preview_max_lines
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_infinite_scroll_disabled
-import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_alternate_markdown_rendering
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_configure_bottom_navigation_bar
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_image_source_path
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_item_open_post_web_page_on_image_click
@@ -531,20 +530,6 @@ fun AdvancedSettingsScreen(
                         mainRouter.openConfigureNavBar()
                     },
                 )
-                if (uiState.alternateMarkdownRenderingItemVisible) {
-                    // alternate Markdown rendering
-                    SettingsSwitchRow(
-                        title = stringResource(CoreRes.string.settings_item_alternate_markdown_rendering),
-                        value = uiState.enableAlternateMarkdownRendering,
-                        onChangeValue = { value ->
-                            model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeEnableAlternateMarkdownRendering(
-                                    value,
-                                ),
-                            )
-                        },
-                    )
-                }
                 if (uiState.isLogged) {
                     // edit favorites in navigation drawer
                     SettingsSwitchRow(

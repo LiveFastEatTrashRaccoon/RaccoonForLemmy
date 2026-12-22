@@ -17,10 +17,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.Account
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.usecase.ExportSettingsUseCase
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.usecase.ImportSettingsUseCase
-import com.livefast.eattrash.raccoonforlemmy.core.preferences.appconfig.AppConfigStore
 import com.livefast.eattrash.raccoonforlemmy.core.utils.appicon.AppIconManager
 import com.livefast.eattrash.raccoonforlemmy.core.utils.appicon.AppIconVariant
-import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.AppInfoRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.fs.FileSystemManager
 import com.livefast.eattrash.raccoonforlemmy.core.utils.gallery.GalleryHelper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toInboxDefaultType
@@ -37,9 +35,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -61,8 +57,6 @@ class AdvancedSettingsViewModel(
     private val fileSystemManager: FileSystemManager,
     private val importSettings: ImportSettingsUseCase,
     private val exportSettings: ExportSettingsUseCase,
-    private val appConfigStore: AppConfigStore,
-    private val appInfoRepository: AppInfoRepository,
     private val barColorProvider: BarColorProvider,
 ) : ViewModel(),
     MviModelDelegate<AdvancedSettingsMviModel.Intent, AdvancedSettingsMviModel.UiState, AdvancedSettingsMviModel.Effect>
@@ -78,17 +72,6 @@ class AdvancedSettingsViewModel(
             identityRepository.isLogged
                 .onEach { logged ->
                     updateState { it.copy(isLogged = logged ?: false) }
-                }.launchIn(this)
-
-            val isDebug = appInfoRepository.geInfo().isDebug
-            appConfigStore.appConfig
-                .map { conf -> conf.alternateMarkdownRenderingSettingsItemEnabled }
-                .distinctUntilChanged()
-                .onEach { itemEnabled ->
-                    val itemVisible = itemEnabled || isDebug
-                    updateState {
-                        it.copy(alternateMarkdownRenderingItemVisible = itemVisible)
-                    }
                 }.launchIn(this)
 
             updateAvailableLanguages()
@@ -122,7 +105,6 @@ class AdvancedSettingsViewModel(
                     defaultExploreResultType = settings.defaultExploreResultType.toSearchResultType(),
                     useAvatarAsProfileNavigationIcon = settings.useAvatarAsProfileNavigationIcon,
                     openPostWebPageOnImageClick = settings.openPostWebPageOnImageClick,
-                    enableAlternateMarkdownRendering = settings.enableAlternateMarkdownRendering,
                     restrictLocalUserSearch = settings.restrictLocalUserSearch,
                     isBarThemeSupported = barColorProvider.isBarThemeSupported,
                     isBarOpaqueThemeSupported = barColorProvider.isOpaqueThemeSupported,
@@ -188,9 +170,6 @@ class AdvancedSettingsViewModel(
 
             is AdvancedSettingsMviModel.Intent.ChangeOpenPostWebPageOnImageClick ->
                 changeOpenPostWebPageOnImageClick(intent.value)
-
-            is AdvancedSettingsMviModel.Intent.ChangeEnableAlternateMarkdownRendering ->
-                changeEnableAlternateMarkdownRendering(intent.value)
 
             is AdvancedSettingsMviModel.Intent.ChangeRestrictLocalUserSearch ->
                 changeRestrictLocalUserSearch(intent.value)
@@ -443,15 +422,6 @@ class AdvancedSettingsViewModel(
             updateState { it.copy(openPostWebPageOnImageClick = value) }
             val settings =
                 settingsRepository.currentSettings.value.copy(openPostWebPageOnImageClick = value)
-            saveSettings(settings)
-        }
-    }
-
-    private fun changeEnableAlternateMarkdownRendering(value: Boolean) {
-        viewModelScope.launch {
-            updateState { it.copy(enableAlternateMarkdownRendering = value) }
-            val settings =
-                settingsRepository.currentSettings.value.copy(enableAlternateMarkdownRendering = value)
             saveSettings(settings)
         }
     }

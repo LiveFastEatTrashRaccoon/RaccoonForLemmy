@@ -345,7 +345,6 @@
     <string name="settings_inbox_preview_max_lines">An líon uasta línte i gcártaí bosca isteach</string>
     <string name="settings_include_nsfw">Cuir ábhar NSFW san áireamh</string>
     <string name="settings_infinite_scroll_disabled">Díchumasaigh scrollaigh gan teorainn</string>
-    <string name="settings_item_alternate_markdown_rendering">Cumasaigh rindreáil Markdown malartach</string>
     <string name="settings_item_configure_bottom_navigation_bar">Cumraigh barra nascleanúna ag bun</string>
     <string name="settings_item_image_source_path">Sábháil íomhánna i bhfo-eolaire ar leith</string>
     <string name="settings_item_open_post_web_page_on_image_click">Oscail leathanach gréasáin ar cliceáil íomhá postála</string>

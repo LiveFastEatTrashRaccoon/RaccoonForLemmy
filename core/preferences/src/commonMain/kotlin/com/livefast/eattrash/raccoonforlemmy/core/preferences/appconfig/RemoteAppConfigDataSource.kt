@@ -45,8 +45,8 @@ class RemoteAppConfigDataSource(engine: HttpClientEngine, private val json: Json
 }
 
 @Serializable
-private data class AppConfigDto(val alternateMarkdownRenderingSettingsItemEnabled: Boolean = false)
+private data class AppConfigDto(val version: Int = 0)
 
 private fun AppConfigDto.toModel() = AppConfig(
-    alternateMarkdownRenderingSettingsItemEnabled = alternateMarkdownRenderingSettingsItemEnabled,
+    version = version,
 )

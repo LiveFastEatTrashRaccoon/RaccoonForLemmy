@@ -9,13 +9,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class RemoteAppConfigDataSourceTest {
     private val mockEngine =
         MockEngine {
             respond(
-                content = "{\"alternateMarkdownRenderingSettingsItemEnabled\": true}",
+                content = "{\"version\": 1}",
                 status = HttpStatusCode.OK,
                 headers = headersOf(HttpHeaders.ContentType, "application/json"),
             )
@@ -26,7 +25,6 @@ class RemoteAppConfigDataSourceTest {
     fun `when get then result is as expected`() = runTest {
         val res = sut.get()
 
-        assertTrue(res.alternateMarkdownRenderingSettingsItemEnabled)
-        assertEquals(0, res.version)
+        assertEquals(1, res.version)
     }
 }

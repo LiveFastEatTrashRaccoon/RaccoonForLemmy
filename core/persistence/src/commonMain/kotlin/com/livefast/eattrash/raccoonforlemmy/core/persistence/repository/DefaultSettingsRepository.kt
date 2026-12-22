@@ -10,7 +10,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toActionOnSwi
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toFabAction
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.settings.GetBy
-import com.livefast.eattrash.raccoonforlemmy.core.preferences.store.TemporaryKeyStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -20,13 +19,10 @@ import kotlinx.coroutines.flow.update
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
-private const val KEY_ENABLE_ALTERNATE_MARKDOWN_RENDERING = "enableAlternateMarkdownRendering"
-
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
-class DefaultSettingsRepository(private val dao: SettingsDao, private val keyStore: TemporaryKeyStore) :
-    SettingsRepository {
+class DefaultSettingsRepository(private val dao: SettingsDao) : SettingsRepository {
     override val currentSettings = MutableStateFlow(SettingsModel())
     override val currentBottomBarSections = MutableStateFlow<List<Int>>(emptyList())
 
@@ -126,21 +122,10 @@ class DefaultSettingsRepository(private val dao: SettingsDao, private val keySto
 
     override suspend fun getSettings(accountId: Long): SettingsModel {
         val entity = dao.getBy(accountId).executeAsOneOrNull()
-        val result = entity?.toModel() ?: SettingsModel()
-        return result.copy(
-            enableAlternateMarkdownRendering =
-            keyStore.get(
-                KEY_ENABLE_ALTERNATE_MARKDOWN_RENDERING,
-                false,
-            ),
-        )
+        return entity?.toModel() ?: SettingsModel()
     }
 
     override suspend fun updateSettings(settings: SettingsModel, accountId: Long) {
-        keyStore.save(
-            KEY_ENABLE_ALTERNATE_MARKDOWN_RENDERING,
-            settings.enableAlternateMarkdownRendering,
-        )
         dao.update(
             theme = settings.theme.toLong(),
             uiFontScale = settings.uiFontScale.toDouble(),

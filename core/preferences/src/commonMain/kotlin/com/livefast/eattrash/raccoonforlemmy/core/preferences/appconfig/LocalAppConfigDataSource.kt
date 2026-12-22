@@ -13,24 +13,11 @@ import dev.zacsweers.metro.SingleIn
 @Inject
 class LocalAppConfigDataSource(private val keyStore: TemporaryKeyStore) : AppConfigDataSource {
     override suspend fun get(): AppConfig = AppConfig(
-        alternateMarkdownRenderingSettingsItemEnabled =
-        read(
-            name = "alternateMarkdownRenderingSettingsItemEnabled",
-            default = false,
-        ),
+        version = keyStore.get(key = getKey("version"), default = 0),
     )
 
     override suspend fun update(value: AppConfig) {
-        write(
-            name = "alternateMarkdownRenderingSettingsItemEnabled",
-            value = value.alternateMarkdownRenderingSettingsItemEnabled,
-        )
-    }
-
-    private suspend fun read(name: String, default: Boolean): Boolean = keyStore.get(getKey(name), default)
-
-    private suspend fun write(name: String, value: Boolean) {
-        keyStore.save(getKey(name), value)
+        keyStore.save(key = getKey("version"), value = value.version)
     }
 
     private fun getKey(segment: String) = "$PREFIX.$segment"

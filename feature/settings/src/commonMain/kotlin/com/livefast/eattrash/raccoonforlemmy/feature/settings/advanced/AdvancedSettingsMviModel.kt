@@ -51,8 +51,6 @@ interface AdvancedSettingsMviModel :
 
         data class ChangeOpenPostWebPageOnImageClick(val value: Boolean) : Intent
 
-        data class ChangeEnableAlternateMarkdownRendering(val value: Boolean) : Intent
-
         data class ChangeRestrictLocalUserSearch(val value: Boolean) : Intent
 
         data class SelectInboxPreviewMaxLines(val value: Int?) : Intent
@@ -107,8 +105,6 @@ interface AdvancedSettingsMviModel :
         val defaultExploreResultType: SearchResultType = SearchResultType.Communities,
         val useAvatarAsProfileNavigationIcon: Boolean = false,
         val openPostWebPageOnImageClick: Boolean = true,
-        val alternateMarkdownRenderingItemVisible: Boolean = false,
-        val enableAlternateMarkdownRendering: Boolean = false,
         val restrictLocalUserSearch: Boolean = false,
         val isBarThemeSupported: Boolean = false,
         val isBarOpaqueThemeSupported: Boolean = false,

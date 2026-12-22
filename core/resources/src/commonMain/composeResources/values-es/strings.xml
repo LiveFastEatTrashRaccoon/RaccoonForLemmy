@@ -346,7 +346,6 @@
     <string name="settings_inbox_preview_max_lines">Número máximo de líneas en tarjetas de mensajes</string>
     <string name="settings_include_nsfw">Incluir contenidos NSFW</string>
     <string name="settings_infinite_scroll_disabled">Desactivar desplazamiento infinito</string>
-    <string name="settings_item_alternate_markdown_rendering">Activar renderización Markdown alternativa</string>
     <string name="settings_item_configure_bottom_navigation_bar">Configurar la barra de navegación inferior</string>
     <string name="settings_item_image_source_path">Guardar imágenes en subdirectorios específicos</string>
     <string name="settings_item_open_post_web_page_on_image_click">Abrir página web con el clic sobre la imagen de la publicación</string>

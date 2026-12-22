@@ -347,7 +347,6 @@
     <string name="settings_inbox_preview_max_lines">Numero massimo righe anteprima in inbox</string>
     <string name="settings_include_nsfw">Includi contenuti NSFW</string>
     <string name="settings_infinite_scroll_disabled">Disabilita scorrimento infinito</string>
-    <string name="settings_item_alternate_markdown_rendering">Abilita rendering Markdown alternativo</string>
     <string name="settings_item_configure_bottom_navigation_bar">Configura barra di navigazione inferiore</string>
     <string name="settings_item_image_source_path">Salva le immagini in sottodirectory specifiche</string>
     <string name="settings_item_open_post_web_page_on_image_click">Apri pagina web al clic su immagine post</string>

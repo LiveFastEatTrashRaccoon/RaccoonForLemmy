@@ -22,7 +22,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.markdown.CustomMarkdownWrapper
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.preventScrollOnSelection
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
-import kotlinx.coroutines.flow.map
 
 @Composable
 fun PostCardTitle(
@@ -39,7 +38,6 @@ fun PostCardTitle(
 ) {
     val uriHandler = LocalUriHandler.current
     val uiDeps = LocalUiDeps.current
-    val settingsRepository = uiDeps.settingsRepository
     val themeRepository = uiDeps.themeRepository
     val fontFamily by themeRepository.contentFontFamily.collectAsStateWithLifecycle()
     val typography = fontFamily.toTypography()
@@ -56,9 +54,6 @@ fun PostCardTitle(
             FontWeight.Normal
         }
     val additionalAlphaFactor = if (markRead) READ_CONTENT_ALPHA else 1f
-    val enableAlternateMarkdownRendering by settingsRepository.currentSettings
-        .map { it.enableAlternateMarkdownRendering }
-        .collectAsStateWithLifecycle(false)
 
     SelectionContainer(modifier = modifier.preventScrollOnSelection()) {
         CustomMarkdownWrapper(
@@ -90,6 +85,7 @@ fun PostCardTitle(
                     ).toSpanStyle(),
                 ),
                 table = typography.bodyMedium,
+                alertTitle = typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
             ),
             colors =
             markdownColor(
@@ -99,7 +95,6 @@ fun PostCardTitle(
                 inlineCodeBackground = MaterialTheme.colorScheme.onBackground.copy(alpha = additionalAlphaFactor),
             ),
             highlightText = highlightText,
-            enableAlternateRendering = enableAlternateMarkdownRendering,
             onOpenUrl = { url ->
                 uriHandler.openUri(url)
             },
