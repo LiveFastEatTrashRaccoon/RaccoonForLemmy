@@ -149,7 +149,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance: String = "") {
-    val model: UserDetailMviModel =
+    val model: UserDetailMvi =
         assistedMetroViewModel<UserDetailViewModel>(
             extras =
             UserDetailViewModel.getExtras(
@@ -199,15 +199,15 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    UserDetailMviModel.Effect.Failure -> {
+                    UserDetailMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(genericError)
                     }
 
-                    UserDetailMviModel.Effect.Success -> {
+                    UserDetailMvi.Effect.Success -> {
                         snackbarHostState.showSnackbar(successMessage)
                     }
 
-                    UserDetailMviModel.Effect.BackToTop -> {
+                    UserDetailMvi.Effect.BackToTop -> {
                         scope.launch {
                             safeCallSuspend {
                                 lazyListState.scrollToItem(0)
@@ -217,7 +217,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                         }
                     }
 
-                    is UserDetailMviModel.Effect.OpenDetail ->
+                    is UserDetailMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(
                             post = PostModel(id = effect.postId),
                             highlightCommentId = effect.commentId,
@@ -360,11 +360,11 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                         optionsExpanded = false
                                         when (option.id) {
                                             OptionId.BlockInstance -> {
-                                                model.reduce(UserDetailMviModel.Intent.BlockInstance)
+                                                model.reduce(UserDetailMvi.Intent.BlockInstance)
                                             }
 
                                             OptionId.Block -> {
-                                                model.reduce(UserDetailMviModel.Intent.Block)
+                                                model.reduce(UserDetailMvi.Intent.Block)
                                             }
 
                                             OptionId.Share -> {
@@ -379,7 +379,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                                     }
                                                 if (urls.size == 1) {
                                                     model.reduce(
-                                                        UserDetailMviModel.Intent.Share(urls.first()),
+                                                        UserDetailMvi.Intent.Share(urls.first()),
                                                     )
                                                 } else {
                                                     shareBottomSheetUrls = urls
@@ -496,7 +496,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                 ).nestedScroll(fabNestedScrollConnection),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(UserDetailMviModel.Intent.Refresh)
+                model.reduce(UserDetailMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -544,7 +544,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     else -> UserDetailSection.Posts
                                 }
                             model.reduce(
-                                UserDetailMviModel.Intent.ChangeSection(section),
+                                UserDetailMvi.Intent.ChangeSection(section),
                             )
                         },
                     )
@@ -589,7 +589,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             ?: defaultUpvoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                UserDetailMviModel.Intent.UpVotePost(post.id),
+                                                UserDetailMvi.Intent.UpVotePost(post.id),
                                             )
                                         },
                                     )
@@ -609,7 +609,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             ?: defaultDownVoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                UserDetailMviModel.Intent.DownVotePost(
+                                                UserDetailMvi.Intent.DownVotePost(
                                                     post.id,
                                                 ),
                                             )
@@ -649,7 +649,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             ?: defaultSaveColor,
                                         onTriggered = {
                                             model.reduce(
-                                                UserDetailMviModel.Intent.SavePost(id = post.id),
+                                                UserDetailMvi.Intent.SavePost(id = post.id),
                                             )
                                         },
                                     )
@@ -662,7 +662,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                             modifier = Modifier.fillMaxWidth(),
                             enabled = uiState.swipeActionsEnabled,
                             onGestureBegin = {
-                                model.reduce(UserDetailMviModel.Intent.HapticIndication)
+                                model.reduce(UserDetailMvi.Intent.HapticIndication)
                             },
                             swipeToStartActions = uiState.actionsOnSwipeToStartPosts.toSwipeActions(),
                             swipeToEndActions =
@@ -688,7 +688,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     downVoteEnabled = uiState.downVoteEnabled,
                                     onClick = {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.WillOpenDetail(
+                                            UserDetailMvi.Intent.WillOpenDetail(
                                                 postId = post.id,
                                             ),
                                         )
@@ -696,7 +696,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     onDoubleClick =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.UpVotePost(
+                                            UserDetailMvi.Intent.UpVotePost(
                                                 id = post.id,
                                                 feedback = true,
                                             ),
@@ -705,19 +705,19 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     onUpVote =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.UpVotePost(id = post.id),
+                                            UserDetailMvi.Intent.UpVotePost(id = post.id),
                                         )
                                     }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                     onDownVote =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.DownVotePost(post.id),
+                                            UserDetailMvi.Intent.DownVotePost(post.id),
                                         )
                                     }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                     onSave =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.SavePost(post.id),
+                                            UserDetailMvi.Intent.SavePost(post.id),
                                         )
                                     }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                     onOpenCommunity = { community, instance ->
@@ -735,7 +735,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     onReply =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.WillOpenDetail(
+                                            UserDetailMvi.Intent.WillOpenDetail(
                                                 postId = post.id,
                                             ),
                                         )
@@ -811,7 +811,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                                     ).distinct()
                                                 if (urls.size == 1) {
                                                     model.reduce(
-                                                        UserDetailMviModel.Intent.Share(urls.first()),
+                                                        UserDetailMvi.Intent.Share(urls.first()),
                                                     )
                                                 } else {
                                                     shareBottomSheetUrls = urls
@@ -891,7 +891,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             ?: defaultUpvoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                UserDetailMviModel.Intent.UpVoteComment(
+                                                UserDetailMvi.Intent.UpVoteComment(
                                                     comment.id,
                                                 ),
                                             )
@@ -913,7 +913,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             ?: defaultDownVoteColor,
                                         onTriggered = {
                                             model.reduce(
-                                                UserDetailMviModel.Intent.DownVoteComment(
+                                                UserDetailMvi.Intent.DownVoteComment(
                                                     comment.id,
                                                 ),
                                             )
@@ -956,7 +956,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                             ?: defaultSaveColor,
                                         onTriggered = {
                                             model.reduce(
-                                                UserDetailMviModel.Intent.SaveComment(
+                                                UserDetailMvi.Intent.SaveComment(
                                                     comment.id,
                                                 ),
                                             )
@@ -971,7 +971,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                             modifier = Modifier.fillMaxWidth(),
                             enabled = uiState.swipeActionsEnabled,
                             onGestureBegin = {
-                                model.reduce(UserDetailMviModel.Intent.HapticIndication)
+                                model.reduce(UserDetailMvi.Intent.HapticIndication)
                             },
                             swipeToStartActions = uiState.actionsOnSwipeToStartComments.toSwipeActions(),
                             swipeToEndActions =
@@ -995,7 +995,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     actionButtonsActive = uiState.isLogged,
                                     onClick = {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.WillOpenDetail(
+                                            UserDetailMvi.Intent.WillOpenDetail(
                                                 postId = comment.postId,
                                                 commentId = comment.id,
                                             ),
@@ -1010,7 +1010,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     onDoubleClick =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.UpVoteComment(
+                                            UserDetailMvi.Intent.UpVoteComment(
                                                 id = comment.id,
                                                 feedback = true,
                                             ),
@@ -1019,13 +1019,13 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     onSave =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.SaveComment(comment.id),
+                                            UserDetailMvi.Intent.SaveComment(comment.id),
                                         )
                                     }.takeIf { uiState.isLogged && !isOnOtherInstance },
                                     onUpVote =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.UpVoteComment(
+                                            UserDetailMvi.Intent.UpVoteComment(
                                                 comment.id,
                                             ),
                                         )
@@ -1033,7 +1033,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                     onDownVote =
                                     {
                                         model.reduce(
-                                            UserDetailMviModel.Intent.DownVoteComment(
+                                            UserDetailMvi.Intent.DownVoteComment(
                                                 comment.id,
                                             ),
                                         )
@@ -1097,7 +1097,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                                                     ).distinct()
                                                 if (urls.size == 1) {
                                                     model.reduce(
-                                                        UserDetailMviModel.Intent.Share(
+                                                        UserDetailMvi.Intent.Share(
                                                             urls.first(),
                                                         ),
                                                     )
@@ -1134,7 +1134,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                 item {
                     if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
                         if (settings.infiniteScrollEnabled) {
-                            model.reduce(UserDetailMviModel.Intent.LoadNextPage)
+                            model.reduce(UserDetailMvi.Intent.LoadNextPage)
                         } else {
                             Row(
                                 modifier =
@@ -1145,7 +1145,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                             ) {
                                 Button(
                                     onClick = {
-                                        model.reduce(UserDetailMviModel.Intent.LoadNextPage)
+                                        model.reduce(UserDetailMvi.Intent.LoadNextPage)
                                     },
                                 ) {
                                     Text(
@@ -1257,7 +1257,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
             onSelect = { index ->
                 shareBottomSheetUrls = null
                 if (index != null) {
-                    model.reduce(UserDetailMviModel.Intent.Share(url = values[index]))
+                    model.reduce(UserDetailMvi.Intent.Share(url = values[index]))
                 }
             },
         )
@@ -1273,7 +1273,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                 defaultSortBottomSheetOpened = false
                 if (value != null) {
                     model.reduce(
-                        UserDetailMviModel.Intent.ChangeSortType(
+                        UserDetailMvi.Intent.ChangeSortType(
                             value = value,
                             saveAsDefault = wasDefaultSortBottomSheetOpened,
                         ),
@@ -1328,7 +1328,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
             },
             onSelect = { ids ->
                 manageUserTagsBottomSheetOpened = false
-                model.reduce(UserDetailMviModel.Intent.UpdateTags(ids))
+                model.reduce(UserDetailMvi.Intent.UpdateTags(ids))
             },
             onAddNewTag = {
                 addNewUserTagDialogOpen = true
@@ -1367,7 +1367,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                     addNewUserTagDialogOpen = false
                     if (name != null) {
                         model.reduce(
-                            UserDetailMviModel.Intent.AddUserTag(
+                            UserDetailMvi.Intent.AddUserTag(
                                 name = name,
                                 color = color?.toArgb(),
                             ),

@@ -95,7 +95,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun ManageSubscriptionsScreen(
     modifier: Modifier = Modifier,
-    model: ManageSubscriptionsMviModel = metroViewModel<ManageSubscriptionsViewModel>(),
+    model: ManageSubscriptionsMvi = metroViewModel<ManageSubscriptionsViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -125,7 +125,7 @@ fun ManageSubscriptionsScreen(
         model.effects
             .onEach { event ->
                 when (event) {
-                    ManageSubscriptionsMviModel.Effect.BackToTop -> {
+                    ManageSubscriptionsMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -133,7 +133,7 @@ fun ManageSubscriptionsScreen(
                         }
                     }
 
-                    ManageSubscriptionsMviModel.Effect.Success -> {
+                    ManageSubscriptionsMvi.Effect.Success -> {
                         snackbarHostState.showSnackbar(successMessage)
                     }
                 }
@@ -226,10 +226,10 @@ fun ManageSubscriptionsScreen(
                 hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
-                    model.reduce(ManageSubscriptionsMviModel.Intent.SetSearch(value))
+                    model.reduce(ManageSubscriptionsMvi.Intent.SetSearch(value))
                 },
                 onClear = {
-                    model.reduce(ManageSubscriptionsMviModel.Intent.SetSearch(""))
+                    model.reduce(ManageSubscriptionsMvi.Intent.SetSearch(""))
                 },
             )
 
@@ -242,7 +242,7 @@ fun ManageSubscriptionsScreen(
                     .nestedScroll(keyboardScrollConnection),
                 isRefreshing = uiState.refreshing,
                 onRefresh = {
-                    model.reduce(ManageSubscriptionsMviModel.Intent.Refresh)
+                    model.reduce(ManageSubscriptionsMvi.Intent.Refresh)
                 },
             ) {
                 LazyColumn(
@@ -372,7 +372,7 @@ fun ManageSubscriptionsScreen(
                                 when (optionId) {
                                     OptionId.Unsubscribe -> {
                                         model.reduce(
-                                            ManageSubscriptionsMviModel.Intent.Unsubscribe(
+                                            ManageSubscriptionsMvi.Intent.Unsubscribe(
                                                 community.id,
                                             ),
                                         )
@@ -380,7 +380,7 @@ fun ManageSubscriptionsScreen(
 
                                     OptionId.Favorite -> {
                                         model.reduce(
-                                            ManageSubscriptionsMviModel.Intent.ToggleFavorite(
+                                            ManageSubscriptionsMvi.Intent.ToggleFavorite(
                                                 community.id,
                                             ),
                                         )
@@ -406,7 +406,7 @@ fun ManageSubscriptionsScreen(
 
                     item {
                         if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                            model.reduce(ManageSubscriptionsMviModel.Intent.LoadNextPage)
+                            model.reduce(ManageSubscriptionsMvi.Intent.LoadNextPage)
                         }
                         if (uiState.loading && !uiState.refreshing) {
                             Box(
@@ -443,7 +443,7 @@ fun ManageSubscriptionsScreen(
                 Button(
                     onClick = {
                         model.reduce(
-                            ManageSubscriptionsMviModel.Intent.DeleteMultiCommunity(
+                            ManageSubscriptionsMvi.Intent.DeleteMultiCommunity(
                                 itemId,
                             ),
                         )

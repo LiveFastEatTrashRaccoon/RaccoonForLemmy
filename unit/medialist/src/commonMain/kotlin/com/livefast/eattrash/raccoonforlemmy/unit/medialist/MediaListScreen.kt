@@ -66,7 +66,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMviModel = metroViewModel<MediaListViewModel>()) {
+fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMvi = metroViewModel<MediaListViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
@@ -82,11 +82,11 @@ fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMviModel = me
         model.effects
             .onEach { event ->
                 when (event) {
-                    MediaListMviModel.Effect.Success -> {
+                    MediaListMvi.Effect.Success -> {
                         snackbarHostState.showSnackbar(successMessage)
                     }
 
-                    MediaListMviModel.Effect.Failure -> {
+                    MediaListMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(failureMessage)
                     }
                 }
@@ -140,7 +140,7 @@ fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMviModel = me
                 .fillMaxSize(),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(MediaListMviModel.Intent.Refresh)
+                model.reduce(MediaListMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -190,7 +190,7 @@ fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMviModel = me
 
                 item {
                     if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                        model.reduce(MediaListMviModel.Intent.LoadNextPage)
+                        model.reduce(MediaListMvi.Intent.LoadNextPage)
                     }
                     if (!uiState.initial && uiState.loading && !uiState.refreshing) {
                         Box(
@@ -241,7 +241,7 @@ fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMviModel = me
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(MediaListMviModel.Intent.Delete(media))
+                        model.reduce(MediaListMvi.Intent.Delete(media))
                         itemToDelete = null
                     },
                 ) {

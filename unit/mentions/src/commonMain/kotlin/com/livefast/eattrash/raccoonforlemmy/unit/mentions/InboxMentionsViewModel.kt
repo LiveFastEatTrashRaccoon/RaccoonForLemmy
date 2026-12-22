@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.mentions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -42,9 +42,9 @@ class InboxMentionsViewModel(
     private val notificationCenter: NotificationCenter,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<InboxMentionsMviModel.Intent, InboxMentionsMviModel.UiState, InboxMentionsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = InboxMentionsMviModel.UiState()),
-    InboxMentionsMviModel {
+    MviDelegate<InboxMentionsMvi.Intent, InboxMentionsMvi.UiState, InboxMentionsMvi.Effect>
+    by DefaultMviDelegate(initialState = InboxMentionsMvi.UiState()),
+    InboxMentionsMvi {
     private var currentPage: Int = 1
 
     init {
@@ -54,7 +54,7 @@ class InboxMentionsViewModel(
                     when (it) {
                         InboxCoordinator.Event.Refresh -> {
                             refresh()
-                            emitEffect(InboxMentionsMviModel.Effect.BackToTop)
+                            emitEffect(InboxMentionsMvi.Effect.BackToTop)
                         }
                     }
                 }.launchIn(this)
@@ -101,20 +101,20 @@ class InboxMentionsViewModel(
         }
     }
 
-    override fun reduce(intent: InboxMentionsMviModel.Intent) {
+    override fun reduce(intent: InboxMentionsMvi.Intent) {
         when (intent) {
-            InboxMentionsMviModel.Intent.LoadNextPage ->
+            InboxMentionsMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            InboxMentionsMviModel.Intent.Refresh ->
+            InboxMentionsMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
-                    emitEffect(InboxMentionsMviModel.Effect.BackToTop)
+                    emitEffect(InboxMentionsMvi.Effect.BackToTop)
                 }
 
-            is InboxMentionsMviModel.Intent.MarkAsRead ->
+            is InboxMentionsMvi.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     val mention = uiState.value.mentions.first { it.id == intent.id }
                     markAsRead(
@@ -123,19 +123,19 @@ class InboxMentionsViewModel(
                     )
                 }
 
-            InboxMentionsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            InboxMentionsMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            is InboxMentionsMviModel.Intent.DownVoteComment -> {
+            is InboxMentionsMvi.Intent.DownVoteComment -> {
                 val mention = uiState.value.mentions.first { it.id == intent.id }
                 toggleDownVoteComment(mention)
             }
 
-            is InboxMentionsMviModel.Intent.UpVoteComment -> {
+            is InboxMentionsMvi.Intent.UpVoteComment -> {
                 val mention = uiState.value.mentions.first { it.id == intent.id }
                 toggleUpVoteComment(mention)
             }
 
-            is InboxMentionsMviModel.Intent.WillOpenDetail ->
+            is InboxMentionsMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     uiState.value.mentions.firstOrNull { it.id == intent.id }?.also { mention ->
                         if (!mention.read) {
@@ -145,7 +145,7 @@ class InboxMentionsViewModel(
                             )
                         }
                         emitEffect(
-                            InboxMentionsMviModel.Effect.OpenDetail(
+                            InboxMentionsMvi.Effect.OpenDetail(
                                 post = intent.post,
                                 commentId = intent.commentId,
                             ),
@@ -173,7 +173,7 @@ class InboxMentionsViewModel(
         viewModelScope.launch {
             updateState { it.copy(unreadOnly = value) }
             refresh(initial = true)
-            emitEffect(InboxMentionsMviModel.Effect.BackToTop)
+            emitEffect(InboxMentionsMvi.Effect.BackToTop)
         }
     }
 
@@ -328,7 +328,7 @@ class InboxMentionsViewModel(
     private fun updateUnreadItems() {
         viewModelScope.launch {
             val unreadCount = coordinator.updateUnreadCount()
-            emitEffect(InboxMentionsMviModel.Effect.UpdateUnreadItems(unreadCount))
+            emitEffect(InboxMentionsMvi.Effect.UpdateUnreadItems(unreadCount))
         }
     }
 

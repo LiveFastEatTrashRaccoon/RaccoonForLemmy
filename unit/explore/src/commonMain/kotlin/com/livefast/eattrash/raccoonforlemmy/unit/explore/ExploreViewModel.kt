@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
@@ -74,9 +74,9 @@ class ExploreViewModel(
     private val imagePreloadManager: ImagePreloadManager,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<ExploreMviModel.Intent, ExploreMviModel.UiState, ExploreMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ExploreMviModel.UiState()),
-    ExploreMviModel {
+    MviDelegate<ExploreMvi.Intent, ExploreMvi.UiState, ExploreMvi.Effect>
+    by DefaultMviDelegate(initialState = ExploreMvi.UiState()),
+    ExploreMvi {
     private val isOnOtherInstance: Boolean get() = otherInstance.isNotEmpty()
 
     init {
@@ -157,7 +157,7 @@ class ExploreViewModel(
                 .subscribe(NotificationCenterEvent.OpenSearchInExplore::class)
                 .onEach {
                     delay(500.milliseconds)
-                    emitEffect(ExploreMviModel.Effect.OpenSearch)
+                    emitEffect(ExploreMvi.Effect.OpenSearch)
                 }.launchIn(this)
 
             lemmyValueCache.isDownVoteEnabled
@@ -177,7 +177,7 @@ class ExploreViewModel(
                 .debounce(1_000)
                 .onEach {
                     if (!uiState.value.initial) {
-                        emitEffect(ExploreMviModel.Effect.BackToTop)
+                        emitEffect(ExploreMvi.Effect.BackToTop)
                         refresh()
                     }
                 }.launchIn(this)
@@ -201,7 +201,7 @@ class ExploreViewModel(
                     resultType = settings.defaultExploreResultType.toSearchResultType(),
                 )
             }
-            emitEffect(ExploreMviModel.Effect.BackToTop)
+            emitEffect(ExploreMvi.Effect.BackToTop)
             refresh(initial = true)
         }
     }
@@ -216,25 +216,25 @@ class ExploreViewModel(
         updateState { it.copy(availableSortTypes = sortTypes) }
     }
 
-    override fun reduce(intent: ExploreMviModel.Intent) {
+    override fun reduce(intent: ExploreMvi.Intent) {
         when (intent) {
-            ExploreMviModel.Intent.LoadNextPage -> {
+            ExploreMvi.Intent.LoadNextPage -> {
                 viewModelScope.launch {
                     loadNextPage()
                 }
             }
 
-            ExploreMviModel.Intent.Refresh -> {
+            ExploreMvi.Intent.Refresh -> {
                 viewModelScope.launch {
                     refresh()
                 }
             }
 
-            ExploreMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            ExploreMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            is ExploreMviModel.Intent.SetSearch -> setSearch(intent.value)
+            is ExploreMvi.Intent.SetSearch -> setSearch(intent.value)
 
-            is ExploreMviModel.Intent.DownVotePost -> {
+            is ExploreMvi.Intent.DownVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -248,7 +248,7 @@ class ExploreViewModel(
                     }
             }
 
-            is ExploreMviModel.Intent.SavePost -> {
+            is ExploreMvi.Intent.SavePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -262,7 +262,7 @@ class ExploreViewModel(
                     }
             }
 
-            is ExploreMviModel.Intent.UpVotePost -> {
+            is ExploreMvi.Intent.UpVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -276,7 +276,7 @@ class ExploreViewModel(
                     }
             }
 
-            is ExploreMviModel.Intent.DownVoteComment -> {
+            is ExploreMvi.Intent.DownVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -290,7 +290,7 @@ class ExploreViewModel(
                     }
             }
 
-            is ExploreMviModel.Intent.SaveComment -> {
+            is ExploreMvi.Intent.SaveComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -304,7 +304,7 @@ class ExploreViewModel(
                     }
             }
 
-            is ExploreMviModel.Intent.UpVoteComment -> {
+            is ExploreMvi.Intent.UpVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -318,13 +318,13 @@ class ExploreViewModel(
                     }
             }
 
-            is ExploreMviModel.Intent.ToggleSubscription -> toggleSubscription(intent.communityId)
+            is ExploreMvi.Intent.ToggleSubscription -> toggleSubscription(intent.communityId)
 
-            is ExploreMviModel.Intent.ChangeFeedType -> changeListingType(intent.value)
+            is ExploreMvi.Intent.ChangeFeedType -> changeListingType(intent.value)
 
-            is ExploreMviModel.Intent.ChangeSearchResultType -> changeResultType(intent.value)
+            is ExploreMvi.Intent.ChangeSearchResultType -> changeResultType(intent.value)
 
-            is ExploreMviModel.Intent.ChangeSortType -> changeSortType(intent.value)
+            is ExploreMvi.Intent.ChangeSortType -> changeSortType(intent.value)
         }
     }
 
@@ -342,7 +342,7 @@ class ExploreViewModel(
     private fun changeListingType(value: ListingType) {
         viewModelScope.launch {
             updateState { it.copy(listingType = value) }
-            emitEffect(ExploreMviModel.Effect.BackToTop)
+            emitEffect(ExploreMvi.Effect.BackToTop)
             refresh()
         }
     }
@@ -350,7 +350,7 @@ class ExploreViewModel(
     private fun changeSortType(value: SortType) {
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
-            emitEffect(ExploreMviModel.Effect.BackToTop)
+            emitEffect(ExploreMvi.Effect.BackToTop)
             refresh()
         }
     }
@@ -358,7 +358,7 @@ class ExploreViewModel(
     private fun changeResultType(value: SearchResultType) {
         viewModelScope.launch {
             updateState { it.copy(resultType = value) }
-            emitEffect(ExploreMviModel.Effect.BackToTop)
+            emitEffect(ExploreMvi.Effect.BackToTop)
             updateAvailableSortTypes()
             refresh()
         }
@@ -779,7 +779,7 @@ class ExploreViewModel(
                     else -> community
                 }
             if (newValue == null) {
-                emitEffect(ExploreMviModel.Effect.OperationFailure)
+                emitEffect(ExploreMvi.Effect.OperationFailure)
             } else {
                 handleCommunityUpdate(newValue)
             }

@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.about
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.debug.AppInfoRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
 @Inject
 class AboutDialogViewModel(appInfoRepository: AppInfoRepository) :
     ViewModel(),
-    MviModelDelegate<AboutDialogMviModel.Intent, AboutDialogMviModel.UiState, AboutDialogMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = AboutDialogMviModel.UiState()),
-    AboutDialogMviModel {
+    MviDelegate<AboutDialogMvi.Intent, AboutDialogMvi.UiState, AboutDialogMvi.Effect>
+    by DefaultMviDelegate(initialState = AboutDialogMvi.UiState()),
+    AboutDialogMvi {
     init {
         val appInfo = appInfoRepository.geInfo()
         viewModelScope.launch {

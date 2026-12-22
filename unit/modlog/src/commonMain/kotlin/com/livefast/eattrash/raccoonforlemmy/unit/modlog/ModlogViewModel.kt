@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.ModlogRepository
@@ -28,9 +28,9 @@ class ModlogViewModel(
     private val modlogRepository: ModlogRepository,
     private val settingsRepository: SettingsRepository,
 ) : ViewModel(),
-    MviModelDelegate<ModlogMviModel.Intent, ModlogMviModel.UiState, ModlogMviModel.Effect> by
-    DefaultMviModelDelegate(initialState = ModlogMviModel.UiState()),
-    ModlogMviModel {
+    MviDelegate<ModlogMvi.Intent, ModlogMvi.UiState, ModlogMvi.Effect> by
+    DefaultMviDelegate(initialState = ModlogMvi.UiState()),
+    ModlogMvi {
     private var currentPage: Int = 1
 
     init {
@@ -55,11 +55,11 @@ class ModlogViewModel(
         }
     }
 
-    override fun reduce(intent: ModlogMviModel.Intent) {
+    override fun reduce(intent: ModlogMvi.Intent) {
         when (intent) {
-            ModlogMviModel.Intent.Refresh -> refresh()
+            ModlogMvi.Intent.Refresh -> refresh()
 
-            ModlogMviModel.Intent.LoadNextPage ->
+            ModlogMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }

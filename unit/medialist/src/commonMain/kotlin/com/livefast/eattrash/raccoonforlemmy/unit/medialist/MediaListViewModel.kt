@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.medialist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
@@ -32,9 +32,9 @@ class MediaListViewModel(
     private val settingsRepository: SettingsRepository,
     private val themeRepository: ThemeRepository,
 ) : ViewModel(),
-    MviModelDelegate<MediaListMviModel.Intent, MediaListMviModel.State, MediaListMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = MediaListMviModel.State()),
-    MediaListMviModel {
+    MviDelegate<MediaListMvi.Intent, MediaListMvi.State, MediaListMvi.Effect>
+    by DefaultMviDelegate(initialState = MediaListMvi.State()),
+    MediaListMvi {
     private var currentPage = 1
 
     init {
@@ -66,19 +66,19 @@ class MediaListViewModel(
         }
     }
 
-    override fun reduce(intent: MediaListMviModel.Intent) {
+    override fun reduce(intent: MediaListMvi.Intent) {
         when (intent) {
-            MediaListMviModel.Intent.Refresh ->
+            MediaListMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            MediaListMviModel.Intent.LoadNextPage ->
+            MediaListMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            is MediaListMviModel.Intent.Delete -> deleteMedia(intent.media)
+            is MediaListMvi.Intent.Delete -> deleteMedia(intent.media)
         }
     }
 
@@ -139,8 +139,8 @@ class MediaListViewModel(
                     media = media,
                 )
                 updateState { it.copy(media = it.media.filter { m -> m.alias != media.alias }) }
-                emitEffect(MediaListMviModel.Effect.Success)
-            } ?: emitEffect(MediaListMviModel.Effect.Failure)
+                emitEffect(MediaListMvi.Effect.Success)
+            } ?: emitEffect(MediaListMvi.Effect.Failure)
         }
     }
 }

@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
-    val model: InstanceInfoMviModel =
+    val model: InstanceInfoMvi =
         assistedMetroViewModel<InstanceInfoViewModel>(
             key = "instance_info_$url",
             extras = InstanceInfoViewModel.getExtras(url),
@@ -75,7 +75,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    InstanceInfoMviModel.Effect.BackToTop -> {
+                    InstanceInfoMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             listState.scrollToItem(0)
                         }
@@ -155,7 +155,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
                 ),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(InstanceInfoMviModel.Intent.Refresh)
+                model.reduce(InstanceInfoMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -220,7 +220,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
 
                 item {
                     if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                        model.reduce(InstanceInfoMviModel.Intent.LoadNextPage)
+                        model.reduce(InstanceInfoMvi.Intent.LoadNextPage)
                     }
                 }
             }
@@ -234,7 +234,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
             onSelect = { value ->
                 sortBottomSheetOpened = false
                 if (value != null) {
-                    model.reduce(InstanceInfoMviModel.Intent.ChangeSortType(value))
+                    model.reduce(InstanceInfoMvi.Intent.ChangeSortType(value))
                 }
             },
         )

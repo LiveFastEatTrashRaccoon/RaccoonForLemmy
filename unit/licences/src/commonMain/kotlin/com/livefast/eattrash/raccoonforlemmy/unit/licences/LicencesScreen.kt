@@ -39,7 +39,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LicencesScreen(modifier: Modifier = Modifier, model: LicencesMviModel = metroViewModel<LicencesViewModel>()) {
+fun LicencesScreen(modifier: Modifier = Modifier, model: LicencesMvi = metroViewModel<LicencesViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
     val canPopState by navigationCoordinator.canPop.collectAsStateWithLifecycle()

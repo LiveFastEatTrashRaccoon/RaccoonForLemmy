@@ -81,7 +81,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun ConfigureContentViewScreen(
     modifier: Modifier = Modifier,
-    model: ConfigureContentViewMviModel = metroViewModel<ConfigureContentViewViewModel>(),
+    model: ConfigureContentViewMvi = metroViewModel<ConfigureContentViewViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
@@ -228,7 +228,7 @@ fun ConfigureContentViewScreen(
                     value = uiState.preferUserNicknames,
                     onChangeValue = { value ->
                         model.reduce(
-                            ConfigureContentViewMviModel.Intent.ChangePreferUserNicknames(value),
+                            ConfigureContentViewMvi.Intent.ChangePreferUserNicknames(value),
                         )
                     },
                 )
@@ -239,7 +239,7 @@ fun ConfigureContentViewScreen(
                     value = uiState.fullHeightImages,
                     onChangeValue = { value ->
                         model.reduce(
-                            ConfigureContentViewMviModel.Intent.ChangeFullHeightImages(value),
+                            ConfigureContentViewMvi.Intent.ChangeFullHeightImages(value),
                         )
                     },
                 )
@@ -250,7 +250,7 @@ fun ConfigureContentViewScreen(
                     value = uiState.fullWidthImages,
                     onChangeValue = { value ->
                         model.reduce(
-                            ConfigureContentViewMviModel.Intent.ChangeFullWidthImages(value),
+                            ConfigureContentViewMvi.Intent.ChangeFullWidthImages(value),
                         )
                     },
                 )
@@ -269,10 +269,10 @@ fun ConfigureContentViewScreen(
                     title = stringResource(CoreRes.string.settings_comment_bar_thickness),
                     value = uiState.commentBarThickness,
                     onIncrement = {
-                        model.reduce(ConfigureContentViewMviModel.Intent.IncrementCommentBarThickness)
+                        model.reduce(ConfigureContentViewMvi.Intent.IncrementCommentBarThickness)
                     },
                     onDecrement = {
-                        model.reduce(ConfigureContentViewMviModel.Intent.DecrementCommentBarThickness)
+                        model.reduce(ConfigureContentViewMvi.Intent.DecrementCommentBarThickness)
                     },
                 )
 
@@ -281,10 +281,10 @@ fun ConfigureContentViewScreen(
                     title = stringResource(CoreRes.string.settings_comment_indent_amount),
                     value = uiState.commentIndentAmount,
                     onIncrement = {
-                        model.reduce(ConfigureContentViewMviModel.Intent.IncrementCommentIndentAmount)
+                        model.reduce(ConfigureContentViewMvi.Intent.IncrementCommentIndentAmount)
                     },
                     onDecrement = {
-                        model.reduce(ConfigureContentViewMviModel.Intent.DecrementCommentIndentAmount)
+                        model.reduce(ConfigureContentViewMvi.Intent.DecrementCommentIndentAmount)
                     },
                 )
 
@@ -328,7 +328,7 @@ fun ConfigureContentViewScreen(
             onSelect = { index ->
                 voteFormatBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(ConfigureContentViewMviModel.Intent.ChangeVoteFormat(value = values[index]))
+                    model.reduce(ConfigureContentViewMvi.Intent.ChangeVoteFormat(value = values[index]))
                 }
             },
         )
@@ -350,7 +350,7 @@ fun ConfigureContentViewScreen(
             onSelect = { index ->
                 postLayoutBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(ConfigureContentViewMviModel.Intent.ChangePostLayout(value = values[index]))
+                    model.reduce(ConfigureContentViewMvi.Intent.ChangePostLayout(value = values[index]))
                 }
             },
         )
@@ -381,7 +381,7 @@ fun ConfigureContentViewScreen(
                 fontFamilyBottomSheetOpened = false
                 if (index != null) {
                     model.reduce(
-                        ConfigureContentViewMviModel.Intent.ChangeContentFontFamily(
+                        ConfigureContentViewMvi.Intent.ChangeContentFontFamily(
                             value = items[index].toUiFontFamily(),
                         ),
                     )
@@ -415,7 +415,7 @@ fun ConfigureContentViewScreen(
                 fontScaleClassBottomSheet = null
                 if (index != null) {
                     model.reduce(
-                        ConfigureContentViewMviModel.Intent.ChangeContentFontSize(
+                        ConfigureContentViewMvi.Intent.ChangeContentFontSize(
                             value = items[index],
                             contentClass = contentClass,
                         ),
@@ -433,7 +433,7 @@ fun ConfigureContentViewScreen(
                 selectPostBodyMaxLinesBottomSheetOpened = false
                 if (value != null) {
                     model.reduce(
-                        ConfigureContentViewMviModel.Intent.SelectPostBodyMaxLines(
+                        ConfigureContentViewMvi.Intent.SelectPostBodyMaxLines(
                             value = value.coerceAtMost(0),
                         ),
                     )

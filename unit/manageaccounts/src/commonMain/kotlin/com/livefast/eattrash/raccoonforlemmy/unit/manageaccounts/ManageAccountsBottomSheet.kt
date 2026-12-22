@@ -59,7 +59,7 @@ fun ManageAccountsBottomSheet(
     sheetScope: CoroutineScope = rememberCoroutineScope(),
     state: SheetState = rememberModalBottomSheetState(),
     onDismiss: ((Boolean) -> Unit)? = null,
-    model: ManageAccountsMviModel = metroViewModel<ManageAccountsViewModel>(),
+    model: ManageAccountsMvi = metroViewModel<ManageAccountsViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     var indexToDelete by remember { mutableStateOf<Int?>(null) }
@@ -68,7 +68,7 @@ fun ManageAccountsBottomSheet(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    ManageAccountsMviModel.Effect.Close -> {
+                    ManageAccountsMvi.Effect.Close -> {
                         sheetScope
                             .launch {
                                 state.hide()
@@ -110,7 +110,7 @@ fun ManageAccountsBottomSheet(
                         account = account,
                         autoLoadImages = uiState.autoLoadImages,
                         onClick = {
-                            model.reduce(ManageAccountsMviModel.Intent.SwitchAccount(idx))
+                            model.reduce(ManageAccountsMvi.Intent.SwitchAccount(idx))
                         },
                         options =
                         buildList {
@@ -177,7 +177,7 @@ fun ManageAccountsBottomSheet(
                 confirmButton = {
                     Button(
                         onClick = {
-                            model.reduce(ManageAccountsMviModel.Intent.DeleteAccount(idx))
+                            model.reduce(ManageAccountsMvi.Intent.DeleteAccount(idx))
                             indexToDelete = null
                         },
                     ) {

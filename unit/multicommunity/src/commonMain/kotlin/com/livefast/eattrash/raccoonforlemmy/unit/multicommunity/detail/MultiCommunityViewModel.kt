@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.MultiCommunityModel
@@ -65,9 +65,9 @@ class MultiCommunityViewModel(
     private val postNavigationManager: PostNavigationManager,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<MultiCommunityMviModel.Intent, MultiCommunityMviModel.UiState, MultiCommunityMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = MultiCommunityMviModel.UiState()),
-    MultiCommunityMviModel {
+    MviDelegate<MultiCommunityMvi.Intent, MultiCommunityMvi.UiState, MultiCommunityMvi.Effect>
+    by DefaultMviDelegate(initialState = MultiCommunityMvi.UiState()),
+    MultiCommunityMvi {
     private var hideReadPosts = false
 
     init {
@@ -148,9 +148,9 @@ class MultiCommunityViewModel(
         }
     }
 
-    override fun reduce(intent: MultiCommunityMviModel.Intent) {
+    override fun reduce(intent: MultiCommunityMvi.Intent) {
         when (intent) {
-            is MultiCommunityMviModel.Intent.DownVotePost ->
+            is MultiCommunityMvi.Intent.DownVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -158,19 +158,19 @@ class MultiCommunityViewModel(
                     toggleDownVote(post)
                 }
 
-            MultiCommunityMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            MultiCommunityMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            MultiCommunityMviModel.Intent.LoadNextPage ->
+            MultiCommunityMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            MultiCommunityMviModel.Intent.Refresh ->
+            MultiCommunityMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            is MultiCommunityMviModel.Intent.SavePost ->
+            is MultiCommunityMvi.Intent.SavePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -178,9 +178,9 @@ class MultiCommunityViewModel(
                     toggleSave(post)
                 }
 
-            is MultiCommunityMviModel.Intent.Share -> shareHelper.share(intent.url)
+            is MultiCommunityMvi.Intent.Share -> shareHelper.share(intent.url)
 
-            is MultiCommunityMviModel.Intent.UpVotePost ->
+            is MultiCommunityMvi.Intent.UpVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -188,34 +188,34 @@ class MultiCommunityViewModel(
                     toggleUpVote(post)
                 }
 
-            MultiCommunityMviModel.Intent.ClearRead -> clearRead()
+            MultiCommunityMvi.Intent.ClearRead -> clearRead()
 
-            is MultiCommunityMviModel.Intent.MarkAsRead ->
+            is MultiCommunityMvi.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     markAsRead(post = uiState.value.posts.first { it.id == intent.id })
                 }
 
-            is MultiCommunityMviModel.Intent.Hide ->
+            is MultiCommunityMvi.Intent.Hide ->
                 hide(post = uiState.value.posts.first { it.id == intent.id })
 
-            is MultiCommunityMviModel.Intent.WillOpenDetail ->
+            is MultiCommunityMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                         markAsRead(post)
                         val state = postPaginationManager.extractState()
                         postNavigationManager.push(state)
-                        emitEffect(MultiCommunityMviModel.Effect.OpenDetail(post))
+                        emitEffect(MultiCommunityMvi.Effect.OpenDetail(post))
                     }
                 }
 
-            is MultiCommunityMviModel.Intent.ToggleRead ->
+            is MultiCommunityMvi.Intent.ToggleRead ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                         setRead(post = post, read = !post.read)
                     }
                 }
 
-            is MultiCommunityMviModel.Intent.ChangeSortType -> applySortType(intent.value)
+            is MultiCommunityMvi.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }
 
@@ -296,7 +296,7 @@ class MultiCommunityViewModel(
         }
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
-            emitEffect(MultiCommunityMviModel.Effect.BackToTop)
+            emitEffect(MultiCommunityMvi.Effect.BackToTop)
             delay(50.milliseconds)
             refresh()
         }

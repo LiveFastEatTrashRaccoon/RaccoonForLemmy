@@ -143,7 +143,7 @@ private const val SETTINGS_FILE_NAME = "raccoon4lemmy_settings.json"
 @Composable
 fun AdvancedSettingsScreen(
     modifier: Modifier = Modifier,
-    model: AdvancedSettingsMviModel = metroViewModel<AdvancedSettingsViewModel>(),
+    model: AdvancedSettingsMvi = metroViewModel<AdvancedSettingsViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -177,7 +177,7 @@ fun AdvancedSettingsScreen(
         model.effects
             .onEach { evt ->
                 when (evt) {
-                    is AdvancedSettingsMviModel.Effect.SaveSettings -> {
+                    is AdvancedSettingsMvi.Effect.SaveSettings -> {
                         settingsContent = evt.content
                     }
                 }
@@ -249,7 +249,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.navBarTitlesVisible,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeNavBarTitlesVisible(value),
+                            AdvancedSettingsMvi.Intent.ChangeNavBarTitlesVisible(value),
                         )
                     },
                 )
@@ -271,7 +271,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.hideNavigationBarWhileScrolling,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeHideNavigationBarWhileScrolling(
+                            AdvancedSettingsMvi.Intent.ChangeHideNavigationBarWhileScrolling(
                                 value,
                             ),
                         )
@@ -300,7 +300,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.fadeReadPosts,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeFadeReadPosts(value),
+                                AdvancedSettingsMvi.Intent.ChangeFadeReadPosts(value),
                             )
                         },
                     )
@@ -311,7 +311,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.showUnreadComments,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeShowUnreadComments(value),
+                                AdvancedSettingsMvi.Intent.ChangeShowUnreadComments(value),
                             )
                         },
                     )
@@ -387,7 +387,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.openPostWebPageOnImageClick,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeOpenPostWebPageOnImageClick(
+                            AdvancedSettingsMvi.Intent.ChangeOpenPostWebPageOnImageClick(
                                 value,
                             ),
                         )
@@ -400,7 +400,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.infiniteScrollDisabled,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeInfiniteScrollDisabled(value),
+                            AdvancedSettingsMvi.Intent.ChangeInfiniteScrollDisabled(value),
                         )
                     },
                 )
@@ -411,7 +411,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.autoExpandComments,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeAutoExpandComments(value),
+                            AdvancedSettingsMvi.Intent.ChangeAutoExpandComments(value),
                         )
                     },
                 )
@@ -423,7 +423,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.markAsReadWhileScrolling,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeMarkAsReadWhileScrolling(
+                                AdvancedSettingsMvi.Intent.ChangeMarkAsReadWhileScrolling(
                                     value,
                                 ),
                             )
@@ -436,7 +436,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.markAsReadOnInteraction,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeMarkAsReadOnInteraction(
+                                AdvancedSettingsMvi.Intent.ChangeMarkAsReadOnInteraction(
                                     value,
                                 ),
                             )
@@ -483,7 +483,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.enableButtonsToScrollBetweenComments,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeEnableButtonsToScrollBetweenComments(
+                            AdvancedSettingsMvi.Intent.ChangeEnableButtonsToScrollBetweenComments(
                                 value,
                             ),
                         )
@@ -500,7 +500,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.autoLoadImages,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeAutoLoadImages(value),
+                            AdvancedSettingsMvi.Intent.ChangeAutoLoadImages(value),
                         )
                     },
                 )
@@ -513,7 +513,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.imageSourcePath,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeImageSourcePath(value),
+                                AdvancedSettingsMvi.Intent.ChangeImageSourcePath(value),
                             )
                         },
                     )
@@ -537,7 +537,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.enableToggleFavoriteInNavDrawer,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeEnableToggleFavoriteInNavDrawer(
+                                AdvancedSettingsMvi.Intent.ChangeEnableToggleFavoriteInNavDrawer(
                                     value,
                                 ),
                             )
@@ -550,7 +550,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.enableDoubleTapAction,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeEnableDoubleTapAction(
+                                AdvancedSettingsMvi.Intent.ChangeEnableDoubleTapAction(
                                     value,
                                 ),
                             )
@@ -564,7 +564,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.searchPostTitleOnly,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeSearchPostTitleOnly(value),
+                            AdvancedSettingsMvi.Intent.ChangeSearchPostTitleOnly(value),
                         )
                     },
                 )
@@ -575,7 +575,7 @@ fun AdvancedSettingsScreen(
                     value = uiState.restrictLocalUserSearch,
                     onChangeValue = { value ->
                         model.reduce(
-                            AdvancedSettingsMviModel.Intent.ChangeRestrictLocalUserSearch(value),
+                            AdvancedSettingsMvi.Intent.ChangeRestrictLocalUserSearch(value),
                         )
                     },
                 )
@@ -621,7 +621,7 @@ fun AdvancedSettingsScreen(
                     SettingsRow(
                         title = stringResource(CoreRes.string.settings_export),
                         onTap = {
-                            model.reduce(AdvancedSettingsMviModel.Intent.ExportSettings)
+                            model.reduce(AdvancedSettingsMvi.Intent.ExportSettings)
                         },
                     )
                     SettingsRow(
@@ -639,7 +639,7 @@ fun AdvancedSettingsScreen(
                         value = uiState.useAvatarAsProfileNavigationIcon,
                         onChangeValue = { value ->
                             model.reduce(
-                                AdvancedSettingsMviModel.Intent.ChangeUseAvatarAsProfileNavigationIcon(
+                                AdvancedSettingsMvi.Intent.ChangeUseAvatarAsProfileNavigationIcon(
                                     value,
                                 ),
                             )
@@ -661,7 +661,7 @@ fun AdvancedSettingsScreen(
             currentLanguageId = uiState.defaultLanguageId,
             languages = uiState.availableLanguages,
             onSelect = { languageId ->
-                model.reduce(AdvancedSettingsMviModel.Intent.ChangeDefaultLanguage(languageId))
+                model.reduce(AdvancedSettingsMvi.Intent.ChangeDefaultLanguage(languageId))
             },
             onDismiss = {
                 languageDialogOpened = false
@@ -672,7 +672,7 @@ fun AdvancedSettingsScreen(
     if (fileInputOpened) {
         fileSystemManager.readFromFile(mimeTypes = arrayOf(SETTINGS_MIME_TYPE)) { content ->
             if (content != null) {
-                model.reduce(AdvancedSettingsMviModel.Intent.ImportSettings(content))
+                model.reduce(AdvancedSettingsMvi.Intent.ImportSettings(content))
             }
             fileInputOpened = false
         }
@@ -707,7 +707,7 @@ fun AdvancedSettingsScreen(
             onSelect = { index ->
                 appIconBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeAppIconVariant(values[index]))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeAppIconVariant(values[index]))
                 }
             },
         )
@@ -731,7 +731,7 @@ fun AdvancedSettingsScreen(
             onSelect = { index ->
                 barThemeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeSystemBarTheme(values[index]))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeSystemBarTheme(values[index]))
                 }
             },
         )
@@ -763,7 +763,7 @@ fun AdvancedSettingsScreen(
             onSelect = { index ->
                 zombieModeDurationBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeZombieInterval(values[index]))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeZombieInterval(values[index]))
                 }
             },
         )
@@ -797,7 +797,7 @@ fun AdvancedSettingsScreen(
                 inboxCheckDurationBottomSheetOpened = false
                 if (index != null) {
                     val value = values[index]
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeInboxBackgroundCheckPeriod(value))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeInboxBackgroundCheckPeriod(value))
                 }
             },
         )
@@ -818,7 +818,7 @@ fun AdvancedSettingsScreen(
             onSelect = { index ->
                 inboxTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeInboxType(unreadOnly = index == 0))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeInboxType(unreadOnly = index == 0))
                 }
             },
         )
@@ -852,7 +852,7 @@ fun AdvancedSettingsScreen(
             onSelect = { index ->
                 exploreListingTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeExploreFeedType(value = values[index]))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeExploreFeedType(value = values[index]))
                 }
             },
         )
@@ -886,7 +886,7 @@ fun AdvancedSettingsScreen(
             onSelect = { index ->
                 exploreResultTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeExploreResultType(value = values[index]))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeExploreResultType(value = values[index]))
                 }
             },
         )
@@ -906,7 +906,7 @@ fun AdvancedSettingsScreen(
                 fabActionBottomSheetTarget = null
                 if (index != null) {
                     model.reduce(
-                        AdvancedSettingsMviModel.Intent.ChangeFabAction(
+                        AdvancedSettingsMvi.Intent.ChangeFabAction(
                             target = target,
                             value = values[index],
                         ),
@@ -943,7 +943,7 @@ fun AdvancedSettingsScreen(
                 selectInboxPreviewMaxLinesBottomSheetOpened = false
                 if (value != null) {
                     model.reduce(
-                        AdvancedSettingsMviModel.Intent.SelectInboxPreviewMaxLines(value = value.takeIf { it > 0 }),
+                        AdvancedSettingsMvi.Intent.SelectInboxPreviewMaxLines(value = value.takeIf { it > 0 }),
                     )
                 }
             },
@@ -959,7 +959,7 @@ fun AdvancedSettingsScreen(
             onSelect = { value ->
                 selectZombieModeAmount = false
                 if (value != null) {
-                    model.reduce(AdvancedSettingsMviModel.Intent.ChangeZombieScrollAmount(value))
+                    model.reduce(AdvancedSettingsMvi.Intent.ChangeZombieScrollAmount(value))
                 }
             },
         )

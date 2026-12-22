@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun InboxMessagesScreen(
     modifier: Modifier = Modifier,
-    model: InboxMessagesMviModel = metroViewModel<InboxMessagesViewModel>(),
+    model: InboxMessagesMvi = metroViewModel<InboxMessagesViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -64,11 +64,11 @@ fun InboxMessagesScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is InboxMessagesMviModel.Effect.UpdateUnreadItems -> {
+                    is InboxMessagesMvi.Effect.UpdateUnreadItems -> {
                         navigationCoordinator.setInboxUnread(effect.value)
                     }
 
-                    InboxMessagesMviModel.Effect.BackToTop -> {
+                    InboxMessagesMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
@@ -82,7 +82,7 @@ fun InboxMessagesScreen(
         modifier = modifier,
         isRefreshing = uiState.refreshing,
         onRefresh = {
-            model.reduce(InboxMessagesMviModel.Intent.Refresh)
+            model.reduce(InboxMessagesMvi.Intent.Refresh)
         },
     ) {
         LazyColumn(
@@ -131,7 +131,7 @@ fun InboxMessagesScreen(
             }
             item {
                 if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                    model.reduce(InboxMessagesMviModel.Intent.LoadNextPage)
+                    model.reduce(InboxMessagesMvi.Intent.LoadNextPage)
                 }
                 if (uiState.loading && !uiState.refreshing) {
                     Box(

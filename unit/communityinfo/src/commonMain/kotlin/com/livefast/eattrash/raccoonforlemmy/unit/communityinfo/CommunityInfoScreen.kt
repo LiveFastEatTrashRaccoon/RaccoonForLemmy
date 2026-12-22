@@ -66,7 +66,7 @@ fun CommunityInfoScreen(
     communityName: String = "",
     otherInstance: String = "",
 ) {
-    val model: CommunityInfoMviModel =
+    val model: CommunityInfoMvi =
         assistedMetroViewModel<CommunityInfoViewModel>(
             key = "community_info_${communityId}_${communityName}_$otherInstance",
             extras =

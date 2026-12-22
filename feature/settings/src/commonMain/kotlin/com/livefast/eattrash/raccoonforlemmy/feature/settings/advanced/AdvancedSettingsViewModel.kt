@@ -7,8 +7,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toUiBarTheme
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.BarColorProvider
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FabAction
@@ -59,9 +59,9 @@ class AdvancedSettingsViewModel(
     private val exportSettings: ExportSettingsUseCase,
     private val barColorProvider: BarColorProvider,
 ) : ViewModel(),
-    MviModelDelegate<AdvancedSettingsMviModel.Intent, AdvancedSettingsMviModel.UiState, AdvancedSettingsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = AdvancedSettingsMviModel.UiState()),
-    AdvancedSettingsMviModel {
+    MviDelegate<AdvancedSettingsMvi.Intent, AdvancedSettingsMvi.UiState, AdvancedSettingsMvi.Effect>
+    by DefaultMviDelegate(initialState = AdvancedSettingsMvi.UiState()),
+    AdvancedSettingsMvi {
     init {
         viewModelScope.launch {
             themeRepository.navItemTitles
@@ -117,83 +117,83 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    override fun reduce(intent: AdvancedSettingsMviModel.Intent) {
+    override fun reduce(intent: AdvancedSettingsMvi.Intent) {
         when (intent) {
-            is AdvancedSettingsMviModel.Intent.ChangeNavBarTitlesVisible ->
+            is AdvancedSettingsMvi.Intent.ChangeNavBarTitlesVisible ->
                 changeNavBarTitlesVisible(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeEnableDoubleTapAction ->
+            is AdvancedSettingsMvi.Intent.ChangeEnableDoubleTapAction ->
                 changeEnableDoubleTapAction(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeAutoLoadImages -> changeAutoLoadImages(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeAutoLoadImages -> changeAutoLoadImages(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeAutoExpandComments ->
+            is AdvancedSettingsMvi.Intent.ChangeAutoExpandComments ->
                 changeAutoExpandComments(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeHideNavigationBarWhileScrolling ->
+            is AdvancedSettingsMvi.Intent.ChangeHideNavigationBarWhileScrolling ->
                 changeHideNavigationBarWhileScrolling(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeMarkAsReadWhileScrolling ->
+            is AdvancedSettingsMvi.Intent.ChangeMarkAsReadWhileScrolling ->
                 changeMarkAsReadWhileScrolling(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeMarkAsReadOnInteraction ->
+            is AdvancedSettingsMvi.Intent.ChangeMarkAsReadOnInteraction ->
                 changeMarkAsReadOnInteraction(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeSearchPostTitleOnly ->
+            is AdvancedSettingsMvi.Intent.ChangeSearchPostTitleOnly ->
                 changeSearchPostTitleOnly(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeInfiniteScrollDisabled ->
+            is AdvancedSettingsMvi.Intent.ChangeInfiniteScrollDisabled ->
                 changeInfiniteScrollDisabled(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeImageSourcePath -> changeImageSourcePath(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeImageSourcePath -> changeImageSourcePath(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeDefaultLanguage ->
+            is AdvancedSettingsMvi.Intent.ChangeDefaultLanguage ->
                 changeDefaultLanguageId(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeFadeReadPosts -> changeFadeReadPosts(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeFadeReadPosts -> changeFadeReadPosts(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeShowUnreadComments ->
+            is AdvancedSettingsMvi.Intent.ChangeShowUnreadComments ->
                 changeShowUnreadPosts(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ExportSettings -> handleExportSettings()
+            is AdvancedSettingsMvi.Intent.ExportSettings -> handleExportSettings()
 
-            is AdvancedSettingsMviModel.Intent.ImportSettings -> handleImportSettings(intent.content)
+            is AdvancedSettingsMvi.Intent.ImportSettings -> handleImportSettings(intent.content)
 
-            is AdvancedSettingsMviModel.Intent.ChangeEnableButtonsToScrollBetweenComments ->
+            is AdvancedSettingsMvi.Intent.ChangeEnableButtonsToScrollBetweenComments ->
                 changeEnableButtonsToScrollBetweenComments(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeEnableToggleFavoriteInNavDrawer ->
+            is AdvancedSettingsMvi.Intent.ChangeEnableToggleFavoriteInNavDrawer ->
                 changeEnableToggleFavoriteInNavDrawer(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeUseAvatarAsProfileNavigationIcon ->
+            is AdvancedSettingsMvi.Intent.ChangeUseAvatarAsProfileNavigationIcon ->
                 changeUseAvatarAsProfileNavigationIcon(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeOpenPostWebPageOnImageClick ->
+            is AdvancedSettingsMvi.Intent.ChangeOpenPostWebPageOnImageClick ->
                 changeOpenPostWebPageOnImageClick(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeRestrictLocalUserSearch ->
+            is AdvancedSettingsMvi.Intent.ChangeRestrictLocalUserSearch ->
                 changeRestrictLocalUserSearch(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeAppIconVariant -> changeAppIconVariant(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeAppIconVariant -> changeAppIconVariant(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeExploreFeedType -> changeExploreType(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeExploreFeedType -> changeExploreType(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeExploreResultType -> changeExploreResultType(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeExploreResultType -> changeExploreResultType(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeFabAction -> changeFabAction(intent.target, intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeFabAction -> changeFabAction(intent.target, intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeInboxBackgroundCheckPeriod ->
+            is AdvancedSettingsMvi.Intent.ChangeInboxBackgroundCheckPeriod ->
                 changeInboxBackgroundCheckPeriod(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeInboxType -> changeDefaultInboxUnreadOnly(intent.unreadOnly)
+            is AdvancedSettingsMvi.Intent.ChangeInboxType -> changeDefaultInboxUnreadOnly(intent.unreadOnly)
 
-            is AdvancedSettingsMviModel.Intent.ChangeSystemBarTheme -> changeSystemBarTheme(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeSystemBarTheme -> changeSystemBarTheme(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeZombieInterval -> changeZombieModeInterval(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeZombieInterval -> changeZombieModeInterval(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.ChangeZombieScrollAmount -> changeZombieModeScrollAmount(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeZombieScrollAmount -> changeZombieModeScrollAmount(intent.value)
 
-            is AdvancedSettingsMviModel.Intent.SelectInboxPreviewMaxLines -> changeInboxPreviewMaxLines(intent.value)
+            is AdvancedSettingsMvi.Intent.SelectInboxPreviewMaxLines -> changeInboxPreviewMaxLines(intent.value)
         }
     }
 
@@ -478,7 +478,7 @@ class AdvancedSettingsViewModel(
             updateState { it.copy(loading = true) }
             val content = exportSettings()
             updateState { it.copy(loading = false) }
-            emitEffect(AdvancedSettingsMviModel.Effect.SaveSettings(content))
+            emitEffect(AdvancedSettingsMvi.Effect.SaveSettings(content))
         }
     }
 }

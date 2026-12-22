@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ProfileNotLoggedScreen(
     onManageAccounts: () -> Unit,
     modifier: Modifier = Modifier,
-    model: ProfileNotLoggedMviModel = metroViewModel<ProfileNotLoggedViewModel>(),
+    model: ProfileNotLoggedMvi = metroViewModel<ProfileNotLoggedViewModel>(),
 ) {
     val mainRouter = LocalUiDeps.current.mainRouter
     val uiState by model.uiState.collectAsStateWithLifecycle()
@@ -51,7 +51,7 @@ fun ProfileNotLoggedScreen(
             Button(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 onClick = {
-                    model.reduce(ProfileNotLoggedMviModel.Intent.Retry)
+                    model.reduce(ProfileNotLoggedMvi.Intent.Retry)
                 },
             ) {
                 Text(stringResource(CoreRes.string.button_retry))

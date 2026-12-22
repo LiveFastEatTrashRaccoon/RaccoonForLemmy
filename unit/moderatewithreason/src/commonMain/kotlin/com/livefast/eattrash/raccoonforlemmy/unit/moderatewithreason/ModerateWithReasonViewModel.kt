@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.moderatewithreason
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
@@ -30,22 +30,22 @@ class ModerateWithReasonViewModel(
     private val userRepository: UserRepository,
     private val communityRepository: CommunityRepository,
 ) : ViewModel(),
-    MviModelDelegate<
-        ModerateWithReasonMviModel.Intent,
-        ModerateWithReasonMviModel.UiState,
-        ModerateWithReasonMviModel.Effect,
+    MviDelegate<
+        ModerateWithReasonMvi.Intent,
+        ModerateWithReasonMvi.UiState,
+        ModerateWithReasonMvi.Effect,
         >
-    by DefaultMviModelDelegate(initialState = ModerateWithReasonMviModel.UiState()),
-    ModerateWithReasonMviModel {
+    by DefaultMviDelegate(initialState = ModerateWithReasonMvi.UiState()),
+    ModerateWithReasonMvi {
     init {
         viewModelScope.launch {
             updateState { it.copy(action = actionId.toModerateWithReasonAction()) }
         }
     }
 
-    override fun reduce(intent: ModerateWithReasonMviModel.Intent) {
+    override fun reduce(intent: ModerateWithReasonMvi.Intent) {
         when (intent) {
-            is ModerateWithReasonMviModel.Intent.SetText -> {
+            is ModerateWithReasonMvi.Intent.SetText -> {
                 viewModelScope.launch {
                     updateState {
                         it.copy(text = intent.value)
@@ -53,7 +53,7 @@ class ModerateWithReasonViewModel(
                 }
             }
 
-            ModerateWithReasonMviModel.Intent.Submit -> submit()
+            ModerateWithReasonMvi.Intent.Submit -> submit()
         }
     }
 
@@ -143,8 +143,8 @@ class ModerateWithReasonViewModel(
                         )
                     }
                 }
-                emitEffect(ModerateWithReasonMviModel.Effect.Success)
-            } ?: emitEffect(ModerateWithReasonMviModel.Effect.Failure)
+                emitEffect(ModerateWithReasonMvi.Effect.Success)
+            } ?: emitEffect(ModerateWithReasonMvi.Effect.Failure)
             updateState { it.copy(loading = false) }
         }
     }

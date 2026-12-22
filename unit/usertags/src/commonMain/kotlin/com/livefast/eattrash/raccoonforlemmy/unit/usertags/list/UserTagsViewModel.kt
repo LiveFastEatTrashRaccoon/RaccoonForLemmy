@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.usertags.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.isSpecial
@@ -28,9 +28,9 @@ class UserTagsViewModel(
     private val userTagRepository: UserTagRepository,
     private val userTagHelper: UserTagHelper,
 ) : ViewModel(),
-    MviModelDelegate<UserTagsMviModel.Intent, UserTagsMviModel.UiState, UserTagsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = UserTagsMviModel.UiState()),
-    UserTagsMviModel {
+    MviDelegate<UserTagsMvi.Intent, UserTagsMvi.UiState, UserTagsMvi.Effect>
+    by DefaultMviDelegate(initialState = UserTagsMvi.UiState()),
+    UserTagsMvi {
     init {
         viewModelScope.launch {
             if (uiState.value.initial) {
@@ -39,14 +39,14 @@ class UserTagsViewModel(
         }
     }
 
-    override fun reduce(intent: UserTagsMviModel.Intent) {
+    override fun reduce(intent: UserTagsMvi.Intent) {
         when (intent) {
-            UserTagsMviModel.Intent.Refresh -> viewModelScope.launch { refresh() }
+            UserTagsMvi.Intent.Refresh -> viewModelScope.launch { refresh() }
 
-            is UserTagsMviModel.Intent.Add ->
+            is UserTagsMvi.Intent.Add ->
                 addTag(name = intent.name, color = intent.color)
 
-            is UserTagsMviModel.Intent.Edit ->
+            is UserTagsMvi.Intent.Edit ->
                 editTag(
                     id = intent.id,
                     name = intent.name,
@@ -54,7 +54,7 @@ class UserTagsViewModel(
                     type = intent.type,
                 )
 
-            is UserTagsMviModel.Intent.Delete -> removeTag(intent.id)
+            is UserTagsMvi.Intent.Delete -> removeTag(intent.id)
         }
     }
 

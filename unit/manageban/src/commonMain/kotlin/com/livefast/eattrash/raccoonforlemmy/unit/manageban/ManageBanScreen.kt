@@ -85,7 +85,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = metroViewModel<ManageBanViewModel>()) {
+fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMvi = metroViewModel<ManageBanViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val navigationCoordinator = uiDeps.navigationCoordinator
@@ -118,15 +118,15 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
         model.effects
             .onEach { evt ->
                 when (evt) {
-                    ManageBanMviModel.Effect.Failure -> {
+                    ManageBanMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(errorMessage)
                     }
 
-                    ManageBanMviModel.Effect.Success -> {
+                    ManageBanMvi.Effect.Success -> {
                         snackbarHostState.showSnackbar(successMessage)
                     }
 
-                    ManageBanMviModel.Effect.BackToTop -> {
+                    ManageBanMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -257,10 +257,10 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                 hint = stringResource(CoreRes.string.explore_search_placeholder),
                 value = uiState.searchText,
                 onValueChange = { value ->
-                    model.reduce(ManageBanMviModel.Intent.SetSearch(value))
+                    model.reduce(ManageBanMvi.Intent.SetSearch(value))
                 },
                 onClear = {
-                    model.reduce(ManageBanMviModel.Intent.SetSearch(""))
+                    model.reduce(ManageBanMvi.Intent.SetSearch(""))
                 },
             )
 
@@ -278,7 +278,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                 currentSection = uiState.section.toInt(),
                 onSectionSelected = { idx ->
                     val section = idx.toManageBanSection()
-                    model.reduce(ManageBanMviModel.Intent.ChangeSection(section))
+                    model.reduce(ManageBanMvi.Intent.ChangeSection(section))
                 },
             )
 
@@ -294,7 +294,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                     ).nestedScroll(keyboardScrollConnection),
                 isRefreshing = uiState.refreshing,
                 onRefresh = {
-                    model.reduce(ManageBanMviModel.Intent.Refresh)
+                    model.reduce(ManageBanMvi.Intent.Refresh)
                 },
             ) {
                 LazyColumn(
@@ -344,7 +344,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                                             when (optionId) {
                                                 OptionId.Unban -> {
                                                     model.reduce(
-                                                        ManageBanMviModel.Intent.UnblockUser(
+                                                        ManageBanMvi.Intent.UnblockUser(
                                                             user.id,
                                                         ),
                                                     )
@@ -399,7 +399,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                                             when (optionId) {
                                                 OptionId.Unban -> {
                                                     model.reduce(
-                                                        ManageBanMviModel.Intent.UnblockCommunity(
+                                                        ManageBanMvi.Intent.UnblockCommunity(
                                                             community.id,
                                                         ),
                                                     )
@@ -452,7 +452,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                                             when (optionId) {
                                                 OptionId.Unban -> {
                                                     model.reduce(
-                                                        ManageBanMviModel.Intent.UnblockInstance(
+                                                        ManageBanMvi.Intent.UnblockInstance(
                                                             instance.id,
                                                         ),
                                                     )
@@ -505,7 +505,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                                             when (optionId) {
                                                 OptionId.Unban -> {
                                                     model.reduce(
-                                                        ManageBanMviModel.Intent.UnblockDomain(
+                                                        ManageBanMvi.Intent.UnblockDomain(
                                                             domain,
                                                         ),
                                                     )
@@ -558,7 +558,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
                                             when (optionId) {
                                                 OptionId.Unban -> {
                                                     model.reduce(
-                                                        ManageBanMviModel.Intent.RemoveStopWord(
+                                                        ManageBanMvi.Intent.RemoveStopWord(
                                                             domain,
                                                         ),
                                                     )
@@ -585,7 +585,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
             onClose = { newValue ->
                 addDomainDialogOpen = false
                 newValue?.also {
-                    model.reduce(ManageBanMviModel.Intent.BlockDomain(it))
+                    model.reduce(ManageBanMvi.Intent.BlockDomain(it))
                 }
             },
         )
@@ -598,7 +598,7 @@ fun ManageBanScreen(modifier: Modifier = Modifier, model: ManageBanMviModel = me
             onClose = { newValue ->
                 addStopWordDialogOpen = false
                 newValue?.also {
-                    model.reduce(ManageBanMviModel.Intent.AddStopWord(it))
+                    model.reduce(ManageBanMvi.Intent.AddStopWord(it))
                 }
             },
         )

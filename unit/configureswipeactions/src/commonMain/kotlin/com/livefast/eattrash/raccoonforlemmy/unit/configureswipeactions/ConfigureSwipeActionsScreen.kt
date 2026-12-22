@@ -81,7 +81,7 @@ private data class ActionConfig(val target: ActionOnSwipeTarget, val direction: 
 @Composable
 fun ConfigureSwipeActionsScreen(
     modifier: Modifier = Modifier,
-    model: ConfigureSwipeActionsMviModel = metroViewModel<ConfigureSwipeActionsViewModel>(),
+    model: ConfigureSwipeActionsMvi = metroViewModel<ConfigureSwipeActionsViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -154,7 +154,7 @@ fun ConfigureSwipeActionsScreen(
                                     vertical = Spacing.xxs,
                                 ),
                                 onClick = {
-                                    model.reduce(ConfigureSwipeActionsMviModel.Intent.ResetActionsPosts)
+                                    model.reduce(ConfigureSwipeActionsMvi.Intent.ResetActionsPosts)
                                 },
                             ) {
                                 Text(
@@ -206,7 +206,7 @@ fun ConfigureSwipeActionsScreen(
                             when (optionId) {
                                 OptionId.Remove -> {
                                     model.reduce(
-                                        ConfigureSwipeActionsMviModel.Intent.DeleteActionPosts(
+                                        ConfigureSwipeActionsMvi.Intent.DeleteActionPosts(
                                             value = action,
                                             direction = ActionOnSwipeDirection.ToStart,
                                         ),
@@ -270,7 +270,7 @@ fun ConfigureSwipeActionsScreen(
                             when (optionId) {
                                 OptionId.Remove -> {
                                     model.reduce(
-                                        ConfigureSwipeActionsMviModel.Intent.DeleteActionPosts(
+                                        ConfigureSwipeActionsMvi.Intent.DeleteActionPosts(
                                             value = action,
                                             direction = ActionOnSwipeDirection.ToEnd,
                                         ),
@@ -310,7 +310,7 @@ fun ConfigureSwipeActionsScreen(
                                     vertical = Spacing.xxs,
                                 ),
                                 onClick = {
-                                    model.reduce(ConfigureSwipeActionsMviModel.Intent.ResetActionsComments)
+                                    model.reduce(ConfigureSwipeActionsMvi.Intent.ResetActionsComments)
                                 },
                             ) {
                                 Text(
@@ -362,7 +362,7 @@ fun ConfigureSwipeActionsScreen(
                             when (optionId) {
                                 OptionId.Remove -> {
                                     model.reduce(
-                                        ConfigureSwipeActionsMviModel.Intent.DeleteActionComments(
+                                        ConfigureSwipeActionsMvi.Intent.DeleteActionComments(
                                             value = action,
                                             direction = ActionOnSwipeDirection.ToStart,
                                         ),
@@ -428,7 +428,7 @@ fun ConfigureSwipeActionsScreen(
                             when (optionId) {
                                 OptionId.Remove -> {
                                     model.reduce(
-                                        ConfigureSwipeActionsMviModel.Intent.DeleteActionComments(
+                                        ConfigureSwipeActionsMvi.Intent.DeleteActionComments(
                                             value = action,
                                             direction = ActionOnSwipeDirection.ToEnd,
                                         ),
@@ -468,7 +468,7 @@ fun ConfigureSwipeActionsScreen(
                                     vertical = Spacing.xxs,
                                 ),
                                 onClick = {
-                                    model.reduce(ConfigureSwipeActionsMviModel.Intent.ResetActionsInbox)
+                                    model.reduce(ConfigureSwipeActionsMvi.Intent.ResetActionsInbox)
                                 },
                             ) {
                                 Text(
@@ -520,7 +520,7 @@ fun ConfigureSwipeActionsScreen(
                             when (optionId) {
                                 OptionId.Remove -> {
                                     model.reduce(
-                                        ConfigureSwipeActionsMviModel.Intent.DeleteActionInbox(
+                                        ConfigureSwipeActionsMvi.Intent.DeleteActionInbox(
                                             value = action,
                                             direction = ActionOnSwipeDirection.ToStart,
                                         ),
@@ -584,7 +584,7 @@ fun ConfigureSwipeActionsScreen(
                             when (optionId) {
                                 OptionId.Remove -> {
                                     model.reduce(
-                                        ConfigureSwipeActionsMviModel.Intent.DeleteActionInbox(
+                                        ConfigureSwipeActionsMvi.Intent.DeleteActionInbox(
                                             value = action,
                                             direction = ActionOnSwipeDirection.ToEnd,
                                         ),
@@ -645,7 +645,7 @@ fun ConfigureSwipeActionsScreen(
                 selectActionBottomSheet = null
                 if (index != null) {
                     model.reduce(
-                        ConfigureSwipeActionsMviModel.Intent.ActionSelected(
+                        ConfigureSwipeActionsMvi.Intent.ActionSelected(
                             value = values[index],
                             direction = config.direction,
                             target = config.target,

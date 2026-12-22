@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.configurenavbar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.BottomNavItemsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.TabNavigationSection
 import com.livefast.eattrash.raccoonforlemmy.core.navigation.toInts
@@ -30,23 +30,23 @@ class ConfigureNavBarViewModel(
     private val settingsRepository: SettingsRepository,
     private val hapticFeedback: HapticFeedback,
 ) : ViewModel(),
-    MviModelDelegate<ConfigureNavBarMviModel.Intent, ConfigureNavBarMviModel.UiState, ConfigureNavBarMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ConfigureNavBarMviModel.UiState()),
-    ConfigureNavBarMviModel {
+    MviDelegate<ConfigureNavBarMvi.Intent, ConfigureNavBarMvi.UiState, ConfigureNavBarMvi.Effect>
+    by DefaultMviDelegate(initialState = ConfigureNavBarMvi.UiState()),
+    ConfigureNavBarMvi {
     init {
         viewModelScope.launch {
             refresh()
         }
     }
 
-    override fun reduce(intent: ConfigureNavBarMviModel.Intent) {
+    override fun reduce(intent: ConfigureNavBarMvi.Intent) {
         when (intent) {
-            ConfigureNavBarMviModel.Intent.HapticFeedback -> hapticFeedback.vibrate()
-            ConfigureNavBarMviModel.Intent.Reset -> handleReset()
-            is ConfigureNavBarMviModel.Intent.Delete -> handleDelete(intent.section)
-            is ConfigureNavBarMviModel.Intent.SwapItems -> handleSwap(intent.from, intent.to)
-            ConfigureNavBarMviModel.Intent.Save -> save()
-            is ConfigureNavBarMviModel.Intent.Add -> handleAdd(intent.value)
+            ConfigureNavBarMvi.Intent.HapticFeedback -> hapticFeedback.vibrate()
+            ConfigureNavBarMvi.Intent.Reset -> handleReset()
+            is ConfigureNavBarMvi.Intent.Delete -> handleDelete(intent.section)
+            is ConfigureNavBarMvi.Intent.SwapItems -> handleSwap(intent.from, intent.to)
+            ConfigureNavBarMvi.Intent.Save -> save()
+            is ConfigureNavBarMvi.Intent.Add -> handleAdd(intent.value)
         }
     }
 

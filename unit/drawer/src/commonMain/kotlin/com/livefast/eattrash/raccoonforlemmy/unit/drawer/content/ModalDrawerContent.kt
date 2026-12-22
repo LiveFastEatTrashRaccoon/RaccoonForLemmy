@@ -65,10 +65,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModalDrawerContent(
-    modifier: Modifier = Modifier,
-    model: ModalDrawerMviModel = metroViewModel<ModalDrawerViewModel>(),
-) {
+fun ModalDrawerContent(modifier: Modifier = Modifier, model: ModalDrawerMvi = metroViewModel<ModalDrawerViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
     val coordinator = uiDeps.drawerCoordinator
@@ -128,7 +125,7 @@ fun ModalDrawerContent(
                     .nestedScroll(keyboardScrollConnection),
                 isRefreshing = uiState.refreshing,
                 onRefresh = {
-                    model.reduce(ModalDrawerMviModel.Intent.Refresh)
+                    model.reduce(ModalDrawerMvi.Intent.Refresh)
                 },
             ) {
                 LazyColumn(
@@ -146,10 +143,10 @@ fun ModalDrawerContent(
                             hint = stringResource(CoreRes.string.explore_search_placeholder),
                             value = uiState.searchText,
                             onValueChange = { value ->
-                                model.reduce(ModalDrawerMviModel.Intent.SetSearch(value))
+                                model.reduce(ModalDrawerMvi.Intent.SetSearch(value))
                             },
                             onClear = {
-                                model.reduce(ModalDrawerMviModel.Intent.SetSearch(""))
+                                model.reduce(ModalDrawerMvi.Intent.SetSearch(""))
                             },
                         )
                     }
@@ -239,18 +236,18 @@ fun ModalDrawerContent(
                                 ),
                             ),
                             onOpenOptions = {
-                                model.reduce(ModalDrawerMviModel.Intent.HapticIndication)
+                                model.reduce(ModalDrawerMvi.Intent.HapticIndication)
                             },
                             onSelectOption = { optionId ->
                                 when (optionId) {
                                     OptionId.Favorite ->
                                         model.reduce(
-                                            ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                            ModalDrawerMvi.Intent.ToggleFavorite(community.id),
                                         )
 
                                     OptionId.Unsubscribe ->
                                         model.reduce(
-                                            ModalDrawerMviModel.Intent.Unsubscribe(community.id),
+                                            ModalDrawerMvi.Intent.Unsubscribe(community.id),
                                         )
 
                                     else -> Unit
@@ -268,7 +265,7 @@ fun ModalDrawerContent(
                             onToggleFavorite =
                             {
                                 model.reduce(
-                                    ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                    ModalDrawerMvi.Intent.ToggleFavorite(community.id),
                                 )
                             }.takeIf { uiState.enableToggleFavorite },
                         )
@@ -296,18 +293,18 @@ fun ModalDrawerContent(
                                 ),
                             ),
                             onOpenOptions = {
-                                model.reduce(ModalDrawerMviModel.Intent.HapticIndication)
+                                model.reduce(ModalDrawerMvi.Intent.HapticIndication)
                             },
                             onSelectOption = { optionId ->
                                 when (optionId) {
                                     OptionId.Favorite ->
                                         model.reduce(
-                                            ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                            ModalDrawerMvi.Intent.ToggleFavorite(community.id),
                                         )
 
                                     OptionId.Unsubscribe ->
                                         model.reduce(
-                                            ModalDrawerMviModel.Intent.Unsubscribe(community.id),
+                                            ModalDrawerMvi.Intent.Unsubscribe(community.id),
                                         )
 
                                     else -> Unit
@@ -325,7 +322,7 @@ fun ModalDrawerContent(
                             onToggleFavorite =
                             {
                                 model.reduce(
-                                    ModalDrawerMviModel.Intent.ToggleFavorite(community.id),
+                                    ModalDrawerMvi.Intent.ToggleFavorite(community.id),
                                 )
                             }.takeIf { uiState.enableToggleFavorite },
                         )

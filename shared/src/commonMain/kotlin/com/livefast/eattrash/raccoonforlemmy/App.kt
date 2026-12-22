@@ -41,7 +41,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.navigation.SideMenuEvents
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toLocalDp
 import com.livefast.eattrash.raccoonforlemmy.di.RootGraph
-import com.livefast.eattrash.raccoonforlemmy.main.RootMviModel
+import com.livefast.eattrash.raccoonforlemmy.main.RootMvi
 import com.livefast.eattrash.raccoonforlemmy.main.RootViewModel
 import com.livefast.eattrash.raccoonforlemmy.navigation.getEntryProvider
 import com.livefast.eattrash.raccoonforlemmy.unit.drawer.content.ModalDrawerContent
@@ -163,7 +163,7 @@ fun App(rootGraph: RootGraph, onLoadingFinished: () -> Unit = {}) {
     CompositionLocalProvider(
         LocalMetroViewModelFactory provides rootGraph.metroViewModelFactory,
     ) {
-        val model: RootMviModel = metroViewModel<RootViewModel>()
+        val model: RootMvi = metroViewModel<RootViewModel>()
         val uiState by model.uiState.collectAsStateWithLifecycle()
 
         LaunchedEffect(uiState.isInitialized) {

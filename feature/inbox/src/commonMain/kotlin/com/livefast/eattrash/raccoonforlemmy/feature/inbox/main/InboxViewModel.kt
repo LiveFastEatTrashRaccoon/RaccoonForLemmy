@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.feature.inbox.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -32,9 +32,9 @@ class InboxViewModel(
     private val settingsRepository: SettingsRepository,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<InboxMviModel.Intent, InboxMviModel.UiState, InboxMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = InboxMviModel.UiState()),
-    InboxMviModel {
+    MviDelegate<InboxMvi.Intent, InboxMvi.UiState, InboxMvi.Effect>
+    by DefaultMviDelegate(initialState = InboxMvi.UiState()),
+    InboxMvi {
     init {
         viewModelScope.launch {
             identityRepository.isLogged
@@ -73,18 +73,18 @@ class InboxViewModel(
         }
     }
 
-    override fun reduce(intent: InboxMviModel.Intent) {
+    override fun reduce(intent: InboxMvi.Intent) {
         when (intent) {
-            is InboxMviModel.Intent.ChangeSection ->
+            is InboxMvi.Intent.ChangeSection ->
                 viewModelScope.launch {
                     updateState {
                         it.copy(section = intent.value)
                     }
                 }
 
-            InboxMviModel.Intent.ReadAll -> markAllRead()
+            InboxMvi.Intent.ReadAll -> markAllRead()
 
-            is InboxMviModel.Intent.ChangeInboxType -> changeUnreadOnly(unreadOnly = intent.unreadOnly)
+            is InboxMvi.Intent.ChangeInboxType -> changeUnreadOnly(unreadOnly = intent.unreadOnly)
         }
     }
 
@@ -105,9 +105,9 @@ class InboxViewModel(
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
             userRepository.readAll(auth)
-            emitEffect(InboxMviModel.Effect.Refresh)
+            emitEffect(InboxMvi.Effect.Refresh)
             coordinator.sendEvent(InboxCoordinator.Event.Refresh)
-            emitEffect(InboxMviModel.Effect.ReadAllInboxSuccess)
+            emitEffect(InboxMvi.Effect.ReadAllInboxSuccess)
         }
     }
 }

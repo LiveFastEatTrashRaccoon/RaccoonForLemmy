@@ -4,8 +4,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.datetime.epochMillis
 import com.livefast.eattrash.raccoonforlemmy.core.utils.gallery.GalleryHelper
@@ -36,9 +36,9 @@ class ZoomableImageViewModel(
     private val galleryHelper: GalleryHelper,
     private val imagePreloadManager: ImagePreloadManager,
 ) : ViewModel(),
-    MviModelDelegate<ZoomableImageMviModel.Intent, ZoomableImageMviModel.UiState, ZoomableImageMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ZoomableImageMviModel.UiState()),
-    ZoomableImageMviModel {
+    MviDelegate<ZoomableImageMvi.Intent, ZoomableImageMvi.UiState, ZoomableImageMvi.Effect>
+    by DefaultMviDelegate(initialState = ZoomableImageMvi.UiState()),
+    ZoomableImageMvi {
     init {
         viewModelScope.launch {
             settingsRepository.currentSettings
@@ -48,19 +48,19 @@ class ZoomableImageViewModel(
         }
     }
 
-    override fun reduce(intent: ZoomableImageMviModel.Intent) {
+    override fun reduce(intent: ZoomableImageMvi.Intent) {
         when (intent) {
-            is ZoomableImageMviModel.Intent.SaveToGallery -> downloadAndSave(intent.source)
+            is ZoomableImageMvi.Intent.SaveToGallery -> downloadAndSave(intent.source)
 
-            is ZoomableImageMviModel.Intent.ChangeContentScale -> changeContentScale(intent.contentScale)
+            is ZoomableImageMvi.Intent.ChangeContentScale -> changeContentScale(intent.contentScale)
 
-            is ZoomableImageMviModel.Intent.ShareImageModeSelected.ModeFile ->
+            is ZoomableImageMvi.Intent.ShareImageModeSelected.ModeFile ->
                 shareFile(
                     url = intent.url,
                     folder = intent.source,
                 )
 
-            is ZoomableImageMviModel.Intent.ShareImageModeSelected.ModeUrl -> shareUrl(intent.url)
+            is ZoomableImageMvi.Intent.ShareImageModeSelected.ModeUrl -> shareUrl(intent.url)
         }
     }
 
@@ -82,10 +82,10 @@ class ZoomableImageViewModel(
                     )
                 }
                 updateState { it.copy(loading = false) }
-                emitEffect(ZoomableImageMviModel.Effect.ShareSuccess)
+                emitEffect(ZoomableImageMvi.Effect.ShareSuccess)
             } ?: run {
                 updateState { it.copy(loading = false) }
-                emitEffect(ZoomableImageMviModel.Effect.ShareFailure)
+                emitEffect(ZoomableImageMvi.Effect.ShareFailure)
             }
         }
     }
@@ -118,11 +118,11 @@ class ZoomableImageViewModel(
                 if (path != null) {
                     shareHelper.shareImage(path)
                 } else {
-                    emitEffect(ZoomableImageMviModel.Effect.ShareFailure)
+                    emitEffect(ZoomableImageMvi.Effect.ShareFailure)
                 }
             } ?: run {
                 updateState { it.copy(loading = false) }
-                emitEffect(ZoomableImageMviModel.Effect.ShareFailure)
+                emitEffect(ZoomableImageMvi.Effect.ShareFailure)
             }
         }
     }

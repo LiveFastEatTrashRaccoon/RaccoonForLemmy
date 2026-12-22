@@ -62,7 +62,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserInfoScreen(userId: Long, username: String, otherInstance: String, modifier: Modifier = Modifier) {
-    val model: UserInfoMviModel =
+    val model: UserInfoMvi =
         assistedMetroViewModel<UserInfoViewModel>(
             key = "user_info_${userId}_${username}_$otherInstance",
             extras =

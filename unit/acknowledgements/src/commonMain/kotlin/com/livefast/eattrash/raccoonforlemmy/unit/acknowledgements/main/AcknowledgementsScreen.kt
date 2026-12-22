@@ -45,7 +45,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun AcknowledgementsScreen(
     modifier: Modifier = Modifier,
-    model: AcknowledgementsMviModel = metroViewModel<AcknowledgementsViewModel>(),
+    model: AcknowledgementsMvi = metroViewModel<AcknowledgementsViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val navigationCoordinator = LocalUiDeps.current.navigationCoordinator
@@ -94,7 +94,7 @@ fun AcknowledgementsScreen(
                 .fillMaxSize(),
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(AcknowledgementsMviModel.Intent.Refresh)
+                model.reduce(AcknowledgementsMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(

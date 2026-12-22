@@ -4,14 +4,14 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.livefast.eattrash.raccoonforlemmy.feature.profile.main.ProfileMainMviModel
+import com.livefast.eattrash.raccoonforlemmy.feature.profile.main.ProfileMainMvi
 import com.livefast.eattrash.raccoonforlemmy.feature.profile.main.ProfileMainScreen
-import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMviModel
+import com.livefast.eattrash.raccoonforlemmy.unit.myaccount.ProfileLoggedMvi
 
 @Composable
 fun ProfileTab(
-    model: ProfileMainMviModel,
-    loggedModel: ProfileLoggedMviModel,
+    model: ProfileMainMvi,
+    loggedModel: ProfileLoggedMvi,
     modifier: Modifier = Modifier,
     loggedLazyListState: LazyListState = rememberLazyListState(),
 ) {

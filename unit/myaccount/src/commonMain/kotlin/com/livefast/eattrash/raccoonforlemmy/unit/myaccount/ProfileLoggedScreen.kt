@@ -98,7 +98,7 @@ private object AuthIssueAnnotations {
 @Composable
 fun ProfileLoggedScreen(
     modifier: Modifier = Modifier,
-    model: ProfileLoggedMviModel = metroViewModel<ProfileLoggedViewModel>(),
+    model: ProfileLoggedMvi = metroViewModel<ProfileLoggedViewModel>(),
     lazyListState: LazyListState = rememberLazyListState(),
     onLogout: (() -> Unit)? = null,
 ) {
@@ -129,20 +129,20 @@ fun ProfileLoggedScreen(
         notificationCenter
             .subscribe(NotificationCenterEvent.PostCreated::class)
             .onEach {
-                model.reduce(ProfileLoggedMviModel.Intent.Refresh)
+                model.reduce(ProfileLoggedMvi.Intent.Refresh)
             }.launchIn(this)
 
         notificationCenter
             .subscribe(NotificationCenterEvent.CommentCreated::class)
             .onEach {
-                model.reduce(ProfileLoggedMviModel.Intent.Refresh)
+                model.reduce(ProfileLoggedMvi.Intent.Refresh)
             }.launchIn(this)
     }
     LaunchedEffect(model) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is ProfileLoggedMviModel.Effect.OpenDetail ->
+                    is ProfileLoggedMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(
                             post = PostModel(id = effect.postId),
                             highlightCommentId = effect.commentId,
@@ -164,7 +164,7 @@ fun ProfileLoggedScreen(
         PullToRefreshBox(
             isRefreshing = uiState.refreshing,
             onRefresh = {
-                model.reduce(ProfileLoggedMviModel.Intent.Refresh)
+                model.reduce(ProfileLoggedMvi.Intent.Refresh)
             },
         ) {
             LazyColumn(
@@ -195,7 +195,7 @@ fun ProfileLoggedScreen(
                                         LinkAnnotation.Clickable(
                                             tag = AuthIssueAnnotations.ACTION_REFRESH,
                                             linkInteractionListener = {
-                                                model.reduce(ProfileLoggedMviModel.Intent.Refresh)
+                                                model.reduce(ProfileLoggedMvi.Intent.Refresh)
                                             },
                                         ),
                                     )
@@ -278,7 +278,7 @@ fun ProfileLoggedScreen(
                                         else -> ProfileLoggedSection.Posts
                                     }
                                 model.reduce(
-                                    ProfileLoggedMviModel.Intent.ChangeSection(section),
+                                    ProfileLoggedMvi.Intent.ChangeSection(section),
                                 )
                             },
                         )
@@ -319,14 +319,14 @@ fun ProfileLoggedScreen(
                                 downVoteEnabled = uiState.downVoteEnabled,
                                 onClick = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.WillOpenDetail(
+                                        ProfileLoggedMvi.Intent.WillOpenDetail(
                                             postId = post.id,
                                         ),
                                     )
                                 },
                                 onReply = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.WillOpenDetail(
+                                        ProfileLoggedMvi.Intent.WillOpenDetail(
                                             postId = post.id,
                                         ),
                                     )
@@ -352,21 +352,21 @@ fun ProfileLoggedScreen(
                                 },
                                 onUpVote = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.UpVotePost(
+                                        ProfileLoggedMvi.Intent.UpVotePost(
                                             id = post.id,
                                         ),
                                     )
                                 },
                                 onDownVote = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.DownVotePost(
+                                        ProfileLoggedMvi.Intent.DownVotePost(
                                             id = post.id,
                                         ),
                                     )
                                 },
                                 onSave = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.SavePost(
+                                        ProfileLoggedMvi.Intent.SavePost(
                                             id = post.id,
                                         ),
                                     )
@@ -438,7 +438,7 @@ fun ProfileLoggedScreen(
                                                 ).distinct()
                                             if (urls.size == 1) {
                                                 model.reduce(
-                                                    ProfileLoggedMviModel.Intent.Share(
+                                                    ProfileLoggedMvi.Intent.Share(
                                                         urls.first(),
                                                     ),
                                                 )
@@ -449,7 +449,7 @@ fun ProfileLoggedScreen(
 
                                         OptionId.Restore -> {
                                             model.reduce(
-                                                ProfileLoggedMviModel.Intent.RestorePost(
+                                                ProfileLoggedMvi.Intent.RestorePost(
                                                     post.id,
                                                 ),
                                             )
@@ -518,7 +518,7 @@ fun ProfileLoggedScreen(
                                 },
                                 onClick = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.WillOpenDetail(
+                                        ProfileLoggedMvi.Intent.WillOpenDetail(
                                             postId = comment.postId,
                                             commentId = comment.id,
                                         ),
@@ -532,21 +532,21 @@ fun ProfileLoggedScreen(
                                 },
                                 onUpVote = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.UpVoteComment(
+                                        ProfileLoggedMvi.Intent.UpVoteComment(
                                             id = comment.id,
                                         ),
                                     )
                                 },
                                 onDownVote = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.DownVoteComment(
+                                        ProfileLoggedMvi.Intent.DownVoteComment(
                                             id = comment.id,
                                         ),
                                     )
                                 },
                                 onSave = {
                                     model.reduce(
-                                        ProfileLoggedMviModel.Intent.SaveComment(
+                                        ProfileLoggedMvi.Intent.SaveComment(
                                             id = comment.id,
                                         ),
                                     )
@@ -607,7 +607,7 @@ fun ProfileLoggedScreen(
                                                 ).distinct()
                                             if (urls.size == 1) {
                                                 model.reduce(
-                                                    ProfileLoggedMviModel.Intent.Share(
+                                                    ProfileLoggedMvi.Intent.Share(
                                                         urls.first(),
                                                     ),
                                                 )
@@ -618,7 +618,7 @@ fun ProfileLoggedScreen(
 
                                         OptionId.Restore -> {
                                             model.reduce(
-                                                ProfileLoggedMviModel.Intent.RestoreComment(
+                                                ProfileLoggedMvi.Intent.RestoreComment(
                                                     comment.id,
                                                 ),
                                             )
@@ -652,7 +652,7 @@ fun ProfileLoggedScreen(
                     item {
                         if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
                             if (settings.infiniteScrollEnabled) {
-                                model.reduce(ProfileLoggedMviModel.Intent.LoadNextPage)
+                                model.reduce(ProfileLoggedMvi.Intent.LoadNextPage)
                             } else {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.s),
@@ -660,7 +660,7 @@ fun ProfileLoggedScreen(
                                 ) {
                                     Button(
                                         onClick = {
-                                            model.reduce(ProfileLoggedMviModel.Intent.LoadNextPage)
+                                            model.reduce(ProfileLoggedMvi.Intent.LoadNextPage)
                                         },
                                     ) {
                                         Text(
@@ -774,7 +774,7 @@ fun ProfileLoggedScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(ProfileLoggedMviModel.Intent.DeletePost(itemId))
+                        model.reduce(ProfileLoggedMvi.Intent.DeletePost(itemId))
                         postIdToDelete = null
                     },
                 ) {
@@ -803,7 +803,7 @@ fun ProfileLoggedScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(ProfileLoggedMviModel.Intent.DeleteComment(itemId))
+                        model.reduce(ProfileLoggedMvi.Intent.DeleteComment(itemId))
                         commentIdToDelete = null
                     },
                 ) {
@@ -826,7 +826,7 @@ fun ProfileLoggedScreen(
             onSelect = { index ->
                 shareBottomSheetUrls = null
                 if (index != null) {
-                    model.reduce(ProfileLoggedMviModel.Intent.Share(url = values[index]))
+                    model.reduce(ProfileLoggedMvi.Intent.Share(url = values[index]))
                 }
             },
         )

@@ -67,7 +67,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DraftsScreen(modifier: Modifier = Modifier, model: DraftsMviModel = metroViewModel<DraftsViewModel>()) {
+fun DraftsScreen(modifier: Modifier = Modifier, model: DraftsMvi = metroViewModel<DraftsViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val topAppBarState = rememberTopAppBarState()
@@ -139,7 +139,7 @@ fun DraftsScreen(modifier: Modifier = Modifier, model: DraftsMviModel = metroVie
                             1 -> DraftsSection.Comments
                             else -> DraftsSection.Posts
                         }
-                    model.reduce(DraftsMviModel.Intent.ChangeSection(section))
+                    model.reduce(DraftsMvi.Intent.ChangeSection(section))
                 },
             )
 
@@ -155,7 +155,7 @@ fun DraftsScreen(modifier: Modifier = Modifier, model: DraftsMviModel = metroVie
                     ),
                 isRefreshing = uiState.refreshing,
                 onRefresh = {
-                    model.reduce(DraftsMviModel.Intent.Refresh)
+                    model.reduce(DraftsMvi.Intent.Refresh)
                 },
             ) {
                 LazyColumn(
@@ -338,7 +338,7 @@ fun DraftsScreen(modifier: Modifier = Modifier, model: DraftsMviModel = metroVie
             confirmButton = {
                 Button(
                     onClick = {
-                        model.reduce(DraftsMviModel.Intent.Delete(item))
+                        model.reduce(DraftsMvi.Intent.Delete(item))
                         itemToDelete = null
                     },
                 ) {

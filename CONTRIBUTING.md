@@ -326,7 +326,7 @@ can emit one-time events, that are unrelated to persistent state and can determi
 
 These concepts of a ViewModel having to deal with Intent, State and Effect are modelled in Kotlin in
 the `:core:architecture` module which is included as a building block by all UI related features and
-unit modules of the project. The `MviModel` interface defined here is a common supertype of all the
+unit modules of the project. The `Mvi` interface defined here is a common supertype of all the
 ScreenModel implementations.
 
 In case some event needs to be propagated across different ViewModels, the event bus defined

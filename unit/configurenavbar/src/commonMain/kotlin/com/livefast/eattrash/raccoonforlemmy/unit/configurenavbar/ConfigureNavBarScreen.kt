@@ -71,7 +71,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 @Composable
 fun ConfigureNavBarScreen(
     modifier: Modifier = Modifier,
-    model: ConfigureNavBarMviModel = metroViewModel<ConfigureNavBarViewModel>(),
+    model: ConfigureNavBarMvi = metroViewModel<ConfigureNavBarViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -85,7 +85,7 @@ fun ConfigureNavBarScreen(
     val reorderableLazyColumnState =
         rememberReorderableLazyListState(lazyListState) { from, to ->
             model.reduce(
-                ConfigureNavBarMviModel.Intent.SwapItems(
+                ConfigureNavBarMvi.Intent.SwapItems(
                     from = from.index - 1,
                     to = to.index - 1,
                 ),
@@ -143,7 +143,7 @@ fun ConfigureNavBarScreen(
                             vertical = Spacing.xxs,
                         ),
                         onClick = {
-                            model.reduce(ConfigureNavBarMviModel.Intent.Reset)
+                            model.reduce(ConfigureNavBarMvi.Intent.Reset)
                         },
                     ) {
                         Text(
@@ -160,7 +160,7 @@ fun ConfigureNavBarScreen(
                 Button(
                     enabled = uiState.hasUnsavedChanges,
                     onClick = {
-                        model.reduce(ConfigureNavBarMviModel.Intent.Save)
+                        model.reduce(ConfigureNavBarMvi.Intent.Save)
                     },
                 ) {
                     Text(text = stringResource(CoreRes.string.action_save))
@@ -224,10 +224,10 @@ fun ConfigureNavBarScreen(
                                 reorderableScope = this,
                                 title = section.toReadableName(),
                                 onStartDrag = {
-                                    model.reduce(ConfigureNavBarMviModel.Intent.HapticFeedback)
+                                    model.reduce(ConfigureNavBarMvi.Intent.HapticFeedback)
                                 },
                                 onDelete = {
-                                    model.reduce(ConfigureNavBarMviModel.Intent.Delete(section))
+                                    model.reduce(ConfigureNavBarMvi.Intent.Delete(section))
                                 },
                             )
                         }
@@ -287,7 +287,7 @@ fun ConfigureNavBarScreen(
             onSelect = { index ->
                 selectTabNavigationSectionBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(ConfigureNavBarMviModel.Intent.Add(value = values[index]))
+                    model.reduce(ConfigureNavBarMvi.Intent.Add(value = values[index]))
                 }
             },
         )

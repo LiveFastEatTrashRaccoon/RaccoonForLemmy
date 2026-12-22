@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.postlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
@@ -73,9 +73,9 @@ class PostListViewModel(
     private val postNavigationManager: PostNavigationManager,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<PostListMviModel.Intent, PostListMviModel.UiState, PostListMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = PostListMviModel.UiState()),
-    PostListMviModel {
+    MviDelegate<PostListMvi.Intent, PostListMvi.UiState, PostListMvi.Effect>
+    by DefaultMviDelegate(initialState = PostListMvi.UiState()),
+    PostListMvi {
     private var hideReadPosts = false
 
     init {
@@ -151,7 +151,7 @@ class PostListViewModel(
                 .onEach {
                     refresh(initial = true)
                     delay(100.milliseconds)
-                    emitEffect(PostListMviModel.Effect.BackToTop)
+                    emitEffect(PostListMvi.Effect.BackToTop)
                 }.launchIn(this)
             notificationCenter
                 .subscribe(NotificationCenterEvent.ResetHome::class)
@@ -162,7 +162,7 @@ class PostListViewModel(
             zombieModeHelper.index
                 .onEach { index ->
                     if (uiState.value.zombieModeActive) {
-                        emitEffect(PostListMviModel.Effect.ZombieModeTick(index))
+                        emitEffect(PostListMvi.Effect.ZombieModeTick(index))
                     }
                 }.launchIn(this)
 
@@ -192,7 +192,7 @@ class PostListViewModel(
             }
             refreshUser()
             refresh(initial = true)
-            emitEffect(PostListMviModel.Effect.BackToTop)
+            emitEffect(PostListMvi.Effect.BackToTop)
         }
     }
 
@@ -209,14 +209,14 @@ class PostListViewModel(
         updateState { it.copy(availableSortTypes = sortTypes) }
     }
 
-    override fun reduce(intent: PostListMviModel.Intent) {
+    override fun reduce(intent: PostListMvi.Intent) {
         when (intent) {
-            PostListMviModel.Intent.LoadNextPage ->
+            PostListMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            is PostListMviModel.Intent.Refresh ->
+            is PostListMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     if (intent.hardReset) {
                         refreshUser()
@@ -224,9 +224,9 @@ class PostListViewModel(
                     refresh()
                 }
 
-            is PostListMviModel.Intent.ChangeListing -> applyListingType(intent.value)
+            is PostListMvi.Intent.ChangeListing -> applyListingType(intent.value)
 
-            is PostListMviModel.Intent.DownVotePost ->
+            is PostListMvi.Intent.DownVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -234,7 +234,7 @@ class PostListViewModel(
                     toggleDownVote(post)
                 }
 
-            is PostListMviModel.Intent.SavePost ->
+            is PostListMvi.Intent.SavePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -242,7 +242,7 @@ class PostListViewModel(
                     toggleSave(post)
                 }
 
-            is PostListMviModel.Intent.UpVotePost ->
+            is PostListMvi.Intent.UpVotePost ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     if (intent.feedback) {
                         hapticFeedback.vibrate()
@@ -250,33 +250,33 @@ class PostListViewModel(
                     toggleUpVote(post)
                 }
 
-            PostListMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            PostListMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            is PostListMviModel.Intent.DeletePost -> deletePost(intent.id)
+            is PostListMvi.Intent.DeletePost -> deletePost(intent.id)
 
-            is PostListMviModel.Intent.Share -> shareHelper.share(intent.url)
+            is PostListMvi.Intent.Share -> shareHelper.share(intent.url)
 
-            is PostListMviModel.Intent.MarkAsRead ->
+            is PostListMvi.Intent.MarkAsRead ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                         markAsRead(post)
                     }
                 }
 
-            PostListMviModel.Intent.ClearRead -> clearRead()
+            PostListMvi.Intent.ClearRead -> clearRead()
 
-            is PostListMviModel.Intent.Hide ->
+            is PostListMvi.Intent.Hide ->
                 uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                     hide(post)
                 }
 
-            PostListMviModel.Intent.PauseZombieMode ->
+            PostListMvi.Intent.PauseZombieMode ->
                 viewModelScope.launch {
                     updateState { it.copy(zombieModeActive = false) }
                     zombieModeHelper.pause()
                 }
 
-            is PostListMviModel.Intent.StartZombieMode ->
+            is PostListMvi.Intent.StartZombieMode ->
                 viewModelScope.launch {
                     updateState { it.copy(zombieModeActive = true) }
                     zombieModeHelper.start(
@@ -285,24 +285,24 @@ class PostListViewModel(
                     )
                 }
 
-            is PostListMviModel.Intent.WillOpenDetail ->
+            is PostListMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                         markAsRead(post)
                         val state = postPaginationManager.extractState()
                         postNavigationManager.push(state)
-                        emitEffect(PostListMviModel.Effect.OpenDetail(post))
+                        emitEffect(PostListMvi.Effect.OpenDetail(post))
                     }
                 }
 
-            is PostListMviModel.Intent.ToggleRead ->
+            is PostListMvi.Intent.ToggleRead ->
                 viewModelScope.launch {
                     uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
                         setRead(post = post, read = !post.read)
                     }
                 }
 
-            is PostListMviModel.Intent.BlockActionSelected -> {
+            is PostListMvi.Intent.BlockActionSelected -> {
                 val userId = intent.userId
                 val communityId = intent.communityId
                 val instanceId = intent.instanceId
@@ -313,9 +313,9 @@ class PostListViewModel(
                 }
             }
 
-            is PostListMviModel.Intent.ChangeFeedType -> applyListingType(intent.value)
+            is PostListMvi.Intent.ChangeFeedType -> applyListingType(intent.value)
 
-            is PostListMviModel.Intent.ChangeSortType -> applySortType(intent.value)
+            is PostListMvi.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }
 
@@ -396,7 +396,7 @@ class PostListViewModel(
         }
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
-            emitEffect(PostListMviModel.Effect.BackToTop)
+            emitEffect(PostListMvi.Effect.BackToTop)
             delay(50.milliseconds)
             refresh()
         }
@@ -408,7 +408,7 @@ class PostListViewModel(
         }
         viewModelScope.launch {
             updateState { it.copy(listingType = value) }
-            emitEffect(PostListMviModel.Effect.BackToTop)
+            emitEffect(PostListMvi.Effect.BackToTop)
             delay(50.milliseconds)
             refresh()
         }

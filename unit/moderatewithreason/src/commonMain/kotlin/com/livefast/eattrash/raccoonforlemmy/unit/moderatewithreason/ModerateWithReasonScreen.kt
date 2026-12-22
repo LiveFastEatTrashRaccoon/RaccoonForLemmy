@@ -66,7 +66,7 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier = Modifier) {
-    val model: ModerateWithReasonMviModel =
+    val model: ModerateWithReasonMvi =
         assistedMetroViewModel<ModerateWithReasonViewModel>(
             extras =
             ModerateWithReasonViewModel.getExtras(
@@ -88,11 +88,11 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
         model.effects
             .onEach {
                 when (it) {
-                    ModerateWithReasonMviModel.Effect.Failure -> {
+                    ModerateWithReasonMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(genericError)
                     }
 
-                    ModerateWithReasonMviModel.Effect.Success -> {
+                    ModerateWithReasonMvi.Effect.Success -> {
                         navigationCoordinator.showGlobalMessage(message = successMessage, delay = 1.seconds)
                         navigationCoordinator.pop()
                     }
@@ -159,7 +159,7 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
                         modifier = Modifier.padding(horizontal = Spacing.xs),
                         onClick = {
                             focusManager.clearFocus()
-                            model.reduce(ModerateWithReasonMviModel.Intent.Submit)
+                            model.reduce(ModerateWithReasonMvi.Intent.Submit)
                         },
                     ) {
                         Icon(
@@ -214,7 +214,7 @@ fun ModerateWithReasonScreen(actionId: Int, contentId: Long, modifier: Modifier 
                     autoCorrectEnabled = true,
                 ),
                 onValueChange = { value ->
-                    model.reduce(ModerateWithReasonMviModel.Intent.SetText(value))
+                    model.reduce(ModerateWithReasonMvi.Intent.SetText(value))
                 },
                 isError = uiState.textError != null,
                 supportingText = {

@@ -8,8 +8,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -37,13 +37,13 @@ class ConfigureContentViewViewModel(
     private val accountRepository: AccountRepository,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<
-        ConfigureContentViewMviModel.Intent,
-        ConfigureContentViewMviModel.UiState,
-        ConfigureContentViewMviModel.Effect,
+    MviDelegate<
+        ConfigureContentViewMvi.Intent,
+        ConfigureContentViewMvi.UiState,
+        ConfigureContentViewMvi.Effect,
         >
-    by DefaultMviModelDelegate(initialState = ConfigureContentViewMviModel.UiState()),
-    ConfigureContentViewMviModel {
+    by DefaultMviDelegate(initialState = ConfigureContentViewMvi.UiState()),
+    ConfigureContentViewMvi {
     init {
         viewModelScope.launch {
             themeRepository.postLayout
@@ -81,58 +81,58 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    override fun reduce(intent: ConfigureContentViewMviModel.Intent) {
+    override fun reduce(intent: ConfigureContentViewMvi.Intent) {
         when (intent) {
-            is ConfigureContentViewMviModel.Intent.ChangeFullHeightImages -> {
+            is ConfigureContentViewMvi.Intent.ChangeFullHeightImages -> {
                 changeFullHeightImages(
                     intent.value,
                 )
             }
 
-            is ConfigureContentViewMviModel.Intent.ChangeFullWidthImages -> {
+            is ConfigureContentViewMvi.Intent.ChangeFullWidthImages -> {
                 changeFullWidthImages(
                     intent.value,
                 )
             }
 
-            is ConfigureContentViewMviModel.Intent.ChangePreferUserNicknames -> {
+            is ConfigureContentViewMvi.Intent.ChangePreferUserNicknames -> {
                 changePreferUserNicknames(
                     intent.value,
                 )
             }
 
-            ConfigureContentViewMviModel.Intent.IncrementCommentBarThickness -> {
+            ConfigureContentViewMvi.Intent.IncrementCommentBarThickness -> {
                 val value = (uiState.value.commentBarThickness + 1).coerceIn(COMMENT_BAR_THICKNESS_RANGE)
                 changeCommentBarThickness(value)
             }
 
-            ConfigureContentViewMviModel.Intent.DecrementCommentBarThickness -> {
+            ConfigureContentViewMvi.Intent.DecrementCommentBarThickness -> {
                 val value = (uiState.value.commentBarThickness - 1).coerceIn(COMMENT_BAR_THICKNESS_RANGE)
                 changeCommentBarThickness(value)
             }
 
-            ConfigureContentViewMviModel.Intent.IncrementCommentIndentAmount -> {
+            ConfigureContentViewMvi.Intent.IncrementCommentIndentAmount -> {
                 val value = (uiState.value.commentIndentAmount + 1).coerceIn(COMMENT_INDENT_AMOUNT_RANGE)
                 changeCommentIndentAmount(value)
             }
 
-            ConfigureContentViewMviModel.Intent.DecrementCommentIndentAmount -> {
+            ConfigureContentViewMvi.Intent.DecrementCommentIndentAmount -> {
                 val value = (uiState.value.commentIndentAmount - 1).coerceIn(COMMENT_INDENT_AMOUNT_RANGE)
                 changeCommentIndentAmount(value)
             }
 
-            is ConfigureContentViewMviModel.Intent.ChangeContentFontFamily -> changeContentFontFamily(intent.value)
+            is ConfigureContentViewMvi.Intent.ChangeContentFontFamily -> changeContentFontFamily(intent.value)
 
-            is ConfigureContentViewMviModel.Intent.ChangeContentFontSize -> changeContentFontScale(
+            is ConfigureContentViewMvi.Intent.ChangeContentFontSize -> changeContentFontScale(
                 value = intent.value,
                 contentClass = intent.contentClass,
             )
 
-            is ConfigureContentViewMviModel.Intent.ChangePostLayout -> changePostLayout(intent.value)
+            is ConfigureContentViewMvi.Intent.ChangePostLayout -> changePostLayout(intent.value)
 
-            is ConfigureContentViewMviModel.Intent.ChangeVoteFormat -> changeVoteFormat(intent.value)
+            is ConfigureContentViewMvi.Intent.ChangeVoteFormat -> changeVoteFormat(intent.value)
 
-            is ConfigureContentViewMviModel.Intent.SelectPostBodyMaxLines -> changePostBodyMaxLines(intent.value)
+            is ConfigureContentViewMvi.Intent.SelectPostBodyMaxLines -> changePostBodyMaxLines(intent.value)
         }
     }
 

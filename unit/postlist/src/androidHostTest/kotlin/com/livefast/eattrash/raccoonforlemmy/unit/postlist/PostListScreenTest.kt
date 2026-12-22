@@ -82,10 +82,10 @@ class PostListScreenTest {
                 PostModel(id = 2, title = "Test post 2"),
             )
         val mockModel =
-            mock<PostListMviModel>(MockMode.autoUnit) {
+            mock<PostListMvi>(MockMode.autoUnit) {
                 every { uiState } returns
                     MutableStateFlow(
-                        PostListMviModel.UiState(
+                        PostListMvi.UiState(
                             initial = false,
                             loading = false,
                             posts = posts,
@@ -115,17 +115,17 @@ class PostListScreenTest {
         composeTestRule.mainClock.advanceTimeBy(500L)
         composeTestRule.waitForIdle()
         verify {
-            mockModel.reduce(PostListMviModel.Intent.WillOpenDetail(1))
+            mockModel.reduce(PostListMvi.Intent.WillOpenDetail(1))
         }
     }
 
     @Test
     fun `given empty posts when displayed then empty message is showing`() {
         val mockModel =
-            mock<PostListMviModel>(MockMode.autoUnit) {
+            mock<PostListMvi>(MockMode.autoUnit) {
                 every { uiState } returns
                     MutableStateFlow(
-                        PostListMviModel.UiState(
+                        PostListMvi.UiState(
                             initial = false,
                             loading = false,
                             posts = emptyList(),
@@ -151,10 +151,10 @@ class PostListScreenTest {
     @Test
     fun `given no current user when displayed then retry button is showing and dispatches refresh`() {
         val mockModel =
-            mock<PostListMviModel>(MockMode.autoUnit) {
+            mock<PostListMvi>(MockMode.autoUnit) {
                 every { uiState } returns
                     MutableStateFlow(
-                        PostListMviModel.UiState(
+                        PostListMvi.UiState(
                             initial = false,
                             loading = false,
                             posts = emptyList(),
@@ -178,7 +178,7 @@ class PostListScreenTest {
         composeTestRule.onNodeWithText("Retry").performClick()
 
         verify {
-            mockModel.reduce(PostListMviModel.Intent.Refresh(hardReset = true))
+            mockModel.reduce(PostListMvi.Intent.Refresh(hardReset = true))
         }
     }
 }

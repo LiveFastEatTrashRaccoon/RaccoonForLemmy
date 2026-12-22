@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
@@ -60,9 +60,9 @@ class FilteredContentsViewModel(
     private val postNavigationManager: PostNavigationManager,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<FilteredContentsMviModel.Intent, FilteredContentsMviModel.State, FilteredContentsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = FilteredContentsMviModel.State()),
-    FilteredContentsMviModel {
+    MviDelegate<FilteredContentsMvi.Intent, FilteredContentsMvi.State, FilteredContentsMvi.Effect>
+    by DefaultMviDelegate(initialState = FilteredContentsMvi.State()),
+    FilteredContentsMvi {
     init {
         viewModelScope.launch {
             updateState {
@@ -123,23 +123,23 @@ class FilteredContentsViewModel(
         }
     }
 
-    override fun reduce(intent: FilteredContentsMviModel.Intent) {
+    override fun reduce(intent: FilteredContentsMvi.Intent) {
         when (intent) {
-            is FilteredContentsMviModel.Intent.ChangeSection -> changeSection(intent.value)
+            is FilteredContentsMvi.Intent.ChangeSection -> changeSection(intent.value)
 
-            FilteredContentsMviModel.Intent.Refresh ->
+            FilteredContentsMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
                 }
 
-            FilteredContentsMviModel.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            FilteredContentsMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
 
-            FilteredContentsMviModel.Intent.LoadNextPage ->
+            FilteredContentsMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            is FilteredContentsMviModel.Intent.UpVotePost -> {
+            is FilteredContentsMvi.Intent.UpVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -148,7 +148,7 @@ class FilteredContentsViewModel(
                 }
             }
 
-            is FilteredContentsMviModel.Intent.DownVotePost -> {
+            is FilteredContentsMvi.Intent.DownVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -157,7 +157,7 @@ class FilteredContentsViewModel(
                 }
             }
 
-            is FilteredContentsMviModel.Intent.SavePost -> {
+            is FilteredContentsMvi.Intent.SavePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -166,28 +166,28 @@ class FilteredContentsViewModel(
                 }
             }
 
-            is FilteredContentsMviModel.Intent.ModFeaturePost ->
+            is FilteredContentsMvi.Intent.ModFeaturePost ->
                 uiState.value.posts
                     .firstOrNull { it.id == intent.id }
                     ?.also { post ->
                         feature(post)
                     }
 
-            is FilteredContentsMviModel.Intent.AdminFeaturePost ->
+            is FilteredContentsMvi.Intent.AdminFeaturePost ->
                 uiState.value.posts
                     .firstOrNull { it.id == intent.id }
                     ?.also { post ->
                         featureLocal(post)
                     }
 
-            is FilteredContentsMviModel.Intent.ModLockPost ->
+            is FilteredContentsMvi.Intent.ModLockPost ->
                 uiState.value.posts
                     .firstOrNull { it.id == intent.id }
                     ?.also { post ->
                         lock(post)
                     }
 
-            is FilteredContentsMviModel.Intent.UpVoteComment -> {
+            is FilteredContentsMvi.Intent.UpVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -196,7 +196,7 @@ class FilteredContentsViewModel(
                 }
             }
 
-            is FilteredContentsMviModel.Intent.DownVoteComment -> {
+            is FilteredContentsMvi.Intent.DownVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -205,7 +205,7 @@ class FilteredContentsViewModel(
                 }
             }
 
-            is FilteredContentsMviModel.Intent.SaveComment -> {
+            is FilteredContentsMvi.Intent.SaveComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -214,7 +214,7 @@ class FilteredContentsViewModel(
                 }
             }
 
-            is FilteredContentsMviModel.Intent.ModDistinguishComment ->
+            is FilteredContentsMvi.Intent.ModDistinguishComment ->
                 uiState.value.comments
                     .firstOrNull {
                         it.id == intent.commentId
@@ -222,21 +222,21 @@ class FilteredContentsViewModel(
                         distinguish(comment)
                     }
 
-            is FilteredContentsMviModel.Intent.WillOpenDetail ->
+            is FilteredContentsMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     if (intent.commentId == null) {
                         val state = postPaginationManager.extractState()
                         postNavigationManager.push(state)
                     }
                     emitEffect(
-                        FilteredContentsMviModel.Effect.OpenDetail(
+                        FilteredContentsMvi.Effect.OpenDetail(
                             postId = intent.postId,
                             commentId = intent.commentId,
                         ),
                     )
                 }
 
-            is FilteredContentsMviModel.Intent.ChangedLikedType -> changeLiked(value = intent.value)
+            is FilteredContentsMvi.Intent.ChangedLikedType -> changeLiked(value = intent.value)
         }
     }
 
@@ -621,7 +621,7 @@ class FilteredContentsViewModel(
         viewModelScope.launch {
             updateState { it.copy(liked = value) }
             refresh(initial = true)
-            emitEffect(FilteredContentsMviModel.Effect.BackToTop)
+            emitEffect(FilteredContentsMvi.Effect.BackToTop)
         }
     }
 

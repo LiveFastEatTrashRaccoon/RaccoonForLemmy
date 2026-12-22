@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.licences
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.unit.licences.models.LicenceItem
 import com.livefast.eattrash.raccoonforlemmy.unit.licences.models.LicenceItemType
 import dev.zacsweers.metro.AppScope
@@ -20,9 +20,9 @@ import kotlinx.coroutines.launch
 @Inject
 class LicencesViewModel :
     ViewModel(),
-    MviModelDelegate<LicencesMviModel.Intent, LicencesMviModel.State, LicencesMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = LicencesMviModel.State()),
-    LicencesMviModel {
+    MviDelegate<LicencesMvi.Intent, LicencesMvi.State, LicencesMvi.Effect>
+    by DefaultMviDelegate(initialState = LicencesMvi.State()),
+    LicencesMvi {
     init {
         viewModelScope.launch {
             populate()

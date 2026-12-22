@@ -113,7 +113,7 @@ fun CreatePostScreen(
     initialNsfw: Boolean? = null,
     forceCommunitySelection: Boolean = false,
 ) {
-    val model: CreatePostMviModel =
+    val model: CreatePostMvi =
         assistedMetroViewModel<CreatePostViewModel>(
             extras =
             CreatePostViewModel.getExtras(
@@ -142,7 +142,7 @@ fun CreatePostScreen(
         galleryHelper.getImageFromGallery { bytes ->
             openImagePicker = false
             if (bytes.isNotEmpty()) {
-                model.reduce(CreatePostMviModel.Intent.ImageSelected(bytes))
+                model.reduce(CreatePostMvi.Intent.ImageSelected(bytes))
             }
         }
     }
@@ -150,7 +150,7 @@ fun CreatePostScreen(
         galleryHelper.getImageFromGallery { bytes ->
             openImagePickerInBody = false
             if (bytes.isNotEmpty()) {
-                model.reduce(CreatePostMviModel.Intent.InsertImageInBody(bytes))
+                model.reduce(CreatePostMvi.Intent.InsertImageInBody(bytes))
             }
         }
     }
@@ -166,17 +166,17 @@ fun CreatePostScreen(
     LaunchedEffect(editedPost, crossPost) {
         editedPost?.community?.id?.also { id ->
             model.reduce(
-                CreatePostMviModel.Intent.SetCommunity(
+                CreatePostMvi.Intent.SetCommunity(
                     CommunityModel(id = id),
                 ),
             )
         }
         val referencePost = uiState.editedPost ?: uiState.crossPost
         if (referencePost != null) {
-            model.reduce(CreatePostMviModel.Intent.SetTitle(referencePost.title))
-            model.reduce(CreatePostMviModel.Intent.SetUrl(referencePost.url.orEmpty()))
-            model.reduce(CreatePostMviModel.Intent.ChangeBodyValue(TextFieldValue(referencePost.text)))
-            model.reduce(CreatePostMviModel.Intent.ChangeLanguage(referencePost.languageId))
+            model.reduce(CreatePostMvi.Intent.SetTitle(referencePost.title))
+            model.reduce(CreatePostMvi.Intent.SetUrl(referencePost.url.orEmpty()))
+            model.reduce(CreatePostMvi.Intent.ChangeBodyValue(TextFieldValue(referencePost.text)))
+            model.reduce(CreatePostMvi.Intent.ChangeLanguage(referencePost.languageId))
         }
 
         if (uiState.bodyValue.text.isEmpty() && uiState.title.isEmpty()) {
@@ -198,45 +198,45 @@ fun CreatePostScreen(
                         }
                     }
                 }
-            model.reduce(CreatePostMviModel.Intent.ChangeBodyValue(TextFieldValue(text)))
+            model.reduce(CreatePostMvi.Intent.ChangeBodyValue(TextFieldValue(text)))
 
             initialTitle?.also { title ->
-                model.reduce(CreatePostMviModel.Intent.SetTitle(title))
+                model.reduce(CreatePostMvi.Intent.SetTitle(title))
             }
             initialUrl?.also { url ->
-                model.reduce(CreatePostMviModel.Intent.SetUrl(url))
+                model.reduce(CreatePostMvi.Intent.SetUrl(url))
             }
             initialNsfw?.also { nsfw ->
-                model.reduce(CreatePostMviModel.Intent.ChangeNsfw(nsfw))
+                model.reduce(CreatePostMvi.Intent.ChangeNsfw(nsfw))
             }
         }
     }
 
     LaunchedEffect(model, communityId) {
         communityId?.also { id ->
-            model.reduce(CreatePostMviModel.Intent.SetCommunity(CommunityModel(id = id)))
+            model.reduce(CreatePostMvi.Intent.SetCommunity(CommunityModel(id = id)))
         }
     }
     LaunchedEffect(model) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    CreatePostMviModel.Effect.Failure ->
+                    CreatePostMvi.Effect.Failure ->
                         snackbarHostState.showSnackbar(genericError)
 
-                    CreatePostMviModel.Effect.Success -> {
+                    CreatePostMvi.Effect.Success -> {
                         notificationCenter.send(
                             event = NotificationCenterEvent.PostCreated,
                         )
                         navigationCoordinator.pop()
                     }
 
-                    CreatePostMviModel.Effect.DraftSaved -> navigationCoordinator.pop()
+                    CreatePostMvi.Effect.DraftSaved -> navigationCoordinator.pop()
 
-                    CreatePostMviModel.Effect.AutoFillError ->
+                    CreatePostMvi.Effect.AutoFillError ->
                         snackbarHostState.showSnackbar(genericError)
 
-                    CreatePostMviModel.Effect.AutoFillEmpty ->
+                    CreatePostMvi.Effect.AutoFillEmpty ->
                         snackbarHostState.showSnackbar(autofillEmpty)
                 }
             }.launchIn(this)
@@ -279,7 +279,7 @@ fun CreatePostScreen(
                     if (uiState.editedPost == null) {
                         IconButton(
                             onClick = {
-                                model.reduce(CreatePostMviModel.Intent.SaveDraft)
+                                model.reduce(CreatePostMvi.Intent.SaveDraft)
                             },
                         ) {
                             Icon(
@@ -290,7 +290,7 @@ fun CreatePostScreen(
                     }
                     IconButton(
                         onClick = {
-                            model.reduce(CreatePostMviModel.Intent.Send)
+                            model.reduce(CreatePostMvi.Intent.Send)
                         },
                     ) {
                         Icon(
@@ -352,7 +352,7 @@ fun CreatePostScreen(
                         ),
                         textFieldValue = uiState.bodyValue,
                         onChangeTextFieldValue = { value ->
-                            model.reduce(CreatePostMviModel.Intent.ChangeBodyValue(value))
+                            model.reduce(CreatePostMvi.Intent.ChangeBodyValue(value))
                         },
                         onSelectImage = {
                             openImagePickerInBody = true
@@ -453,7 +453,7 @@ fun CreatePostScreen(
                                 ).padding(Spacing.xs)
                                 .onClick(
                                     onClick = {
-                                        model.reduce(CreatePostMviModel.Intent.AutoFillTitle)
+                                        model.reduce(CreatePostMvi.Intent.AutoFillTitle)
                                     },
                                 ),
                             text = "auto".uppercase(),
@@ -478,7 +478,7 @@ fun CreatePostScreen(
                     },
                 ),
                 onValueChange = { value ->
-                    model.reduce(CreatePostMviModel.Intent.SetTitle(value))
+                    model.reduce(CreatePostMvi.Intent.SetTitle(value))
                 },
                 isError = uiState.titleError != null,
                 supportingText = {
@@ -538,7 +538,7 @@ fun CreatePostScreen(
                     },
                 ),
                 onValueChange = { value ->
-                    model.reduce(CreatePostMviModel.Intent.SetUrl(value))
+                    model.reduce(CreatePostMvi.Intent.SetUrl(value))
                 },
                 isError = uiState.urlError != null,
                 supportingText = {
@@ -570,7 +570,7 @@ fun CreatePostScreen(
                 Switch(
                     checked = uiState.nsfw,
                     onCheckedChange = { value ->
-                        model.reduce(CreatePostMviModel.Intent.ChangeNsfw(value))
+                        model.reduce(CreatePostMvi.Intent.ChangeNsfw(value))
                     },
                 )
             }
@@ -592,7 +592,7 @@ fun CreatePostScreen(
                             1 -> CreatePostSection.Preview
                             else -> CreatePostSection.Edit
                         }
-                    model.reduce(CreatePostMviModel.Intent.ChangeSection(section))
+                    model.reduce(CreatePostMvi.Intent.ChangeSection(section))
                 },
             )
 
@@ -624,7 +624,7 @@ fun CreatePostScreen(
                         capitalization = KeyboardCapitalization.Sentences,
                     ),
                     onValueChange = { value ->
-                        model.reduce(CreatePostMviModel.Intent.ChangeBodyValue(value))
+                        model.reduce(CreatePostMvi.Intent.ChangeBodyValue(value))
                     },
                     isError = uiState.bodyError != null,
                     supportingText = {
@@ -668,7 +668,7 @@ fun CreatePostScreen(
                 languages = uiState.availableLanguages,
                 currentLanguageId = uiState.currentLanguageId,
                 onSelect = { langId ->
-                    model.reduce(CreatePostMviModel.Intent.ChangeLanguage(langId))
+                    model.reduce(CreatePostMvi.Intent.ChangeLanguage(langId))
                     selectLanguageDialogOpen = false
                 },
                 onDismiss = {
@@ -685,7 +685,7 @@ fun CreatePostScreen(
             SelectCommunityDialog(
                 onSelect = { community ->
                     if (community != null) {
-                        model.reduce(CreatePostMviModel.Intent.SetCommunity(community))
+                        model.reduce(CreatePostMvi.Intent.SetCommunity(community))
                         focusManager.clearFocus()
                     }
                     openSelectCommunity = false

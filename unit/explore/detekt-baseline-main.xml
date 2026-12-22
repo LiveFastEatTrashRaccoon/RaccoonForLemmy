@@ -5,11 +5,11 @@
     <ID>ComplexCondition:ExploreScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:ExploreScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ExploreScreen</ID>
     <ID>CyclomaticComplexMethod:ExploreViewModel.kt:ExploreViewModel$override fun reduce</ID>
-    <ID>LargeClass:ExploreViewModel.kt:ExploreViewModel : ViewModelMviModelDelegateExploreMviModel</ID>
+    <ID>LargeClass:ExploreViewModel.kt:ExploreViewModel : ViewModelMviDelegateExploreMvi</ID>
     <ID>LongMethod:ExploreScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ExploreScreen</ID>
     <ID>LongMethod:ExploreTopBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ExploreTopBar</ID>
     <ID>MagicNumber:ExploreScreen.kt:5</ID>
     <ID>MagicNumber:ExploreViewModel.kt:ExploreViewModel$1_000</ID>
-    <ID>TooManyFunctions:ExploreViewModel.kt:ExploreViewModel : ViewModelMviModelDelegateExploreMviModel</ID>
+    <ID>TooManyFunctions:ExploreViewModel.kt:ExploreViewModel : ViewModelMviDelegateExploreMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

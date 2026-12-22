@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.communityinfo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
@@ -29,9 +29,9 @@ class CommunityInfoViewModel(
     private val settingsRepository: SettingsRepository,
     private val itemCache: LemmyItemCache,
 ) : ViewModel(),
-    MviModelDelegate<CommunityInfoMviModel.Intent, CommunityInfoMviModel.UiState, CommunityInfoMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = CommunityInfoMviModel.UiState()),
-    CommunityInfoMviModel {
+    MviDelegate<CommunityInfoMvi.Intent, CommunityInfoMvi.UiState, CommunityInfoMvi.Effect>
+    by DefaultMviDelegate(initialState = CommunityInfoMvi.UiState()),
+    CommunityInfoMvi {
     init {
         viewModelScope.launch {
             if (uiState.value.community.id == 0L) {

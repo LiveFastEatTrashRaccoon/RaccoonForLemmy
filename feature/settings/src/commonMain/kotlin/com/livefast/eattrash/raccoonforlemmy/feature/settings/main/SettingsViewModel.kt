@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.feature.settings.main
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
@@ -52,9 +52,9 @@ class SettingsViewModel(
     private val siteSupportsHiddenPosts: GetSiteSupportsHiddenPostsUseCase,
     private val siteSupportsMediaListUseCase: GetSiteSupportsMediaListUseCase,
 ) : ViewModel(),
-    MviModelDelegate<SettingsMviModel.Intent, SettingsMviModel.UiState, SettingsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = SettingsMviModel.UiState()),
-    SettingsMviModel {
+    MviDelegate<SettingsMvi.Intent, SettingsMvi.UiState, SettingsMvi.Effect>
+    by DefaultMviDelegate(initialState = SettingsMvi.UiState()),
+    SettingsMvi {
     init {
         viewModelScope.launch {
             themeRepository.uiTheme
@@ -107,18 +107,18 @@ class SettingsViewModel(
         }
     }
 
-    override fun reduce(intent: SettingsMviModel.Intent) {
+    override fun reduce(intent: SettingsMvi.Intent) {
         when (intent) {
-            is SettingsMviModel.Intent.ChangeBlurNsfw -> changeBlurNsfw(intent.value)
-            is SettingsMviModel.Intent.ChangeIncludeNsfw -> changeIncludeNsfw(intent.value)
-            is SettingsMviModel.Intent.ChangeEnableSwipeActions -> changeEnableSwipeActions(intent.value)
-            is SettingsMviModel.Intent.ChangeCrashReportEnabled -> changeCrashReportEnabled(intent.value)
-            is SettingsMviModel.Intent.ChangeCommentSortType -> changeDefaultCommentSortType(intent.value)
-            is SettingsMviModel.Intent.ChangeCommentSortTypeProfile -> changeDefaultCommentSortTypeProfile(intent.value)
-            is SettingsMviModel.Intent.ChangeFeedType -> changeDefaultListingType(intent.value)
-            is SettingsMviModel.Intent.ChangeLanguage -> changeLanguage(intent.value)
-            is SettingsMviModel.Intent.ChangePostSortType -> changeDefaultPostSortType(intent.value)
-            is SettingsMviModel.Intent.ChangeUrlOpeningMode -> changeUrlOpeningMode(intent.value)
+            is SettingsMvi.Intent.ChangeBlurNsfw -> changeBlurNsfw(intent.value)
+            is SettingsMvi.Intent.ChangeIncludeNsfw -> changeIncludeNsfw(intent.value)
+            is SettingsMvi.Intent.ChangeEnableSwipeActions -> changeEnableSwipeActions(intent.value)
+            is SettingsMvi.Intent.ChangeCrashReportEnabled -> changeCrashReportEnabled(intent.value)
+            is SettingsMvi.Intent.ChangeCommentSortType -> changeDefaultCommentSortType(intent.value)
+            is SettingsMvi.Intent.ChangeCommentSortTypeProfile -> changeDefaultCommentSortTypeProfile(intent.value)
+            is SettingsMvi.Intent.ChangeFeedType -> changeDefaultListingType(intent.value)
+            is SettingsMvi.Intent.ChangeLanguage -> changeLanguage(intent.value)
+            is SettingsMvi.Intent.ChangePostSortType -> changeDefaultPostSortType(intent.value)
+            is SettingsMvi.Intent.ChangeUrlOpeningMode -> changeUrlOpeningMode(intent.value)
         }
     }
 

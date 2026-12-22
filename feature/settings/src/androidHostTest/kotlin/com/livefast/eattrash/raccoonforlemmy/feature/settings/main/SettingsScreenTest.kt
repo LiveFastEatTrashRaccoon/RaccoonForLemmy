@@ -47,8 +47,8 @@ class SettingsScreenTest {
     @Test
     fun `given logged out when displayed then sections are shown and account settings hidden`() {
         val model =
-            mock<SettingsMviModel>(MockMode.autoUnit) {
-                every { uiState } returns MutableStateFlow(SettingsMviModel.UiState(isLogged = false))
+            mock<SettingsMvi>(MockMode.autoUnit) {
+                every { uiState } returns MutableStateFlow(SettingsMvi.UiState(isLogged = false))
                 every { effects } returns MutableSharedFlow()
             }
 
@@ -70,8 +70,8 @@ class SettingsScreenTest {
     @Test
     fun `given logged in when appearance clicked then opens color and font`() {
         val model =
-            mock<SettingsMviModel>(MockMode.autoUnit) {
-                every { uiState } returns MutableStateFlow(SettingsMviModel.UiState(isLogged = true))
+            mock<SettingsMvi>(MockMode.autoUnit) {
+                every { uiState } returns MutableStateFlow(SettingsMvi.UiState(isLogged = true))
                 every { effects } returns MutableSharedFlow()
             }
 

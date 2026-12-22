@@ -64,7 +64,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: String = "", isVideo: Boolean = false) {
-    val model: ZoomableImageMviModel =
+    val model: ZoomableImageMvi =
         assistedMetroViewModel<ZoomableImageViewModel>(
             extras = ZoomableImageViewModel.getExtras(url = url),
         )
@@ -82,8 +82,8 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
         model.effects
             .onEach {
                 when (it) {
-                    ZoomableImageMviModel.Effect.ShareSuccess -> snackbarHostState.showSnackbar(successMessage)
-                    ZoomableImageMviModel.Effect.ShareFailure -> snackbarHostState.showSnackbar(errorMessage)
+                    ZoomableImageMvi.Effect.ShareSuccess -> snackbarHostState.showSnackbar(successMessage)
+                    ZoomableImageMvi.Effect.ShareFailure -> snackbarHostState.showSnackbar(errorMessage)
                 }
             }.launchIn(this)
     }
@@ -115,7 +115,7 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                 actions = {
                     IconButton(
                         onClick = {
-                            model.reduce(ZoomableImageMviModel.Intent.SaveToGallery(source))
+                            model.reduce(ZoomableImageMvi.Intent.SaveToGallery(source))
                         },
                     ) {
                         Icon(
@@ -129,7 +129,7 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                                 imageShareBottomSheetOpened = true
                             } else {
                                 model.reduce(
-                                    ZoomableImageMviModel.Intent.ShareImageModeSelected.ModeUrl(
+                                    ZoomableImageMvi.Intent.ShareImageModeSelected.ModeUrl(
                                         url,
                                     ),
                                 )
@@ -198,7 +198,7 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                                         onClick = {
                                             optionsExpanded = false
                                             model.reduce(
-                                                ZoomableImageMviModel.Intent.ChangeContentScale(
+                                                ZoomableImageMvi.Intent.ChangeContentScale(
                                                     option,
                                                 ),
                                             )
@@ -265,13 +265,13 @@ fun ZoomableImageScreen(url: String, modifier: Modifier = Modifier, source: Stri
                 if (index != null) {
                     if (index == 0) {
                         model.reduce(
-                            ZoomableImageMviModel.Intent.ShareImageModeSelected.ModeUrl(
+                            ZoomableImageMvi.Intent.ShareImageModeSelected.ModeUrl(
                                 url,
                             ),
                         )
                     } else {
                         model.reduce(
-                            ZoomableImageMviModel.Intent.ShareImageModeSelected.ModeFile(
+                            ZoomableImageMvi.Intent.ShareImageModeSelected.ModeFile(
                                 url = url,
                                 source = source,
                             ),

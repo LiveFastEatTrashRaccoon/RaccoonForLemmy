@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewModel<InboxViewModel>()) {
+fun InboxScreen(modifier: Modifier = Modifier, model: InboxMvi = metroViewModel<InboxViewModel>()) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
@@ -78,7 +78,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewM
         model.effects
             .onEach { event ->
                 when (event) {
-                    InboxMviModel.Effect.ReadAllInboxSuccess -> {
+                    InboxMvi.Effect.ReadAllInboxSuccess -> {
                         navigationCoordinator.showGlobalMessage(inboxReadAllSuccessMessage)
                     }
 
@@ -137,7 +137,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewM
                     if (uiState.isLogged == true) {
                         IconButton(
                             onClick = {
-                                model.reduce(InboxMviModel.Intent.ReadAll)
+                                model.reduce(InboxMvi.Intent.ReadAll)
                             },
                         ) {
                             Icon(
@@ -228,7 +228,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewM
                                     2 -> InboxSection.Messages
                                     else -> InboxSection.Replies
                                 }
-                            model.reduce(InboxMviModel.Intent.ChangeSection(section))
+                            model.reduce(InboxMvi.Intent.ChangeSection(section))
                         },
                     )
                     when (uiState.section) {
@@ -258,7 +258,7 @@ fun InboxScreen(modifier: Modifier = Modifier, model: InboxMviModel = metroViewM
             onSelect = { index ->
                 inboxTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(InboxMviModel.Intent.ChangeInboxType(unreadOnly = index == 0))
+                    model.reduce(InboxMvi.Intent.ChangeInboxType(unreadOnly = index == 0))
                 }
             },
         )

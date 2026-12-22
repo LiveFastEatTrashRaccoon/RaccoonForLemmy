@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.feature.profile.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.LogoutUseCase
 import dev.zacsweers.metro.AppScope
@@ -22,11 +22,11 @@ import kotlinx.coroutines.launch
 @Inject
 class ProfileMainViewModel(private val identityRepository: IdentityRepository, private val logout: LogoutUseCase) :
     ViewModel(),
-    MviModelDelegate<ProfileMainMviModel.Intent, ProfileMainMviModel.UiState, ProfileMainMviModel.Effect>
-    by DefaultMviModelDelegate(
-        initialState = ProfileMainMviModel.UiState(),
+    MviDelegate<ProfileMainMvi.Intent, ProfileMainMvi.UiState, ProfileMainMvi.Effect>
+    by DefaultMviDelegate(
+        initialState = ProfileMainMvi.UiState(),
     ),
-    ProfileMainMviModel {
+    ProfileMainMvi {
     init {
         viewModelScope.launch {
             identityRepository.isLogged
@@ -42,9 +42,9 @@ class ProfileMainViewModel(private val identityRepository: IdentityRepository, p
         }
     }
 
-    override fun reduce(intent: ProfileMainMviModel.Intent) {
+    override fun reduce(intent: ProfileMainMvi.Intent) {
         when (intent) {
-            ProfileMainMviModel.Intent.Logout -> handleLogout()
+            ProfileMainMvi.Intent.Logout -> handleLogout()
         }
     }
 

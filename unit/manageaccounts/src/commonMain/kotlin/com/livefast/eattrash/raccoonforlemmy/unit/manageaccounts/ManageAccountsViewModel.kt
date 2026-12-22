@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.manageaccounts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.AccountModel
@@ -36,9 +36,9 @@ class ManageAccountsViewModel(
     private val deleteAccount: DeleteAccountUseCase,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<ManageAccountsMviModel.Intent, ManageAccountsMviModel.UiState, ManageAccountsMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ManageAccountsMviModel.UiState()),
-    ManageAccountsMviModel {
+    MviDelegate<ManageAccountsMvi.Intent, ManageAccountsMvi.UiState, ManageAccountsMvi.Effect>
+    by DefaultMviDelegate(initialState = ManageAccountsMvi.UiState()),
+    ManageAccountsMvi {
     init {
         if (uiState.value.accounts.isEmpty()) {
             viewModelScope.launch {
@@ -62,15 +62,15 @@ class ManageAccountsViewModel(
         }
     }
 
-    override fun reduce(intent: ManageAccountsMviModel.Intent) {
+    override fun reduce(intent: ManageAccountsMvi.Intent) {
         when (intent) {
-            is ManageAccountsMviModel.Intent.SwitchAccount -> {
+            is ManageAccountsMvi.Intent.SwitchAccount -> {
                 uiState.value.accounts.getOrNull(intent.index)?.also { account ->
                     handleSwitchAccount(account)
                 }
             }
 
-            is ManageAccountsMviModel.Intent.DeleteAccount -> {
+            is ManageAccountsMvi.Intent.DeleteAccount -> {
                 uiState.value.accounts.getOrNull(intent.index)?.also { account ->
                     if (account.active) {
                         viewModelScope.launch {
@@ -107,7 +107,7 @@ class ManageAccountsViewModel(
 
     private suspend fun close() {
         withContext(Dispatchers.Main) {
-            emitEffect(ManageAccountsMviModel.Effect.Close)
+            emitEffect(ManageAccountsMvi.Effect.Close)
         }
     }
 }

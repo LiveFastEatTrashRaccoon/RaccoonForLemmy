@@ -102,7 +102,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
-    val model: EditCommunityMviModel =
+    val model: EditCommunityMvi =
         assistedMetroViewModel<EditCommunityViewModel>(
             extras = EditCommunityViewModel.getExtras(communityId = communityId),
         )
@@ -132,16 +132,16 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
     val navState = rememberNavigationEventState(NavigationEventInfo.None)
 
     LaunchedEffect(model) {
-        model.reduce(EditCommunityMviModel.Intent.Refresh)
+        model.reduce(EditCommunityMvi.Intent.Refresh)
 
         model.effects
             .onEach { evt ->
                 when (evt) {
-                    EditCommunityMviModel.Effect.Failure -> {
+                    EditCommunityMvi.Effect.Failure -> {
                         snackbarHostState.showSnackbar(errorMessage)
                     }
 
-                    EditCommunityMviModel.Effect.Success -> {
+                    EditCommunityMvi.Effect.Success -> {
                         snackbarHostState.showSnackbar(successMessage)
                     }
                 }
@@ -231,7 +231,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                 Button(
                     enabled = uiState.hasUnsavedChanges,
                     onClick = {
-                        model.reduce(EditCommunityMviModel.Intent.Submit)
+                        model.reduce(EditCommunityMvi.Intent.Submit)
                     },
                 ) {
                     Text(text = stringResource(CoreRes.string.action_save))
@@ -348,7 +348,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                     title = stringResource(CoreRes.string.create_post_nsfw),
                     value = uiState.nsfw,
                     onChangeValue = { value ->
-                        model.reduce(EditCommunityMviModel.Intent.ChangeNsfw(value))
+                        model.reduce(EditCommunityMvi.Intent.ChangeNsfw(value))
                     },
                 )
                 SettingsSwitchRow(
@@ -356,7 +356,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
                     value = uiState.postingRestrictedToMods,
                     onChangeValue = { value ->
                         model.reduce(
-                            EditCommunityMviModel.Intent.ChangePostingRestrictedToMods(
+                            EditCommunityMvi.Intent.ChangePostingRestrictedToMods(
                                 value,
                             ),
                         )
@@ -384,7 +384,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
             onClose = { newValue ->
                 openNameEditDialog = false
                 newValue?.also {
-                    model.reduce(EditCommunityMviModel.Intent.ChangeName(it))
+                    model.reduce(EditCommunityMvi.Intent.ChangeName(it))
                 }
             },
         )
@@ -398,7 +398,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
             onClose = { newValue ->
                 openTitleEditDialog = false
                 newValue?.also {
-                    model.reduce(EditCommunityMviModel.Intent.ChangeTitle(it))
+                    model.reduce(EditCommunityMvi.Intent.ChangeTitle(it))
                 }
             },
         )
@@ -411,7 +411,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
             onClose = { newValue ->
                 openDescriptionEditDialog = false
                 newValue?.also {
-                    model.reduce(EditCommunityMviModel.Intent.ChangeDescription(it))
+                    model.reduce(EditCommunityMvi.Intent.ChangeDescription(it))
                 }
             },
         )
@@ -421,7 +421,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
         galleryHelper.getImageFromGallery { bytes ->
             openIconPicker = false
             if (bytes.isNotEmpty()) {
-                model.reduce(EditCommunityMviModel.Intent.IconSelected(bytes))
+                model.reduce(EditCommunityMvi.Intent.IconSelected(bytes))
             }
         }
     }
@@ -429,7 +429,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
         galleryHelper.getImageFromGallery { bytes ->
             openBannerPicker = false
             if (bytes.isNotEmpty()) {
-                model.reduce(EditCommunityMviModel.Intent.BannerSelected(bytes))
+                model.reduce(EditCommunityMvi.Intent.BannerSelected(bytes))
             }
         }
     }
@@ -489,7 +489,7 @@ fun EditCommunityScreen(modifier: Modifier = Modifier, communityId: Long? = null
             onSelect = { index ->
                 visibilityBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(EditCommunityMviModel.Intent.ChangeVisibility(value = values[index]))
+                    model.reduce(EditCommunityMvi.Intent.ChangeVisibility(value = values[index]))
                 }
             },
         )

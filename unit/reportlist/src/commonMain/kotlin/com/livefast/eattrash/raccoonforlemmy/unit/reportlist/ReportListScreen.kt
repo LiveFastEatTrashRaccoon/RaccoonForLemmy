@@ -87,7 +87,7 @@ import org.jetbrains.compose.resources.vectorResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
-    val model: ReportListMviModel =
+    val model: ReportListMvi =
         assistedMetroViewModel<ReportListViewModel>(
             extras = ReportListViewModel.getExtras(communityId = communityId ?: 0L),
         )
@@ -108,7 +108,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    ReportListMviModel.Effect.BackToTop ->
+                    ReportListMvi.Effect.BackToTop ->
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             topAppBarState.heightOffset = 0f
@@ -196,7 +196,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                             1 -> ReportListSection.Comments
                             else -> ReportListSection.Posts
                         }
-                    model.reduce(ReportListMviModel.Intent.ChangeSection(section))
+                    model.reduce(ReportListMvi.Intent.ChangeSection(section))
                 },
             )
 
@@ -212,7 +212,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                     ),
                 isRefreshing = uiState.refreshing,
                 onRefresh = {
-                    model.reduce(ReportListMviModel.Intent.Refresh)
+                    model.reduce(ReportListMvi.Intent.Refresh)
                 },
             ) {
                 LazyColumn(
@@ -253,7 +253,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = uiState.swipeActionsEnabled,
                                 onGestureBegin = {
-                                    model.reduce(ReportListMviModel.Intent.HapticIndication)
+                                    model.reduce(ReportListMvi.Intent.HapticIndication)
                                 },
                                 swipeToStartActions =
                                 buildList {
@@ -276,7 +276,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                             backgroundColor = defaultResolveColor,
                                             onTriggered = {
                                                 model.reduce(
-                                                    ReportListMviModel.Intent.ResolvePost(report.id),
+                                                    ReportListMvi.Intent.ResolvePost(report.id),
                                                 )
                                             },
                                         )
@@ -318,7 +318,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
 
                                                 OptionId.ResolveReport -> {
                                                     model.reduce(
-                                                        ReportListMviModel.Intent.ResolvePost(
+                                                        ReportListMvi.Intent.ResolvePost(
                                                             report.id,
                                                         ),
                                                     )
@@ -370,7 +370,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = uiState.swipeActionsEnabled,
                                 onGestureBegin = {
-                                    model.reduce(ReportListMviModel.Intent.HapticIndication)
+                                    model.reduce(ReportListMvi.Intent.HapticIndication)
                                 },
                                 swipeToStartActions =
                                 buildList {
@@ -393,7 +393,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
                                             backgroundColor = defaultResolveColor,
                                             onTriggered = {
                                                 model.reduce(
-                                                    ReportListMviModel.Intent.ResolveComment(report.id),
+                                                    ReportListMvi.Intent.ResolveComment(report.id),
                                                 )
                                             },
                                         )
@@ -436,7 +436,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
 
                                                 OptionId.ResolveReport -> {
                                                     model.reduce(
-                                                        ReportListMviModel.Intent.ResolveComment(
+                                                        ReportListMvi.Intent.ResolveComment(
                                                             report.id,
                                                         ),
                                                     )
@@ -458,7 +458,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
 
                     item {
                         if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                            model.reduce(ReportListMviModel.Intent.LoadNextPage)
+                            model.reduce(ReportListMvi.Intent.LoadNextPage)
                         }
                         if (uiState.loading && !uiState.refreshing) {
                             Box(
@@ -527,7 +527,7 @@ fun ReportListScreen(modifier: Modifier = Modifier, communityId: Long? = null) {
             onSelect = { index ->
                 reportTypeBottomSheetOpened = false
                 if (index != null) {
-                    model.reduce(ReportListMviModel.Intent.ChangeType(unresolvedOnly = index == 0))
+                    model.reduce(ReportListMvi.Intent.ChangeType(unresolvedOnly = index == 0))
                 }
             },
         )

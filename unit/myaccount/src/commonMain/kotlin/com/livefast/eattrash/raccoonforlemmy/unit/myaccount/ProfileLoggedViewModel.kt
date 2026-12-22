@@ -3,8 +3,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.myaccount
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.ProfileLoggedSection
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
@@ -65,9 +65,9 @@ class ProfileLoggedViewModel(
     private val postNavigationManager: PostNavigationManager,
     private val lemmyValueCache: LemmyValueCache,
 ) : ViewModel(),
-    MviModelDelegate<ProfileLoggedMviModel.Intent, ProfileLoggedMviModel.UiState, ProfileLoggedMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = ProfileLoggedMviModel.UiState()),
-    ProfileLoggedMviModel {
+    MviDelegate<ProfileLoggedMvi.Intent, ProfileLoggedMvi.UiState, ProfileLoggedMvi.Effect>
+    by DefaultMviDelegate(initialState = ProfileLoggedMvi.UiState()),
+    ProfileLoggedMvi {
     init {
         viewModelScope.launch {
             apiConfigurationRepository.instance
@@ -150,30 +150,30 @@ class ProfileLoggedViewModel(
         }
     }
 
-    override fun reduce(intent: ProfileLoggedMviModel.Intent) {
+    override fun reduce(intent: ProfileLoggedMvi.Intent) {
         when (intent) {
-            is ProfileLoggedMviModel.Intent.ChangeSection -> changeSection(intent.section)
+            is ProfileLoggedMvi.Intent.ChangeSection -> changeSection(intent.section)
 
-            is ProfileLoggedMviModel.Intent.DeleteComment -> deleteComment(intent.id)
+            is ProfileLoggedMvi.Intent.DeleteComment -> deleteComment(intent.id)
 
-            is ProfileLoggedMviModel.Intent.DeletePost -> deletePost(intent.id)
+            is ProfileLoggedMvi.Intent.DeletePost -> deletePost(intent.id)
 
-            ProfileLoggedMviModel.Intent.LoadNextPage ->
+            ProfileLoggedMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            ProfileLoggedMviModel.Intent.Refresh ->
+            ProfileLoggedMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refreshUser()
                     refresh()
                 }
 
-            is ProfileLoggedMviModel.Intent.Share -> {
+            is ProfileLoggedMvi.Intent.Share -> {
                 shareHelper.share(intent.url)
             }
 
-            is ProfileLoggedMviModel.Intent.DownVoteComment -> {
+            is ProfileLoggedMvi.Intent.DownVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -182,7 +182,7 @@ class ProfileLoggedViewModel(
                 }
             }
 
-            is ProfileLoggedMviModel.Intent.DownVotePost -> {
+            is ProfileLoggedMvi.Intent.DownVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -191,7 +191,7 @@ class ProfileLoggedViewModel(
                 }
             }
 
-            is ProfileLoggedMviModel.Intent.SaveComment -> {
+            is ProfileLoggedMvi.Intent.SaveComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -200,7 +200,7 @@ class ProfileLoggedViewModel(
                 }
             }
 
-            is ProfileLoggedMviModel.Intent.SavePost -> {
+            is ProfileLoggedMvi.Intent.SavePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -209,7 +209,7 @@ class ProfileLoggedViewModel(
                 }
             }
 
-            is ProfileLoggedMviModel.Intent.UpVoteComment -> {
+            is ProfileLoggedMvi.Intent.UpVoteComment -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -218,7 +218,7 @@ class ProfileLoggedViewModel(
                 }
             }
 
-            is ProfileLoggedMviModel.Intent.UpVotePost -> {
+            is ProfileLoggedMvi.Intent.UpVotePost -> {
                 if (intent.feedback) {
                     hapticFeedback.vibrate()
                 }
@@ -227,25 +227,25 @@ class ProfileLoggedViewModel(
                 }
             }
 
-            is ProfileLoggedMviModel.Intent.WillOpenDetail ->
+            is ProfileLoggedMvi.Intent.WillOpenDetail ->
                 viewModelScope.launch {
                     if (intent.commentId == null) {
                         val state = postPaginationManager.extractState()
                         postNavigationManager.push(state)
                     }
                     emitEffect(
-                        ProfileLoggedMviModel.Effect.OpenDetail(
+                        ProfileLoggedMvi.Effect.OpenDetail(
                             postId = intent.postId,
                             commentId = intent.commentId,
                         ),
                     )
                 }
 
-            is ProfileLoggedMviModel.Intent.RestorePost -> {
+            is ProfileLoggedMvi.Intent.RestorePost -> {
                 restorePost(intent.id)
             }
 
-            is ProfileLoggedMviModel.Intent.RestoreComment -> {
+            is ProfileLoggedMvi.Intent.RestoreComment -> {
                 restoreComment(intent.id)
             }
         }

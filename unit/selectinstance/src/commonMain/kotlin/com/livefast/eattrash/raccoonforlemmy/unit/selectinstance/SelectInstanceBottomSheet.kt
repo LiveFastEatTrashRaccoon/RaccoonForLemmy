@@ -69,7 +69,7 @@ fun SelectInstanceBottomSheet(
     sheetScope: CoroutineScope = rememberCoroutineScope(),
     state: SheetState = rememberModalBottomSheetState(),
     onSelect: ((String?) -> Unit)? = null,
-    model: SelectInstanceMviModel = metroViewModel<SelectInstanceViewModel>(),
+    model: SelectInstanceMvi = metroViewModel<SelectInstanceViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     var changeInstanceDialogOpen by remember {
@@ -80,7 +80,7 @@ fun SelectInstanceBottomSheet(
     val reorderableLazyColumnState =
         rememberReorderableLazyListState(lazyListState) { from, to ->
             model.reduce(
-                SelectInstanceMviModel.Intent.SwapIntances(
+                SelectInstanceMvi.Intent.SwapIntances(
                     from = from.index - 1,
                     to = to.index - 1,
                 ),
@@ -92,11 +92,11 @@ fun SelectInstanceBottomSheet(
         model.effects
             .onEach { evt ->
                 when (evt) {
-                    SelectInstanceMviModel.Effect.CloseDialog -> {
+                    SelectInstanceMvi.Effect.CloseDialog -> {
                         changeInstanceDialogOpen = false
                     }
 
-                    is SelectInstanceMviModel.Effect.Confirm -> {
+                    is SelectInstanceMvi.Effect.Confirm -> {
                         sheetScope
                             .launch {
                                 state.hide()
@@ -188,11 +188,11 @@ fun SelectInstanceBottomSheet(
                                 instance = instance,
                                 isActive = isActive,
                                 onStartDrag = {
-                                    model.reduce(SelectInstanceMviModel.Intent.HapticIndication)
+                                    model.reduce(SelectInstanceMvi.Intent.HapticIndication)
                                 },
                                 onClick = {
                                     model.reduce(
-                                        SelectInstanceMviModel.Intent.SelectInstance(instance),
+                                        SelectInstanceMvi.Intent.SelectInstance(instance),
                                     )
                                 },
                                 reorderableScope = this,
@@ -231,10 +231,10 @@ fun SelectInstanceBottomSheet(
                     changeInstanceDialogOpen = false
                 },
                 onChangeInstanceName = { value ->
-                    model.reduce(SelectInstanceMviModel.Intent.ChangeInstanceName(value))
+                    model.reduce(SelectInstanceMvi.Intent.ChangeInstanceName(value))
                 },
                 onSubmit = {
-                    model.reduce(SelectInstanceMviModel.Intent.SubmitChangeInstanceDialog)
+                    model.reduce(SelectInstanceMvi.Intent.SubmitChangeInstanceDialog)
                 },
             )
         }
@@ -256,7 +256,7 @@ fun SelectInstanceBottomSheet(
                 confirmButton = {
                     Button(
                         onClick = {
-                            model.reduce(SelectInstanceMviModel.Intent.DeleteInstance(instance))
+                            model.reduce(SelectInstanceMvi.Intent.DeleteInstance(instance))
                             instanceToDelete = null
                         },
                     ) {

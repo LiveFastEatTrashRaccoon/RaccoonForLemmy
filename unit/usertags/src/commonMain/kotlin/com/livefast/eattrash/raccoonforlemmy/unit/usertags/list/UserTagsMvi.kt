@@ -1,0 +1,28 @@
+package com.livefast.eattrash.raccoonforlemmy.unit.usertags.list
+
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.Mvi
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagModel
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.UserTagType
+
+interface UserTagsMvi : Mvi<UserTagsMvi.Intent, UserTagsMvi.UiState, UserTagsMvi.Effect> {
+    sealed interface Intent {
+        data object Refresh : Intent
+
+        data class Delete(val id: Long) : Intent
+
+        data class Add(val name: String, val color: Int? = null) : Intent
+
+        data class Edit(val id: Long, val name: String, val type: UserTagType, val color: Int? = null) : Intent
+    }
+
+    data class UiState(
+        val initial: Boolean = true,
+        val refreshing: Boolean = false,
+        val specialTags: List<UserTagModel> = emptyList(),
+        val regularTags: List<UserTagModel> = emptyList(),
+    )
+
+    sealed interface Effect {
+        data object BackToTop : Effect
+    }
+}

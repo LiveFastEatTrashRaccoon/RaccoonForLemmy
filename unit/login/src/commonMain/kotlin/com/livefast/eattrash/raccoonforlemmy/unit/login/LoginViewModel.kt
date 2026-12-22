@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
@@ -28,9 +28,9 @@ class LoginViewModel(
     private val login: LoginUseCase,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<LoginMviModel.Intent, LoginMviModel.UiState, LoginMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = LoginMviModel.UiState()),
-    LoginMviModel {
+    MviDelegate<LoginMvi.Intent, LoginMvi.UiState, LoginMvi.Effect>
+    by DefaultMviDelegate(initialState = LoginMvi.UiState()),
+    LoginMvi {
     init {
         val instance = apiConfigurationRepository.instance.value
         viewModelScope.launch {
@@ -40,13 +40,13 @@ class LoginViewModel(
         }
     }
 
-    override fun reduce(intent: LoginMviModel.Intent) {
+    override fun reduce(intent: LoginMvi.Intent) {
         when (intent) {
-            LoginMviModel.Intent.Confirm -> submit()
-            is LoginMviModel.Intent.SetInstanceName -> setInstanceName(intent.value)
-            is LoginMviModel.Intent.SetPassword -> setPassword(intent.value)
-            is LoginMviModel.Intent.SetTotp2faToken -> setTotp2faToken(intent.value)
-            is LoginMviModel.Intent.SetUsername -> setUsername(intent.value)
+            LoginMvi.Intent.Confirm -> submit()
+            is LoginMvi.Intent.SetInstanceName -> setInstanceName(intent.value)
+            is LoginMvi.Intent.SetPassword -> setPassword(intent.value)
+            is LoginMvi.Intent.SetTotp2faToken -> setTotp2faToken(intent.value)
+            is LoginMvi.Intent.SetUsername -> setUsername(intent.value)
         }
     }
 
@@ -160,14 +160,14 @@ class LoginViewModel(
             if (result.isFailure) {
                 result.exceptionOrNull()?.also {
                     val message = it.message
-                    emitEffect(LoginMviModel.Effect.LoginError(message))
+                    emitEffect(LoginMvi.Effect.LoginError(message))
                 }
                 return@launch
             }
 
             notificationCenter.send(NotificationCenterEvent.ResetExplore)
             notificationCenter.send(NotificationCenterEvent.ResetHome)
-            emitEffect(LoginMviModel.Effect.LoginSuccess)
+            emitEffect(LoginMvi.Effect.LoginSuccess)
         }
     }
 }

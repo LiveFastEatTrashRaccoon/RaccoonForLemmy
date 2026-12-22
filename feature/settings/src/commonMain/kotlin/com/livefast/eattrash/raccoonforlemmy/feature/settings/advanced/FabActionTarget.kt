@@ -43,7 +43,7 @@ internal fun FabActionTarget.toReadableName(): String = when (this) {
 }
 
 /** Action currently chosen for [target]. */
-internal fun AdvancedSettingsMviModel.UiState.fabAction(target: FabActionTarget): FabAction = when (target) {
+internal fun AdvancedSettingsMvi.UiState.fabAction(target: FabActionTarget): FabAction = when (target) {
     FabActionTarget.Home -> fabActionHome
     FabActionTarget.Community -> fabActionCommunity
     FabActionTarget.PostDetail -> fabActionPostDetail

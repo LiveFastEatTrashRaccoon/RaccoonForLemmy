@@ -58,7 +58,7 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun InboxRepliesScreen(
     modifier: Modifier = Modifier,
-    model: InboxRepliesMviModel = metroViewModel<InboxRepliesViewModel>(),
+    model: InboxRepliesMvi = metroViewModel<InboxRepliesViewModel>(),
 ) {
     val uiState by model.uiState.collectAsStateWithLifecycle()
     val uiDeps = LocalUiDeps.current
@@ -88,18 +88,18 @@ fun InboxRepliesScreen(
         model.effects
             .onEach { effect ->
                 when (effect) {
-                    is InboxRepliesMviModel.Effect.UpdateUnreadItems -> {
+                    is InboxRepliesMvi.Effect.UpdateUnreadItems -> {
                         navigationCoordinator.setInboxUnread(effect.value)
                     }
 
-                    InboxRepliesMviModel.Effect.BackToTop -> {
+                    InboxRepliesMvi.Effect.BackToTop -> {
                         safeCallSuspend {
                             lazyListState.scrollToItem(0)
                             navigationCoordinator.showBottomBar()
                         }
                     }
 
-                    is InboxRepliesMviModel.Effect.OpenDetail ->
+                    is InboxRepliesMvi.Effect.OpenDetail ->
                         mainRouter.openPostDetail(
                             post = effect.post,
                             highlightCommentId = effect.commentId,
@@ -112,7 +112,7 @@ fun InboxRepliesScreen(
         modifier = modifier,
         isRefreshing = uiState.refreshing,
         onRefresh = {
-            model.reduce(InboxRepliesMviModel.Intent.Refresh)
+            model.reduce(InboxRepliesMvi.Intent.Refresh)
         },
     ) {
         LazyColumn(
@@ -163,7 +163,7 @@ fun InboxRepliesScreen(
                                 backgroundColor = upVoteColor ?: defaultUpvoteColor,
                                 onTriggered = {
                                     model.reduce(
-                                        InboxRepliesMviModel.Intent.UpVoteComment(
+                                        InboxRepliesMvi.Intent.UpVoteComment(
                                             reply.id,
                                         ),
                                     )
@@ -183,7 +183,7 @@ fun InboxRepliesScreen(
                                 backgroundColor = downVoteColor ?: defaultDownVoteColor,
                                 onTriggered = {
                                     model.reduce(
-                                        InboxRepliesMviModel.Intent.DownVoteComment(
+                                        InboxRepliesMvi.Intent.DownVoteComment(
                                             reply.id,
                                         ),
                                     )
@@ -207,7 +207,7 @@ fun InboxRepliesScreen(
                                 backgroundColor = toggleReadColor ?: defaultToggleReadColor,
                                 onTriggered = {
                                     model.reduce(
-                                        InboxRepliesMviModel.Intent.MarkAsRead(
+                                        InboxRepliesMvi.Intent.MarkAsRead(
                                             read = !reply.read,
                                             id = reply.id,
                                         ),
@@ -223,7 +223,7 @@ fun InboxRepliesScreen(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = uiState.swipeActionsEnabled,
                     onGestureBegin = {
-                        model.reduce(InboxRepliesMviModel.Intent.HapticIndication)
+                        model.reduce(InboxRepliesMvi.Intent.HapticIndication)
                     },
                     swipeToStartActions = uiState.actionsOnSwipeToStartInbox.toSwipeActions(),
                     swipeToEndActions = uiState.actionsOnSwipeToEndInbox.toSwipeActions(),
@@ -240,7 +240,7 @@ fun InboxRepliesScreen(
                             previewMaxLines = uiState.previewMaxLines,
                             onClick = { post ->
                                 model.reduce(
-                                    InboxRepliesMviModel.Intent.WillOpenDetail(
+                                    InboxRepliesMvi.Intent.WillOpenDetail(
                                         id = reply.id,
                                         post = post,
                                         commentId = reply.comment.id,
@@ -266,10 +266,10 @@ fun InboxRepliesScreen(
                                 )
                             },
                             onUpVote = {
-                                model.reduce(InboxRepliesMviModel.Intent.UpVoteComment(reply.id))
+                                model.reduce(InboxRepliesMvi.Intent.UpVoteComment(reply.id))
                             },
                             onDownVote = {
-                                model.reduce(InboxRepliesMviModel.Intent.DownVoteComment(reply.id))
+                                model.reduce(InboxRepliesMvi.Intent.DownVoteComment(reply.id))
                             },
                             onReply = {
                                 mainRouter.openReply(
@@ -288,7 +288,7 @@ fun InboxRepliesScreen(
             }
             item {
                 if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
-                    model.reduce(InboxRepliesMviModel.Intent.LoadNextPage)
+                    model.reduce(InboxRepliesMvi.Intent.LoadNextPage)
                 }
                 if (uiState.loading && !uiState.refreshing) {
                     Box(

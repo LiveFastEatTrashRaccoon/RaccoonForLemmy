@@ -2,8 +2,8 @@ package com.livefast.eattrash.raccoonforlemmy.unit.messages
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviModelDelegate
-import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviModelDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -34,9 +34,9 @@ class InboxMessagesViewModel(
     private val coordinator: InboxCoordinator,
     private val notificationCenter: NotificationCenter,
 ) : ViewModel(),
-    MviModelDelegate<InboxMessagesMviModel.Intent, InboxMessagesMviModel.UiState, InboxMessagesMviModel.Effect>
-    by DefaultMviModelDelegate(initialState = InboxMessagesMviModel.UiState()),
-    InboxMessagesMviModel {
+    MviDelegate<InboxMessagesMvi.Intent, InboxMessagesMvi.UiState, InboxMessagesMvi.Effect>
+    by DefaultMviDelegate(initialState = InboxMessagesMvi.UiState()),
+    InboxMessagesMvi {
     private var currentPage: Int = 1
 
     init {
@@ -46,7 +46,7 @@ class InboxMessagesViewModel(
                     when (it) {
                         InboxCoordinator.Event.Refresh -> {
                             refresh()
-                            emitEffect(InboxMessagesMviModel.Effect.BackToTop)
+                            emitEffect(InboxMessagesMvi.Effect.BackToTop)
                         }
                     }
                 }.launchIn(this)
@@ -84,17 +84,17 @@ class InboxMessagesViewModel(
         }
     }
 
-    override fun reduce(intent: InboxMessagesMviModel.Intent) {
+    override fun reduce(intent: InboxMessagesMvi.Intent) {
         when (intent) {
-            InboxMessagesMviModel.Intent.LoadNextPage ->
+            InboxMessagesMvi.Intent.LoadNextPage ->
                 viewModelScope.launch {
                     loadNextPage()
                 }
 
-            InboxMessagesMviModel.Intent.Refresh ->
+            InboxMessagesMvi.Intent.Refresh ->
                 viewModelScope.launch {
                     refresh()
-                    emitEffect(InboxMessagesMviModel.Effect.BackToTop)
+                    emitEffect(InboxMessagesMvi.Effect.BackToTop)
                 }
         }
     }
@@ -120,7 +120,7 @@ class InboxMessagesViewModel(
         viewModelScope.launch {
             updateState { it.copy(unreadOnly = value) }
             refresh(initial = true)
-            emitEffect(InboxMessagesMviModel.Effect.BackToTop)
+            emitEffect(InboxMessagesMvi.Effect.BackToTop)
         }
     }
 
@@ -181,7 +181,7 @@ class InboxMessagesViewModel(
     private fun updateUnreadItems() {
         viewModelScope.launch {
             val unreadCount = coordinator.updateUnreadCount()
-            emitEffect(InboxMessagesMviModel.Effect.UpdateUnreadItems(unreadCount))
+            emitEffect(InboxMessagesMvi.Effect.UpdateUnreadItems(unreadCount))
         }
     }
 
