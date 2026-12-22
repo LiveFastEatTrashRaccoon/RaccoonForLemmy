@@ -69,41 +69,34 @@ class ReportListViewModel(
 
     override fun reduce(intent: ReportListMvi.Intent) {
         when (intent) {
-            is ReportListMvi.Intent.ChangeSection -> changeSection(intent.value)
-
-            is ReportListMvi.Intent.ChangeUnresolvedOnly -> changeUnresolvedOnly(intent.value)
-
-            ReportListMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
-
-            ReportListMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
-
-            is ReportListMvi.Intent.ResolveComment ->
-                uiState.value.commentReports
-                    .firstOrNull { it.id == intent.id }
-                    ?.also {
-                        resolve(it)
-                    }
-
-            is ReportListMvi.Intent.ResolvePost ->
-                uiState.value.postReports
-                    .firstOrNull { it.id == intent.id }
-                    ?.also {
-                        resolve(it)
-                    }
-
-            ReportListMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
-
-            is ReportListMvi.Intent.ChangeType -> changeUnresolvedOnly(intent.unresolvedOnly)
+            is ReportListMvi.Intent.ChangeSection -> handleChangeSection(intent.value)
+            is ReportListMvi.Intent.ChangeUnresolvedOnly -> handleChangeUnresolvedOnly(intent.value)
+            ReportListMvi.Intent.Refresh -> handleRefresh()
+            ReportListMvi.Intent.LoadNextPage -> handleLoadNextPage()
+            is ReportListMvi.Intent.ResolveComment -> handleResolveComment(intent.id)
+            is ReportListMvi.Intent.ResolvePost -> handleResolvePost(intent.id)
+            ReportListMvi.Intent.HapticIndication -> handleHapticIndication()
+            is ReportListMvi.Intent.ChangeType -> handleChangeUnresolvedOnly(intent.unresolvedOnly)
         }
     }
 
-    private fun changeSection(section: ReportListSection) {
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleChangeSection(section: ReportListSection) {
         viewModelScope.launch {
             updateState {
                 it.copy(
@@ -113,7 +106,7 @@ class ReportListViewModel(
         }
     }
 
-    private fun changeUnresolvedOnly(value: Boolean) {
+    private fun handleChangeUnresolvedOnly(value: Boolean) {
         viewModelScope.launch {
             updateState {
                 it.copy(unresolvedOnly = value)
@@ -229,7 +222,8 @@ class ReportListViewModel(
         }
     }
 
-    private fun resolve(report: PostReportModel) {
+    private fun handleResolvePost(id: Long) {
+        val report = uiState.value.postReports.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
             val auth = identityRepository.authToken.value.orEmpty()
@@ -250,7 +244,8 @@ class ReportListViewModel(
         }
     }
 
-    private fun resolve(report: CommentReportModel) {
+    private fun handleResolveComment(id: Long) {
+        val report = uiState.value.commentReports.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
             val auth = identityRepository.authToken.value.orEmpty()

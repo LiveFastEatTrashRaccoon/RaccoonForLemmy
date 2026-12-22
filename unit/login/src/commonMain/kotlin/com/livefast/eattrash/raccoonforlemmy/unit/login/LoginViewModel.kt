@@ -42,39 +42,39 @@ class LoginViewModel(
 
     override fun reduce(intent: LoginMvi.Intent) {
         when (intent) {
-            LoginMvi.Intent.Confirm -> submit()
-            is LoginMvi.Intent.SetInstanceName -> setInstanceName(intent.value)
-            is LoginMvi.Intent.SetPassword -> setPassword(intent.value)
-            is LoginMvi.Intent.SetTotp2faToken -> setTotp2faToken(intent.value)
-            is LoginMvi.Intent.SetUsername -> setUsername(intent.value)
+            LoginMvi.Intent.Confirm -> handleConfirm()
+            is LoginMvi.Intent.SetInstanceName -> handleSetInstanceName(intent.value)
+            is LoginMvi.Intent.SetPassword -> handleSetPassword(intent.value)
+            is LoginMvi.Intent.SetTotp2faToken -> handleSetTotp2faToken(intent.value)
+            is LoginMvi.Intent.SetUsername -> handleSetUsername(intent.value)
         }
     }
 
-    private fun setInstanceName(value: String) {
+    private fun handleSetInstanceName(value: String) {
         viewModelScope.launch {
             updateState { it.copy(instanceName = value) }
         }
     }
 
-    private fun setUsername(value: String) {
+    private fun handleSetUsername(value: String) {
         viewModelScope.launch {
             updateState { it.copy(username = value.trim()) }
         }
     }
 
-    private fun setPassword(value: String) {
+    private fun handleSetPassword(value: String) {
         viewModelScope.launch {
             updateState { it.copy(password = value) }
         }
     }
 
-    private fun setTotp2faToken(value: String) {
+    private fun handleSetTotp2faToken(value: String) {
         viewModelScope.launch {
             updateState { it.copy(totp2faToken = value) }
         }
     }
 
-    private fun submit() {
+    private fun handleConfirm() {
         val currentState = uiState.value
         if (currentState.loading) {
             return

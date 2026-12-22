@@ -41,13 +41,17 @@ class ConfigureNavBarViewModel(
 
     override fun reduce(intent: ConfigureNavBarMvi.Intent) {
         when (intent) {
-            ConfigureNavBarMvi.Intent.HapticFeedback -> hapticFeedback.vibrate()
+            ConfigureNavBarMvi.Intent.HapticFeedback -> handleHapticFeedback()
             ConfigureNavBarMvi.Intent.Reset -> handleReset()
             is ConfigureNavBarMvi.Intent.Delete -> handleDelete(intent.section)
-            is ConfigureNavBarMvi.Intent.SwapItems -> handleSwap(intent.from, intent.to)
-            ConfigureNavBarMvi.Intent.Save -> save()
+            is ConfigureNavBarMvi.Intent.SwapItems -> handleSwapItems(intent.from, intent.to)
+            ConfigureNavBarMvi.Intent.Save -> handleSave()
             is ConfigureNavBarMvi.Intent.Add -> handleAdd(intent.value)
         }
+    }
+
+    private fun handleHapticFeedback() {
+        hapticFeedback.vibrate()
     }
 
     private suspend fun refresh() {
@@ -118,7 +122,7 @@ class ConfigureNavBarViewModel(
         }
     }
 
-    private fun handleSwap(from: Int, to: Int) {
+    private fun handleSwapItems(from: Int, to: Int) {
         val newSections =
             uiState.value.sections.toMutableList().apply {
                 val element = removeAt(from)
@@ -134,7 +138,7 @@ class ConfigureNavBarViewModel(
         }
     }
 
-    private fun save() {
+    private fun handleSave() {
         viewModelScope.launch {
             val currentSections = uiState.value.sections
             val accountId = accountRepository.getActive()?.id

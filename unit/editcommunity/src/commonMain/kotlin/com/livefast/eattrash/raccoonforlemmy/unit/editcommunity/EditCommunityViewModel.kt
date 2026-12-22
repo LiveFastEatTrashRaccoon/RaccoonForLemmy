@@ -36,73 +36,87 @@ class EditCommunityViewModel(
 
     override fun reduce(intent: EditCommunityMvi.Intent) {
         when (intent) {
-            EditCommunityMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
+            EditCommunityMvi.Intent.Refresh -> handleRefresh()
 
-            is EditCommunityMvi.Intent.IconSelected -> loadImageIcon(intent.value)
+            is EditCommunityMvi.Intent.IconSelected -> handleIconSelected(intent.value)
 
-            is EditCommunityMvi.Intent.BannerSelected -> loadImageBanner(intent.value)
+            is EditCommunityMvi.Intent.BannerSelected -> handleBannerSelected(intent.value)
 
-            is EditCommunityMvi.Intent.ChangeDescription -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            description = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is EditCommunityMvi.Intent.ChangeDescription -> handleChangeDescription(intent.value)
+
+            is EditCommunityMvi.Intent.ChangeTitle -> handleChangeTitle(intent.value)
+
+            is EditCommunityMvi.Intent.ChangeName -> handleChangeName(intent.value)
+
+            is EditCommunityMvi.Intent.ChangeNsfw -> handleChangeNsfw(intent.value)
+
+            is EditCommunityMvi.Intent.ChangePostingRestrictedToMods ->
+                handleChangePostingRestrictedToMods(intent.value)
+
+            EditCommunityMvi.Intent.Submit -> handleSubmit()
+
+            is EditCommunityMvi.Intent.ChangeVisibility -> handleChangeVisibility(intent.value)
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleChangeDescription(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    description = value,
+                    hasUnsavedChanges = true,
+                )
             }
+        }
+    }
 
-            is EditCommunityMvi.Intent.ChangeTitle -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            title = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+    private fun handleChangeTitle(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    title = value,
+                    hasUnsavedChanges = true,
+                )
             }
+        }
+    }
 
-            is EditCommunityMvi.Intent.ChangeName -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            name = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+    private fun handleChangeName(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    name = value,
+                    hasUnsavedChanges = true,
+                )
             }
+        }
+    }
 
-            is EditCommunityMvi.Intent.ChangeNsfw -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            nsfw = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+    private fun handleChangeNsfw(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    nsfw = value,
+                    hasUnsavedChanges = true,
+                )
             }
+        }
+    }
 
-            is EditCommunityMvi.Intent.ChangePostingRestrictedToMods -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            postingRestrictedToMods = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+    private fun handleChangePostingRestrictedToMods(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    postingRestrictedToMods = value,
+                    hasUnsavedChanges = true,
+                )
             }
-
-            EditCommunityMvi.Intent.Submit -> submit()
-
-            is EditCommunityMvi.Intent.ChangeVisibility -> updateVisibility(intent.value)
         }
     }
 
@@ -135,7 +149,7 @@ class EditCommunityViewModel(
         }
     }
 
-    private fun loadImageIcon(bytes: ByteArray) {
+    private fun handleIconSelected(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -155,7 +169,7 @@ class EditCommunityViewModel(
         }
     }
 
-    private fun loadImageBanner(bytes: ByteArray) {
+    private fun handleBannerSelected(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -175,7 +189,7 @@ class EditCommunityViewModel(
         }
     }
 
-    private fun updateVisibility(value: CommunityVisibilityType) {
+    private fun handleChangeVisibility(value: CommunityVisibilityType) {
         viewModelScope.launch {
             updateState {
                 it.copy(
@@ -186,7 +200,7 @@ class EditCommunityViewModel(
         }
     }
 
-    private fun submit() {
+    private fun handleSubmit() {
         val community = originalCommunity?.copy() ?: CommunityModel()
         val currentState = uiState.value
 

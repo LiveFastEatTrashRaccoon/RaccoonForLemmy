@@ -125,118 +125,96 @@ class FilteredContentsViewModel(
 
     override fun reduce(intent: FilteredContentsMvi.Intent) {
         when (intent) {
-            is FilteredContentsMvi.Intent.ChangeSection -> changeSection(intent.value)
+            is FilteredContentsMvi.Intent.ChangeSection -> handleChangeSection(intent.value)
 
-            FilteredContentsMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
+            FilteredContentsMvi.Intent.Refresh -> handleRefresh()
 
-            FilteredContentsMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            FilteredContentsMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            FilteredContentsMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            FilteredContentsMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            is FilteredContentsMvi.Intent.UpVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleUpVote(post)
-                }
-            }
+            is FilteredContentsMvi.Intent.UpVotePost ->
+                handleUpVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is FilteredContentsMvi.Intent.DownVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleDownVote(post)
-                }
-            }
+            is FilteredContentsMvi.Intent.DownVotePost ->
+                handleDownVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is FilteredContentsMvi.Intent.SavePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleSave(post)
-                }
-            }
+            is FilteredContentsMvi.Intent.SavePost ->
+                handleSavePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is FilteredContentsMvi.Intent.ModFeaturePost ->
-                uiState.value.posts
-                    .firstOrNull { it.id == intent.id }
-                    ?.also { post ->
-                        feature(post)
-                    }
+            is FilteredContentsMvi.Intent.ModFeaturePost -> handleModFeaturePost(intent.id)
 
-            is FilteredContentsMvi.Intent.AdminFeaturePost ->
-                uiState.value.posts
-                    .firstOrNull { it.id == intent.id }
-                    ?.also { post ->
-                        featureLocal(post)
-                    }
+            is FilteredContentsMvi.Intent.AdminFeaturePost -> handleAdminFeaturePost(intent.id)
 
-            is FilteredContentsMvi.Intent.ModLockPost ->
-                uiState.value.posts
-                    .firstOrNull { it.id == intent.id }
-                    ?.also { post ->
-                        lock(post)
-                    }
+            is FilteredContentsMvi.Intent.ModLockPost -> handleModLockPost(intent.id)
 
-            is FilteredContentsMvi.Intent.UpVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.commentId }?.also { comment ->
-                    toggleUpVoteComment(comment)
-                }
-            }
+            is FilteredContentsMvi.Intent.UpVoteComment ->
+                handleUpVoteComment(
+                    commentId = intent.commentId,
+                    feedback = intent.feedback,
+                )
 
-            is FilteredContentsMvi.Intent.DownVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.commentId }?.also { comment ->
-                    toggleDownVoteComment(comment)
-                }
-            }
+            is FilteredContentsMvi.Intent.DownVoteComment ->
+                handleDownVoteComment(
+                    commentId = intent.commentId,
+                    feedback = intent.feedback,
+                )
 
-            is FilteredContentsMvi.Intent.SaveComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.commentId }?.also { comment ->
-                    toggleSaveComment(comment)
-                }
-            }
+            is FilteredContentsMvi.Intent.SaveComment ->
+                handleSaveComment(
+                    commentId = intent.commentId,
+                    feedback = intent.feedback,
+                )
 
-            is FilteredContentsMvi.Intent.ModDistinguishComment ->
-                uiState.value.comments
-                    .firstOrNull {
-                        it.id == intent.commentId
-                    }?.also { comment ->
-                        distinguish(comment)
-                    }
+            is FilteredContentsMvi.Intent.ModDistinguishComment -> handleModDistinguishComment(intent.commentId)
 
             is FilteredContentsMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    if (intent.commentId == null) {
-                        val state = postPaginationManager.extractState()
-                        postNavigationManager.push(state)
-                    }
-                    emitEffect(
-                        FilteredContentsMvi.Effect.OpenDetail(
-                            postId = intent.postId,
-                            commentId = intent.commentId,
-                        ),
-                    )
-                }
+                handleWillOpenDetail(
+                    postId = intent.postId,
+                    commentId = intent.commentId,
+                )
 
-            is FilteredContentsMvi.Intent.ChangedLikedType -> changeLiked(value = intent.value)
+            is FilteredContentsMvi.Intent.ChangedLikedType -> handleChangedLikedType(value = intent.value)
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleWillOpenDetail(postId: Long, commentId: Long?) {
+        viewModelScope.launch {
+            if (commentId == null) {
+                val state = postPaginationManager.extractState()
+                postNavigationManager.push(state)
+            }
+            emitEffect(
+                FilteredContentsMvi.Effect.OpenDetail(
+                    postId = postId,
+                    commentId = commentId,
+                ),
+            )
         }
     }
 
@@ -318,7 +296,7 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun changeSection(section: FilteredContentsSection) {
+    private fun handleChangeSection(section: FilteredContentsSection) {
         viewModelScope.launch {
             updateState {
                 it.copy(section = section)
@@ -387,7 +365,11 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun toggleUpVote(post: PostModel) {
+    private fun handleUpVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newValue = post.myVote <= 0
         val newPost =
             postRepository.asUpVoted(
@@ -413,7 +395,11 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun toggleDownVote(post: PostModel) {
+    private fun handleDownVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newValue = post.myVote >= 0
         val newPost =
             postRepository.asDownVoted(
@@ -435,7 +421,11 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun toggleSave(post: PostModel) {
+    private fun handleSavePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newValue = !post.saved
         val newPost =
             postRepository.asSaved(
@@ -461,7 +451,8 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun feature(post: PostModel) {
+    private fun handleModFeaturePost(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -476,7 +467,8 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun featureLocal(post: PostModel) {
+    private fun handleAdminFeaturePost(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -491,7 +483,8 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun lock(post: PostModel) {
+    private fun handleModLockPost(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -523,7 +516,11 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun toggleUpVoteComment(comment: CommentModel) {
+    private fun handleUpVoteComment(commentId: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         val newValue = comment.myVote <= 0
         val newComment =
             commentRepository.asUpVoted(
@@ -545,7 +542,11 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun toggleDownVoteComment(comment: CommentModel) {
+    private fun handleDownVoteComment(commentId: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         val newValue = comment.myVote >= 0
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
@@ -563,7 +564,11 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun toggleSaveComment(comment: CommentModel) {
+    private fun handleSaveComment(commentId: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         val newValue = !comment.saved
         val newComment =
             commentRepository.asSaved(
@@ -585,7 +590,8 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun distinguish(comment: CommentModel) {
+    private fun handleModDistinguishComment(commentId: Long) {
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newComment =
@@ -617,7 +623,7 @@ class FilteredContentsViewModel(
         }
     }
 
-    private fun changeLiked(value: Boolean) {
+    private fun handleChangedLikedType(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(liked = value) }
             refresh(initial = true)

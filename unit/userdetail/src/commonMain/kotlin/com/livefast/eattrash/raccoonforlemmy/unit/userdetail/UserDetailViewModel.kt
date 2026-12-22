@@ -215,124 +215,133 @@ class UserDetailViewModel(
 
     override fun reduce(intent: UserDetailMvi.Intent) {
         when (intent) {
-            is UserDetailMvi.Intent.ChangeSection -> changeSection(intent.section)
+            is UserDetailMvi.Intent.ChangeSection -> handleChangeSection(intent.section)
 
-            is UserDetailMvi.Intent.DownVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.id }?.also { comment ->
-                    toggleDownVoteComment(comment)
-                }
-            }
+            is UserDetailMvi.Intent.DownVoteComment ->
+                handleDownVoteComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is UserDetailMvi.Intent.DownVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleDownVote(post)
-                }
-            }
+            is UserDetailMvi.Intent.DownVotePost ->
+                handleDownVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            UserDetailMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            UserDetailMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            UserDetailMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            UserDetailMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            UserDetailMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
+            UserDetailMvi.Intent.Refresh -> handleRefresh()
 
-            is UserDetailMvi.Intent.SaveComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.id }?.also { comment ->
-                    toggleSaveComment(comment)
-                }
-            }
+            is UserDetailMvi.Intent.SaveComment ->
+                handleSaveComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is UserDetailMvi.Intent.SavePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleSave(post)
-                }
-            }
+            is UserDetailMvi.Intent.SavePost ->
+                handleSavePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is UserDetailMvi.Intent.UpVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.id }?.also { comment ->
-                    toggleUpVoteComment(comment)
-                }
-            }
+            is UserDetailMvi.Intent.UpVoteComment ->
+                handleUpVoteComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is UserDetailMvi.Intent.UpVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleUpVote(post)
-                }
-            }
+            is UserDetailMvi.Intent.UpVotePost ->
+                handleUpVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is UserDetailMvi.Intent.Share -> {
-                shareHelper.share(intent.url)
-            }
+            is UserDetailMvi.Intent.Share -> handleShare(intent.url)
 
-            UserDetailMvi.Intent.Block -> blockUser()
+            UserDetailMvi.Intent.Block -> handleBlock()
 
-            UserDetailMvi.Intent.BlockInstance -> blockInstance()
+            UserDetailMvi.Intent.BlockInstance -> handleBlockInstance()
 
             is UserDetailMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    if (intent.commentId == null) {
-                        val state = postPaginationManager.extractState()
-                        postNavigationManager.push(state)
-                    }
-                    emitEffect(
-                        UserDetailMvi.Effect.OpenDetail(
-                            postId = intent.postId,
-                            commentId = intent.commentId,
-                        ),
-                    )
-                }
+                handleWillOpenDetail(
+                    postId = intent.postId,
+                    commentId = intent.commentId,
+                )
 
             is UserDetailMvi.Intent.AddUserTag ->
-                addUserTag(name = intent.name, color = intent.color)
+                handleAddUserTag(name = intent.name, color = intent.color)
 
-            is UserDetailMvi.Intent.UpdateTags -> updateTags(intent.ids)
+            is UserDetailMvi.Intent.UpdateTags -> handleUpdateTags(intent.ids)
 
-            is UserDetailMvi.Intent.ChangeSortType -> viewModelScope.launch {
-                val userHandle = uiState.value.user.readableHandle
-                val section = uiState.value.section
-                if (intent.saveAsDefault) {
-                    when (section) {
-                        UserDetailSection.Comments ->
-                            userSortRepository.saveForComments(
-                                handle = userHandle,
-                                value = intent.value.toInt(),
-                            )
-
-                        UserDetailSection.Posts ->
-                            userSortRepository.saveForPosts(
-                                handle = userHandle,
-                                value = intent.value.toInt(),
-                            )
-                    }
-                }
-                applySortType(
+            is UserDetailMvi.Intent.ChangeSortType ->
+                handleChangeSortType(
                     value = intent.value,
-                    section = section,
+                    saveAsDefault = intent.saveAsDefault,
                 )
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleShare(url: String) {
+        shareHelper.share(url)
+    }
+
+    private fun handleWillOpenDetail(postId: Long, commentId: Long?) {
+        viewModelScope.launch {
+            if (commentId == null) {
+                val state = postPaginationManager.extractState()
+                postNavigationManager.push(state)
             }
+            emitEffect(
+                UserDetailMvi.Effect.OpenDetail(
+                    postId = postId,
+                    commentId = commentId,
+                ),
+            )
+        }
+    }
+
+    private fun handleChangeSortType(value: SortType, saveAsDefault: Boolean) {
+        viewModelScope.launch {
+            val userHandle = uiState.value.user.readableHandle
+            val section = uiState.value.section
+            if (saveAsDefault) {
+                when (section) {
+                    UserDetailSection.Comments ->
+                        userSortRepository.saveForComments(
+                            handle = userHandle,
+                            value = value.toInt(),
+                        )
+
+                    UserDetailSection.Posts ->
+                        userSortRepository.saveForPosts(
+                            handle = userHandle,
+                            value = value.toInt(),
+                        )
+                }
+            }
+            applySortType(
+                value = value,
+                section = section,
+            )
         }
     }
 
@@ -356,7 +365,7 @@ class UserDetailViewModel(
         }
     }
 
-    private fun changeSection(section: UserDetailSection) {
+    private fun handleChangeSection(section: UserDetailSection) {
         viewModelScope.launch {
             updateState {
                 it.copy(section = section)
@@ -472,7 +481,11 @@ class UserDetailViewModel(
         }
     }
 
-    private fun toggleUpVote(post: PostModel) {
+    private fun handleUpVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newVote = post.myVote <= 0
         val newPost =
             postRepository.asUpVoted(
@@ -494,7 +507,11 @@ class UserDetailViewModel(
         }
     }
 
-    private fun toggleDownVote(post: PostModel) {
+    private fun handleDownVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newValue = post.myVote >= 0
         val newPost =
             postRepository.asDownVoted(
@@ -516,7 +533,11 @@ class UserDetailViewModel(
         }
     }
 
-    private fun toggleSave(post: PostModel) {
+    private fun handleSavePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newValue = !post.saved
         val newPost =
             postRepository.asSaved(
@@ -538,7 +559,11 @@ class UserDetailViewModel(
         }
     }
 
-    private fun toggleUpVoteComment(comment: CommentModel) {
+    private fun handleUpVoteComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == id } ?: return
         val newValue = comment.myVote <= 0
         val newComment =
             commentRepository.asUpVoted(
@@ -560,7 +585,11 @@ class UserDetailViewModel(
         }
     }
 
-    private fun toggleDownVoteComment(comment: CommentModel) {
+    private fun handleDownVoteComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == id } ?: return
         val newValue = comment.myVote >= 0
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
@@ -578,7 +607,11 @@ class UserDetailViewModel(
         }
     }
 
-    private fun toggleSaveComment(comment: CommentModel) {
+    private fun handleSaveComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == id } ?: return
         val newValue = !comment.saved
         val newComment =
             commentRepository.asSaved(
@@ -634,7 +667,7 @@ class UserDetailViewModel(
         }
     }
 
-    private fun blockUser() {
+    private fun handleBlock() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
             safeCallSuspend {
@@ -650,7 +683,7 @@ class UserDetailViewModel(
         }
     }
 
-    private fun blockInstance() {
+    private fun handleBlockInstance() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
             safeCallSuspend {
@@ -683,7 +716,7 @@ class UserDetailViewModel(
         }
     }
 
-    private fun addUserTag(name: String, color: Int?) {
+    private fun handleAddUserTag(name: String, color: Int?) {
         viewModelScope.launch {
             val accountId = accountRepository.getActive()?.id ?: return@launch
             val model = UserTagModel(name = name, color = color)
@@ -695,7 +728,7 @@ class UserDetailViewModel(
         }
     }
 
-    private fun updateTags(ids: List<Long>) {
+    private fun handleUpdateTags(ids: List<Long>) {
         viewModelScope.launch {
             val accountId = accountRepository.getActive()?.id ?: return@launch
             val username = uiState.value.user.readableHandle

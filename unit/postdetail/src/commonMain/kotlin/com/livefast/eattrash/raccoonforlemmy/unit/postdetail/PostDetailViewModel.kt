@@ -343,132 +343,118 @@ class PostDetailViewModel(
 
     override fun reduce(intent: PostDetailMvi.Intent) {
         when (intent) {
-            PostDetailMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    if (!uiState.value.initial) {
-                        loadNextPage()
-                    }
-                }
+            PostDetailMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            PostDetailMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
+            PostDetailMvi.Intent.Refresh -> handleRefresh()
 
-            PostDetailMvi.Intent.RefreshPost -> refreshPost()
+            PostDetailMvi.Intent.RefreshPost -> handleRefreshPost()
 
-            PostDetailMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            PostDetailMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            is PostDetailMvi.Intent.DownVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments
-                    .firstOrNull { it.id == intent.commentId }
-                    ?.also { comment ->
-                        toggleDownVoteComment(comment)
-                    }
+            is PostDetailMvi.Intent.DownVoteComment ->
+                handleDownVoteComment(
+                    commentId = intent.commentId,
+                    feedback = intent.feedback,
+                )
+
+            is PostDetailMvi.Intent.DownVotePost -> handleDownVotePost(feedback = intent.feedback)
+
+            is PostDetailMvi.Intent.SaveComment ->
+                handleSaveComment(
+                    commentId = intent.commentId,
+                    feedback = intent.feedback,
+                )
+
+            is PostDetailMvi.Intent.SavePost ->
+                handleSavePost(
+                    post = intent.post,
+                    feedback = intent.feedback,
+                )
+
+            is PostDetailMvi.Intent.Share -> handleShare(intent.url)
+
+            is PostDetailMvi.Intent.UpVoteComment ->
+                handleUpVoteComment(
+                    commentId = intent.commentId,
+                    feedback = intent.feedback,
+                )
+
+            is PostDetailMvi.Intent.UpVotePost -> handleUpVotePost(feedback = intent.feedback)
+
+            is PostDetailMvi.Intent.FetchMoreComments -> handleFetchMoreComments(intent.parentId)
+
+            is PostDetailMvi.Intent.DeleteComment -> handleDeleteComment(intent.commentId)
+
+            PostDetailMvi.Intent.DeletePost -> handleDeletePost()
+
+            is PostDetailMvi.Intent.ToggleExpandComment -> handleToggleExpandComment(intent.commentId)
+
+            PostDetailMvi.Intent.ModFeaturePost -> handleModFeaturePost()
+
+            PostDetailMvi.Intent.AdminFeaturePost -> handleAdminFeaturePost()
+
+            PostDetailMvi.Intent.ModLockPost -> handleModLockPost()
+
+            is PostDetailMvi.Intent.ModDistinguishComment -> handleModDistinguishComment(intent.commentId)
+
+            is PostDetailMvi.Intent.ModToggleModUser -> handleModToggleModUser(intent.id)
+
+            is PostDetailMvi.Intent.ChangeSearching -> handleChangeSearching(intent.value)
+
+            is PostDetailMvi.Intent.SetSearch -> handleSetSearch(intent.value)
+
+            PostDetailMvi.Intent.NavigatePrevious -> handleNavigatePrevious()
+
+            PostDetailMvi.Intent.NavigateNext -> handleNavigateNext()
+
+            is PostDetailMvi.Intent.NavigatePreviousComment -> handleNavigatePreviousComment(intent.currentIndex)
+
+            is PostDetailMvi.Intent.NavigateNextComment -> handleNavigateNextComment(intent.currentIndex)
+
+            PostDetailMvi.Intent.RestorePost -> handleRestorePost()
+
+            is PostDetailMvi.Intent.RestoreComment -> handleRestoreComment(intent.commentId)
+
+            is PostDetailMvi.Intent.ChangeSortType -> handleChangeSortType(intent.value)
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            if (!uiState.value.initial) {
+                loadNextPage()
             }
+        }
+    }
 
-            is PostDetailMvi.Intent.DownVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                toggleDownVotePost(uiState.value.post)
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleRefreshPost() {
+        refreshPost()
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleShare(url: String) {
+        shareHelper.share(url)
+    }
+
+    private fun handleFetchMoreComments(parentId: Long) {
+        loadMoreComments(parentId)
+    }
+
+    private fun handleChangeSearching(value: Boolean) {
+        viewModelScope.launch {
+            updateState { it.copy(searching = value) }
+            if (!value) {
+                handleSetSearch("")
             }
-
-            is PostDetailMvi.Intent.SaveComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments
-                    .firstOrNull { it.id == intent.commentId }
-                    ?.also { comment ->
-                        toggleSaveComment(comment)
-                    }
-            }
-
-            is PostDetailMvi.Intent.SavePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                toggleSavePost(intent.post)
-            }
-
-            is PostDetailMvi.Intent.Share -> shareHelper.share(intent.url)
-
-            is PostDetailMvi.Intent.UpVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments
-                    .firstOrNull { it.id == intent.commentId }
-                    ?.also { comment ->
-                        toggleUpVoteComment(comment)
-                    }
-            }
-
-            is PostDetailMvi.Intent.UpVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                toggleUpVotePost(uiState.value.post)
-            }
-
-            is PostDetailMvi.Intent.FetchMoreComments -> loadMoreComments(intent.parentId)
-
-            is PostDetailMvi.Intent.DeleteComment -> deleteComment(intent.commentId)
-
-            PostDetailMvi.Intent.DeletePost -> deletePost()
-
-            is PostDetailMvi.Intent.ToggleExpandComment -> {
-                uiState.value.comments
-                    .firstOrNull { it.id == intent.commentId }
-                    ?.also { comment ->
-                        toggleExpanded(comment)
-                    }
-            }
-
-            PostDetailMvi.Intent.ModFeaturePost -> feature(uiState.value.post)
-
-            PostDetailMvi.Intent.AdminFeaturePost -> featureLocal(uiState.value.post)
-
-            PostDetailMvi.Intent.ModLockPost -> lock(uiState.value.post)
-
-            is PostDetailMvi.Intent.ModDistinguishComment ->
-                uiState.value.comments
-                    .firstOrNull {
-                        it.id == intent.commentId
-                    }?.also { comment ->
-                        distinguish(comment)
-                    }
-
-            is PostDetailMvi.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
-
-            is PostDetailMvi.Intent.ChangeSearching -> {
-                viewModelScope.launch {
-                    updateState { it.copy(searching = intent.value) }
-                    if (!intent.value) {
-                        updateSearchText("")
-                    }
-                }
-            }
-
-            is PostDetailMvi.Intent.SetSearch -> updateSearchText(intent.value)
-
-            PostDetailMvi.Intent.NavigatePrevious -> navigateToPreviousPost()
-
-            PostDetailMvi.Intent.NavigateNext -> navigateToNextPost()
-
-            is PostDetailMvi.Intent.NavigatePreviousComment -> navigateToPreviousComment(intent.currentIndex)
-
-            is PostDetailMvi.Intent.NavigateNextComment -> navigateToNextComment(intent.currentIndex)
-
-            PostDetailMvi.Intent.RestorePost -> restorePost()
-
-            is PostDetailMvi.Intent.RestoreComment -> restoreComment(intent.commentId)
-
-            is PostDetailMvi.Intent.ChangeSortType -> applySortType(intent.value)
         }
     }
 
@@ -609,7 +595,7 @@ class PostDetailViewModel(
         }
     }
 
-    private fun applySortType(value: SortType) {
+    private fun handleChangeSortType(value: SortType) {
         if (uiState.value.sortType == value) {
             return
         }
@@ -687,7 +673,11 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleUpVotePost(post: PostModel) {
+    private fun handleUpVotePost(feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.post
         val newValue = post.myVote <= 0
         val newPost =
             postRepository.asUpVoted(
@@ -713,7 +703,11 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleDownVotePost(post: PostModel) {
+    private fun handleDownVotePost(feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.post
         val newValue = post.myVote >= 0
         val newPost =
             postRepository.asDownVoted(
@@ -741,7 +735,10 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleSavePost(post: PostModel) {
+    private fun handleSavePost(post: PostModel, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = !post.saved
         val newPost =
             postRepository.asSaved(
@@ -784,7 +781,11 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleUpVoteComment(comment: CommentModel) {
+    private fun handleUpVoteComment(commentId: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         val newValue = comment.myVote <= 0
         val newComment =
             commentRepository.asUpVoted(
@@ -810,7 +811,11 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleDownVoteComment(comment: CommentModel) {
+    private fun handleDownVoteComment(commentId: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         val newValue = comment.myVote >= 0
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
@@ -832,7 +837,11 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleSaveComment(comment: CommentModel) {
+    private fun handleSaveComment(commentId: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         val newValue = !comment.saved
         val newComment =
             commentRepository.asSaved(
@@ -858,7 +867,7 @@ class PostDetailViewModel(
         }
     }
 
-    private fun deleteComment(id: Long) {
+    private fun handleDeleteComment(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newComment = commentRepository.delete(id, auth)
@@ -869,7 +878,7 @@ class PostDetailViewModel(
         }
     }
 
-    private fun deletePost() {
+    private fun handleDeletePost() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val postId = uiState.value.post.id
@@ -883,9 +892,9 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleExpanded(comment: CommentModel) {
+    private fun handleToggleExpandComment(commentId: Long) {
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         viewModelScope.launch(Dispatchers.Main) {
-            val commentId = comment.id
             val newExpanded = !comment.expanded
             updateState {
                 val newComments =
@@ -916,7 +925,8 @@ class PostDetailViewModel(
         }
     }
 
-    private fun feature(post: PostModel) {
+    private fun handleModFeaturePost() {
+        val post = uiState.value.post
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -931,7 +941,8 @@ class PostDetailViewModel(
         }
     }
 
-    private fun featureLocal(post: PostModel) {
+    private fun handleAdminFeaturePost() {
+        val post = uiState.value.post
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -946,7 +957,8 @@ class PostDetailViewModel(
         }
     }
 
-    private fun lock(post: PostModel) {
+    private fun handleModLockPost() {
+        val post = uiState.value.post
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -961,7 +973,8 @@ class PostDetailViewModel(
         }
     }
 
-    private fun distinguish(comment: CommentModel) {
+    private fun handleModDistinguishComment(commentId: Long) {
+        val comment = uiState.value.comments.firstOrNull { it.id == commentId } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newComment =
@@ -976,7 +989,7 @@ class PostDetailViewModel(
         }
     }
 
-    private fun toggleModeratorStatus(userId: Long) {
+    private fun handleModToggleModUser(userId: Long) {
         viewModelScope.launch {
             val isModerator = uiState.value.moderators.containsId(userId)
             val auth = identityRepository.authToken.value.orEmpty()
@@ -997,13 +1010,13 @@ class PostDetailViewModel(
         }
     }
 
-    private fun updateSearchText(value: String) {
+    private fun handleSetSearch(value: String) {
         viewModelScope.launch {
             updateState { it.copy(searchText = value) }
         }
     }
 
-    private fun navigateToPreviousPost() {
+    private fun handleNavigatePrevious() {
         val currentId = uiState.value.post.id
         viewModelScope.launch {
             updateState { it.copy(loading = true, initial = true) }
@@ -1013,7 +1026,7 @@ class PostDetailViewModel(
         }
     }
 
-    private fun navigateToNextPost() {
+    private fun handleNavigateNext() {
         val currentId = uiState.value.post.id
         viewModelScope.launch {
             updateState { it.copy(loading = true, initial = true) }
@@ -1040,7 +1053,7 @@ class PostDetailViewModel(
         refresh()
     }
 
-    private fun navigateToPreviousComment(index: Int) {
+    private fun handleNavigatePreviousComment(index: Int) {
         val comments = uiState.value.comments.takeIf { it.isNotEmpty() } ?: return
         val (start, end) = 0 to (index - 1).coerceIn(0, comments.lastIndex) + 1
         val newIndex =
@@ -1067,7 +1080,7 @@ class PostDetailViewModel(
         }
     }
 
-    private fun navigateToNextComment(index: Int) {
+    private fun handleNavigateNextComment(index: Int) {
         val comments = uiState.value.comments.takeIf { it.isNotEmpty() } ?: return
         val (start, end) = (index - 1).coerceAtLeast(0) to comments.lastIndex + 1
         val newIndex =
@@ -1100,12 +1113,12 @@ class PostDetailViewModel(
             // fetch a new page and try again if possible (terminates on pagination end)
             viewModelScope.launch {
                 loadNextPage()
-                navigateToNextComment(index + 1)
+                handleNavigateNextComment(index + 1)
             }
         }
     }
 
-    private fun restorePost() {
+    private fun handleRestorePost() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -1119,7 +1132,7 @@ class PostDetailViewModel(
         }
     }
 
-    private fun restoreComment(id: Long) {
+    private fun handleRestoreComment(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newComment =

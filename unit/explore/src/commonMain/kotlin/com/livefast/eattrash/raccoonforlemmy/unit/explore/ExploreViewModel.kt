@@ -218,117 +218,77 @@ class ExploreViewModel(
 
     override fun reduce(intent: ExploreMvi.Intent) {
         when (intent) {
-            ExploreMvi.Intent.LoadNextPage -> {
-                viewModelScope.launch {
-                    loadNextPage()
-                }
-            }
+            ExploreMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            ExploreMvi.Intent.Refresh -> {
-                viewModelScope.launch {
-                    refresh()
-                }
-            }
+            ExploreMvi.Intent.Refresh -> handleRefresh()
 
-            ExploreMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            ExploreMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            is ExploreMvi.Intent.SetSearch -> setSearch(intent.value)
+            is ExploreMvi.Intent.SetSearch -> handleSetSearch(intent.value)
 
-            is ExploreMvi.Intent.DownVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.results
-                    .firstOrNull {
-                        it is SearchResult.Post && it.model.id == intent.id
-                    }?.also { result ->
-                        toggleDownVote(
-                            post = (result as SearchResult.Post).model,
-                        )
-                    }
-            }
+            is ExploreMvi.Intent.DownVotePost ->
+                handleDownVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ExploreMvi.Intent.SavePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.results
-                    .firstOrNull {
-                        it is SearchResult.Post && it.model.id == intent.id
-                    }?.also { result ->
-                        toggleSave(
-                            post = (result as SearchResult.Post).model,
-                        )
-                    }
-            }
+            is ExploreMvi.Intent.SavePost ->
+                handleSavePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ExploreMvi.Intent.UpVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.results
-                    .firstOrNull {
-                        it is SearchResult.Post && it.model.id == intent.id
-                    }?.also { result ->
-                        toggleUpVote(
-                            post = (result as SearchResult.Post).model,
-                        )
-                    }
-            }
+            is ExploreMvi.Intent.UpVotePost ->
+                handleUpVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ExploreMvi.Intent.DownVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.results
-                    .firstOrNull {
-                        it is SearchResult.Comment && it.model.id == intent.id
-                    }?.also { result ->
-                        toggleDownVoteComment(
-                            comment = (result as SearchResult.Comment).model,
-                        )
-                    }
-            }
+            is ExploreMvi.Intent.DownVoteComment ->
+                handleDownVoteComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ExploreMvi.Intent.SaveComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.results
-                    .firstOrNull {
-                        it is SearchResult.Comment && it.model.id == intent.id
-                    }?.also { result ->
-                        toggleSaveComment(
-                            comment = (result as SearchResult.Comment).model,
-                        )
-                    }
-            }
+            is ExploreMvi.Intent.SaveComment ->
+                handleSaveComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ExploreMvi.Intent.UpVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.results
-                    .firstOrNull {
-                        it is SearchResult.Comment && it.model.id == intent.id
-                    }?.also { result ->
-                        toggleUpVoteComment(
-                            comment = (result as SearchResult.Comment).model,
-                        )
-                    }
-            }
+            is ExploreMvi.Intent.UpVoteComment ->
+                handleUpVoteComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ExploreMvi.Intent.ToggleSubscription -> toggleSubscription(intent.communityId)
+            is ExploreMvi.Intent.ToggleSubscription -> handleToggleSubscription(intent.communityId)
 
-            is ExploreMvi.Intent.ChangeFeedType -> changeListingType(intent.value)
+            is ExploreMvi.Intent.ChangeFeedType -> handleChangeFeedType(intent.value)
 
-            is ExploreMvi.Intent.ChangeSearchResultType -> changeResultType(intent.value)
+            is ExploreMvi.Intent.ChangeSearchResultType -> handleChangeSearchResultType(intent.value)
 
-            is ExploreMvi.Intent.ChangeSortType -> changeSortType(intent.value)
+            is ExploreMvi.Intent.ChangeSortType -> handleChangeSortType(intent.value)
         }
     }
 
-    private fun setSearch(value: String) {
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleSetSearch(value: String) {
         viewModelScope.launch {
             updateState {
                 it.copy(
@@ -339,7 +299,7 @@ class ExploreViewModel(
         }
     }
 
-    private fun changeListingType(value: ListingType) {
+    private fun handleChangeFeedType(value: ListingType) {
         viewModelScope.launch {
             updateState { it.copy(listingType = value) }
             emitEffect(ExploreMvi.Effect.BackToTop)
@@ -347,7 +307,7 @@ class ExploreViewModel(
         }
     }
 
-    private fun changeSortType(value: SortType) {
+    private fun handleChangeSortType(value: SortType) {
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
             emitEffect(ExploreMvi.Effect.BackToTop)
@@ -355,7 +315,7 @@ class ExploreViewModel(
         }
     }
 
-    private fun changeResultType(value: SearchResultType) {
+    private fun handleChangeSearchResultType(value: SearchResultType) {
         viewModelScope.launch {
             updateState { it.copy(resultType = value) }
             emitEffect(ExploreMvi.Effect.BackToTop)
@@ -479,7 +439,14 @@ class ExploreViewModel(
         }
     }
 
-    private fun toggleUpVote(post: PostModel) {
+    private fun handleUpVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post =
+            uiState.value.results
+                .firstOrNull { it is SearchResult.Post && it.model.id == id }
+                ?.let { (it as SearchResult.Post).model } ?: return
         viewModelScope.launch {
             val newVote = post.myVote <= 0
             val newPost =
@@ -525,7 +492,14 @@ class ExploreViewModel(
         }
     }
 
-    private fun toggleDownVote(post: PostModel) {
+    private fun handleDownVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post =
+            uiState.value.results
+                .firstOrNull { it is SearchResult.Post && it.model.id == id }
+                ?.let { (it as SearchResult.Post).model } ?: return
         viewModelScope.launch {
             val newValue = post.myVote >= 0
             val newPost =
@@ -571,7 +545,14 @@ class ExploreViewModel(
         }
     }
 
-    private fun toggleSave(post: PostModel) {
+    private fun handleSavePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post =
+            uiState.value.results
+                .firstOrNull { it is SearchResult.Post && it.model.id == id }
+                ?.let { (it as SearchResult.Post).model } ?: return
         viewModelScope.launch {
             val newValue = !post.saved
             val newPost =
@@ -617,7 +598,14 @@ class ExploreViewModel(
         }
     }
 
-    private fun toggleUpVoteComment(comment: CommentModel) {
+    private fun handleUpVoteComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment =
+            uiState.value.results
+                .firstOrNull { it is SearchResult.Comment && it.model.id == id }
+                ?.let { (it as SearchResult.Comment).model } ?: return
         viewModelScope.launch {
             val newValue = comment.myVote <= 0
             val newComment =
@@ -663,7 +651,14 @@ class ExploreViewModel(
         }
     }
 
-    private fun toggleDownVoteComment(comment: CommentModel) {
+    private fun handleDownVoteComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment =
+            uiState.value.results
+                .firstOrNull { it is SearchResult.Comment && it.model.id == id }
+                ?.let { (it as SearchResult.Comment).model } ?: return
         viewModelScope.launch {
             val newValue = comment.myVote >= 0
             val newComment = commentRepository.asDownVoted(comment, newValue)
@@ -705,7 +700,14 @@ class ExploreViewModel(
         }
     }
 
-    private fun toggleSaveComment(comment: CommentModel) {
+    private fun handleSaveComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment =
+            uiState.value.results
+                .firstOrNull { it is SearchResult.Comment && it.model.id == id }
+                ?.let { (it as SearchResult.Comment).model } ?: return
         viewModelScope.launch {
             val newValue = !comment.saved
             val newComment =
@@ -751,7 +753,7 @@ class ExploreViewModel(
         }
     }
 
-    private fun toggleSubscription(communityId: Long) {
+    private fun handleToggleSubscription(communityId: Long) {
         val community =
             uiState.value.results
                 .firstOrNull {

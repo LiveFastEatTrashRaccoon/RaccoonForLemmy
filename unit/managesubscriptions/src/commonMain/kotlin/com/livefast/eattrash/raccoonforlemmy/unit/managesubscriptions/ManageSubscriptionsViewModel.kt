@@ -98,37 +98,29 @@ class ManageSubscriptionsViewModel(
 
     override fun reduce(intent: ManageSubscriptionsMvi.Intent) {
         when (intent) {
-            ManageSubscriptionsMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            ManageSubscriptionsMvi.Intent.HapticIndication -> handleHapticIndication()
+            ManageSubscriptionsMvi.Intent.Refresh -> handleRefresh()
+            is ManageSubscriptionsMvi.Intent.Unsubscribe -> handleUnsubscribe(intent.id)
+            is ManageSubscriptionsMvi.Intent.DeleteMultiCommunity -> handleDeleteMultiCommunity(intent.id)
+            is ManageSubscriptionsMvi.Intent.ToggleFavorite -> handleToggleFavorite(intent.id)
+            is ManageSubscriptionsMvi.Intent.SetSearch -> handleSetSearch(intent.value)
+            ManageSubscriptionsMvi.Intent.LoadNextPage -> handleLoadNextPage()
+        }
+    }
 
-            ManageSubscriptionsMvi.Intent.Refresh -> viewModelScope.launch { refresh() }
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
 
-            is ManageSubscriptionsMvi.Intent.Unsubscribe -> {
-                uiState.value.communities.firstOrNull { it.id == intent.id }?.also { community ->
-                    unsubscribe(community)
-                }
-            }
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
 
-            is ManageSubscriptionsMvi.Intent.DeleteMultiCommunity -> {
-                uiState.value.multiCommunities
-                    .firstOrNull {
-                        (it.id ?: 0L) == intent.id
-                    }?.also { community ->
-                        deleteMultiCommunity(community)
-                    }
-            }
-
-            is ManageSubscriptionsMvi.Intent.ToggleFavorite -> {
-                uiState.value.communities.firstOrNull { it.id == intent.id }?.also { community ->
-                    toggleFavorite(community)
-                }
-            }
-
-            is ManageSubscriptionsMvi.Intent.SetSearch -> updateSearchText(intent.value)
-
-            ManageSubscriptionsMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
         }
     }
 
@@ -164,7 +156,8 @@ class ManageSubscriptionsViewModel(
         loadNextPage()
     }
 
-    private fun unsubscribe(community: CommunityModel) {
+    private fun handleUnsubscribe(id: Long) {
+        val community = uiState.value.communities.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
             communityRepository.unsubscribe(
@@ -177,7 +170,8 @@ class ManageSubscriptionsViewModel(
         }
     }
 
-    private fun deleteMultiCommunity(community: MultiCommunityModel) {
+    private fun handleDeleteMultiCommunity(id: Long) {
+        val community = uiState.value.multiCommunities.firstOrNull { (it.id ?: 0L) == id } ?: return
         viewModelScope.launch {
             multiCommunityRepository.delete(community)
             updateState {
@@ -206,7 +200,8 @@ class ManageSubscriptionsViewModel(
         }
     }
 
-    private fun toggleFavorite(community: CommunityModel) {
+    private fun handleToggleFavorite(id: Long) {
+        val community = uiState.value.communities.firstOrNull { it.id == id } ?: return
         val communityId = community.id
         viewModelScope.launch {
             val accountId = accountRepository.getActive()?.id ?: 0L
@@ -244,7 +239,7 @@ class ManageSubscriptionsViewModel(
         }
     }
 
-    private fun updateSearchText(value: String) {
+    private fun handleSetSearch(value: String) {
         viewModelScope.launch {
             updateState { it.copy(searchText = value) }
         }

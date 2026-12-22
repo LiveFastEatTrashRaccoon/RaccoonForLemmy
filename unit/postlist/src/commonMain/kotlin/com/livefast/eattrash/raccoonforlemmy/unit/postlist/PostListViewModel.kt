@@ -144,7 +144,7 @@ class PostListViewModel(
             notificationCenter
                 .subscribe(NotificationCenterEvent.ChangeFeedType::class)
                 .onEach { evt ->
-                    applyListingType(evt.value)
+                    handleChangeFeedType(evt.value)
                 }.launchIn(this)
             notificationCenter
                 .subscribe(NotificationCenterEvent.InstanceSelected::class)
@@ -211,111 +211,135 @@ class PostListViewModel(
 
     override fun reduce(intent: PostListMvi.Intent) {
         when (intent) {
-            PostListMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            PostListMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            is PostListMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    if (intent.hardReset) {
-                        refreshUser()
-                    }
-                    refresh()
-                }
+            is PostListMvi.Intent.Refresh -> handleRefresh(hardReset = intent.hardReset)
 
-            is PostListMvi.Intent.ChangeListing -> applyListingType(intent.value)
+            is PostListMvi.Intent.ChangeListing -> handleChangeFeedType(intent.value)
 
             is PostListMvi.Intent.DownVotePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleDownVote(post)
-                }
+                handleDownVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
             is PostListMvi.Intent.SavePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleSave(post)
-                }
+                handleSavePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
             is PostListMvi.Intent.UpVotePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleUpVote(post)
-                }
+                handleUpVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            PostListMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            PostListMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            is PostListMvi.Intent.DeletePost -> deletePost(intent.id)
+            is PostListMvi.Intent.DeletePost -> handleDeletePost(intent.id)
 
-            is PostListMvi.Intent.Share -> shareHelper.share(intent.url)
+            is PostListMvi.Intent.Share -> handleShare(intent.url)
 
-            is PostListMvi.Intent.MarkAsRead ->
-                viewModelScope.launch {
-                    uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                        markAsRead(post)
-                    }
-                }
+            is PostListMvi.Intent.MarkAsRead -> handleMarkAsRead(intent.id)
 
-            PostListMvi.Intent.ClearRead -> clearRead()
+            PostListMvi.Intent.ClearRead -> handleClearRead()
 
-            is PostListMvi.Intent.Hide ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    hide(post)
-                }
+            is PostListMvi.Intent.Hide -> handleHide(intent.id)
 
-            PostListMvi.Intent.PauseZombieMode ->
-                viewModelScope.launch {
-                    updateState { it.copy(zombieModeActive = false) }
-                    zombieModeHelper.pause()
-                }
+            PostListMvi.Intent.PauseZombieMode -> handlePauseZombieMode()
 
-            is PostListMvi.Intent.StartZombieMode ->
-                viewModelScope.launch {
-                    updateState { it.copy(zombieModeActive = true) }
-                    zombieModeHelper.start(
-                        initialValue = intent.index,
-                        interval = settingsRepository.currentSettings.value.zombieModeInterval,
-                    )
-                }
+            is PostListMvi.Intent.StartZombieMode -> handleStartZombieMode(intent.index)
 
-            is PostListMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                        markAsRead(post)
-                        val state = postPaginationManager.extractState()
-                        postNavigationManager.push(state)
-                        emitEffect(PostListMvi.Effect.OpenDetail(post))
-                    }
-                }
+            is PostListMvi.Intent.WillOpenDetail -> handleWillOpenDetail(intent.id)
 
-            is PostListMvi.Intent.ToggleRead ->
-                viewModelScope.launch {
-                    uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                        setRead(post = post, read = !post.read)
-                    }
-                }
+            is PostListMvi.Intent.ToggleRead -> handleToggleRead(intent.id)
 
-            is PostListMvi.Intent.BlockActionSelected -> {
-                val userId = intent.userId
-                val communityId = intent.communityId
-                val instanceId = intent.instanceId
-                when {
-                    userId != null -> blockUser(userId)
-                    communityId != null -> blockCommunity(communityId)
-                    instanceId != null -> blockInstance(instanceId)
-                }
+            is PostListMvi.Intent.BlockActionSelected ->
+                handleBlockActionSelected(
+                    userId = intent.userId,
+                    communityId = intent.communityId,
+                    instanceId = intent.instanceId,
+                )
+
+            is PostListMvi.Intent.ChangeFeedType -> handleChangeFeedType(intent.value)
+
+            is PostListMvi.Intent.ChangeSortType -> handleChangeSortType(intent.value)
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh(hardReset: Boolean) {
+        viewModelScope.launch {
+            if (hardReset) {
+                refreshUser()
             }
+            refresh()
+        }
+    }
 
-            is PostListMvi.Intent.ChangeFeedType -> applyListingType(intent.value)
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
 
-            is PostListMvi.Intent.ChangeSortType -> applySortType(intent.value)
+    private fun handleShare(url: String) {
+        shareHelper.share(url)
+    }
+
+    private fun handleMarkAsRead(id: Long) {
+        viewModelScope.launch {
+            uiState.value.posts.firstOrNull { it.id == id }?.also { post ->
+                markAsRead(post)
+            }
+        }
+    }
+
+    private fun handlePauseZombieMode() {
+        viewModelScope.launch {
+            updateState { it.copy(zombieModeActive = false) }
+            zombieModeHelper.pause()
+        }
+    }
+
+    private fun handleStartZombieMode(index: Int) {
+        viewModelScope.launch {
+            updateState { it.copy(zombieModeActive = true) }
+            zombieModeHelper.start(
+                initialValue = index,
+                interval = settingsRepository.currentSettings.value.zombieModeInterval,
+            )
+        }
+    }
+
+    private fun handleWillOpenDetail(id: Long) {
+        viewModelScope.launch {
+            uiState.value.posts.firstOrNull { it.id == id }?.also { post ->
+                markAsRead(post)
+                val state = postPaginationManager.extractState()
+                postNavigationManager.push(state)
+                emitEffect(PostListMvi.Effect.OpenDetail(post))
+            }
+        }
+    }
+
+    private fun handleToggleRead(id: Long) {
+        viewModelScope.launch {
+            uiState.value.posts.firstOrNull { it.id == id }?.also { post ->
+                setRead(post = post, read = !post.read)
+            }
+        }
+    }
+
+    private fun handleBlockActionSelected(userId: Long?, communityId: Long?, instanceId: Long?) {
+        when {
+            userId != null -> blockUser(userId)
+            communityId != null -> blockCommunity(communityId)
+            instanceId != null -> blockInstance(instanceId)
         }
     }
 
@@ -390,7 +414,7 @@ class PostListViewModel(
         }
     }
 
-    private fun applySortType(value: SortType) {
+    private fun handleChangeSortType(value: SortType) {
         if (uiState.value.sortType == value) {
             return
         }
@@ -402,7 +426,7 @@ class PostListViewModel(
         }
     }
 
-    private fun applyListingType(value: ListingType) {
+    private fun handleChangeFeedType(value: ListingType) {
         if (uiState.value.listingType == value) {
             return
         }
@@ -414,7 +438,11 @@ class PostListViewModel(
         }
     }
 
-    private fun toggleUpVote(post: PostModel) {
+    private fun handleUpVotePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newVote = post.myVote <= 0
         val newPost =
             postRepository.asUpVoted(
@@ -467,7 +495,11 @@ class PostListViewModel(
         }
     }
 
-    private fun toggleDownVote(post: PostModel) {
+    private fun handleDownVotePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = post.myVote >= 0
         val newPost =
             postRepository.asDownVoted(
@@ -496,7 +528,11 @@ class PostListViewModel(
         }
     }
 
-    private fun toggleSave(post: PostModel) {
+    private fun handleSavePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = !post.saved
         val newPost =
             postRepository.asSaved(
@@ -554,7 +590,7 @@ class PostListViewModel(
         }
     }
 
-    private fun deletePost(id: Long) {
+    private fun handleDeletePost(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost = postRepository.delete(id = id, auth = auth)
@@ -572,7 +608,7 @@ class PostListViewModel(
         }
     }
 
-    private fun clearRead() {
+    private fun handleClearRead() {
         viewModelScope.launch {
             hideReadPosts = true
             updateState {
@@ -582,7 +618,8 @@ class PostListViewModel(
         }
     }
 
-    private fun hide(post: PostModel) {
+    private fun handleHide(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val success =

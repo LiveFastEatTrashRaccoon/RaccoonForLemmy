@@ -13,6 +13,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoordinator
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionModel
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
@@ -103,55 +104,70 @@ class InboxMentionsViewModel(
 
     override fun reduce(intent: InboxMentionsMvi.Intent) {
         when (intent) {
-            InboxMentionsMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            InboxMentionsMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            InboxMentionsMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                    emitEffect(InboxMentionsMvi.Effect.BackToTop)
-                }
+            InboxMentionsMvi.Intent.Refresh -> handleRefresh()
 
-            is InboxMentionsMvi.Intent.MarkAsRead ->
-                viewModelScope.launch {
-                    val mention = uiState.value.mentions.first { it.id == intent.id }
-                    markAsRead(
-                        read = intent.read,
-                        mention = mention,
-                    )
-                }
+            is InboxMentionsMvi.Intent.MarkAsRead -> handleMarkAsRead(id = intent.id, read = intent.read)
 
-            InboxMentionsMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            InboxMentionsMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            is InboxMentionsMvi.Intent.DownVoteComment -> {
-                val mention = uiState.value.mentions.first { it.id == intent.id }
-                toggleDownVoteComment(mention)
-            }
+            is InboxMentionsMvi.Intent.DownVoteComment -> handleDownVoteComment(intent.id)
 
-            is InboxMentionsMvi.Intent.UpVoteComment -> {
-                val mention = uiState.value.mentions.first { it.id == intent.id }
-                toggleUpVoteComment(mention)
-            }
+            is InboxMentionsMvi.Intent.UpVoteComment -> handleUpVoteComment(intent.id)
 
             is InboxMentionsMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    uiState.value.mentions.firstOrNull { it.id == intent.id }?.also { mention ->
-                        if (!mention.read) {
-                            markAsRead(
-                                mention = mention,
-                                read = true,
-                            )
-                        }
-                        emitEffect(
-                            InboxMentionsMvi.Effect.OpenDetail(
-                                post = intent.post,
-                                commentId = intent.commentId,
-                            ),
-                        )
-                    }
+                handleWillOpenDetail(
+                    id = intent.id,
+                    post = intent.post,
+                    commentId = intent.commentId,
+                )
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+            emitEffect(InboxMentionsMvi.Effect.BackToTop)
+        }
+    }
+
+    private fun handleMarkAsRead(id: Long, read: Boolean) {
+        viewModelScope.launch {
+            val mention = uiState.value.mentions.first { it.id == id }
+            markAsRead(
+                read = read,
+                mention = mention,
+            )
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleWillOpenDetail(id: Long, post: PostModel, commentId: Long) {
+        viewModelScope.launch {
+            uiState.value.mentions.firstOrNull { it.id == id }?.also { mention ->
+                if (!mention.read) {
+                    markAsRead(
+                        mention = mention,
+                        read = true,
+                    )
                 }
+                emitEffect(
+                    InboxMentionsMvi.Effect.OpenDetail(
+                        post = post,
+                        commentId = commentId,
+                    ),
+                )
+            }
         }
     }
 
@@ -259,7 +275,8 @@ class InboxMentionsViewModel(
         updateUnreadItems()
     }
 
-    private fun toggleUpVoteComment(mention: PersonMentionModel) {
+    private fun handleUpVoteComment(id: Long) {
+        val mention = uiState.value.mentions.first { it.id == id }
         val newValue = mention.myVote <= 0
         val newMention =
             commentRepository.asUpVoted(
@@ -292,7 +309,8 @@ class InboxMentionsViewModel(
         }
     }
 
-    private fun toggleDownVoteComment(mention: PersonMentionModel) {
+    private fun handleDownVoteComment(id: Long) {
+        val mention = uiState.value.mentions.first { it.id == id }
         val newValue = mention.myVote >= 0
         val newMention =
             commentRepository.asDownVoted(

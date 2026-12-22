@@ -83,23 +83,24 @@ class MultiCommunityEditorViewModel(
 
     override fun reduce(intent: MultiCommunityEditorMvi.Intent) {
         when (intent) {
-            is MultiCommunityEditorMvi.Intent.SelectImage -> selectImage(intent.index)
+            is MultiCommunityEditorMvi.Intent.SelectImage -> handleSelectImage(intent.index)
+            is MultiCommunityEditorMvi.Intent.SetName -> handleSetName(intent.value)
+            is MultiCommunityEditorMvi.Intent.ToggleCommunity -> handleToggleCommunity(intent.id)
+            is MultiCommunityEditorMvi.Intent.SetSearch -> handleSetSearch(intent.value)
+            MultiCommunityEditorMvi.Intent.LoadNextPage -> handleLoadNextPage()
+            MultiCommunityEditorMvi.Intent.Submit -> handleSubmit()
+        }
+    }
 
-            is MultiCommunityEditorMvi.Intent.SetName ->
-                viewModelScope.launch {
-                    updateState { it.copy(name = intent.value) }
-                }
+    private fun handleSetName(value: String) {
+        viewModelScope.launch {
+            updateState { it.copy(name = value) }
+        }
+    }
 
-            is MultiCommunityEditorMvi.Intent.ToggleCommunity -> toggleCommunity(intent.id)
-
-            is MultiCommunityEditorMvi.Intent.SetSearch -> setSearch(intent.value)
-
-            MultiCommunityEditorMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
-
-            MultiCommunityEditorMvi.Intent.Submit -> submit()
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
         }
     }
 
@@ -143,13 +144,13 @@ class MultiCommunityEditorViewModel(
         }
     }
 
-    private fun setSearch(value: String) {
+    private fun handleSetSearch(value: String) {
         viewModelScope.launch {
             updateState { it.copy(searchText = value) }
         }
     }
 
-    private fun selectImage(index: Int?) {
+    private fun handleSelectImage(index: Int?) {
         viewModelScope.launch {
             val image =
                 if (index == null) {
@@ -161,7 +162,7 @@ class MultiCommunityEditorViewModel(
         }
     }
 
-    private fun toggleCommunity(communityId: Long) {
+    private fun handleToggleCommunity(communityId: Long) {
         viewModelScope.launch {
             val currentCommunityIds = uiState.value.selectedCommunityIds
             val shouldBeRemoved = currentCommunityIds.contains(communityId)
@@ -192,7 +193,7 @@ class MultiCommunityEditorViewModel(
         }
     }
 
-    private fun submit() {
+    private fun handleSubmit() {
         viewModelScope.launch {
             updateState { it.copy(nameError = null) }
         }

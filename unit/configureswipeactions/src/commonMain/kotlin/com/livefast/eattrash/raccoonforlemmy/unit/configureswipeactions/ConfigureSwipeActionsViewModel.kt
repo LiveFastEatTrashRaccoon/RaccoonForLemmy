@@ -52,34 +52,35 @@ class ConfigureSwipeActionsViewModel(
     override fun reduce(intent: ConfigureSwipeActionsMvi.Intent) {
         when (intent) {
             is ConfigureSwipeActionsMvi.Intent.DeleteActionComments ->
-                removeActionComments(
+                handleDeleteActionComments(
                     action = intent.value,
                     direction = intent.direction,
                 )
 
             is ConfigureSwipeActionsMvi.Intent.DeleteActionInbox ->
-                removeActionInbox(
+                handleDeleteActionInbox(
                     action = intent.value,
                     direction = intent.direction,
                 )
 
             is ConfigureSwipeActionsMvi.Intent.DeleteActionPosts ->
-                removeActionPosts(
+                handleDeleteActionPosts(
                     action = intent.value,
                     direction = intent.direction,
                 )
 
-            ConfigureSwipeActionsMvi.Intent.ResetActionsComments -> resetActionsComments()
+            ConfigureSwipeActionsMvi.Intent.ResetActionsComments -> handleResetActionsComments()
 
-            ConfigureSwipeActionsMvi.Intent.ResetActionsInbox -> resetActionsInbox()
+            ConfigureSwipeActionsMvi.Intent.ResetActionsInbox -> handleResetActionsInbox()
 
-            ConfigureSwipeActionsMvi.Intent.ResetActionsPosts -> resetActionsPosts()
+            ConfigureSwipeActionsMvi.Intent.ResetActionsPosts -> handleResetActionsPosts()
 
-            is ConfigureSwipeActionsMvi.Intent.ActionSelected -> handleActionSelected(
-                action = intent.value,
-                direction = intent.direction,
-                target = intent.target,
-            )
+            is ConfigureSwipeActionsMvi.Intent.ActionSelected ->
+                handleActionSelected(
+                    action = intent.value,
+                    direction = intent.direction,
+                    target = intent.target,
+                )
         }
     }
 
@@ -171,7 +172,7 @@ class ConfigureSwipeActionsViewModel(
         }
     }
 
-    private fun removeActionPosts(action: ActionOnSwipe, direction: ActionOnSwipeDirection) {
+    private fun handleDeleteActionPosts(action: ActionOnSwipe, direction: ActionOnSwipeDirection) {
         viewModelScope.launch {
             val settings = settingsRepository.currentSettings.value
             val accountId = accountRepository.getActive()?.id ?: return@launch
@@ -265,7 +266,7 @@ class ConfigureSwipeActionsViewModel(
         }
     }
 
-    private fun removeActionComments(action: ActionOnSwipe, direction: ActionOnSwipeDirection) {
+    private fun handleDeleteActionComments(action: ActionOnSwipe, direction: ActionOnSwipeDirection) {
         viewModelScope.launch {
             val settings = settingsRepository.currentSettings.value
             val accountId = accountRepository.getActive()?.id ?: return@launch
@@ -359,7 +360,7 @@ class ConfigureSwipeActionsViewModel(
         }
     }
 
-    private fun removeActionInbox(action: ActionOnSwipe, direction: ActionOnSwipeDirection) {
+    private fun handleDeleteActionInbox(action: ActionOnSwipe, direction: ActionOnSwipeDirection) {
         viewModelScope.launch {
             val settings = settingsRepository.currentSettings.value
             val accountId = accountRepository.getActive()?.id ?: return@launch
@@ -406,7 +407,7 @@ class ConfigureSwipeActionsViewModel(
         }
     }
 
-    private fun resetActionsPosts() {
+    private fun handleResetActionsPosts() {
         val settings = settingsRepository.currentSettings.value
         val newSettings =
             settings.copy(
@@ -436,7 +437,7 @@ class ConfigureSwipeActionsViewModel(
         }
     }
 
-    private fun resetActionsComments() {
+    private fun handleResetActionsComments() {
         val settings = settingsRepository.currentSettings.value
         val newSettings =
             settings.copy(
@@ -466,7 +467,7 @@ class ConfigureSwipeActionsViewModel(
         }
     }
 
-    private fun resetActionsInbox() {
+    private fun handleResetActionsInbox() {
         val settings = settingsRepository.currentSettings.value
         val newSettings =
             settings.copy(

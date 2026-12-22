@@ -50,21 +50,21 @@ class ZoomableImageViewModel(
 
     override fun reduce(intent: ZoomableImageMvi.Intent) {
         when (intent) {
-            is ZoomableImageMvi.Intent.SaveToGallery -> downloadAndSave(intent.source)
+            is ZoomableImageMvi.Intent.SaveToGallery -> handleSaveToGallery(intent.source)
 
-            is ZoomableImageMvi.Intent.ChangeContentScale -> changeContentScale(intent.contentScale)
+            is ZoomableImageMvi.Intent.ChangeContentScale -> handleChangeContentScale(intent.contentScale)
 
             is ZoomableImageMvi.Intent.ShareImageModeSelected.ModeFile ->
-                shareFile(
+                handleShareImageFile(
                     url = intent.url,
                     folder = intent.source,
                 )
 
-            is ZoomableImageMvi.Intent.ShareImageModeSelected.ModeUrl -> shareUrl(intent.url)
+            is ZoomableImageMvi.Intent.ShareImageModeSelected.ModeUrl -> handleShareImageUrl(intent.url)
         }
     }
 
-    private fun downloadAndSave(folder: String) {
+    private fun handleSaveToGallery(folder: String) {
         if (uiState.value.loading) {
             return
         }
@@ -90,13 +90,13 @@ class ZoomableImageViewModel(
         }
     }
 
-    private fun shareUrl(url: String) {
+    private fun handleShareImageUrl(url: String) {
         safeCall {
             shareHelper.share(url)
         }
     }
 
-    private fun shareFile(url: String, folder: String) {
+    private fun handleShareImageFile(url: String, folder: String) {
         if (uiState.value.loading) {
             return
         }
@@ -127,7 +127,7 @@ class ZoomableImageViewModel(
         }
     }
 
-    private fun changeContentScale(contentScale: ContentScale) {
+    private fun handleChangeContentScale(contentScale: ContentScale) {
         imagePreloadManager.remove(url)
         viewModelScope.launch {
             updateState {

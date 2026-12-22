@@ -65,16 +65,18 @@ class SelectCommunityViewModel(
 
     override fun reduce(intent: SelectCommunityMvi.Intent) {
         when (intent) {
-            is SelectCommunityMvi.Intent.SetSearch -> setSearch(intent.value)
-
-            SelectCommunityMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            is SelectCommunityMvi.Intent.SetSearch -> handleSetSearch(intent.value)
+            SelectCommunityMvi.Intent.LoadNextPage -> handleLoadNextPage()
         }
     }
 
-    private fun setSearch(value: String) {
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleSetSearch(value: String) {
         viewModelScope.launch {
             updateState { it.copy(searchText = value) }
         }
