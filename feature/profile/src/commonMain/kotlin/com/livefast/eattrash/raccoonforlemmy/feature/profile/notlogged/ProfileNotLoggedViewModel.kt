@@ -36,10 +36,13 @@ class ProfileNotLoggedViewModel(private val identityRepository: IdentityReposito
 
     override fun reduce(intent: ProfileNotLoggedMvi.Intent) {
         when (intent) {
-            ProfileNotLoggedMvi.Intent.Retry ->
-                viewModelScope.launch {
-                    identityRepository.refreshLoggedState()
-                }
+            ProfileNotLoggedMvi.Intent.Retry -> handleRetry()
+        }
+    }
+
+    private fun handleRetry() {
+        viewModelScope.launch {
+            identityRepository.refreshLoggedState()
         }
     }
 }

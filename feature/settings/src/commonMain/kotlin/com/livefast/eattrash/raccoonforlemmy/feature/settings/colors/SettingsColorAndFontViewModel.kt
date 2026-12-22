@@ -104,33 +104,28 @@ class SettingsColorAndFontViewModel(
 
     override fun reduce(intent: Intent) {
         when (intent) {
-            is Intent.ChangeDynamicColors -> changeDynamicColors(intent.value)
-
-            is Intent.ChangeRandomColor -> changeRandomColor(intent.value)
-
-            is Intent.ChangeCommentBarTheme -> changeCommentBarTheme(intent.value)
-
-            is Intent.ChangeFontFamily -> changeFontFamily(intent.value)
-
-            is Intent.ChangeFontSize -> changeUiFontScale(intent.value)
-
-            is Intent.ChangeTheme -> changeTheme(intent.value)
-
-            is Intent.ChangeThemeColor -> changeCustomSeedColor(intent.value)
-
-            is Intent.ChangeActionColor -> {
-                when (intent.type) {
-                    CustomColorType.SaveColor -> changeSaveColor(intent.value)
-                    CustomColorType.ReplyColor -> changeReplyColor(intent.value)
-                    CustomColorType.DownvoteColor -> changeDownVoteColor(intent.value)
-                    CustomColorType.UpvoteColor -> changeUpVoteColor(intent.value)
-                    CustomColorType.None -> Unit
-                }
-            }
+            is Intent.ChangeDynamicColors -> handleChangeDynamicColors(intent.value)
+            is Intent.ChangeRandomColor -> handleChangeRandomColor(intent.value)
+            is Intent.ChangeCommentBarTheme -> handleChangeCommentBarTheme(intent.value)
+            is Intent.ChangeFontFamily -> handleChangeFontFamily(intent.value)
+            is Intent.ChangeFontSize -> handleChangeFontSize(intent.value)
+            is Intent.ChangeTheme -> handleChangeTheme(intent.value)
+            is Intent.ChangeThemeColor -> handleChangeThemeColor(intent.value)
+            is Intent.ChangeActionColor -> handleChangeActionColor(type = intent.type, value = intent.value)
         }
     }
 
-    private fun changeTheme(value: UiTheme) {
+    private fun handleChangeActionColor(type: CustomColorType, value: Color?) {
+        when (type) {
+            CustomColorType.SaveColor -> changeSaveColor(value)
+            CustomColorType.ReplyColor -> changeReplyColor(value)
+            CustomColorType.DownvoteColor -> changeDownVoteColor(value)
+            CustomColorType.UpvoteColor -> changeUpVoteColor(value)
+            CustomColorType.None -> Unit
+        }
+    }
+
+    private fun handleChangeTheme(value: UiTheme) {
         themeRepository.changeUiTheme(value)
         viewModelScope.launch {
             val settings =
@@ -139,7 +134,7 @@ class SettingsColorAndFontViewModel(
         }
     }
 
-    private fun changeFontFamily(value: UiFontFamily) {
+    private fun handleChangeFontFamily(value: UiFontFamily) {
         themeRepository.changeUiFontFamily(value)
         viewModelScope.launch {
             val settings =
@@ -150,7 +145,7 @@ class SettingsColorAndFontViewModel(
         }
     }
 
-    private fun changeUiFontScale(value: Float) {
+    private fun handleChangeFontSize(value: Float) {
         themeRepository.changeUiFontScale(value)
         viewModelScope.launch {
             val settings =
@@ -161,7 +156,7 @@ class SettingsColorAndFontViewModel(
         }
     }
 
-    private fun changeDynamicColors(value: Boolean) {
+    private fun handleChangeDynamicColors(value: Boolean) {
         themeRepository.changeDynamicColors(value)
         viewModelScope.launch {
             val oldSettings = settingsRepository.currentSettings.value
@@ -175,7 +170,7 @@ class SettingsColorAndFontViewModel(
         }
     }
 
-    private fun changeRandomColor(value: Boolean) {
+    private fun handleChangeRandomColor(value: Boolean) {
         viewModelScope.launch {
             val oldSettings = settingsRepository.currentSettings.value
             val newDynamicColors = if (value) false else oldSettings.dynamicColors
@@ -189,7 +184,7 @@ class SettingsColorAndFontViewModel(
         }
     }
 
-    private fun changeCustomSeedColor(value: Color?) {
+    private fun handleChangeThemeColor(value: Color?) {
         themeRepository.changeCustomSeedColor(value)
         viewModelScope.launch {
             val settings =
@@ -244,7 +239,7 @@ class SettingsColorAndFontViewModel(
         }
     }
 
-    private fun changeCommentBarTheme(value: CommentBarTheme) {
+    private fun handleChangeCommentBarTheme(value: CommentBarTheme) {
         themeRepository.changeCommentBarTheme(value)
         viewModelScope.launch {
             val settings =

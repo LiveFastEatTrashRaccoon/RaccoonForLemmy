@@ -80,13 +80,14 @@ class MainViewModel(
 
     override fun reduce(intent: MainMvi.Intent) {
         when (intent) {
-            is MainMvi.Intent.SetBottomBarOffsetHeightPx -> {
-                viewModelScope.launch {
-                    updateState { it.copy(bottomBarOffsetHeightPx = intent.value) }
-                }
-            }
+            is MainMvi.Intent.SetBottomBarOffsetHeightPx -> handleSetBottomBarOffsetHeightPx(intent.value)
+            MainMvi.Intent.ReadAllInbox -> handleReadAllInbox()
+        }
+    }
 
-            MainMvi.Intent.ReadAllInbox -> markAllRead()
+    private fun handleSetBottomBarOffsetHeightPx(value: Float) {
+        viewModelScope.launch {
+            updateState { it.copy(bottomBarOffsetHeightPx = value) }
         }
     }
 
@@ -104,7 +105,7 @@ class MainViewModel(
         }
     }
 
-    private fun markAllRead() {
+    private fun handleReadAllInbox() {
         if (inboxCoordinator.totalUnread.value == 0) {
             return
         }

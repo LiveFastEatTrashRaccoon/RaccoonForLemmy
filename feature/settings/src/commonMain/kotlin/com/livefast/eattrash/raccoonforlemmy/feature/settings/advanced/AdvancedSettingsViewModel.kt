@@ -120,84 +120,98 @@ class AdvancedSettingsViewModel(
     override fun reduce(intent: AdvancedSettingsMvi.Intent) {
         when (intent) {
             is AdvancedSettingsMvi.Intent.ChangeNavBarTitlesVisible ->
-                changeNavBarTitlesVisible(intent.value)
+                handleChangeNavBarTitlesVisible(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeEnableDoubleTapAction ->
-                changeEnableDoubleTapAction(intent.value)
+                handleChangeEnableDoubleTapAction(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeAutoLoadImages -> changeAutoLoadImages(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeAutoLoadImages ->
+                handleChangeAutoLoadImages(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeAutoExpandComments ->
-                changeAutoExpandComments(intent.value)
+                handleChangeAutoExpandComments(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeHideNavigationBarWhileScrolling ->
-                changeHideNavigationBarWhileScrolling(intent.value)
+                handleChangeHideNavigationBarWhileScrolling(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeMarkAsReadWhileScrolling ->
-                changeMarkAsReadWhileScrolling(intent.value)
+                handleChangeMarkAsReadWhileScrolling(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeMarkAsReadOnInteraction ->
-                changeMarkAsReadOnInteraction(intent.value)
+                handleChangeMarkAsReadOnInteraction(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeSearchPostTitleOnly ->
-                changeSearchPostTitleOnly(intent.value)
+                handleChangeSearchPostTitleOnly(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeInfiniteScrollDisabled ->
-                changeInfiniteScrollDisabled(intent.value)
+                handleChangeInfiniteScrollDisabled(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeImageSourcePath -> changeImageSourcePath(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeImageSourcePath ->
+                handleChangeImageSourcePath(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeDefaultLanguage ->
-                changeDefaultLanguageId(intent.value)
+                handleChangeDefaultLanguage(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeFadeReadPosts -> changeFadeReadPosts(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeFadeReadPosts ->
+                handleChangeFadeReadPosts(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeShowUnreadComments ->
-                changeShowUnreadPosts(intent.value)
+                handleChangeShowUnreadComments(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ExportSettings -> handleExportSettings()
+            is AdvancedSettingsMvi.Intent.ExportSettings ->
+                handleExportSettings()
 
-            is AdvancedSettingsMvi.Intent.ImportSettings -> handleImportSettings(intent.content)
+            is AdvancedSettingsMvi.Intent.ImportSettings ->
+                handleImportSettings(intent.content)
 
             is AdvancedSettingsMvi.Intent.ChangeEnableButtonsToScrollBetweenComments ->
-                changeEnableButtonsToScrollBetweenComments(intent.value)
+                handleChangeEnableButtonsToScrollBetweenComments(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeEnableToggleFavoriteInNavDrawer ->
-                changeEnableToggleFavoriteInNavDrawer(intent.value)
+                handleChangeEnableToggleFavoriteInNavDrawer(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeUseAvatarAsProfileNavigationIcon ->
-                changeUseAvatarAsProfileNavigationIcon(intent.value)
+                handleChangeUseAvatarAsProfileNavigationIcon(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeOpenPostWebPageOnImageClick ->
-                changeOpenPostWebPageOnImageClick(intent.value)
+                handleChangeOpenPostWebPageOnImageClick(intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeRestrictLocalUserSearch ->
-                changeRestrictLocalUserSearch(intent.value)
+                handleChangeRestrictLocalUserSearch(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeAppIconVariant -> changeAppIconVariant(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeAppIconVariant ->
+                handleChangeAppIconVariant(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeExploreFeedType -> changeExploreType(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeExploreFeedType ->
+                handleChangeExploreFeedType(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeExploreResultType -> changeExploreResultType(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeExploreResultType ->
+                handleChangeExploreResultType(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeFabAction -> changeFabAction(intent.target, intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeFabAction ->
+                handleChangeFabAction(intent.target, intent.value)
 
             is AdvancedSettingsMvi.Intent.ChangeInboxBackgroundCheckPeriod ->
-                changeInboxBackgroundCheckPeriod(intent.value)
+                handleChangeInboxBackgroundCheckPeriod(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeInboxType -> changeDefaultInboxUnreadOnly(intent.unreadOnly)
+            is AdvancedSettingsMvi.Intent.ChangeInboxType ->
+                handleChangeInboxType(intent.unreadOnly)
 
-            is AdvancedSettingsMvi.Intent.ChangeSystemBarTheme -> changeSystemBarTheme(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeSystemBarTheme ->
+                handleChangeSystemBarTheme(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeZombieInterval -> changeZombieModeInterval(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeZombieInterval ->
+                handleChangeZombieInterval(intent.value)
 
-            is AdvancedSettingsMvi.Intent.ChangeZombieScrollAmount -> changeZombieModeScrollAmount(intent.value)
+            is AdvancedSettingsMvi.Intent.ChangeZombieScrollAmount ->
+                handleChangeZombieScrollAmount(intent.value)
 
-            is AdvancedSettingsMvi.Intent.SelectInboxPreviewMaxLines -> changeInboxPreviewMaxLines(intent.value)
+            is AdvancedSettingsMvi.Intent.SelectInboxPreviewMaxLines ->
+                handleSelectInboxPreviewMaxLines(intent.value)
         }
     }
 
-    private fun changeNavBarTitlesVisible(value: Boolean) {
+    private fun handleChangeNavBarTitlesVisible(value: Boolean) {
         themeRepository.changeNavItemTitles(value)
         viewModelScope.launch {
             val settings =
@@ -206,7 +220,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeEnableDoubleTapAction(value: Boolean) {
+    private fun handleChangeEnableDoubleTapAction(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(enableDoubleTapAction = value) }
             val settings =
@@ -215,7 +229,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeAutoLoadImages(value: Boolean) {
+    private fun handleChangeAutoLoadImages(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(autoLoadImages = value) }
             val settings = settingsRepository.currentSettings.value.copy(autoLoadImages = value)
@@ -223,7 +237,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeAutoExpandComments(value: Boolean) {
+    private fun handleChangeAutoExpandComments(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(autoExpandComments = value) }
             val settings = settingsRepository.currentSettings.value.copy(autoExpandComments = value)
@@ -231,7 +245,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeHideNavigationBarWhileScrolling(value: Boolean) {
+    private fun handleChangeHideNavigationBarWhileScrolling(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(hideNavigationBarWhileScrolling = value) }
             val settings =
@@ -240,7 +254,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeMarkAsReadWhileScrolling(value: Boolean) {
+    private fun handleChangeMarkAsReadWhileScrolling(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(markAsReadWhileScrolling = value) }
             val settings =
@@ -249,7 +263,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeMarkAsReadOnInteraction(value: Boolean) {
+    private fun handleChangeMarkAsReadOnInteraction(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(markAsReadOnInteraction = value) }
             val settings =
@@ -258,7 +272,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeZombieModeInterval(value: Duration) {
+    private fun handleChangeZombieInterval(value: Duration) {
         viewModelScope.launch {
             updateState { it.copy(zombieModeInterval = value) }
             val settings = settingsRepository.currentSettings.value.copy(zombieModeInterval = value)
@@ -266,7 +280,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeZombieModeScrollAmount(value: Float) {
+    private fun handleChangeZombieScrollAmount(value: Float) {
         viewModelScope.launch {
             updateState { it.copy(zombieModeScrollAmount = value) }
             val settings =
@@ -275,7 +289,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeDefaultInboxUnreadOnly(value: Boolean) {
+    private fun handleChangeInboxType(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(defaultInboxUnreadOnly = value) }
             val settings =
@@ -285,7 +299,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeSearchPostTitleOnly(value: Boolean) {
+    private fun handleChangeSearchPostTitleOnly(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(searchPostTitleOnly = value) }
             val settings =
@@ -294,7 +308,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeExploreType(value: ListingType) {
+    private fun handleChangeExploreFeedType(value: ListingType) {
         viewModelScope.launch {
             updateState { it.copy(defaultExploreType = value) }
             val settings =
@@ -304,7 +318,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeExploreResultType(value: SearchResultType) {
+    private fun handleChangeExploreResultType(value: SearchResultType) {
         viewModelScope.launch {
             updateState { it.copy(defaultExploreResultType = value) }
             val settings =
@@ -314,7 +328,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeInfiniteScrollDisabled(value: Boolean) {
+    private fun handleChangeInfiniteScrollDisabled(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(infiniteScrollDisabled = value) }
             val settings =
@@ -323,7 +337,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeSystemBarTheme(value: UiBarTheme) {
+    private fun handleChangeSystemBarTheme(value: UiBarTheme) {
         viewModelScope.launch {
             updateState { it.copy(systemBarTheme = value) }
             val settings =
@@ -332,7 +346,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeImageSourcePath(value: Boolean) {
+    private fun handleChangeImageSourcePath(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(imageSourcePath = value) }
             val settings = settingsRepository.currentSettings.value.copy(imageSourcePath = value)
@@ -348,7 +362,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeDefaultLanguageId(value: Long?) {
+    private fun handleChangeDefaultLanguage(value: Long?) {
         viewModelScope.launch {
             updateState { it.copy(defaultLanguageId = value) }
             val settings = settingsRepository.currentSettings.value.copy(defaultLanguageId = value)
@@ -356,7 +370,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeInboxBackgroundCheckPeriod(value: Duration?) {
+    private fun handleChangeInboxBackgroundCheckPeriod(value: Duration?) {
         viewModelScope.launch {
             updateState { it.copy(inboxBackgroundCheckPeriod = value) }
             val settings =
@@ -365,7 +379,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeFadeReadPosts(value: Boolean) {
+    private fun handleChangeFadeReadPosts(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(fadeReadPosts = value) }
             val settings = settingsRepository.currentSettings.value.copy(fadeReadPosts = value)
@@ -373,7 +387,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeShowUnreadPosts(value: Boolean) {
+    private fun handleChangeShowUnreadComments(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(showUnreadComments = value) }
             val settings = settingsRepository.currentSettings.value.copy(showUnreadComments = value)
@@ -381,7 +395,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeEnableButtonsToScrollBetweenComments(value: Boolean) {
+    private fun handleChangeEnableButtonsToScrollBetweenComments(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(enableButtonsToScrollBetweenComments = value) }
             val settings =
@@ -390,7 +404,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeEnableToggleFavoriteInNavDrawer(value: Boolean) {
+    private fun handleChangeEnableToggleFavoriteInNavDrawer(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(enableToggleFavoriteInNavDrawer = value) }
             val settings =
@@ -399,7 +413,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeInboxPreviewMaxLines(value: Int?) {
+    private fun handleSelectInboxPreviewMaxLines(value: Int?) {
         viewModelScope.launch {
             updateState { it.copy(inboxPreviewMaxLines = value) }
             val settings =
@@ -408,7 +422,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeUseAvatarAsProfileNavigationIcon(value: Boolean) {
+    private fun handleChangeUseAvatarAsProfileNavigationIcon(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(useAvatarAsProfileNavigationIcon = value) }
             val settings =
@@ -417,7 +431,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeOpenPostWebPageOnImageClick(value: Boolean) {
+    private fun handleChangeOpenPostWebPageOnImageClick(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(openPostWebPageOnImageClick = value) }
             val settings =
@@ -426,7 +440,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeRestrictLocalUserSearch(value: Boolean) {
+    private fun handleChangeRestrictLocalUserSearch(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(restrictLocalUserSearch = value) }
             val settings =
@@ -435,7 +449,7 @@ class AdvancedSettingsViewModel(
         }
     }
 
-    private fun changeFabAction(target: FabActionTarget, value: FabAction) {
+    private fun handleChangeFabAction(target: FabActionTarget, value: FabAction) {
         viewModelScope.launch {
             updateState { state ->
                 when (target) {
@@ -461,7 +475,7 @@ class AdvancedSettingsViewModel(
         settingsRepository.changeCurrentSettings(settings)
     }
 
-    private fun changeAppIconVariant(value: AppIconVariant) {
+    private fun handleChangeAppIconVariant(value: AppIconVariant) {
         appIconManager.changeIcon(value)
     }
 

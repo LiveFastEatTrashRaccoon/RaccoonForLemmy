@@ -69,26 +69,27 @@ class InboxViewModel(
             settingsRepository.currentSettings.value.defaultInboxType
                 .toInboxUnreadOnly()
         if (uiState.value.unreadOnly != settingsUnreadOnly) {
-            changeUnreadOnly(settingsUnreadOnly)
+            handleChangeInboxType(settingsUnreadOnly)
         }
     }
 
     override fun reduce(intent: InboxMvi.Intent) {
         when (intent) {
-            is InboxMvi.Intent.ChangeSection ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(section = intent.value)
-                    }
-                }
-
-            InboxMvi.Intent.ReadAll -> markAllRead()
-
-            is InboxMvi.Intent.ChangeInboxType -> changeUnreadOnly(unreadOnly = intent.unreadOnly)
+            is InboxMvi.Intent.ChangeSection -> handleChangeSection(intent.value)
+            InboxMvi.Intent.ReadAll -> handleReadAll()
+            is InboxMvi.Intent.ChangeInboxType -> handleChangeInboxType(unreadOnly = intent.unreadOnly)
         }
     }
 
-    private fun changeUnreadOnly(unreadOnly: Boolean) {
+    private fun handleChangeSection(section: InboxSection) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(section = section)
+            }
+        }
+    }
+
+    private fun handleChangeInboxType(unreadOnly: Boolean) {
         viewModelScope.launch {
             updateState {
                 it.copy(unreadOnly = unreadOnly)
@@ -97,7 +98,7 @@ class InboxViewModel(
         }
     }
 
-    private fun markAllRead() {
+    private fun handleReadAll() {
         if (coordinator.totalUnread.value == 0) {
             return
         }
