@@ -37,11 +37,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.AutofillType
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -70,7 +72,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.support
 import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility
 import com.livefast.eattrash.raccoonforlemmy.core.resources.visibility_off
 import com.livefast.eattrash.raccoonforlemmy.core.utils.ValidationError
-import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.autofill
 import com.livefast.eattrash.raccoonforlemmy.core.utils.compose.onClick
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeImePadding
 import com.livefast.eattrash.raccoonforlemmy.core.utils.toReadableMessage
@@ -307,14 +308,9 @@ private fun LoginUsernameField(
         modifier =
         Modifier
             .fillMaxWidth()
-            .autofill(
-                autofillTypes =
-                listOf(
-                    AutofillType.Username,
-                    AutofillType.EmailAddress,
-                ),
-                onFill = onValueChange,
-            ).focusRequester(focusRequester),
+            .semantics {
+                contentType = USERNAME_CONTENT_TYPE
+            }.focusRequester(focusRequester),
         label = { Text(text = stringResource(CoreRes.string.login_field_user_name)) },
         singleLine = true,
         value = value,
@@ -352,10 +348,9 @@ private fun LoginPasswordField(
         modifier =
         Modifier
             .fillMaxWidth()
-            .autofill(
-                autofillTypes = listOf(AutofillType.Password),
-                onFill = onValueChange,
-            ).focusRequester(focusRequester),
+            .semantics {
+                contentType = ContentType.Password
+            }.focusRequester(focusRequester),
         label = { Text(text = stringResource(CoreRes.string.login_field_password)) },
         singleLine = true,
         value = value,
@@ -433,3 +428,4 @@ private fun LoginTotpField(value: String, focusRequester: FocusRequester, onValu
 }
 
 private const val HELP_URL = "https://join-lemmy.org/docs/users/01-getting-started.html"
+internal val USERNAME_CONTENT_TYPE = ContentType.Username + ContentType.EmailAddress

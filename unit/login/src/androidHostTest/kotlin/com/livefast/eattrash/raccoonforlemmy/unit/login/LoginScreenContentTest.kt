@@ -4,7 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -126,5 +130,34 @@ class LoginScreenContentTest {
         verify {
             navigationCoordinator.pop()
         }
+    }
+
+    @Test
+    fun `given initial state when displayed then username and password fields expose autofill content types`() {
+        composeTestRule.setContent {
+            ProvideAppCompositionLocals(
+                uiDeps = uiDeps,
+                uriHandler = uriHandler,
+            ) {
+                LoginScreenContent(uiState = LoginMviModel.UiState())
+            }
+        }
+
+        composeTestRule
+            .onNodeWithText("Username (or email)")
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.ContentType,
+                    USERNAME_CONTENT_TYPE,
+                ),
+            )
+        composeTestRule
+            .onNodeWithText("Password")
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.ContentType,
+                    ContentType.Password,
+                ),
+            )
     }
 }
