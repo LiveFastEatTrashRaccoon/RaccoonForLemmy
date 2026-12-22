@@ -2,7 +2,6 @@ package com.livefast.eattrash.raccoonforlemmy.core.utils.debug
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.os.Build
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCall
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -24,11 +23,7 @@ class DefaultAppInfoRepository(
                         buildString {
                             append(packageInfo.versionName)
                             append(" (")
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                append(packageInfo.longVersionCode)
-                            } else {
-                                append(packageInfo.versionCode)
-                            }
+                            append(packageInfo.longVersionCode)
                             append(")")
                         },
                     isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,

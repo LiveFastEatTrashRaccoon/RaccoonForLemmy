@@ -13,7 +13,6 @@
     <ID>MagicNumber:CustomTextActionModeCallback.kt:CustomTextActionModeCallback$3</ID>
     <ID>MagicNumber:Extensions.kt:1_000</ID>
     <ID>MagicNumber:Extensions.kt:1_000_000</ID>
-    <ID>MagicNumber:ImageUtils.kt:28</ID>
     <ID>UnusedImport:Download.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>
