@@ -83,60 +83,57 @@ class ConfigureContentViewViewModel(
 
     override fun reduce(intent: ConfigureContentViewMvi.Intent) {
         when (intent) {
-            is ConfigureContentViewMvi.Intent.ChangeFullHeightImages -> {
-                changeFullHeightImages(
-                    intent.value,
+            is ConfigureContentViewMvi.Intent.ChangeFullHeightImages -> handleChangeFullHeightImages(intent.value)
+
+            is ConfigureContentViewMvi.Intent.ChangeFullWidthImages -> handleChangeFullWidthImages(intent.value)
+
+            is ConfigureContentViewMvi.Intent.ChangePreferUserNicknames -> handleChangePreferUserNicknames(intent.value)
+
+            ConfigureContentViewMvi.Intent.IncrementCommentBarThickness -> handleIncrementCommentBarThickness()
+
+            ConfigureContentViewMvi.Intent.DecrementCommentBarThickness -> handleDecrementCommentBarThickness()
+
+            ConfigureContentViewMvi.Intent.IncrementCommentIndentAmount -> handleIncrementCommentIndentAmount()
+
+            ConfigureContentViewMvi.Intent.DecrementCommentIndentAmount -> handleDecrementCommentIndentAmount()
+
+            is ConfigureContentViewMvi.Intent.ChangeContentFontFamily -> handleChangeContentFontFamily(intent.value)
+
+            is ConfigureContentViewMvi.Intent.ChangeContentFontSize ->
+                handleChangeContentFontSize(
+                    value = intent.value,
+                    contentClass = intent.contentClass,
                 )
-            }
 
-            is ConfigureContentViewMvi.Intent.ChangeFullWidthImages -> {
-                changeFullWidthImages(
-                    intent.value,
-                )
-            }
+            is ConfigureContentViewMvi.Intent.ChangePostLayout -> handleChangePostLayout(intent.value)
 
-            is ConfigureContentViewMvi.Intent.ChangePreferUserNicknames -> {
-                changePreferUserNicknames(
-                    intent.value,
-                )
-            }
+            is ConfigureContentViewMvi.Intent.ChangeVoteFormat -> handleChangeVoteFormat(intent.value)
 
-            ConfigureContentViewMvi.Intent.IncrementCommentBarThickness -> {
-                val value = (uiState.value.commentBarThickness + 1).coerceIn(COMMENT_BAR_THICKNESS_RANGE)
-                changeCommentBarThickness(value)
-            }
-
-            ConfigureContentViewMvi.Intent.DecrementCommentBarThickness -> {
-                val value = (uiState.value.commentBarThickness - 1).coerceIn(COMMENT_BAR_THICKNESS_RANGE)
-                changeCommentBarThickness(value)
-            }
-
-            ConfigureContentViewMvi.Intent.IncrementCommentIndentAmount -> {
-                val value = (uiState.value.commentIndentAmount + 1).coerceIn(COMMENT_INDENT_AMOUNT_RANGE)
-                changeCommentIndentAmount(value)
-            }
-
-            ConfigureContentViewMvi.Intent.DecrementCommentIndentAmount -> {
-                val value = (uiState.value.commentIndentAmount - 1).coerceIn(COMMENT_INDENT_AMOUNT_RANGE)
-                changeCommentIndentAmount(value)
-            }
-
-            is ConfigureContentViewMvi.Intent.ChangeContentFontFamily -> changeContentFontFamily(intent.value)
-
-            is ConfigureContentViewMvi.Intent.ChangeContentFontSize -> changeContentFontScale(
-                value = intent.value,
-                contentClass = intent.contentClass,
-            )
-
-            is ConfigureContentViewMvi.Intent.ChangePostLayout -> changePostLayout(intent.value)
-
-            is ConfigureContentViewMvi.Intent.ChangeVoteFormat -> changeVoteFormat(intent.value)
-
-            is ConfigureContentViewMvi.Intent.SelectPostBodyMaxLines -> changePostBodyMaxLines(intent.value)
+            is ConfigureContentViewMvi.Intent.SelectPostBodyMaxLines -> handleSelectPostBodyMaxLines(intent.value)
         }
     }
 
-    private fun changePostLayout(value: PostLayout) {
+    private fun handleIncrementCommentBarThickness() {
+        val value = (uiState.value.commentBarThickness + 1).coerceIn(COMMENT_BAR_THICKNESS_RANGE)
+        changeCommentBarThickness(value)
+    }
+
+    private fun handleDecrementCommentBarThickness() {
+        val value = (uiState.value.commentBarThickness - 1).coerceIn(COMMENT_BAR_THICKNESS_RANGE)
+        changeCommentBarThickness(value)
+    }
+
+    private fun handleIncrementCommentIndentAmount() {
+        val value = (uiState.value.commentIndentAmount + 1).coerceIn(COMMENT_INDENT_AMOUNT_RANGE)
+        changeCommentIndentAmount(value)
+    }
+
+    private fun handleDecrementCommentIndentAmount() {
+        val value = (uiState.value.commentIndentAmount - 1).coerceIn(COMMENT_INDENT_AMOUNT_RANGE)
+        changeCommentIndentAmount(value)
+    }
+
+    private fun handleChangePostLayout(value: PostLayout) {
         themeRepository.changePostLayout(value)
         viewModelScope.launch {
             val settings =
@@ -147,7 +144,7 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    private fun changeVoteFormat(value: VoteFormat) {
+    private fun handleChangeVoteFormat(value: VoteFormat) {
         viewModelScope.launch {
             updateState { it.copy(voteFormat = value) }
             val settings =
@@ -165,7 +162,7 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    private fun changeFullHeightImages(value: Boolean) {
+    private fun handleChangeFullHeightImages(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(fullHeightImages = value) }
             val settings =
@@ -176,7 +173,7 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    private fun changeFullWidthImages(value: Boolean) {
+    private fun handleChangeFullWidthImages(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(fullWidthImages = value) }
             val settings =
@@ -187,7 +184,7 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    private fun changePreferUserNicknames(value: Boolean) {
+    private fun handleChangePreferUserNicknames(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(preferUserNicknames = value) }
             val settings =
@@ -198,7 +195,7 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    private fun changePostBodyMaxLines(value: Int?) {
+    private fun handleSelectPostBodyMaxLines(value: Int?) {
         viewModelScope.launch {
             updateState { it.copy(postBodyMaxLines = value) }
             val settings =
@@ -209,7 +206,7 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    private fun changeContentFontScale(value: Float, contentClass: ContentFontClass) {
+    private fun handleChangeContentFontSize(value: Float, contentClass: ContentFontClass) {
         val contentFontScale =
             themeRepository.contentFontScale.value.let {
                 when (contentClass) {
@@ -228,7 +225,7 @@ class ConfigureContentViewViewModel(
         }
     }
 
-    private fun changeContentFontFamily(value: UiFontFamily) {
+    private fun handleChangeContentFontFamily(value: UiFontFamily) {
         themeRepository.changeContentFontFamily(value)
         viewModelScope.launch {
             val settings =

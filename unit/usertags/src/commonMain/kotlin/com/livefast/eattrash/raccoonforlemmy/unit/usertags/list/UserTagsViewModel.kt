@@ -41,20 +41,26 @@ class UserTagsViewModel(
 
     override fun reduce(intent: UserTagsMvi.Intent) {
         when (intent) {
-            UserTagsMvi.Intent.Refresh -> viewModelScope.launch { refresh() }
+            UserTagsMvi.Intent.Refresh -> handleRefresh()
 
             is UserTagsMvi.Intent.Add ->
-                addTag(name = intent.name, color = intent.color)
+                handleAdd(name = intent.name, color = intent.color)
 
             is UserTagsMvi.Intent.Edit ->
-                editTag(
+                handleEdit(
                     id = intent.id,
                     name = intent.name,
                     color = intent.color,
                     type = intent.type,
                 )
 
-            is UserTagsMvi.Intent.Delete -> removeTag(intent.id)
+            is UserTagsMvi.Intent.Delete -> handleDelete(intent.id)
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
         }
     }
 
@@ -83,7 +89,7 @@ class UserTagsViewModel(
         }
     }
 
-    private fun addTag(name: String, color: Int?) {
+    private fun handleAdd(name: String, color: Int?) {
         viewModelScope.launch {
             val accountId = accountRepository.getActive()?.id ?: return@launch
             val tag = UserTagModel(name = name, color = color)
@@ -93,7 +99,7 @@ class UserTagsViewModel(
         }
     }
 
-    private fun editTag(id: Long, name: String, color: Int?, type: UserTagType) {
+    private fun handleEdit(id: Long, name: String, color: Int?, type: UserTagType) {
         viewModelScope.launch {
             userTagRepository.update(
                 id = id,
@@ -106,7 +112,7 @@ class UserTagsViewModel(
         }
     }
 
-    private fun removeTag(id: Long) {
+    private fun handleDelete(id: Long) {
         viewModelScope.launch {
             userTagRepository.delete(id)
             userTagHelper.clear()

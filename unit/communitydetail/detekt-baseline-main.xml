@@ -7,10 +7,8 @@
     <ID>CyclomaticComplexMethod:CommunityDetailViewModel.kt:CommunityDetailViewModel$override fun reduce</ID>
     <ID>LargeClass:CommunityDetailViewModel.kt:CommunityDetailViewModel : ViewModelMviDelegateCommunityDetailMvi</ID>
     <ID>LongMethod:CommunityDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun CommunityDetailScreen</ID>
-    <ID>LongMethod:CommunityDetailViewModel.kt:CommunityDetailViewModel$override fun reduce</ID>
     <ID>MagicNumber:CommunityDetailScreen.kt:350</ID>
     <ID>MagicNumber:CommunityDetailScreen.kt:5</ID>
     <ID>MagicNumber:CommunityDetailViewModel.kt:CommunityDetailViewModel$1_000</ID>
-    <ID>TooManyFunctions:CommunityDetailViewModel.kt:CommunityDetailViewModel : ViewModelMviDelegateCommunityDetailMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

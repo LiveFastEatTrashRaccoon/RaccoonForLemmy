@@ -109,20 +109,20 @@ class SettingsViewModel(
 
     override fun reduce(intent: SettingsMvi.Intent) {
         when (intent) {
-            is SettingsMvi.Intent.ChangeBlurNsfw -> changeBlurNsfw(intent.value)
-            is SettingsMvi.Intent.ChangeIncludeNsfw -> changeIncludeNsfw(intent.value)
-            is SettingsMvi.Intent.ChangeEnableSwipeActions -> changeEnableSwipeActions(intent.value)
-            is SettingsMvi.Intent.ChangeCrashReportEnabled -> changeCrashReportEnabled(intent.value)
-            is SettingsMvi.Intent.ChangeCommentSortType -> changeDefaultCommentSortType(intent.value)
-            is SettingsMvi.Intent.ChangeCommentSortTypeProfile -> changeDefaultCommentSortTypeProfile(intent.value)
-            is SettingsMvi.Intent.ChangeFeedType -> changeDefaultListingType(intent.value)
-            is SettingsMvi.Intent.ChangeLanguage -> changeLanguage(intent.value)
-            is SettingsMvi.Intent.ChangePostSortType -> changeDefaultPostSortType(intent.value)
-            is SettingsMvi.Intent.ChangeUrlOpeningMode -> changeUrlOpeningMode(intent.value)
+            is SettingsMvi.Intent.ChangeBlurNsfw -> handleChangeBlurNsfw(intent.value)
+            is SettingsMvi.Intent.ChangeIncludeNsfw -> handleChangeIncludeNsfw(intent.value)
+            is SettingsMvi.Intent.ChangeEnableSwipeActions -> handleChangeEnableSwipeActions(intent.value)
+            is SettingsMvi.Intent.ChangeCrashReportEnabled -> handleChangeCrashReportEnabled(intent.value)
+            is SettingsMvi.Intent.ChangeCommentSortType -> handleChangeCommentSortType(intent.value)
+            is SettingsMvi.Intent.ChangeCommentSortTypeProfile -> handleChangeCommentSortTypeProfile(intent.value)
+            is SettingsMvi.Intent.ChangeFeedType -> handleChangeFeedType(intent.value)
+            is SettingsMvi.Intent.ChangeLanguage -> handleChangeLanguage(intent.value)
+            is SettingsMvi.Intent.ChangePostSortType -> handleChangePostSortType(intent.value)
+            is SettingsMvi.Intent.ChangeUrlOpeningMode -> handleChangeUrlOpeningMode(intent.value)
         }
     }
 
-    private fun changeLanguage(value: String) {
+    private fun handleChangeLanguage(value: String) {
         l10nManager.changeLanguage(value)
         viewModelScope.launch {
             val settings =
@@ -133,7 +133,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeDefaultListingType(value: ListingType) {
+    private fun handleChangeFeedType(value: ListingType) {
         viewModelScope.launch {
             updateState { it.copy(defaultListingType = value) }
             val settings =
@@ -145,7 +145,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeDefaultPostSortType(value: SortType) {
+    private fun handleChangePostSortType(value: SortType) {
         viewModelScope.launch {
             updateState { it.copy(defaultPostSortType = value) }
             val settings =
@@ -157,7 +157,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeDefaultCommentSortType(value: SortType) {
+    private fun handleChangeCommentSortType(value: SortType) {
         viewModelScope.launch {
             updateState { it.copy(defaultCommentSortType = value) }
             val settings =
@@ -168,7 +168,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeDefaultCommentSortTypeProfile(value: SortType) {
+    private fun handleChangeCommentSortTypeProfile(value: SortType) {
         viewModelScope.launch {
             updateState { it.copy(defaultCommentSortTypeProfile = value) }
             val settings =
@@ -179,7 +179,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeIncludeNsfw(value: Boolean) {
+    private fun handleChangeIncludeNsfw(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(includeNsfw = value) }
             val settings =
@@ -192,7 +192,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeBlurNsfw(value: Boolean) {
+    private fun handleChangeBlurNsfw(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(blurNsfw = value) }
             val settings =
@@ -203,7 +203,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeUrlOpeningMode(value: UrlOpeningMode) {
+    private fun handleChangeUrlOpeningMode(value: UrlOpeningMode) {
         viewModelScope.launch {
             updateState { it.copy(urlOpeningMode = value) }
             val settings =
@@ -214,7 +214,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeEnableSwipeActions(value: Boolean) {
+    private fun handleChangeEnableSwipeActions(value: Boolean) {
         viewModelScope.launch {
             updateState { it.copy(enableSwipeActions = value) }
             val settings =
@@ -225,7 +225,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun changeCrashReportEnabled(value: Boolean) {
+    private fun handleChangeCrashReportEnabled(value: Boolean) {
         viewModelScope.launch {
             crashReportConfiguration.setEnabled(value)
             updateState { it.copy(crashReportEnabled = value) }

@@ -45,19 +45,20 @@ class ModerateWithReasonViewModel(
 
     override fun reduce(intent: ModerateWithReasonMvi.Intent) {
         when (intent) {
-            is ModerateWithReasonMvi.Intent.SetText -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(text = intent.value)
-                    }
-                }
-            }
-
-            ModerateWithReasonMvi.Intent.Submit -> submit()
+            is ModerateWithReasonMvi.Intent.SetText -> handleSetText(intent.value)
+            ModerateWithReasonMvi.Intent.Submit -> handleSubmit()
         }
     }
 
-    private fun submit() {
+    private fun handleSetText(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(text = value)
+            }
+        }
+    }
+
+    private fun handleSubmit() {
         if (uiState.value.loading) {
             return
         }

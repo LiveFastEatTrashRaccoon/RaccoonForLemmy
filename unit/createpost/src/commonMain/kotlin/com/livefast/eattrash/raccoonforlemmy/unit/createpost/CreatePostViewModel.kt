@@ -1,11 +1,13 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.createpost
 
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CreatePostSection
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
@@ -116,72 +118,58 @@ class CreatePostViewModel(
 
     override fun reduce(intent: CreatePostMvi.Intent) {
         when (intent) {
-            is CreatePostMvi.Intent.SetCommunity -> {
-                updateCommunity(intent.value)
-            }
-
-            is CreatePostMvi.Intent.SetTitle -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(title = intent.value)
-                    }
-                }
-            }
-
-            is CreatePostMvi.Intent.ChangeNsfw -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(nsfw = intent.value)
-                    }
-                }
-            }
-
-            is CreatePostMvi.Intent.SetUrl -> {
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(url = intent.value)
-                    }
-                }
-            }
-
-            is CreatePostMvi.Intent.ImageSelected -> {
-                loadImageAndObtainUrl(intent.value)
-            }
-
-            is CreatePostMvi.Intent.InsertImageInBody -> {
-                loadImageAndAppendUrlInBody(intent.value)
-            }
-
-            is CreatePostMvi.Intent.ChangeSection ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(section = intent.value)
-                    }
-                }
-
-            is CreatePostMvi.Intent.ChangeLanguage ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(currentLanguageId = intent.value)
-                    }
-                }
-
-            is CreatePostMvi.Intent.ChangeBodyValue ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(bodyValue = intent.value)
-                    }
-                }
-
-            CreatePostMvi.Intent.Send -> submit()
-
-            CreatePostMvi.Intent.SaveDraft -> saveDraft()
-
-            CreatePostMvi.Intent.AutoFillTitle -> autofillTitle()
+            is CreatePostMvi.Intent.SetCommunity -> handleSetCommunity(intent.value)
+            is CreatePostMvi.Intent.SetTitle -> handleSetTitle(intent.value)
+            is CreatePostMvi.Intent.ChangeNsfw -> handleChangeNsfw(intent.value)
+            is CreatePostMvi.Intent.SetUrl -> handleSetUrl(intent.value)
+            is CreatePostMvi.Intent.ImageSelected -> handleImageSelected(intent.value)
+            is CreatePostMvi.Intent.InsertImageInBody -> handleInsertImageInBody(intent.value)
+            is CreatePostMvi.Intent.ChangeSection -> handleChangeSection(intent.value)
+            is CreatePostMvi.Intent.ChangeLanguage -> handleChangeLanguage(intent.value)
+            is CreatePostMvi.Intent.ChangeBodyValue -> handleChangeBodyValue(intent.value)
+            CreatePostMvi.Intent.Send -> handleSend()
+            CreatePostMvi.Intent.SaveDraft -> handleSaveDraft()
+            CreatePostMvi.Intent.AutoFillTitle -> handleAutoFillTitle()
         }
     }
 
-    private fun updateCommunity(community: CommunityModel) {
+    private fun handleSetTitle(value: String) {
+        viewModelScope.launch {
+            updateState { it.copy(title = value) }
+        }
+    }
+
+    private fun handleChangeNsfw(value: Boolean) {
+        viewModelScope.launch {
+            updateState { it.copy(nsfw = value) }
+        }
+    }
+
+    private fun handleSetUrl(value: String) {
+        viewModelScope.launch {
+            updateState { it.copy(url = value) }
+        }
+    }
+
+    private fun handleChangeSection(value: CreatePostSection) {
+        viewModelScope.launch {
+            updateState { it.copy(section = value) }
+        }
+    }
+
+    private fun handleChangeLanguage(value: Long?) {
+        viewModelScope.launch {
+            updateState { it.copy(currentLanguageId = value) }
+        }
+    }
+
+    private fun handleChangeBodyValue(value: TextFieldValue) {
+        viewModelScope.launch {
+            updateState { it.copy(bodyValue = value) }
+        }
+    }
+
+    private fun handleSetCommunity(community: CommunityModel) {
         val preferNicknames = uiState.value.preferNicknames
         val communityId = community.id
         val name = community.readableName(preferNicknames)
@@ -210,7 +198,7 @@ class CreatePostViewModel(
         }
     }
 
-    private fun loadImageAndObtainUrl(bytes: ByteArray) {
+    private fun handleImageSelected(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -227,7 +215,7 @@ class CreatePostViewModel(
         }
     }
 
-    private fun loadImageAndAppendUrlInBody(bytes: ByteArray) {
+    private fun handleInsertImageInBody(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -254,7 +242,7 @@ class CreatePostViewModel(
         }
     }
 
-    private fun submit() {
+    private fun handleSend() {
         val currentState = uiState.value
         if (currentState.loading) {
             return
@@ -347,7 +335,7 @@ class CreatePostViewModel(
         }
     }
 
-    private fun saveDraft() {
+    private fun handleSaveDraft() {
         val currentState = uiState.value
         if (currentState.loading) {
             return
@@ -400,7 +388,7 @@ class CreatePostViewModel(
         }
     }
 
-    private fun autofillTitle() {
+    private fun handleAutoFillTitle() {
         val url = uiState.value.url.takeUnless { it.isBlank() } ?: return
         viewModelScope.launch {
             updateState { it.copy(loading = true) }

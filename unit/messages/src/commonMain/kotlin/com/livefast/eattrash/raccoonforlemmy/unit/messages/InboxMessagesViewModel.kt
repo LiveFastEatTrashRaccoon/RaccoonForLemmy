@@ -86,16 +86,21 @@ class InboxMessagesViewModel(
 
     override fun reduce(intent: InboxMessagesMvi.Intent) {
         when (intent) {
-            InboxMessagesMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            InboxMessagesMvi.Intent.LoadNextPage -> handleLoadNextPage()
+            InboxMessagesMvi.Intent.Refresh -> handleRefresh()
+        }
+    }
 
-            InboxMessagesMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                    emitEffect(InboxMessagesMvi.Effect.BackToTop)
-                }
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+            emitEffect(InboxMessagesMvi.Effect.BackToTop)
         }
     }
 

@@ -54,155 +54,203 @@ class AccountSettingsViewModel(
 
     override fun reduce(intent: AccountSettingsMvi.Intent) {
         when (intent) {
-            is AccountSettingsMvi.Intent.ChangeDisplayName ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            displayName = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeDisplayName -> handleChangeDisplayName(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeEmail ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            email = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeEmail -> handleChangeEmail(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeMatrixUserId ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            matrixUserId = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeMatrixUserId -> handleChangeMatrixUserId(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeBio ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            bio = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeBio -> handleChangeBio(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeBot ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            bot = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeBot -> handleChangeBot(intent.value)
 
             is AccountSettingsMvi.Intent.ChangeSendNotificationsToEmail ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            sendNotificationsToEmail = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+                handleChangeSendNotificationsToEmail(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeShowBotAccounts ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            showBotAccounts = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeShowBotAccounts -> handleChangeShowBotAccounts(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeShowNsfw ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            showNsfw = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeShowNsfw -> handleChangeShowNsfw(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeShowScores ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            showScores = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeShowScores -> handleChangeShowScores(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeShowDownVotes ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            showDownVotes = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeShowDownVotes -> handleChangeShowDownVotes(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeShowUpVotePercentage ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            showUpVotePercentage = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeShowUpVotePercentage -> handleChangeShowUpVotePercentage(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeShowUpVotes ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            showUpVotes = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeShowUpVotes -> handleChangeShowUpVotes(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeShowReadPosts ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(
-                            showReadPosts = intent.value,
-                            hasUnsavedChanges = true,
-                        )
-                    }
-                }
+            is AccountSettingsMvi.Intent.ChangeShowReadPosts -> handleChangeShowReadPosts(intent.value)
 
-            is AccountSettingsMvi.Intent.AvatarSelected -> loadImageAvatar(intent.value)
+            is AccountSettingsMvi.Intent.AvatarSelected -> handleAvatarSelected(intent.value)
 
-            is AccountSettingsMvi.Intent.BannerSelected -> loadImageBanner(intent.value)
+            is AccountSettingsMvi.Intent.BannerSelected -> handleBannerSelected(intent.value)
 
             is AccountSettingsMvi.Intent.DeleteAccount ->
-                deleteAccount(
+                handleDeleteAccount(
                     deleteContent = intent.deleteContent,
                     password = intent.password,
                 )
 
-            AccountSettingsMvi.Intent.Submit -> submit()
+            AccountSettingsMvi.Intent.Submit -> handleSubmit()
 
-            is AccountSettingsMvi.Intent.ChangeFeedType -> viewModelScope.launch {
-                updateState { it.copy(defaultListingType = intent.value) }
-            }
+            is AccountSettingsMvi.Intent.ChangeFeedType -> handleChangeFeedType(intent.value)
 
-            is AccountSettingsMvi.Intent.ChangeSortType -> viewModelScope.launch {
-                updateState { it.copy(defaultSortType = intent.value) }
+            is AccountSettingsMvi.Intent.ChangeSortType -> handleChangeSortType(intent.value)
+        }
+    }
+
+    private fun handleChangeDisplayName(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    displayName = value,
+                    hasUnsavedChanges = true,
+                )
             }
+        }
+    }
+
+    private fun handleChangeEmail(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    email = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeMatrixUserId(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    matrixUserId = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeBio(value: String) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    bio = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeBot(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    bot = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeSendNotificationsToEmail(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    sendNotificationsToEmail = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeShowBotAccounts(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    showBotAccounts = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeShowNsfw(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    showNsfw = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeShowScores(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    showScores = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeShowDownVotes(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    showDownVotes = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeShowUpVotePercentage(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    showUpVotePercentage = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeShowUpVotes(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    showUpVotes = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeShowReadPosts(value: Boolean) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(
+                    showReadPosts = value,
+                    hasUnsavedChanges = true,
+                )
+            }
+        }
+    }
+
+    private fun handleChangeFeedType(value: ListingType) {
+        viewModelScope.launch {
+            updateState { it.copy(defaultListingType = value) }
+        }
+    }
+
+    private fun handleChangeSortType(value: SortType) {
+        viewModelScope.launch {
+            updateState { it.copy(defaultSortType = value) }
         }
     }
 
@@ -234,7 +282,7 @@ class AccountSettingsViewModel(
         }
     }
 
-    private fun loadImageAvatar(bytes: ByteArray) {
+    private fun handleAvatarSelected(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -254,7 +302,7 @@ class AccountSettingsViewModel(
         }
     }
 
-    private fun loadImageBanner(bytes: ByteArray) {
+    private fun handleBannerSelected(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -274,7 +322,7 @@ class AccountSettingsViewModel(
         }
     }
 
-    private fun deleteAccount(deleteContent: Boolean, password: String) {
+    private fun handleDeleteAccount(deleteContent: Boolean, password: String) {
         viewModelScope.launch {
             if (password.isEmpty()) {
                 emitEffect(
@@ -316,7 +364,7 @@ class AccountSettingsViewModel(
         }
     }
 
-    private fun submit() {
+    private fun handleSubmit() {
         val currentState = uiState.value
         val settingsToSave =
             accountSettings?.copy(

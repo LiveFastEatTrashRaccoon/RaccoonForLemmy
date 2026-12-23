@@ -246,153 +246,169 @@ class CommunityDetailViewModel(
 
     override fun reduce(intent: CommunityDetailMvi.Intent) {
         when (intent) {
-            CommunityDetailMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            CommunityDetailMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            CommunityDetailMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
+            CommunityDetailMvi.Intent.Refresh -> handleRefresh()
 
             is CommunityDetailMvi.Intent.DownVotePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleDownVotePost(post)
-                }
+                handleDownVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is CommunityDetailMvi.Intent.Share -> shareHelper.share(intent.url)
+            is CommunityDetailMvi.Intent.Share -> handleShare(intent.url)
 
             is CommunityDetailMvi.Intent.SavePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleSavePost(post)
-                }
+                handleSavePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
             is CommunityDetailMvi.Intent.UpVotePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleUpVotePost(post)
-                }
+                handleUpVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            CommunityDetailMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            CommunityDetailMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            CommunityDetailMvi.Intent.Subscribe -> subscribe()
+            CommunityDetailMvi.Intent.Subscribe -> handleSubscribe()
 
-            CommunityDetailMvi.Intent.Unsubscribe -> unsubscribe()
+            CommunityDetailMvi.Intent.Unsubscribe -> handleUnsubscribe()
 
             is CommunityDetailMvi.Intent.DeletePost -> handlePostDelete(intent.id)
 
-            CommunityDetailMvi.Intent.Block -> blockCommunity()
+            CommunityDetailMvi.Intent.Block -> handleBlock()
 
-            CommunityDetailMvi.Intent.BlockInstance -> blockInstance()
+            CommunityDetailMvi.Intent.BlockInstance -> handleBlockInstance()
 
-            is CommunityDetailMvi.Intent.MarkAsRead ->
-                viewModelScope.launch {
-                    markAsRead(uiState.value.posts.first { it.id == intent.id })
-                }
+            is CommunityDetailMvi.Intent.MarkAsRead -> handleMarkAsRead(intent.id)
 
-            CommunityDetailMvi.Intent.ClearRead -> clearRead()
+            CommunityDetailMvi.Intent.ClearRead -> handleClearRead()
 
-            is CommunityDetailMvi.Intent.Hide ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    hide(post)
-                }
+            is CommunityDetailMvi.Intent.Hide -> handleHide(intent.id)
 
-            CommunityDetailMvi.Intent.PauseZombieMode ->
-                viewModelScope.launch {
-                    updateState { it.copy(zombieModeActive = false) }
-                    zombieModeHelper.pause()
-                }
+            CommunityDetailMvi.Intent.PauseZombieMode -> handlePauseZombieMode()
 
-            is CommunityDetailMvi.Intent.StartZombieMode ->
-                viewModelScope.launch {
-                    updateState { it.copy(zombieModeActive = true) }
-                    zombieModeHelper.start(
-                        initialValue = intent.index,
-                        interval = settingsRepository.currentSettings.value.zombieModeInterval,
-                    )
-                }
+            is CommunityDetailMvi.Intent.StartZombieMode -> handleStartZombieMode(intent.index)
 
-            is CommunityDetailMvi.Intent.ModFeaturePost ->
-                uiState.value.posts
-                    .firstOrNull { it.id == intent.id }
-                    ?.also { post ->
-                        feature(post)
-                    }
+            is CommunityDetailMvi.Intent.ModFeaturePost -> handleModFeaturePost(intent.id)
 
-            is CommunityDetailMvi.Intent.AdminFeaturePost ->
-                uiState.value.posts
-                    .firstOrNull { it.id == intent.id }
-                    ?.also { post ->
-                        featureLocal(post)
-                    }
+            is CommunityDetailMvi.Intent.AdminFeaturePost -> handleAdminFeaturePost(intent.id)
 
-            is CommunityDetailMvi.Intent.ModLockPost ->
-                uiState.value.posts
-                    .firstOrNull { it.id == intent.id }
-                    ?.also { post ->
-                        lock(post)
-                    }
+            is CommunityDetailMvi.Intent.ModLockPost -> handleModLockPost(intent.id)
 
-            is CommunityDetailMvi.Intent.ModToggleModUser -> toggleModeratorStatus(intent.id)
+            is CommunityDetailMvi.Intent.ModToggleModUser -> handleModToggleModUser(intent.id)
 
-            CommunityDetailMvi.Intent.ToggleFavorite -> toggleFavorite()
+            CommunityDetailMvi.Intent.ToggleFavorite -> handleToggleFavorite()
 
-            is CommunityDetailMvi.Intent.ChangeSearching ->
-                viewModelScope.launch {
-                    updateState { it.copy(searching = intent.value) }
-                    if (!intent.value) {
-                        updateSearchText("")
-                    }
-                }
+            is CommunityDetailMvi.Intent.ChangeSearching -> handleChangeSearching(intent.value)
 
-            is CommunityDetailMvi.Intent.SetSearch -> updateSearchText(intent.value)
+            is CommunityDetailMvi.Intent.SetSearch -> handleSetSearch(intent.value)
 
-            is CommunityDetailMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    uiState.value.posts
-                        .firstOrNull { it.id == intent.id }
-                        ?.also { post ->
-                            markAsRead(post)
-                            val state = postPaginationManager.extractState()
-                            postNavigationManager.push(state)
-                        }
-                }
+            is CommunityDetailMvi.Intent.WillOpenDetail -> handleWillOpenDetail(intent.id)
 
-            CommunityDetailMvi.Intent.UnhideCommunity -> unhideCommunity()
+            CommunityDetailMvi.Intent.UnhideCommunity -> handleUnhideCommunity()
 
             is CommunityDetailMvi.Intent.SelectPreferredLanguage ->
-                updatePreferredLanguage(intent.languageId)
+                handleSelectPreferredLanguage(intent.languageId)
 
-            CommunityDetailMvi.Intent.DeleteCommunity -> deleteCommunity()
+            CommunityDetailMvi.Intent.DeleteCommunity -> handleDeleteCommunity()
 
-            is CommunityDetailMvi.Intent.RestorePost -> restorePost(intent.id)
+            is CommunityDetailMvi.Intent.RestorePost -> handleRestorePost(intent.id)
 
-            is CommunityDetailMvi.Intent.ToggleRead ->
-                viewModelScope.launch {
-                    uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                        setRead(post = post, read = !post.read)
-                    }
-                }
+            is CommunityDetailMvi.Intent.ToggleRead -> handleToggleRead(intent.id)
 
-            is CommunityDetailMvi.Intent.ChangeSortType -> viewModelScope.launch {
-                val communityHandle = uiState.value.community.readableHandle
-                if (intent.saveAsDefault) {
-                    communitySortRepository.save(
-                        handle = communityHandle,
-                        value = intent.value.toInt(),
-                    )
-                }
-                applySortType(intent.value)
+            is CommunityDetailMvi.Intent.ChangeSortType ->
+                handleChangeSortType(
+                    value = intent.value,
+                    saveAsDefault = intent.saveAsDefault,
+                )
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleShare(url: String) {
+        shareHelper.share(url)
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleMarkAsRead(id: Long) {
+        viewModelScope.launch {
+            markAsRead(uiState.value.posts.first { it.id == id })
+        }
+    }
+
+    private fun handlePauseZombieMode() {
+        viewModelScope.launch {
+            updateState { it.copy(zombieModeActive = false) }
+            zombieModeHelper.pause()
+        }
+    }
+
+    private fun handleStartZombieMode(index: Int) {
+        viewModelScope.launch {
+            updateState { it.copy(zombieModeActive = true) }
+            zombieModeHelper.start(
+                initialValue = index,
+                interval = settingsRepository.currentSettings.value.zombieModeInterval,
+            )
+        }
+    }
+
+    private fun handleChangeSearching(value: Boolean) {
+        viewModelScope.launch {
+            updateState { it.copy(searching = value) }
+            if (!value) {
+                handleSetSearch("")
             }
+        }
+    }
+
+    private fun handleWillOpenDetail(id: Long) {
+        viewModelScope.launch {
+            uiState.value.posts
+                .firstOrNull { it.id == id }
+                ?.also { post ->
+                    markAsRead(post)
+                    val state = postPaginationManager.extractState()
+                    postNavigationManager.push(state)
+                }
+        }
+    }
+
+    private fun handleToggleRead(id: Long) {
+        viewModelScope.launch {
+            uiState.value.posts.firstOrNull { it.id == id }?.also { post ->
+                setRead(post = post, read = !post.read)
+            }
+        }
+    }
+
+    private fun handleChangeSortType(value: SortType, saveAsDefault: Boolean) {
+        viewModelScope.launch {
+            val communityHandle = uiState.value.community.readableHandle
+            if (saveAsDefault) {
+                communitySortRepository.save(
+                    handle = communityHandle,
+                    value = value.toInt(),
+                )
+            }
+            applySortType(value)
         }
     }
 
@@ -534,7 +550,11 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun toggleUpVotePost(post: PostModel) {
+    private fun handleUpVotePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = post.myVote <= 0
         val newPost =
             postRepository.asUpVoted(
@@ -589,7 +609,11 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun toggleDownVotePost(post: PostModel) {
+    private fun handleDownVotePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = post.myVote >= 0
         val newPost =
             postRepository.asDownVoted(
@@ -621,7 +645,11 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun toggleSavePost(post: PostModel) {
+    private fun handleSavePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = !post.saved
         val newPost =
             postRepository.asSaved(
@@ -653,7 +681,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun subscribe() {
+    private fun handleSubscribe() {
         hapticFeedback.vibrate()
         viewModelScope.launch {
             val community =
@@ -668,7 +696,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun unsubscribe() {
+    private fun handleUnsubscribe() {
         hapticFeedback.vibrate()
         viewModelScope.launch {
             val community =
@@ -710,7 +738,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun blockCommunity() {
+    private fun handleBlock() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
             safeCallSuspend {
@@ -726,7 +754,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun blockInstance() {
+    private fun handleBlockInstance() {
         viewModelScope.launch {
             updateState { it.copy(asyncInProgress = true) }
             safeCallSuspend {
@@ -740,7 +768,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun clearRead() {
+    private fun handleClearRead() {
         viewModelScope.launch {
             hideReadPosts = true
             updateState {
@@ -752,7 +780,8 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun hide(post: PostModel) {
+    private fun handleHide(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
@@ -772,7 +801,8 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun feature(post: PostModel) {
+    private fun handleModFeaturePost(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -787,7 +817,8 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun featureLocal(post: PostModel) {
+    private fun handleAdminFeaturePost(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -802,7 +833,8 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun lock(post: PostModel) {
+    private fun handleModLockPost(id: Long) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -817,7 +849,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun toggleModeratorStatus(userId: Long) {
+    private fun handleModToggleModUser(userId: Long) {
         viewModelScope.launch {
             val isModerator = uiState.value.moderators.containsId(userId)
             val auth = identityRepository.authToken.value.orEmpty()
@@ -834,7 +866,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun toggleFavorite() {
+    private fun handleToggleFavorite() {
         viewModelScope.launch {
             val accountId = accountRepository.getActive()?.id ?: 0L
             val newValue = !uiState.value.community.favorite
@@ -854,13 +886,13 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun updateSearchText(value: String) {
+    private fun handleSetSearch(value: String) {
         viewModelScope.launch {
             updateState { it.copy(searchText = value) }
         }
     }
 
-    private fun unhideCommunity() {
+    private fun handleUnhideCommunity() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
             safeCallSuspend {
@@ -874,7 +906,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun updatePreferredLanguage(languageId: Long?) {
+    private fun handleSelectPreferredLanguage(languageId: Long?) {
         viewModelScope.launch {
             val communityHandle = uiState.value.community.readableHandle
             communityPreferredLanguageRepository.save(handle = communityHandle, value = languageId)
@@ -884,7 +916,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun deleteCommunity() {
+    private fun handleDeleteCommunity() {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             safeCallSuspend {
@@ -897,7 +929,7 @@ class CommunityDetailViewModel(
         }
     }
 
-    private fun restorePost(id: Long) {
+    private fun handleRestorePost(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =

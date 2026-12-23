@@ -57,17 +57,22 @@ class DraftsViewModel(
 
     override fun reduce(intent: DraftsMvi.Intent) {
         when (intent) {
-            is DraftsMvi.Intent.ChangeSection ->
-                viewModelScope.launch {
-                    updateState {
-                        it.copy(section = intent.section)
-                    }
-                }
-
-            is DraftsMvi.Intent.Delete -> deleteDraft(intent.model)
-
-            DraftsMvi.Intent.Refresh -> refresh()
+            is DraftsMvi.Intent.ChangeSection -> handleChangeSection(intent.section)
+            is DraftsMvi.Intent.Delete -> handleDelete(intent.model)
+            DraftsMvi.Intent.Refresh -> handleRefresh()
         }
+    }
+
+    private fun handleChangeSection(section: DraftsSection) {
+        viewModelScope.launch {
+            updateState {
+                it.copy(section = section)
+            }
+        }
+    }
+
+    private fun handleRefresh() {
+        refresh()
     }
 
     private fun refresh(initial: Boolean = false) {
@@ -146,7 +151,7 @@ class DraftsViewModel(
         }
     }
 
-    private fun deleteDraft(model: DraftModel) {
+    private fun handleDelete(model: DraftModel) {
         viewModelScope.launch {
             model.id?.also { id ->
                 draftRepository.delete(id)

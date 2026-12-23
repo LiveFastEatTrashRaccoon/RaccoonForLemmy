@@ -57,12 +57,18 @@ class ModlogViewModel(
 
     override fun reduce(intent: ModlogMvi.Intent) {
         when (intent) {
-            ModlogMvi.Intent.Refresh -> refresh()
+            ModlogMvi.Intent.Refresh -> handleRefresh()
+            ModlogMvi.Intent.LoadNextPage -> handleLoadNextPage()
+        }
+    }
 
-            ModlogMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+    private fun handleRefresh() {
+        refresh()
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
         }
     }
 

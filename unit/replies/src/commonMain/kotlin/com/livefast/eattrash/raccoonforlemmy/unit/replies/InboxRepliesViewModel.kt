@@ -13,6 +13,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoordinator
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionModel
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
@@ -103,52 +104,67 @@ class InboxRepliesViewModel(
 
     override fun reduce(intent: InboxRepliesMvi.Intent) {
         when (intent) {
-            InboxRepliesMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            InboxRepliesMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            InboxRepliesMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                    emitEffect(InboxRepliesMvi.Effect.BackToTop)
-                }
+            InboxRepliesMvi.Intent.Refresh -> handleRefresh()
 
-            is InboxRepliesMvi.Intent.MarkAsRead ->
-                viewModelScope.launch {
-                    val reply = uiState.value.replies.first { it.id == intent.id }
-                    markAsRead(read = intent.read, reply = reply)
-                }
+            is InboxRepliesMvi.Intent.MarkAsRead -> handleMarkAsRead(id = intent.id, read = intent.read)
 
-            InboxRepliesMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            InboxRepliesMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            is InboxRepliesMvi.Intent.DownVoteComment -> {
-                val reply = uiState.value.replies.first { it.id == intent.id }
-                toggleDownVoteComment(reply)
-            }
+            is InboxRepliesMvi.Intent.DownVoteComment -> handleDownVoteComment(intent.id)
 
-            is InboxRepliesMvi.Intent.UpVoteComment -> {
-                val reply = uiState.value.replies.first { it.id == intent.id }
-                toggleUpVoteComment(reply)
-            }
+            is InboxRepliesMvi.Intent.UpVoteComment -> handleUpVoteComment(intent.id)
 
             is InboxRepliesMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    uiState.value.replies.firstOrNull { it.id == intent.id }?.also { reply ->
-                        if (!reply.read) {
-                            markAsRead(
-                                reply = reply,
-                                read = true,
-                            )
-                        }
-                        emitEffect(
-                            InboxRepliesMvi.Effect.OpenDetail(
-                                post = intent.post,
-                                commentId = intent.commentId,
-                            ),
-                        )
-                    }
+                handleWillOpenDetail(
+                    id = intent.id,
+                    post = intent.post,
+                    commentId = intent.commentId,
+                )
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+            emitEffect(InboxRepliesMvi.Effect.BackToTop)
+        }
+    }
+
+    private fun handleMarkAsRead(id: Long, read: Boolean) {
+        viewModelScope.launch {
+            val reply = uiState.value.replies.first { it.id == id }
+            markAsRead(read = read, reply = reply)
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleWillOpenDetail(id: Long, post: PostModel, commentId: Long) {
+        viewModelScope.launch {
+            uiState.value.replies.firstOrNull { it.id == id }?.also { reply ->
+                if (!reply.read) {
+                    markAsRead(
+                        reply = reply,
+                        read = true,
+                    )
                 }
+                emitEffect(
+                    InboxRepliesMvi.Effect.OpenDetail(
+                        post = post,
+                        commentId = commentId,
+                    ),
+                )
+            }
         }
     }
 
@@ -256,7 +272,8 @@ class InboxRepliesViewModel(
         updateUnreadItems()
     }
 
-    private fun toggleUpVoteComment(mention: PersonMentionModel) {
+    private fun handleUpVoteComment(id: Long) {
+        val mention = uiState.value.replies.first { it.id == id }
         val newValue = mention.myVote <= 0
         val newMention =
             commentRepository.asUpVoted(
@@ -289,7 +306,8 @@ class InboxRepliesViewModel(
         }
     }
 
-    private fun toggleDownVoteComment(mention: PersonMentionModel) {
+    private fun handleDownVoteComment(id: Long) {
+        val mention = uiState.value.replies.first { it.id == id }
         val newValue = mention.myVote >= 0
         val newMention =
             commentRepository.asDownVoted(

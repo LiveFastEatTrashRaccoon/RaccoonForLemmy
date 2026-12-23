@@ -86,31 +86,17 @@ class InboxChatViewModel(
 
     override fun reduce(intent: InboxChatMvi.Intent) {
         when (intent) {
-            InboxChatMvi.Intent.LoadNextPage -> {
-                viewModelScope.launch {
-                    loadNextPage()
-                }
-            }
+            InboxChatMvi.Intent.LoadNextPage -> handleLoadNextPage()
+            is InboxChatMvi.Intent.SubmitNewMessage -> handleSubmitNewMessage(intent.value)
+            is InboxChatMvi.Intent.ImageSelected -> handleImageSelected(intent.value)
+            is InboxChatMvi.Intent.EditMessage -> handleEditMessage(intent.value)
+            is InboxChatMvi.Intent.DeleteMessage -> handleDeleteMessage(intent.value)
+        }
+    }
 
-            is InboxChatMvi.Intent.SubmitNewMessage -> {
-                submitNewMessage(intent.value)
-            }
-
-            is InboxChatMvi.Intent.ImageSelected -> {
-                loadImageAndAppendUrlInBody(intent.value)
-            }
-
-            is InboxChatMvi.Intent.EditMessage -> {
-                uiState.value.messages.firstOrNull { it.id == intent.value }?.also { message ->
-                    startEditingMessage(message)
-                }
-            }
-
-            is InboxChatMvi.Intent.DeleteMessage -> {
-                uiState.value.messages.firstOrNull { it.id == intent.value }?.also { message ->
-                    deleteMessage(message)
-                }
-            }
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
         }
     }
 
@@ -208,7 +194,7 @@ class InboxChatViewModel(
         }
     }
 
-    private fun loadImageAndAppendUrlInBody(bytes: ByteArray) {
+    private fun handleImageSelected(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -227,7 +213,8 @@ class InboxChatViewModel(
         }
     }
 
-    private fun startEditingMessage(message: PrivateMessageModel) {
+    private fun handleEditMessage(id: Long) {
+        val message = uiState.value.messages.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             updateState {
                 it.copy(
@@ -237,7 +224,7 @@ class InboxChatViewModel(
         }
     }
 
-    private fun submitNewMessage(text: String) {
+    private fun handleSubmitNewMessage(text: String) {
         val editedMessageId = uiState.value.editedMessageId
         val isEditing = editedMessageId != null
         if (text.isNotEmpty()) {
@@ -288,7 +275,8 @@ class InboxChatViewModel(
         }
     }
 
-    private fun deleteMessage(message: PrivateMessageModel) {
+    private fun handleDeleteMessage(id: Long) {
+        val message = uiState.value.messages.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
             safeCallSuspend {

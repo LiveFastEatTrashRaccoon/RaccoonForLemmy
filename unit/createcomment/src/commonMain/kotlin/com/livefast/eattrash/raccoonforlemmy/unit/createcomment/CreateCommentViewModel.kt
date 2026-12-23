@@ -1,11 +1,13 @@
 package com.livefast.eattrash.raccoonforlemmy.unit.createcomment
 
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.commonui.lemmyui.CreatePostSection
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
@@ -134,35 +136,34 @@ class CreateCommentViewModel(
 
     override fun reduce(intent: CreateCommentMvi.Intent) {
         when (intent) {
-            is CreateCommentMvi.Intent.ChangeSection -> {
-                viewModelScope.launch {
-                    updateState { it.copy(section = intent.value) }
-                }
-            }
-
-            is CreateCommentMvi.Intent.ImageSelected -> {
-                loadImageAndAppendUrlInBody(intent.value)
-            }
-
-            is CreateCommentMvi.Intent.ChangeLanguage -> {
-                viewModelScope.launch {
-                    updateState { it.copy(currentLanguageId = intent.value) }
-                }
-            }
-
-            is CreateCommentMvi.Intent.ChangeTextValue -> {
-                viewModelScope.launch {
-                    updateState { it.copy(textValue = intent.value) }
-                }
-            }
-
-            is CreateCommentMvi.Intent.Send -> submit()
-
-            is CreateCommentMvi.Intent.SaveDraft -> saveDraft()
+            is CreateCommentMvi.Intent.ChangeSection -> handleChangeSection(intent.value)
+            is CreateCommentMvi.Intent.ImageSelected -> handleImageSelected(intent.value)
+            is CreateCommentMvi.Intent.ChangeLanguage -> handleChangeLanguage(intent.value)
+            is CreateCommentMvi.Intent.ChangeTextValue -> handleChangeTextValue(intent.value)
+            is CreateCommentMvi.Intent.Send -> handleSend()
+            is CreateCommentMvi.Intent.SaveDraft -> handleSaveDraft()
         }
     }
 
-    private fun submit() {
+    private fun handleChangeSection(value: CreatePostSection) {
+        viewModelScope.launch {
+            updateState { it.copy(section = value) }
+        }
+    }
+
+    private fun handleChangeLanguage(value: Long?) {
+        viewModelScope.launch {
+            updateState { it.copy(currentLanguageId = value) }
+        }
+    }
+
+    private fun handleChangeTextValue(value: TextFieldValue) {
+        viewModelScope.launch {
+            updateState { it.copy(textValue = value) }
+        }
+    }
+
+    private fun handleSend() {
         val currentState = uiState.value
         if (currentState.loading) {
             return
@@ -237,7 +238,7 @@ class CreateCommentViewModel(
         }
     }
 
-    private fun loadImageAndAppendUrlInBody(bytes: ByteArray) {
+    private fun handleImageSelected(bytes: ByteArray) {
         if (bytes.isEmpty()) {
             return
         }
@@ -266,7 +267,7 @@ class CreateCommentViewModel(
         }
     }
 
-    private fun saveDraft() {
+    private fun handleSaveDraft() {
         val currentState = uiState.value
         if (currentState.loading) {
             return

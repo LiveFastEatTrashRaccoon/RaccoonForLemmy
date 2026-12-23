@@ -64,27 +64,26 @@ class SelectInstanceViewModel(
 
     override fun reduce(intent: SelectInstanceMvi.Intent) {
         when (intent) {
-            is SelectInstanceMvi.Intent.SelectInstance -> {
-                confirmSelection(intent.value)
-            }
-
-            is SelectInstanceMvi.Intent.ChangeInstanceName -> {
-                viewModelScope.launch {
-                    updateState { it.copy(changeInstanceName = intent.value) }
-                }
-            }
-
-            is SelectInstanceMvi.Intent.SubmitChangeInstanceDialog -> submitChangeInstance()
-
-            is SelectInstanceMvi.Intent.DeleteInstance -> deleteInstance(intent.value)
-
-            is SelectInstanceMvi.Intent.SwapIntances -> swapInstances(intent.from, intent.to)
-
-            SelectInstanceMvi.Intent.HapticIndication -> hapticFeedback.vibrate()
+            is SelectInstanceMvi.Intent.SelectInstance -> handleSelectInstance(intent.value)
+            is SelectInstanceMvi.Intent.ChangeInstanceName -> handleChangeInstanceName(intent.value)
+            is SelectInstanceMvi.Intent.SubmitChangeInstanceDialog -> handleSubmitChangeInstanceDialog()
+            is SelectInstanceMvi.Intent.DeleteInstance -> handleDeleteInstance(intent.value)
+            is SelectInstanceMvi.Intent.SwapIntances -> handleSwapInstances(intent.from, intent.to)
+            SelectInstanceMvi.Intent.HapticIndication -> handleHapticIndication()
         }
     }
 
-    private fun deleteInstance(value: String) {
+    private fun handleChangeInstanceName(value: String) {
+        viewModelScope.launch {
+            updateState { it.copy(changeInstanceName = value) }
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate()
+    }
+
+    private fun handleDeleteInstance(value: String) {
         viewModelScope.launch {
             instanceRepository.remove(value)
             val instances = instanceRepository.getAll()
@@ -92,7 +91,7 @@ class SelectInstanceViewModel(
         }
     }
 
-    private fun submitChangeInstance() {
+    private fun handleSubmitChangeInstanceDialog() {
         viewModelScope.launch {
             updateState { it.copy(changeInstanceNameError = null) }
         }
@@ -137,11 +136,11 @@ class SelectInstanceViewModel(
             emitEffect(SelectInstanceMvi.Effect.CloseDialog)
             val instances = instanceRepository.getAll()
             updateState { it.copy(instances = instances) }
-            confirmSelection(instanceName)
+            handleSelectInstance(instanceName)
         }
     }
 
-    private fun swapInstances(from: Int, to: Int) {
+    private fun handleSwapInstances(from: Int, to: Int) {
         val newInstances =
             uiState.value.instances.toMutableList().apply {
                 val element = removeAt(from)
@@ -155,7 +154,7 @@ class SelectInstanceViewModel(
         }
     }
 
-    private fun confirmSelection(value: String) {
+    private fun handleSelectInstance(value: String) {
         apiConfigurationRepository.changeInstance(value)
         viewModelScope.launch {
             emitEffect(SelectInstanceMvi.Effect.Confirm(value))

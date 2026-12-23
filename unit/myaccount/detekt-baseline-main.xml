@@ -10,7 +10,6 @@
     <ID>MagicNumber:ProfileLoggedScreen.kt:5</ID>
     <ID>MagicNumber:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$2000</ID>
     <ID>MagicNumber:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$500</ID>
-    <ID>TooManyFunctions:ProfileLoggedViewModel.kt:ProfileLoggedViewModel : ViewModelMviDelegateProfileLoggedMvi</ID>
     <ID>UnusedImport:ProfileLoggedViewModel.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>

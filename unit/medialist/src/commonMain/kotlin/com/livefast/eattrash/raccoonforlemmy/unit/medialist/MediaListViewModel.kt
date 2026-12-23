@@ -68,17 +68,21 @@ class MediaListViewModel(
 
     override fun reduce(intent: MediaListMvi.Intent) {
         when (intent) {
-            MediaListMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
+            MediaListMvi.Intent.Refresh -> handleRefresh()
+            MediaListMvi.Intent.LoadNextPage -> handleLoadNextPage()
+            is MediaListMvi.Intent.Delete -> handleDelete(intent.media)
+        }
+    }
 
-            MediaListMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
 
-            is MediaListMvi.Intent.Delete -> deleteMedia(intent.media)
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
         }
     }
 
@@ -130,7 +134,7 @@ class MediaListViewModel(
         }
     }
 
-    private fun deleteMedia(media: MediaModel) {
+    private fun handleDelete(media: MediaModel) {
         viewModelScope.launch {
             safeCallSuspend {
                 val auth = identityRepository.authToken.value

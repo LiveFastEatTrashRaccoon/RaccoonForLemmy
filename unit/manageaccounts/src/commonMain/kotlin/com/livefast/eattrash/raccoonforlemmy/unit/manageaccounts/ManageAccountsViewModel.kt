@@ -6,7 +6,6 @@ import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegat
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
-import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.AccountModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.usecase.DeleteAccountUseCase
@@ -64,34 +63,13 @@ class ManageAccountsViewModel(
 
     override fun reduce(intent: ManageAccountsMvi.Intent) {
         when (intent) {
-            is ManageAccountsMvi.Intent.SwitchAccount -> {
-                uiState.value.accounts.getOrNull(intent.index)?.also { account ->
-                    handleSwitchAccount(account)
-                }
-            }
-
-            is ManageAccountsMvi.Intent.DeleteAccount -> {
-                uiState.value.accounts.getOrNull(intent.index)?.also { account ->
-                    if (account.active) {
-                        viewModelScope.launch {
-                            logout()
-                            deleteAccount(account)
-                            close()
-                        }
-                    } else {
-                        viewModelScope.launch {
-                            deleteAccount(account)
-                            updateState {
-                                it.copy(accounts = it.accounts.filter { a -> a.id != account.id })
-                            }
-                        }
-                    }
-                }
-            }
+            is ManageAccountsMvi.Intent.SwitchAccount -> handleSwitchAccount(intent.index)
+            is ManageAccountsMvi.Intent.DeleteAccount -> handleDeleteAccount(intent.index)
         }
     }
 
-    private fun handleSwitchAccount(account: AccountModel) {
+    private fun handleSwitchAccount(index: Int) {
+        val account = uiState.value.accounts.getOrNull(index) ?: return
         if (account.active) {
             return
         }
@@ -102,6 +80,24 @@ class ManageAccountsViewModel(
             notificationCenter.send(NotificationCenterEvent.ResetInbox)
 
             close()
+        }
+    }
+
+    private fun handleDeleteAccount(index: Int) {
+        val account = uiState.value.accounts.getOrNull(index) ?: return
+        if (account.active) {
+            viewModelScope.launch {
+                logout()
+                deleteAccount(account)
+                close()
+            }
+        } else {
+            viewModelScope.launch {
+                deleteAccount(account)
+                updateState {
+                    it.copy(accounts = it.accounts.filter { a -> a.id != account.id })
+                }
+            }
         }
     }
 

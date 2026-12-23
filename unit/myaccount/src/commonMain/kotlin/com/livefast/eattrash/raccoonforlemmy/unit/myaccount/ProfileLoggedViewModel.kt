@@ -152,102 +152,95 @@ class ProfileLoggedViewModel(
 
     override fun reduce(intent: ProfileLoggedMvi.Intent) {
         when (intent) {
-            is ProfileLoggedMvi.Intent.ChangeSection -> changeSection(intent.section)
+            is ProfileLoggedMvi.Intent.ChangeSection -> handleChangeSection(intent.section)
 
-            is ProfileLoggedMvi.Intent.DeleteComment -> deleteComment(intent.id)
+            is ProfileLoggedMvi.Intent.DeleteComment -> handleDeleteComment(intent.id)
 
-            is ProfileLoggedMvi.Intent.DeletePost -> deletePost(intent.id)
+            is ProfileLoggedMvi.Intent.DeletePost -> handleDeletePost(intent.id)
 
-            ProfileLoggedMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            ProfileLoggedMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            ProfileLoggedMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refreshUser()
-                    refresh()
-                }
+            ProfileLoggedMvi.Intent.Refresh -> handleRefresh()
 
-            is ProfileLoggedMvi.Intent.Share -> {
-                shareHelper.share(intent.url)
-            }
+            is ProfileLoggedMvi.Intent.Share -> handleShare(intent.url)
 
-            is ProfileLoggedMvi.Intent.DownVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.id }?.also { comment ->
-                    toggleDownVoteComment(comment)
-                }
-            }
+            is ProfileLoggedMvi.Intent.DownVoteComment ->
+                handleDownVoteComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ProfileLoggedMvi.Intent.DownVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleDownVotePost(post)
-                }
-            }
+            is ProfileLoggedMvi.Intent.DownVotePost ->
+                handleDownVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ProfileLoggedMvi.Intent.SaveComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.id }?.also { comment ->
-                    toggleSaveComment(comment)
-                }
-            }
+            is ProfileLoggedMvi.Intent.SaveComment ->
+                handleSaveComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ProfileLoggedMvi.Intent.SavePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleSavePost(post)
-                }
-            }
+            is ProfileLoggedMvi.Intent.SavePost ->
+                handleSavePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ProfileLoggedMvi.Intent.UpVoteComment -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.comments.firstOrNull { it.id == intent.id }?.also { comment ->
-                    toggleUpVoteComment(comment)
-                }
-            }
+            is ProfileLoggedMvi.Intent.UpVoteComment ->
+                handleUpVoteComment(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is ProfileLoggedMvi.Intent.UpVotePost -> {
-                if (intent.feedback) {
-                    hapticFeedback.vibrate()
-                }
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    toggleUpVotePost(post)
-                }
-            }
+            is ProfileLoggedMvi.Intent.UpVotePost ->
+                handleUpVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
             is ProfileLoggedMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    if (intent.commentId == null) {
-                        val state = postPaginationManager.extractState()
-                        postNavigationManager.push(state)
-                    }
-                    emitEffect(
-                        ProfileLoggedMvi.Effect.OpenDetail(
-                            postId = intent.postId,
-                            commentId = intent.commentId,
-                        ),
-                    )
-                }
+                handleWillOpenDetail(
+                    postId = intent.postId,
+                    commentId = intent.commentId,
+                )
 
-            is ProfileLoggedMvi.Intent.RestorePost -> {
-                restorePost(intent.id)
-            }
+            is ProfileLoggedMvi.Intent.RestorePost -> handleRestorePost(intent.id)
 
-            is ProfileLoggedMvi.Intent.RestoreComment -> {
-                restoreComment(intent.id)
+            is ProfileLoggedMvi.Intent.RestoreComment -> handleRestoreComment(intent.id)
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refreshUser()
+            refresh()
+        }
+    }
+
+    private fun handleShare(url: String) {
+        shareHelper.share(url)
+    }
+
+    private fun handleWillOpenDetail(postId: Long, commentId: Long?) {
+        viewModelScope.launch {
+            if (commentId == null) {
+                val state = postPaginationManager.extractState()
+                postNavigationManager.push(state)
             }
+            emitEffect(
+                ProfileLoggedMvi.Effect.OpenDetail(
+                    postId = postId,
+                    commentId = commentId,
+                ),
+            )
         }
     }
 
@@ -308,7 +301,7 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun changeSection(section: ProfileLoggedSection) {
+    private fun handleChangeSection(section: ProfileLoggedSection) {
         viewModelScope.launch {
             updateState {
                 it.copy(section = section)
@@ -367,7 +360,11 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun toggleUpVotePost(post: PostModel) {
+    private fun handleUpVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newVote = post.myVote <= 0
         val newPost =
             postRepository.asUpVoted(
@@ -389,7 +386,11 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun toggleDownVotePost(post: PostModel) {
+    private fun handleDownVotePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newValue = post.myVote >= 0
         val newPost =
             postRepository.asDownVoted(
@@ -411,7 +412,11 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun toggleSavePost(post: PostModel) {
+    private fun handleSavePost(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
         val newValue = !post.saved
         val newPost =
             postRepository.asSaved(
@@ -433,7 +438,11 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun toggleUpVoteComment(comment: CommentModel) {
+    private fun handleUpVoteComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == id } ?: return
         val newValue = comment.myVote <= 0
         val newComment =
             commentRepository.asUpVoted(
@@ -455,7 +464,11 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun toggleDownVoteComment(comment: CommentModel) {
+    private fun handleDownVoteComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == id } ?: return
         val newValue = comment.myVote >= 0
         val newComment = commentRepository.asDownVoted(comment, newValue)
         handleCommentUpdate(newComment)
@@ -473,7 +486,11 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun toggleSaveComment(comment: CommentModel) {
+    private fun handleSaveComment(id: Long, feedback: Boolean) {
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
+        val comment = uiState.value.comments.firstOrNull { it.id == id } ?: return
         val newValue = !comment.saved
         val newComment =
             commentRepository.asSaved(
@@ -529,7 +546,7 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun deletePost(id: Long) {
+    private fun handleDeletePost(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost = postRepository.delete(id = id, auth = auth)
@@ -539,7 +556,7 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun deleteComment(id: Long) {
+    private fun handleDeleteComment(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newComment = commentRepository.delete(id, auth)
@@ -549,7 +566,7 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun restorePost(id: Long) {
+    private fun handleRestorePost(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newPost =
@@ -563,7 +580,7 @@ class ProfileLoggedViewModel(
         }
     }
 
-    private fun restoreComment(id: Long) {
+    private fun handleRestoreComment(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val newComment =

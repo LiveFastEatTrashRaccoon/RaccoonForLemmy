@@ -143,22 +143,28 @@ class ModalDrawerViewModel(
 
     override fun reduce(intent: ModalDrawerMvi.Intent) {
         when (intent) {
-            ModalDrawerMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
-
-            is ModalDrawerMvi.Intent.SetSearch ->
-                viewModelScope.launch {
-                    updateState { it.copy(searchText = intent.value) }
-                }
-
-            is ModalDrawerMvi.Intent.ToggleFavorite -> toggleFavorite(intent.id)
-
-            is ModalDrawerMvi.Intent.Unsubscribe -> unsubscribe(intent.id)
-
-            ModalDrawerMvi.Intent.HapticIndication -> hapticFeedback.vibrate()
+            ModalDrawerMvi.Intent.Refresh -> handleRefresh()
+            is ModalDrawerMvi.Intent.SetSearch -> handleSetSearch(intent.value)
+            is ModalDrawerMvi.Intent.ToggleFavorite -> handleToggleFavorite(intent.id)
+            is ModalDrawerMvi.Intent.Unsubscribe -> handleUnsubscribe(intent.id)
+            ModalDrawerMvi.Intent.HapticIndication -> handleHapticIndication()
         }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleSetSearch(value: String) {
+        viewModelScope.launch {
+            updateState { it.copy(searchText = value) }
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate()
     }
 
     private suspend fun refreshUser() {
@@ -291,7 +297,7 @@ class ModalDrawerViewModel(
         }
     }
 
-    private fun toggleFavorite(communityId: Long) {
+    private fun handleToggleFavorite(communityId: Long) {
         viewModelScope.launch {
             val currentState = uiState.value
             val accountId = accountRepository.getActive()?.id ?: 0L
@@ -325,7 +331,7 @@ class ModalDrawerViewModel(
         }
     }
 
-    private fun unsubscribe(communityId: Long) {
+    private fun handleUnsubscribe(communityId: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value
             val community =

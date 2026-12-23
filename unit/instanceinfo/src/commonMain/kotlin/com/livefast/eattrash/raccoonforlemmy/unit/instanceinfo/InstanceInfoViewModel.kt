@@ -65,14 +65,20 @@ class InstanceInfoViewModel(
 
     override fun reduce(intent: InstanceInfoMvi.Intent) {
         when (intent) {
-            InstanceInfoMvi.Intent.LoadNextPage -> loadNextPage()
-
-            InstanceInfoMvi.Intent.Refresh -> viewModelScope.launch {
-                refresh()
-            }
-
-            is InstanceInfoMvi.Intent.ChangeSortType -> changeSortType(intent.value)
+            InstanceInfoMvi.Intent.LoadNextPage -> handleLoadNextPage()
+            InstanceInfoMvi.Intent.Refresh -> handleRefresh()
+            is InstanceInfoMvi.Intent.ChangeSortType -> handleChangeSortType(intent.value)
         }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleLoadNextPage() {
+        loadNextPage()
     }
 
     private suspend fun refresh(initial: Boolean = false) {
@@ -117,7 +123,7 @@ class InstanceInfoViewModel(
         }
     }
 
-    private fun changeSortType(value: SortType) {
+    private fun handleChangeSortType(value: SortType) {
         viewModelScope.launch {
             updateState { it.copy(sortType = value) }
             emitEffect(InstanceInfoMvi.Effect.BackToTop)

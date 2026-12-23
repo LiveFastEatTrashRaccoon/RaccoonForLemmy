@@ -7,8 +7,6 @@
     <ID>CyclomaticComplexMethod:UserDetailViewModel.kt:UserDetailViewModel$override fun reduce</ID>
     <ID>LargeClass:UserDetailViewModel.kt:UserDetailViewModel : ViewModelMviDelegateUserDetailMvi</ID>
     <ID>LongMethod:UserDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun UserDetailScreen</ID>
-    <ID>LongMethod:UserDetailViewModel.kt:UserDetailViewModel$override fun reduce</ID>
     <ID>MagicNumber:UserDetailScreen.kt:5</ID>
-    <ID>TooManyFunctions:UserDetailViewModel.kt:UserDetailViewModel : ViewModelMviDelegateUserDetailMvi</ID>
   </CurrentIssues>
 </SmellBaseline>

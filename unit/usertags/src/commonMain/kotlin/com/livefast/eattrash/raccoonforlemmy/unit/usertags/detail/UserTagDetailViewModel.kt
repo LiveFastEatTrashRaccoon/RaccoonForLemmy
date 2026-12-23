@@ -33,8 +33,14 @@ class UserTagDetailViewModel(@Assisted private val tagId: Long, private val user
 
     override fun reduce(intent: UserTagDetailMvi.Intent) {
         when (intent) {
-            UserTagDetailMvi.Intent.Refresh -> viewModelScope.launch { refresh() }
-            is UserTagDetailMvi.Intent.Remove -> removeUser(intent.username)
+            UserTagDetailMvi.Intent.Refresh -> handleRefresh()
+            is UserTagDetailMvi.Intent.Remove -> handleRemove(intent.username)
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
         }
     }
 
@@ -48,7 +54,7 @@ class UserTagDetailViewModel(@Assisted private val tagId: Long, private val user
         }
     }
 
-    private fun removeUser(username: String) {
+    private fun handleRemove(username: String) {
         viewModelScope.launch {
             userTagRepository.removeMember(
                 username = username,

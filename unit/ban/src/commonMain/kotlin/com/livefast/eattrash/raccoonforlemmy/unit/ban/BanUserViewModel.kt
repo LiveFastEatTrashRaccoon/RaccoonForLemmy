@@ -43,44 +43,48 @@ class BanUserViewModel(
 
     override fun reduce(intent: BanUserMvi.Intent) {
         when (intent) {
-            BanUserMvi.Intent.IncrementDays -> incrementDays()
-
-            BanUserMvi.Intent.DecrementDays -> decrementDays()
-
-            is BanUserMvi.Intent.ChangePermanent ->
-                viewModelScope.launch {
-                    updateState { it.copy(permanent = intent.value) }
-                }
-
-            is BanUserMvi.Intent.ChangeRemoveData ->
-                viewModelScope.launch {
-                    updateState { it.copy(removeData = intent.value) }
-                }
-
-            is BanUserMvi.Intent.SetText ->
-                viewModelScope.launch {
-                    updateState { it.copy(text = intent.value) }
-                }
-
-            BanUserMvi.Intent.Submit -> submit()
+            BanUserMvi.Intent.IncrementDays -> handleIncrementDays()
+            BanUserMvi.Intent.DecrementDays -> handleDecrementDays()
+            is BanUserMvi.Intent.ChangePermanent -> handleChangePermanent(intent.value)
+            is BanUserMvi.Intent.ChangeRemoveData -> handleChangeRemoveData(intent.value)
+            is BanUserMvi.Intent.SetText -> handleSetText(intent.value)
+            BanUserMvi.Intent.Submit -> handleSubmit()
         }
     }
 
-    private fun incrementDays() {
+    private fun handleChangePermanent(value: Boolean) {
+        viewModelScope.launch {
+            updateState { it.copy(permanent = value) }
+        }
+    }
+
+    private fun handleChangeRemoveData(value: Boolean) {
+        viewModelScope.launch {
+            updateState { it.copy(removeData = value) }
+        }
+    }
+
+    private fun handleSetText(value: String) {
+        viewModelScope.launch {
+            updateState { it.copy(text = value) }
+        }
+    }
+
+    private fun handleIncrementDays() {
         viewModelScope.launch {
             val newValue = uiState.value.days + 1
             updateState { it.copy(days = newValue) }
         }
     }
 
-    private fun decrementDays() {
+    private fun handleDecrementDays() {
         viewModelScope.launch {
             val newValue = (uiState.value.days - 1).coerceAtLeast(1)
             updateState { it.copy(days = newValue) }
         }
     }
 
-    private fun submit() {
+    private fun handleSubmit() {
         val currentState = uiState.value
         if (currentState.loading) {
             return

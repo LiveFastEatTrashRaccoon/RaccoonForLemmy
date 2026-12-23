@@ -93,33 +93,28 @@ class ManageBanViewModel(
 
     override fun reduce(intent: ManageBanMvi.Intent) {
         when (intent) {
-            is ManageBanMvi.Intent.ChangeSection -> {
-                viewModelScope.launch {
-                    updateState { it.copy(section = intent.section) }
-                }
-            }
+            is ManageBanMvi.Intent.ChangeSection -> handleChangeSection(intent.section)
+            ManageBanMvi.Intent.Refresh -> handleRefresh()
+            is ManageBanMvi.Intent.UnblockCommunity -> handleUnblockCommunity(intent.id)
+            is ManageBanMvi.Intent.UnblockInstance -> handleUnblockInstance(intent.id)
+            is ManageBanMvi.Intent.UnblockUser -> handleUnblockUser(intent.id)
+            is ManageBanMvi.Intent.BlockDomain -> handleBlockDomain(intent.value)
+            is ManageBanMvi.Intent.UnblockDomain -> handleUnblockDomain(intent.value)
+            is ManageBanMvi.Intent.SetSearch -> handleSetSearch(intent.value)
+            is ManageBanMvi.Intent.AddStopWord -> handleAddStopWord(intent.value)
+            is ManageBanMvi.Intent.RemoveStopWord -> handleRemoveStopWord(intent.value)
+        }
+    }
 
-            ManageBanMvi.Intent.Refresh -> {
-                viewModelScope.launch {
-                    refresh()
-                }
-            }
+    private fun handleChangeSection(section: ManageBanSection) {
+        viewModelScope.launch {
+            updateState { it.copy(section = section) }
+        }
+    }
 
-            is ManageBanMvi.Intent.UnblockCommunity -> unbanCommunity(intent.id)
-
-            is ManageBanMvi.Intent.UnblockInstance -> unbanInstance(intent.id)
-
-            is ManageBanMvi.Intent.UnblockUser -> unbanUser(intent.id)
-
-            is ManageBanMvi.Intent.BlockDomain -> blockDomain(intent.value)
-
-            is ManageBanMvi.Intent.UnblockDomain -> unblockDomain(intent.value)
-
-            is ManageBanMvi.Intent.SetSearch -> updateSearchText(intent.value)
-
-            is ManageBanMvi.Intent.AddStopWord -> addStopWord(intent.value)
-
-            is ManageBanMvi.Intent.RemoveStopWord -> removeStopWord(intent.value)
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
         }
     }
 
@@ -136,7 +131,7 @@ class ManageBanViewModel(
         filterResults(query)
     }
 
-    private fun unbanUser(id: Long) {
+    private fun handleUnblockUser(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             safeCallSuspend {
@@ -153,7 +148,7 @@ class ManageBanViewModel(
         }
     }
 
-    private fun unbanCommunity(id: Long) {
+    private fun handleUnblockCommunity(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             safeCallSuspend {
@@ -170,7 +165,7 @@ class ManageBanViewModel(
         }
     }
 
-    private fun unbanInstance(id: Long) {
+    private fun handleUnblockInstance(id: Long) {
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             safeCallSuspend {
@@ -187,7 +182,7 @@ class ManageBanViewModel(
         }
     }
 
-    private fun updateSearchText(value: String) {
+    private fun handleSetSearch(value: String) {
         viewModelScope.launch {
             updateState { it.copy(searchText = value) }
         }
@@ -210,7 +205,7 @@ class ManageBanViewModel(
         }
     }
 
-    private fun blockDomain(domain: String) {
+    private fun handleBlockDomain(domain: String) {
         if (domain.isBlank()) {
             return
         }
@@ -231,7 +226,7 @@ class ManageBanViewModel(
         }
     }
 
-    private fun unblockDomain(domain: String) {
+    private fun handleUnblockDomain(domain: String) {
         viewModelScope.launch {
             mutex.withLock {
                 val newValues = originalBlockedDomains - domain
@@ -244,7 +239,7 @@ class ManageBanViewModel(
         }
     }
 
-    private fun addStopWord(word: String) {
+    private fun handleAddStopWord(word: String) {
         if (word.isBlank()) {
             return
         }
@@ -265,7 +260,7 @@ class ManageBanViewModel(
         }
     }
 
-    private fun removeStopWord(word: String) {
+    private fun handleRemoveStopWord(word: String) {
         viewModelScope.launch {
             mutex.withLock {
                 val newValues = originalStopWords - word

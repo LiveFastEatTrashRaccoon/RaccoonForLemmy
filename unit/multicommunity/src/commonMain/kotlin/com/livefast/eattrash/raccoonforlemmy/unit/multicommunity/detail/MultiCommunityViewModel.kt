@@ -151,71 +151,87 @@ class MultiCommunityViewModel(
     override fun reduce(intent: MultiCommunityMvi.Intent) {
         when (intent) {
             is MultiCommunityMvi.Intent.DownVotePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleDownVote(post)
-                }
+                handleDownVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            MultiCommunityMvi.Intent.HapticIndication -> hapticFeedback.vibrate(effect = HapticEffect.Tick)
+            MultiCommunityMvi.Intent.HapticIndication -> handleHapticIndication()
 
-            MultiCommunityMvi.Intent.LoadNextPage ->
-                viewModelScope.launch {
-                    loadNextPage()
-                }
+            MultiCommunityMvi.Intent.LoadNextPage -> handleLoadNextPage()
 
-            MultiCommunityMvi.Intent.Refresh ->
-                viewModelScope.launch {
-                    refresh()
-                }
+            MultiCommunityMvi.Intent.Refresh -> handleRefresh()
 
             is MultiCommunityMvi.Intent.SavePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleSave(post)
-                }
+                handleSavePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            is MultiCommunityMvi.Intent.Share -> shareHelper.share(intent.url)
+            is MultiCommunityMvi.Intent.Share -> handleShare(intent.url)
 
             is MultiCommunityMvi.Intent.UpVotePost ->
-                uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                    if (intent.feedback) {
-                        hapticFeedback.vibrate()
-                    }
-                    toggleUpVote(post)
-                }
+                handleUpVotePost(
+                    id = intent.id,
+                    feedback = intent.feedback,
+                )
 
-            MultiCommunityMvi.Intent.ClearRead -> clearRead()
+            MultiCommunityMvi.Intent.ClearRead -> handleClearRead()
 
-            is MultiCommunityMvi.Intent.MarkAsRead ->
-                viewModelScope.launch {
-                    markAsRead(post = uiState.value.posts.first { it.id == intent.id })
-                }
+            is MultiCommunityMvi.Intent.MarkAsRead -> handleMarkAsRead(intent.id)
 
-            is MultiCommunityMvi.Intent.Hide ->
-                hide(post = uiState.value.posts.first { it.id == intent.id })
+            is MultiCommunityMvi.Intent.Hide -> handleHide(intent.id)
 
-            is MultiCommunityMvi.Intent.WillOpenDetail ->
-                viewModelScope.launch {
-                    uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                        markAsRead(post)
-                        val state = postPaginationManager.extractState()
-                        postNavigationManager.push(state)
-                        emitEffect(MultiCommunityMvi.Effect.OpenDetail(post))
-                    }
-                }
+            is MultiCommunityMvi.Intent.WillOpenDetail -> handleWillOpenDetail(intent.id)
 
-            is MultiCommunityMvi.Intent.ToggleRead ->
-                viewModelScope.launch {
-                    uiState.value.posts.firstOrNull { it.id == intent.id }?.also { post ->
-                        setRead(post = post, read = !post.read)
-                    }
-                }
+            is MultiCommunityMvi.Intent.ToggleRead -> handleToggleRead(intent.id)
 
-            is MultiCommunityMvi.Intent.ChangeSortType -> applySortType(intent.value)
+            is MultiCommunityMvi.Intent.ChangeSortType -> handleChangeSortType(intent.value)
+        }
+    }
+
+    private fun handleHapticIndication() {
+        hapticFeedback.vibrate(effect = HapticEffect.Tick)
+    }
+
+    private fun handleLoadNextPage() {
+        viewModelScope.launch {
+            loadNextPage()
+        }
+    }
+
+    private fun handleRefresh() {
+        viewModelScope.launch {
+            refresh()
+        }
+    }
+
+    private fun handleShare(url: String) {
+        shareHelper.share(url)
+    }
+
+    private fun handleMarkAsRead(id: Long) {
+        viewModelScope.launch {
+            markAsRead(post = uiState.value.posts.first { it.id == id })
+        }
+    }
+
+    private fun handleWillOpenDetail(id: Long) {
+        viewModelScope.launch {
+            uiState.value.posts.firstOrNull { it.id == id }?.also { post ->
+                markAsRead(post)
+                val state = postPaginationManager.extractState()
+                postNavigationManager.push(state)
+                emitEffect(MultiCommunityMvi.Effect.OpenDetail(post))
+            }
+        }
+    }
+
+    private fun handleToggleRead(id: Long) {
+        viewModelScope.launch {
+            uiState.value.posts.firstOrNull { it.id == id }?.also { post ->
+                setRead(post = post, read = !post.read)
+            }
         }
     }
 
@@ -290,7 +306,7 @@ class MultiCommunityViewModel(
         }
     }
 
-    private fun applySortType(value: SortType) {
+    private fun handleChangeSortType(value: SortType) {
         if (uiState.value.sortType == value) {
             return
         }
@@ -302,7 +318,11 @@ class MultiCommunityViewModel(
         }
     }
 
-    private fun toggleUpVote(post: PostModel) {
+    private fun handleUpVotePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newVote = post.myVote <= 0
         val newPost =
             postRepository.asUpVoted(
@@ -354,7 +374,11 @@ class MultiCommunityViewModel(
         }
     }
 
-    private fun toggleDownVote(post: PostModel) {
+    private fun handleDownVotePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = post.myVote >= 0
         val newPost =
             postRepository.asDownVoted(
@@ -383,7 +407,11 @@ class MultiCommunityViewModel(
         }
     }
 
-    private fun toggleSave(post: PostModel) {
+    private fun handleSavePost(id: Long, feedback: Boolean) {
+        val post = uiState.value.posts.firstOrNull { it.id == id } ?: return
+        if (feedback) {
+            hapticFeedback.vibrate()
+        }
         val newValue = !post.saved
         val newPost =
             postRepository.asSaved(
@@ -429,7 +457,7 @@ class MultiCommunityViewModel(
         }
     }
 
-    private fun clearRead() {
+    private fun handleClearRead() {
         viewModelScope.launch {
             hideReadPosts = true
             updateState {
@@ -439,7 +467,8 @@ class MultiCommunityViewModel(
         }
     }
 
-    private fun hide(post: PostModel) {
+    private fun handleHide(id: Long) {
+        val post = uiState.value.posts.first { it.id == id }
         viewModelScope.launch {
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
