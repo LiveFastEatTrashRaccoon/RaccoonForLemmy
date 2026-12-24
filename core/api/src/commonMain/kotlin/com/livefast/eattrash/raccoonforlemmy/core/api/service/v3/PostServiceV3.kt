@@ -62,7 +62,7 @@ interface PostServiceV3 {
 
     suspend fun edit(authHeader: String? = null, form: EditPostForm): PostResponse
 
-    suspend fun markAsRead(authHeader: String? = null, form: MarkPostAsReadForm): PostResponse
+    suspend fun markAsRead(authHeader: String? = null, form: MarkPostAsReadForm): SuccessResponse
 
     suspend fun hide(authHeader: String? = null, form: HidePostForm): PostResponse
 
