@@ -552,18 +552,27 @@ class CommunityDetailViewModel(
                     voted = newValue,
                 )
             if (success) {
-                if (shouldBeMarkedAsRead) {
-                    markAsRead(newPost)
-                } else {
-                    handlePostUpdate(newPost)
-                }
-                notificationCenter.send(
-                    event = NotificationCenterEvent.PostUpdated(newPost),
-                )
+                completeInteraction(newPost = newPost, shouldBeMarkedAsRead = shouldBeMarkedAsRead)
             } else {
                 handlePostUpdate(post)
             }
         }
+    }
+
+    private suspend fun completeInteraction(newPost: PostModel, shouldBeMarkedAsRead: Boolean) {
+        val markedAsRead =
+            shouldBeMarkedAsRead &&
+                !newPost.read &&
+                postRepository.setRead(
+                    read = true,
+                    postId = newPost.id,
+                    auth = identityRepository.authToken.value.orEmpty(),
+                )
+        val updatedPost = if (markedAsRead) newPost.copy(read = true) else newPost
+        handlePostUpdate(updatedPost)
+        notificationCenter.send(
+            event = NotificationCenterEvent.PostUpdated(updatedPost),
+        )
     }
 
     private suspend fun markAsRead(post: PostModel) {
@@ -607,13 +616,9 @@ class CommunityDetailViewModel(
                     downVoted = newValue,
                 )
             if (success) {
-                if (shouldBeMarkedAsRead) {
-                    markAsRead(newPost)
-                } else {
-                    handlePostUpdate(newPost)
-                }
-                notificationCenter.send(
-                    event = NotificationCenterEvent.PostUpdated(newPost),
+                completeInteraction(
+                    newPost = newPost,
+                    shouldBeMarkedAsRead = shouldBeMarkedAsRead,
                 )
             } else {
                 handlePostUpdate(post)
@@ -639,13 +644,9 @@ class CommunityDetailViewModel(
                     saved = newValue,
                 )
             if (success) {
-                if (shouldBeMarkedAsRead) {
-                    markAsRead(newPost)
-                } else {
-                    handlePostUpdate(newPost)
-                }
-                notificationCenter.send(
-                    event = NotificationCenterEvent.PostUpdated(newPost),
+                completeInteraction(
+                    newPost = newPost,
+                    shouldBeMarkedAsRead = shouldBeMarkedAsRead,
                 )
             } else {
                 handlePostUpdate(post)
