@@ -515,7 +515,7 @@ class DefaultPostRepositoryTest {
                 authHeader = any(),
                 form = any(),
             )
-        } returns fakePostResponse()
+        } returns SuccessResponse(true)
 
         val postId = 1L
         val res =
@@ -532,9 +532,7 @@ class DefaultPostRepositoryTest {
                 authHeader = AUTH_TOKEN.toAuthHeader(),
                 form =
                 matches {
-                    it.postId == postId &&
-                        it.auth == AUTH_TOKEN &&
-                        it.read
+                    it.postIds == listOf(postId) && it.read
                 },
             )
         }

@@ -120,7 +120,7 @@ class DefaultPostServiceV3(@Assisted val baseUrl: String, @Assisted val client: 
         setBody(form)
     }.body()
 
-    override suspend fun markAsRead(authHeader: String?, form: MarkPostAsReadForm): PostResponse =
+    override suspend fun markAsRead(authHeader: String?, form: MarkPostAsReadForm): SuccessResponse =
         client.post("$baseUrl/v3/post/mark_as_read") {
             header("Authorization", authHeader)
             contentType(ContentType.Application.Json)

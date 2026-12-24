@@ -230,15 +230,13 @@ class DefaultPostRepository(
     override suspend fun setRead(read: Boolean, postId: Long, auth: String?): Boolean = safeCallSuspend {
         val data =
             MarkPostAsReadForm(
-                postId = postId,
+                postIds = listOf(postId),
                 read = read,
-                auth = auth.orEmpty(),
             )
         services.v3.post.markAsRead(
             authHeader = auth.toAuthHeader(),
             form = data,
-        )
-        true
+        ).success
     } ?: false
 
     override suspend fun hide(hidden: Boolean, postId: Long, auth: String?): Boolean = safeCallSuspend {

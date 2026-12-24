@@ -5,10 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class MarkPostAsReadForm(
-    @SerialName("post_id")
-    val postId: PostId,
+    @SerialName("post_ids")
+    val postIds: List<PostId>,
     @SerialName("read")
     val read: Boolean,
-    @SerialName("auth")
-    val auth: String,
 )
