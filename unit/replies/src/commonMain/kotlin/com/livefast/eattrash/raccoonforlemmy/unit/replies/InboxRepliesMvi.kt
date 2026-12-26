@@ -41,7 +41,13 @@ interface InboxRepliesMvi : Mvi<InboxRepliesMvi.Intent, InboxRepliesMvi.UiState,
         val voteFormat: VoteFormat = VoteFormat.Aggregated,
         val actionsOnSwipeToStartInbox: List<ActionOnSwipe> = emptyList(),
         val actionsOnSwipeToEndInbox: List<ActionOnSwipe> = emptyList(),
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data class UpdateUnreadItems(val value: Int) : Effect

@@ -1712,12 +1712,7 @@ fun PostDetailScreen(
                             }
                         }
                         item {
-                            if (
-                                !uiState.initial &&
-                                !uiState.loading &&
-                                !uiState.refreshing &&
-                                uiState.canFetchMore
-                            ) {
+                            if (uiState.canLoadMore) {
                                 model.reduce(PostDetailMvi.Intent.LoadNextPage)
                             }
                             if (uiState.loading && !uiState.refreshing) {

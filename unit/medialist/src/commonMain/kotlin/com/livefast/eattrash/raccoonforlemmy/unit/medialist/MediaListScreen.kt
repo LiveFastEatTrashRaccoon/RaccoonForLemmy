@@ -189,7 +189,7 @@ fun MediaListScreen(modifier: Modifier = Modifier, model: MediaListMvi = metroVi
                 }
 
                 item {
-                    if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                    if (uiState.canLoadMore) {
                         model.reduce(MediaListMvi.Intent.LoadNextPage)
                     }
                     if (!uiState.initial && uiState.loading && !uiState.refreshing) {

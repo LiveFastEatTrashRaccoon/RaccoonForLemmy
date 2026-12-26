@@ -82,7 +82,13 @@ interface UserDetailMvi : Mvi<UserDetailMvi.Intent, UserDetailMvi.UiState, UserD
         val actionsOnSwipeToEndComments: List<ActionOnSwipe> = emptyList(),
         val currentUserTagIds: List<Long> = emptyList(),
         val availableUserTags: List<UserTagModel> = emptyList(),
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object Success : Effect

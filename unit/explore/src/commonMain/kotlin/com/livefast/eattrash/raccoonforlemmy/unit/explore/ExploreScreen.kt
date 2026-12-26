@@ -756,7 +756,7 @@ fun ExploreScreen(
                         }
                     }
                     item {
-                        if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                        if (uiState.canLoadMore) {
                             model.reduce(ExploreMvi.Intent.LoadNextPage)
                         }
                         if (uiState.loading && !uiState.refreshing) {

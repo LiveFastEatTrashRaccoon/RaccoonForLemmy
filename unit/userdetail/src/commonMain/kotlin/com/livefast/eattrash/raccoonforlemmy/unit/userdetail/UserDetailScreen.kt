@@ -1132,7 +1132,7 @@ fun UserDetailScreen(userId: Long, modifier: Modifier = Modifier, otherInstance:
                     }
                 }
                 item {
-                    if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                    if (uiState.canLoadMore) {
                         if (settings.infiniteScrollEnabled) {
                             model.reduce(UserDetailMvi.Intent.LoadNextPage)
                         } else {

@@ -583,7 +583,7 @@ fun MultiCommunityScreen(communityId: Long, modifier: Modifier = Modifier) {
                     }
                 }
                 item {
-                    if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                    if (uiState.canLoadMore) {
                         if (settings.infiniteScrollEnabled) {
                             model.reduce(MultiCommunityMvi.Intent.LoadNextPage)
                         } else {

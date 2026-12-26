@@ -34,7 +34,13 @@ interface ManageSubscriptionsMvi : Mvi<Intent, UiState, Effect> {
         val searchText: String = "",
         val canFetchMore: Boolean = true,
         val loading: Boolean = false,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object BackToTop : Effect
