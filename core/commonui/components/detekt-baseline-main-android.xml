@@ -6,6 +6,5 @@
     <ID>LongMethod:FloatingActionButtonMenu.kt:@Composable fun FloatingActionButtonMenu</ID>
     <ID>LongMethod:SwipeActionCard.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SwipeActionCard</ID>
     <ID>MagicNumber:ZoomableImage.kt:16f</ID>
-    <ID>MatchingDeclarationName:FloatingActionButtonMenu.kt:FloatingActionButtonMenuItem</ID>
   </CurrentIssues>
 </SmellBaseline>

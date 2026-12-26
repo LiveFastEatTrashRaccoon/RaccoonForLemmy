@@ -81,14 +81,6 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-enum class CustomColorType {
-    UpvoteColor,
-    DownvoteColor,
-    ReplyColor,
-    SaveColor,
-    None,
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsColorAndFontScreen(

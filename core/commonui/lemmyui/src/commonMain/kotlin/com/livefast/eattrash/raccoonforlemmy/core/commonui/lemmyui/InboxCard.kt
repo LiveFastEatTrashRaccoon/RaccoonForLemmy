@@ -54,12 +54,6 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-sealed interface InboxCardType {
-    data object Mention : InboxCardType
-
-    data object Reply : InboxCardType
-}
-
 @Composable
 fun InboxCard(
     mention: PersonMentionModel,
