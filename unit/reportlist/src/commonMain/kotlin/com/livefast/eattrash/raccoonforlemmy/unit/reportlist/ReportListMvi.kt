@@ -43,7 +43,13 @@ interface ReportListMvi : Mvi<ReportListMvi.Intent, ReportListMvi.UiState, Repor
         val canFetchMore: Boolean = true,
         val postReports: List<PostReportModel> = emptyList(),
         val commentReports: List<CommentReportModel> = emptyList(),
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object BackToTop : Effect

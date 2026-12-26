@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:UserDetailScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:UserDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun UserDetailScreen</ID>
     <ID>CyclomaticComplexMethod:UserDetailViewModel.kt:UserDetailViewModel$override fun reduce</ID>
     <ID>LargeClass:UserDetailViewModel.kt:UserDetailViewModel : ViewModelMviDelegateUserDetailMvi</ID>

@@ -287,7 +287,7 @@ fun InboxRepliesScreen(
                 }
             }
             item {
-                if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                if (uiState.canLoadMore) {
                     model.reduce(InboxRepliesMvi.Intent.LoadNextPage)
                 }
                 if (uiState.loading && !uiState.refreshing) {

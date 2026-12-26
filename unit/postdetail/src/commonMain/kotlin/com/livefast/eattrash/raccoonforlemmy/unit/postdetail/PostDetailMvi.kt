@@ -110,7 +110,13 @@ interface PostDetailMvi : Mvi<PostDetailMvi.Intent, PostDetailMvi.UiState, PostD
         val modTagColor: Int? = null,
         val opTagColor: Int? = null,
         val lastSeenTimestamp: Long? = null,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object Close : Effect

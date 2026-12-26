@@ -71,7 +71,13 @@ interface ExploreMvi : Mvi<ExploreMvi.Intent, ExploreMvi.UiState, ExploreMvi.Eff
         val actionsOnSwipeToEndComments: List<ActionOnSwipe> = emptyList(),
         val botTagColor: Int? = null,
         val meTagColor: Int? = null,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object BackToTop : Effect

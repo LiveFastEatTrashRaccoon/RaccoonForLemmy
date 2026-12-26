@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:InstanceInfoScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>LongMethod:InstanceInfoScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InstanceInfoScreen</ID>
     <ID>MagicNumber:InstanceInfoScreen.kt:5</ID>
   </CurrentIssues>

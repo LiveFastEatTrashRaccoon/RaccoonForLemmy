@@ -219,7 +219,7 @@ fun InstanceInfoScreen(url: String, modifier: Modifier = Modifier) {
                 }
 
                 item {
-                    if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                    if (uiState.canLoadMore) {
                         model.reduce(InstanceInfoMvi.Intent.LoadNextPage)
                     }
                 }

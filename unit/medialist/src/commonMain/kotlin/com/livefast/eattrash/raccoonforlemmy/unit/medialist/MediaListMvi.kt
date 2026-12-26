@@ -24,7 +24,13 @@ interface MediaListMvi : Mvi<MediaListMvi.Intent, MediaListMvi.State, MediaListM
         val autoloadImages: Boolean = true,
         val fullHeightImages: Boolean = true,
         val fullWidthImages: Boolean = false,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object Success : Effect

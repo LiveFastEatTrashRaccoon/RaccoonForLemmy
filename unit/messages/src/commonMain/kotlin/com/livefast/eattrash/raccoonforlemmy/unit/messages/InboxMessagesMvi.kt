@@ -20,7 +20,13 @@ interface InboxMessagesMvi : Mvi<InboxMessagesMvi.Intent, InboxMessagesMvi.UiSta
         val chats: List<PrivateMessageModel> = emptyList(),
         val autoLoadImages: Boolean = true,
         val preferNicknames: Boolean = true,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data class UpdateUnreadItems(val value: Int) : Effect

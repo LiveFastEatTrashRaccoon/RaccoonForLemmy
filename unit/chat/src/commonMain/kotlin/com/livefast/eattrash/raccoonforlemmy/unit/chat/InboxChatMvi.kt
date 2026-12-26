@@ -39,7 +39,13 @@ interface InboxChatMvi : Mvi<InboxChatMvi.Intent, InboxChatMvi.UiState, InboxCha
         val autoLoadImages: Boolean = true,
         val preferNicknames: Boolean = true,
         val editedMessageId: Long? = null,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data class AddImageToText(val url: String) : Effect

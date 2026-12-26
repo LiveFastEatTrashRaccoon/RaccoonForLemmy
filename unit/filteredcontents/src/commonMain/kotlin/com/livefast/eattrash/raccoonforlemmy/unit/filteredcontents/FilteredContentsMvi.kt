@@ -102,7 +102,13 @@ interface FilteredContentsMvi :
         val actionsOnSwipeToEndComments: List<ActionOnSwipe> = emptyList(),
         val botTagColor: Int? = null,
         val meTagColor: Int? = null,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object BackToTop : Effect

@@ -354,7 +354,7 @@ fun InboxChatScreen(otherUserId: Long, modifier: Modifier = Modifier) {
                         Spacer(modifier = Modifier.height(Spacing.s))
                     }
                     item {
-                        if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                        if (uiState.canLoadMore) {
                             model.reduce(InboxChatMvi.Intent.LoadNextPage)
                         }
                         if (!uiState.initial && uiState.loading && !uiState.refreshing) {

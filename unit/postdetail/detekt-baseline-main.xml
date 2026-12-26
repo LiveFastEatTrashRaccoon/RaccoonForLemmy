@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:PostDetailScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:PostDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PostDetailScreen</ID>
     <ID>CyclomaticComplexMethod:PostDetailViewModel.kt:PostDetailViewModel$override fun reduce</ID>
     <ID>LargeClass:PostDetailViewModel.kt:PostDetailViewModel : ViewModelMviDelegatePostDetailMvi</ID>

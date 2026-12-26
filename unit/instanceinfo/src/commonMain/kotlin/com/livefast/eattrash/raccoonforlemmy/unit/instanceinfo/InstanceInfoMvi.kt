@@ -25,7 +25,13 @@ interface InstanceInfoMvi : Mvi<InstanceInfoMvi.Intent, InstanceInfoMvi.UiState,
         val sortType: SortType = SortType.Active,
         val communities: List<CommunityModel> = emptyList(),
         val availableSortTypes: List<SortType> = emptyList(),
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data object BackToTop : Effect

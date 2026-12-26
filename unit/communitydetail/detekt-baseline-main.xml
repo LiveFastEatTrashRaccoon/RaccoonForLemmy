@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:CommunityDetailScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:CommunityDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun CommunityDetailScreen</ID>
     <ID>CyclomaticComplexMethod:CommunityDetailViewModel.kt:CommunityDetailViewModel$override fun reduce</ID>
     <ID>LargeClass:CommunityDetailViewModel.kt:CommunityDetailViewModel : ViewModelMviDelegateCommunityDetailMvi</ID>
