@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.MultiCommunityModel
@@ -173,8 +174,8 @@ class MultiCommunityEditorViewModel(
             if (shouldBeRemoved) {
                 updateState {
                     it.copy(
-                        selectedCommunityIds = currentCommunityIds.filter { id -> id != communityId },
-                        availableIcons = it.availableIcons.filter { url -> url != iconUrl },
+                        selectedCommunityIds = currentCommunityIds.removeMatching { id -> id == communityId },
+                        availableIcons = it.availableIcons.removeMatching { url -> url == iconUrl },
                     )
                 }
             } else {

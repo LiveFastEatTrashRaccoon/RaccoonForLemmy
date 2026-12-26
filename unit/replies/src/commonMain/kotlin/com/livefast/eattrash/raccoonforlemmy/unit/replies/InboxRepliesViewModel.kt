@@ -15,6 +15,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoord
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.removeMatching
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
@@ -234,16 +236,7 @@ class InboxRepliesViewModel(
     private fun handleItemUpdate(item: PersonMentionModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    replies =
-                    it.replies.map { i ->
-                        if (i.id == item.id) {
-                            item
-                        } else {
-                            i
-                        }
-                    },
-                )
+                it.copy(replies = it.replies.updateMatching(item.id) { item })
             }
         }
     }
@@ -258,12 +251,7 @@ class InboxRepliesViewModel(
         val currentState = uiState.value
         if (read && currentState.unreadOnly) {
             updateState {
-                it.copy(
-                    replies =
-                    currentState.replies.filter { r ->
-                        r.id != reply.id
-                    },
-                )
+                it.copy(replies = it.replies.removeMatching(reply.id))
             }
         } else {
             val newItem = reply.copy(read = read)

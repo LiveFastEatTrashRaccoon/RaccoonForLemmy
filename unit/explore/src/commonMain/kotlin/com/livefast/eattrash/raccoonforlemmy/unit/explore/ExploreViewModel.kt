@@ -28,6 +28,9 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.imageUrl
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatchingComment
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatchingCommunity
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatchingPost
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.ExplorePaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.ExplorePaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
@@ -408,16 +411,7 @@ class ExploreViewModel(
     private fun handlePostUpdate(post: PostModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { r ->
-                        if (r is SearchResult.Post && r.model.id == post.id) {
-                            r.copy(model = post)
-                        } else {
-                            r
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingPost(post.id) { post })
             }
         }
     }
@@ -425,16 +419,7 @@ class ExploreViewModel(
     private fun handleCommentUpdate(comment: CommentModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { r ->
-                        if (r is SearchResult.Comment && r.model.id == comment.id) {
-                            r.copy(model = comment)
-                        } else {
-                            r
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingComment(comment.id) { comment })
             }
         }
     }
@@ -455,17 +440,7 @@ class ExploreViewModel(
                     voted = newVote,
                 )
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { res ->
-                        if (res !is SearchResult.Post) return@map res
-                        if (res.model.id == post.id) {
-                            res.copy(model = newPost)
-                        } else {
-                            res
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingPost(post.id) { newPost })
             }
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
@@ -476,17 +451,7 @@ class ExploreViewModel(
                 )
             if (!success) {
                 updateState {
-                    it.copy(
-                        results =
-                        it.results.map { res ->
-                            if (res !is SearchResult.Post) return@map res
-                            if (res.model.id == post.id) {
-                                res.copy(model = post)
-                            } else {
-                                res
-                            }
-                        },
-                    )
+                    it.copy(results = it.results.updateMatchingPost(post.id) { post })
                 }
             }
         }
@@ -508,17 +473,7 @@ class ExploreViewModel(
                     downVoted = newValue,
                 )
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { res ->
-                        if (res !is SearchResult.Post) return@map res
-                        if (res.model.id == post.id) {
-                            res.copy(model = newPost)
-                        } else {
-                            res
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingPost(post.id) { newPost })
             }
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
@@ -529,17 +484,7 @@ class ExploreViewModel(
                 )
             if (!success) {
                 updateState {
-                    it.copy(
-                        results =
-                        it.results.map { res ->
-                            if (res !is SearchResult.Post) return@map res
-                            if (res.model.id == post.id) {
-                                res.copy(model = post)
-                            } else {
-                                res
-                            }
-                        },
-                    )
+                    it.copy(results = it.results.updateMatchingPost(post.id) { post })
                 }
             }
         }
@@ -561,17 +506,7 @@ class ExploreViewModel(
                     saved = newValue,
                 )
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { res ->
-                        if (res !is SearchResult.Post) return@map res
-                        if (res.model.id == post.id) {
-                            res.copy(model = newPost)
-                        } else {
-                            res
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingPost(post.id) { newPost })
             }
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
@@ -582,17 +517,7 @@ class ExploreViewModel(
                 )
             if (!success) {
                 updateState {
-                    it.copy(
-                        results =
-                        it.results.map { res ->
-                            if (res !is SearchResult.Post) return@map res
-                            if (res.model.id == post.id) {
-                                res.copy(model = post)
-                            } else {
-                                res
-                            }
-                        },
-                    )
+                    it.copy(results = it.results.updateMatchingPost(post.id) { post })
                 }
             }
         }
@@ -614,17 +539,7 @@ class ExploreViewModel(
                     voted = newValue,
                 )
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { res ->
-                        if (res !is SearchResult.Comment) return@map res
-                        if (res.model.id == comment.id) {
-                            res.copy(model = newComment)
-                        } else {
-                            res
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingComment(comment.id) { newComment })
             }
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
@@ -635,17 +550,7 @@ class ExploreViewModel(
                 )
             if (!success) {
                 updateState {
-                    it.copy(
-                        results =
-                        it.results.map { res ->
-                            if (res !is SearchResult.Comment) return@map res
-                            if (res.model.id == comment.id) {
-                                res.copy(model = comment)
-                            } else {
-                                res
-                            }
-                        },
-                    )
+                    it.copy(results = it.results.updateMatchingComment(comment.id) { comment })
                 }
             }
         }
@@ -663,17 +568,7 @@ class ExploreViewModel(
             val newValue = comment.myVote >= 0
             val newComment = commentRepository.asDownVoted(comment, newValue)
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { res ->
-                        if (res !is SearchResult.Comment) return@map res
-                        if (res.model.id == comment.id) {
-                            res.copy(model = newComment)
-                        } else {
-                            res
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingComment(comment.id) { newComment })
             }
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
@@ -684,17 +579,7 @@ class ExploreViewModel(
                 )
             if (!success) {
                 updateState {
-                    it.copy(
-                        results =
-                        it.results.map { res ->
-                            if (res !is SearchResult.Comment) return@map res
-                            if (res.model.id == comment.id) {
-                                res.copy(model = comment)
-                            } else {
-                                res
-                            }
-                        },
-                    )
+                    it.copy(results = it.results.updateMatchingComment(comment.id) { comment })
                 }
             }
         }
@@ -716,17 +601,7 @@ class ExploreViewModel(
                     saved = newValue,
                 )
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { res ->
-                        if (res !is SearchResult.Comment) return@map res
-                        if (res.model.id == comment.id) {
-                            res.copy(model = newComment)
-                        } else {
-                            res
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingComment(comment.id) { newComment })
             }
             val auth = identityRepository.authToken.value.orEmpty()
             val success =
@@ -737,17 +612,7 @@ class ExploreViewModel(
                 )
             if (!success) {
                 updateState {
-                    it.copy(
-                        results =
-                        it.results.map { res ->
-                            if (res !is SearchResult.Comment) return@map res
-                            if (res.model.id == comment.id) {
-                                res.copy(model = comment)
-                            } else {
-                                res
-                            }
-                        },
-                    )
+                    it.copy(results = it.results.updateMatchingComment(comment.id) { comment })
                 }
             }
         }
@@ -791,17 +656,7 @@ class ExploreViewModel(
     private fun handleCommunityUpdate(community: CommunityModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    results =
-                    it.results.map { res ->
-                        if (res !is SearchResult.Community) return@map res
-                        if (res.model.id == community.id) {
-                            res.copy(model = community)
-                        } else {
-                            res
-                        }
-                    },
-                )
+                it.copy(results = it.results.updateMatchingCommunity(community.id) { community })
             }
         }
     }

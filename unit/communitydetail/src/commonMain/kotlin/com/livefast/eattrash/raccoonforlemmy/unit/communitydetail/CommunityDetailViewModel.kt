@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FavoriteCommunityModel
@@ -31,8 +32,10 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.containsId
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.imageUrl
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostNavigationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostPaginationSpecification
@@ -171,15 +174,11 @@ class CommunityDetailViewModel(
                     updateState {
                         it.copy(
                             posts =
-                            it.posts.map { p ->
-                                if (p.id == postId) {
-                                    p.copy(
-                                        creator = newUser,
-                                        updateDate = newUser.updateDate,
-                                    )
-                                } else {
-                                    p
-                                }
+                            it.posts.updateMatching(postId) { p ->
+                                p.copy(
+                                    creator = newUser,
+                                    updateDate = newUser.updateDate,
+                                )
                             },
                         )
                     }
@@ -719,23 +718,14 @@ class CommunityDetailViewModel(
     private fun handlePostUpdate(post: PostModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    posts =
-                    it.posts.map { p ->
-                        if (p.id == post.id) {
-                            post
-                        } else {
-                            p
-                        }
-                    },
-                )
+                it.copy(posts = it.posts.updateMatching(post.id) { post })
             }
         }
     }
 
     private fun handlePostDelete(id: Long) {
         viewModelScope.launch {
-            updateState { it.copy(posts = it.posts.filter { post -> post.id != id }) }
+            updateState { it.copy(posts = it.posts.removeMatching(id)) }
         }
     }
 
@@ -773,10 +763,7 @@ class CommunityDetailViewModel(
         viewModelScope.launch {
             hideReadPosts = true
             updateState {
-                val newPosts = it.posts.filter { e -> !e.read }
-                it.copy(
-                    posts = newPosts,
-                )
+                it.copy(posts = it.posts.removeMatching { e -> e.read })
             }
         }
     }
@@ -793,10 +780,7 @@ class CommunityDetailViewModel(
                 )
             if (success) {
                 updateState {
-                    val newPosts = it.posts.filter { e -> e.id != post.id }
-                    it.copy(
-                        posts = newPosts,
-                    )
+                    it.copy(posts = it.posts.removeMatching(post.id))
                 }
             }
         }

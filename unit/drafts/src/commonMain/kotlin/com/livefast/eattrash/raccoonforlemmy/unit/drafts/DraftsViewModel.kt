@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
@@ -159,11 +160,11 @@ class DraftsViewModel(
             updateState {
                 if (model.type == DraftType.Post) {
                     it.copy(
-                        postDrafts = it.postDrafts.filter { e -> e.id != model.id },
+                        postDrafts = it.postDrafts.removeMatching { e -> e.id == model.id },
                     )
                 } else {
                     it.copy(
-                        commentDrafts = it.commentDrafts.filter { e -> e.id != model.id },
+                        commentDrafts = it.commentDrafts.removeMatching { e -> e.id == model.id },
                     )
                 }
             }

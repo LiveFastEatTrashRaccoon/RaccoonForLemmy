@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
@@ -142,7 +143,7 @@ class MediaListViewModel(
                     auth = auth,
                     media = media,
                 )
-                updateState { it.copy(media = it.media.filter { m -> m.alias != media.alias }) }
+                updateState { it.copy(media = it.media.removeMatching { m -> m.alias == media.alias }) }
                 emitEffect(MediaListMvi.Effect.Success)
             } ?: emitEffect(MediaListMvi.Effect.Failure)
         }

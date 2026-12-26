@@ -30,6 +30,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.imageUrl
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toInt
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommentPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommentPaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostNavigationManager
@@ -636,16 +637,7 @@ class UserDetailViewModel(
     private fun handlePostUpdate(post: PostModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    posts =
-                    it.posts.map { p ->
-                        if (p.id == post.id) {
-                            post
-                        } else {
-                            p
-                        }
-                    },
-                )
+                it.copy(posts = it.posts.updateMatching(post.id) { post })
             }
         }
     }
@@ -653,16 +645,7 @@ class UserDetailViewModel(
     private fun handleCommentUpdate(comment: CommentModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    comments =
-                    it.comments.map { c ->
-                        if (c.id == comment.id) {
-                            comment
-                        } else {
-                            c
-                        }
-                    },
-                )
+                it.copy(comments = it.comments.updateMatching(comment.id) { comment })
             }
         }
     }

@@ -6,6 +6,8 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
@@ -270,14 +272,7 @@ class ReportListViewModel(
         viewModelScope.launch {
             updateState {
                 it.copy(
-                    postReports =
-                    it.postReports.map { r ->
-                        if (r.id == report.id) {
-                            report
-                        } else {
-                            r
-                        }
-                    },
+                    postReports = it.postReports.updateMatching(matcher = { r -> r.id == report.id }) { report },
                 )
             }
         }
@@ -287,14 +282,7 @@ class ReportListViewModel(
         viewModelScope.launch {
             updateState {
                 it.copy(
-                    commentReports =
-                    it.commentReports.map { r ->
-                        if (r.id == report.id) {
-                            report
-                        } else {
-                            r
-                        }
-                    },
+                    commentReports = it.commentReports.updateMatching(matcher = { r -> r.id == report.id }) { report },
                 )
             }
         }
@@ -304,7 +292,7 @@ class ReportListViewModel(
         viewModelScope.launch {
             updateState {
                 it.copy(
-                    postReports = it.postReports.filter { r -> r.id != report.id },
+                    postReports = it.postReports.removeMatching { r -> r.id == report.id },
                 )
             }
         }
@@ -314,7 +302,7 @@ class ReportListViewModel(
         viewModelScope.launch {
             updateState {
                 it.copy(
-                    commentReports = it.commentReports.filter { r -> r.id != report.id },
+                    commentReports = it.commentReports.removeMatching { r -> r.id == report.id },
                 )
             }
         }

@@ -24,6 +24,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.containsId
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommentPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommentPaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostNavigationManager
@@ -178,15 +179,11 @@ class PostDetailViewModel(
                     updateState {
                         it.copy(
                             comments =
-                            it.comments.map { c ->
-                                if (c.id == commentId) {
-                                    c.copy(
-                                        creator = newUser,
-                                        updateDate = newUser.updateDate,
-                                    )
-                                } else {
-                                    c
-                                }
+                            it.comments.updateMatching(commentId) { c ->
+                                c.copy(
+                                    creator = newUser,
+                                    updateDate = newUser.updateDate,
+                                )
                             },
                         )
                     }
@@ -767,16 +764,7 @@ class PostDetailViewModel(
     private fun handleCommentUpdate(comment: CommentModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    comments =
-                    it.comments.map { c ->
-                        if (c.id == comment.id) {
-                            comment
-                        } else {
-                            c
-                        }
-                    },
-                )
+                it.copy(comments = it.comments.updateMatching(comment.id) { comment })
             }
         }
     }
