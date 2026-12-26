@@ -14,77 +14,74 @@ here, it is really highly appreciated.
 ### 0.2 ToC
 
 With no further ado, here is a short list of what you'll find here. Keep in mind that, like the
-project in under continuous development and evolution (hopefully), so is this guide. New sections
+project is under continuous development and evolution (hopefully), so is this guide. New sections
 will be added and new answers will be provided as long as questions are submitted.
 
-- [section 1](#1-project-overview) will provide a general overview about the project and its
-  contributors: who we are, what we are trying to achieve, why are we doing it and how;
-- [section 2](#2-community) illustrates the core values that are behind this project, its key goals
-  and an acknowledgement to all the people who helped us to achieve those targets;
+- [section 1](#1-project-overview) provides a general overview of the project and its contributors:
+  who we are, what we are trying to achieve, why we are doing it, and how;
+- [section 2](#2-community) illustrates the core values behind this project and the Code of Conduct;
 - [section 3](#3-how-tos) is a collection of operative instructions for those who want to
-  contribute, either reporting bugs, asking for new features, submitting feedback, contributing with
-  code, documentation or translations;
-- [section 4](#4-setup-the-development-environment) is dedicated to developers wanting to build the
-  project locally in order to submit pull requests;
-- [section 5](#5-project-structure) contains a technical illustration of the tech stack used in the
-  project how the project is broken down into discrete components that interact with each other;
-- [section 6](#6-conventions) contains the architectural patterns used in the project and the
-  coding conventions you should follow when submitting PRs, because readability and consistency
-  matter and there are some rules (with exceptions) that should ideally be followed everywhere;
-- [Section 7](#7-release-checklists) contains the checklists for the tasks to perform at each release
-  cycle (both beta and stable).
+  contribute, whether reporting bugs, requesting features, submitting feedback, contributing code,
+  documentation, or translations;
+- [section 4](#4-setup-the-development-environment) is dedicated to developers wanting to build and
+  verify the project locally in order to submit pull requests;
+- [section 5](#5-project-structure) illustrates the tech stack and how the project is broken down
+  into discrete Gradle modules that interact with each other;
+- [section 6](#6-conventions) covers the architectural patterns, coding rules, static analysis, and
+  testing conventions you should follow when submitting PRs, because readability and consistency
+  matter;
+- [section 7](#7-release-checklist) contains the checklist for the tasks to perform at each release
+  cycle.
 
-## 1 Project overview
+## 1. Project overview
 
 ### 1.1 Purpose
 
-Raccoon was designed with three goals in mind: on the one side experiment and put to some stress
-test with a real world project Kotlin Multiplatform (KMP) and Compose multiplatform, in order
-to explore what could be achieved with multiplatform libraries and share as much code as possible
-in the `commonMain` source directory. The Android ecosystem of Lemmy apps has many cross-platform
-alternatives implemented with Flutter or React, a couple of native options written in Java and just
-one native pure-Kotlin application. Raccoon intends to be an Android-first app, but
-experimentation on other OSes given the multiplatform nature of its technologies are not
-excluded _a priori_.
+Raccoon was designed with three goals in mind: on the one side, to experiment and stress-test Kotlin
+Multiplatform (KMP) and Compose Multiplatform (CMP) on a real-world project, exploring what can be
+achieved with multiplatform libraries while sharing as much code as possible in `commonMain`.
+Raccoon targets Android as its primary stable platform while keeping iOS support as an experimental
+target.
 
-The second goal was to offer a feature rich Lemmy client mainly aimed at "pro" users, i.e. users who
-are not content with just browsing the contents of the Fediverse, creating posts and
-answers. This is why Raccoon tried to offer from the very beginning features like:
+The second goal is to offer a feature-rich Lemmy client aimed at both regular and "pro" users, i.e.
+users who are not content with just browsing feeds and posting comments. This is why Raccoon offers
+features like:
 
-- a full-fledged explore section that allows multiple result types
+- a full-fledged explore section supporting multiple result types;
 - instance info, with the list of communities of foreign instances as well as the possibility to
-  visit communities on foreign instances in guest mode
-- multi-community, i.e. community aggregation
-- moderation tools (for community moderators) and access to community moderation log.
+  visit communities on foreign instances in guest mode;
+- multi-community, i.e. community aggregation;
+- moderation tools (for community moderators and instance admins) and access to the community
+  moderation log.
 
-Finally, the third goal was to offer a Lemmy experience where everyone could "feel at home" (see the
+Finally, the third goal is to offer a Lemmy experience where everyone can "feel at home" (see the
 [Code of Conduct](#22-code-of-conduct) below). This implies keeping the interface lean by default
-but having the possibility to customize a variety of aspects (theme, vote format, default feed/sort
-type) and adopt the user's native language. As a consequence, leanness, personalization and
-localization are first-class citizens in this project.
+while letting users customize a wide range of aspects (theme, fonts, post layout, vote format,
+default feed/sort type, swipe actions) and adopt their native language. As a consequence, leanness,
+personalization, and localization are first-class citizens in this project.
 
 ### 1.2 About the name
 
 Lemmy users used to refer to themselves as "lemmings" and the platform logo clearly recalls that
-animal, so there was this tradition in the early days to use animals names for clients -- or at
-least the original developers of this app thought so (some examples being Lemmur, Jerboa and
-Fennec). Since they really liked raccoons, they choose that: raccoons are cunning animals that adapt
-to live in harsh conditions, finding a way to survive even with what we consider "trash". They look
-like masked criminals but do not harm anyone, they are lazy, chubby and absolutely cute.
+animal, so there was a tradition in the early days to use animal names for clients — or at least the
+original developers of this app thought so (some examples being Lemmur, Jerboa, and Fennec). Since
+they really liked raccoons, they chose that: raccoons are cunning animals that adapt to live in
+harsh conditions, finding a way to survive even with what we consider "trash". They look like masked
+criminals but do not harm anyone, they are lazy, chubby, and absolutely cute.
 
 In this group, we often quote every raccoon's motto: «Live Fast, Eat Trash» (abbreviated L.F.E.T.).
 
-## 2 Community
+## 2. Community
 
 ### 2.1 About us
 
-This section is probably going to change over time, anyway we are a small group of volunteers who in
-their spare time contribute to the project.
+This section is probably going to change over time; anyway, we are a small group of volunteers who
+contribute to the project in their spare time.
 
 ### 2.2 Code of Conduct
 
-When interacting with other members of the community, be them end-users, developers, supporters or
-whatever, remember that we are raccoons, and we follow these principles:
+When interacting with other members of the community, be them end-users, developers, supporters, or
+anyone else, remember that we are raccoons, and we follow these principles:
 
 |   | Principle         | Explanation                                                                                                                                       |
 |:-:|-------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -102,187 +99,219 @@ whatever, remember that we are raccoons, and we follow these principles:
 
 There are many ways you can interact with members of the community:
 
-- use the Lemmy community to receive updates about the new
-  releases, participate into public discussions in the Lemmy style and provide your feedback or even
-  share your memes about raccoons with any other interested people;
-- use the GitHub issue tracker to report
-  bugs or request features;
-- use the GitHub discussion section
-  for technical questions about the release roadmap, questions about app internationalization, etc.;
-- finally, if none of the above methods fits your needs you can write an email or send a private
-  message to the original developer (my personal information are in the GitHub profile).
+- use the [Lemmy community](https://lemmy.world/c/raccoonforlemmyapp) to receive updates about new
+  releases, participate in public discussions, provide feedback, or share raccoon memes;
+- join the [Matrix room](https://matrix.to/#/#raccoonforlemmyapp:matrix.org) for informal chat with
+  other users and contributors;
+- use the [GitHub issue tracker](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/issues)
+  to report bugs or request features;
+- use the [GitHub discussions](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/discussions)
+  section for technical questions about the roadmap, internationalization, etc.;
+- finally, if none of the above methods fits your needs, you can send an email to
+  [livefast.eattrash.raccoon@gmail.com](mailto:livefast.eattrash.raccoon@gmail.com).
 
-Always remember the guidelines
-contained here
-and here to interact
-with other people: our values are important and should be applied even with each other and not only
-with end users.
+Always remember the principles in the [Code of Conduct](#22-code-of-conduct) and
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) when interacting with others: our values apply to
+interactions between contributors just as much as with end users.
 
 ### 3.2 Create bug reports
 
-The preferred way to submit a bug report is
-the GitHub issue tracker.
+The preferred way to submit a bug report is the
+[GitHub issue tracker](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/issues).
 
-- use the "New issue" button to open the creation form
-- in the "Add a title" field give a synthetic description of the issue, if it affects a specific
-  part of the application you can add in square brackets a prefix containing that information,
-  e.g. `[post list]` or `post detail` or `[create report]`.
-- in the "Add a description" field provide a more detailed explanation of the issue, you can use
-  Markdown syntax (in the GitHub flavour) to format text here.
-  An ideal bug report contains:
-    - the precondition (sequence of steps that lead to the faulty condition, if it is
-      deterministic)
-    - a description of the error condition (with the expected result and the actual
-      result, where the difference between the two is clear)
-    - (if you can, optionally) some screenshots that make it clear where the error is
-- you can add the "bug" label to the issue or otherwise leave it blank. Do not use the other
-  fields (assignee, milestone, etc.) because they are used internally by the team members who will
-  take the issue in charge during resolution.
+- Use the "New issue" button and select the bug report template.
+- Give a concise description in the title; if it affects a specific area of the app, you may add a
+  prefix in square brackets, e.g. `[post list]` or `[post detail]`.
+- In the description, provide:
+  - the preconditions and steps to reproduce the issue (if deterministic);
+  - the expected result vs. the actual result;
+  - app version, device/OS info, and (optionally) screenshots or logs.
+- Leave internal triage fields (assignee, milestone, etc.) blank for maintainers.
 
 ### 3.3 Request features
 
-As for bug reports, the preferred way for feature or change requests is
-the GitHub issue tracker.
-In this case, you should:
+As with bug reports, use the
+[GitHub issue tracker](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/issues):
 
-- insert a short description in the title field, if the feature is specific to some app domain you
-  can use the same square bracket prefix as in bug reports
-- insert a more detailed explanation of your idea in the description field, if your feature is
-  present in other apps you can provide screenshots or make references to make the request clearer
-- you can use the "feature" label to tag the issue, or otherwise leave it blank and let the
-  maintainers decide how to triage the issue.
+- select the feature request template;
+- write a short, descriptive title (optionally prefixed with the affected area in square brackets);
+- describe your idea in detail, including references or screenshots if helpful;
+- leave internal triage fields blank and let maintainers triage the issue.
 
 ### 3.4 Add a new localization
 
 > [!NOTE]
-> This section explains how translation are managed in the app (creating a new implementation of the
-> Strings interface, modify the bottom sheet to allow selecting it etc.) and it is useful to
-> understand the global mechanism. However, translators are encouraged to review the messages on
-> Weblate and leave all the heavy-lifting work to project maintainers.
+> This section explains how translations are wired in the codebase (resource files, locale registry,
+> and language metadata). Translators are strongly encouraged to contribute directly on
+> [Weblate](https://hosted.weblate.org/engage/raccoonforlemmy/) and leave the wiring work to project
+> maintainers.
 
-First of all, determine the locale code, suppose it is `xx_YY`, based on the IANA conventions: it
-can consist a set of letters for the language `xx`, optionally followed by an underscore and
-another letter set for the region `YY` (e.g. `pt_BR` for Brazilian Portuguese or `pt` for
-Portuguese). If you only have to use the `xx` part, please ignore the `yy` indication in the rest
-of the explanation contained in this paragraph.
+All strings, fonts, and drawables live in the unified `:core:resources` module using Compose
+Multiplatform Resources (`CoreRes`). To add a new language:
 
-(1) Create a new string element in the `shared/commonMain/composeResources/values/strings.xml`:
+1. Determine the locale code (`xx` or `xx_YY`, e.g. `pt` for Portuguese or `pt_BR` for Brazilian
+   Portuguese) following IANA conventions.
+2. Add the language endonym (its name in the language itself) to
+   `core/resources/src/commonMain/composeResources/values/strings.xml`:
 
-```
-    <string name="language_xx_yy" translatable="false">XXXXXX</string>
-```
+   ```xml
+   <string name="language_xx_yy" translatable="false">XXXXXX</string>
+   ```
 
-where `XXXXXX` is the name of the language in the language itself (endonym).
+3. Create `core/resources/src/commonMain/composeResources/values-xx-rYY/strings.xml` (or
+   `values-xx/strings.xml` without a region) using `values/strings.xml` as a reference. Ensure the
+   XML is valid and well-formed (e.g. escape `&` as `&amp;`).
+4. Rebuild `:core:resources` (e.g. `./gradlew :core:resources:compileAndroidMain`) so Compose
+   Multiplatform Resources generates `CoreRes.string.language_xx_yy`.
+5. Register the locale code in
+   [`Locales.kt`](core/resources/src/commonMain/kotlin/com/livefast/eattrash/raccoonforlemmy/core/resources/Locales.kt):
 
-(2) Create a directory called `values-xx-rYY` in `shared/commonMain/composeResources` with a file
-named
-`strings.xml` in it. Use `shared/commonMain/composeResources/values/strings.xml` as a reference in
-case of doubts. This file will be taken care of by the compose Gradle plugin to generate resources.
+   ```kotlin
+   object Locales {
+       // ...
+       const val XX_YY = "xx_YY"
 
-This is an XML file, it must be valid and well-formed so please remember to use entities for illegal
-characters (e.g. `&` should be represented as `&amp;`).
+       val ALL =
+           listOf(
+               // ...
+               XX_YY,
+           )
+   }
+   ```
 
-(3) When you are done modifying the XML files, please recompile the project to allow code generation
-to create the corresponding Compose resources.
-
-(4) Edit [
-`Strings.kt`](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/blob/master/core/l10n/src/commonMain/kotlin/com/livefast/eattrash/raccoonforlemmy/core/l10n/Strings.kt)
-and add a new property
-
-```
-     val languageXxYy: String @Composable get
-```
-
-(5) )n [
-`SharedStrings.kt`](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/blob/master/shared/src/commonMain/kotlin/com/livefast/eattrash/raccoonforlemmy/resources/SharedStrings.kt)
-add the following lines
-
-```
-    override val languageXxYy: String
-        @Composable get() = stringResource(Res.string.language_xx_yy)
-```
-
-Be careful: the extension on `Res.string` will only be generated after you have recompiled as per
-step (3) above.
-
-(6) Edit [
-`Locales.kt`](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/blob/master/core/l10n/src/commonMain/kotlin/com/livefast/eattrash/raccoonforlemmy/core/l10n/Locales.kt)
-with the following modifications:
-
-```kotlin
-object Locales {
-    // ...
-    const val XX_YY = "xx_YY"
-
-  // ...
-  val ALL = listOf(
-    // ...
-    XX_YY,
-  )
-}
-```
-
-(7) In [
-`Extensions.kt`](https://github.com/LiveFastEatTrashRaccoon/RaccoonForLemmy/blob/master/core/l10n/src/commonMain/kotlin/com/livefast/eattrash/raccoonforlemmy/core/l10n/Extensions.kt)
-add your flag and language name in `toLanguageFlag()` and `toLanguageName()` respectively in order
-to map the language code to the desired values.
+6. Map the locale code to its `CoreRes.string` resource and flag emoji in `LANGUAGE_NAMES` and
+   `LANGUAGE_FLAGS` inside
+   [`Extensions.kt`](core/resources/src/commonMain/kotlin/com/livefast/eattrash/raccoonforlemmy/core/resources/Extensions.kt)
+   (and update `toLanguageDirection()` if the language is right-to-left).
 
 ### 3.5 Submit a pull request
 
-First of all, please fork the repository by using the "Create a new fork" button in the GitHub
-console, which will create a copy of the repository in your personal account.
+1. Fork the repository and create a branch from `master` named after the feature or fix you are
+   working on.
+2. Keep your history clean with atomic, logical commits written in English:
+   - imperative subject line, max **50 characters**, no trailing period (Conventional Commits style
+     like `fix(postlist): preserve scroll position` is recommended);
+   - optional body separated by a blank line, wrapped at **75 characters** per line.
+3. Run formatting, static analysis, and unit tests locally before pushing:
 
-Create a branch from the repository's master branch named after the feature/change you want to
-submit, use whatever convention you like (preferably underscores to separate words but as you wish)
-and make any commits you want on it.
+   ```bash
+   ./gradlew spotlessCheck detekt testAndroidHostTest
+   ```
 
-Push the commits on the remote branch of your forked repository.
-
-Use the "Compare and pull request" button to see a recap of the PR, after which use the "Create pull
-request" to submit the request to the upstream repository.
+4. Push your branch to your fork and open a Pull Request against `master`:
+   - PRs are squash-merged onto `master`, so keep the **PR title** concise (~50 chars) in
+     Conventional Commits format (`<type>(<scope>): <summary>`, where `<type>` is `feat`, `fix`,
+     `enh`, `refactor`, or `chore`);
+   - fill in the PR template (an opening motivation paragraph referencing related issues,
+     `## Technical details` summarizing the impacted classes/files, and optional
+     `## Additional notes`).
 
 ## 4. Setup the development environment
 
-This project uses the Gradle build tool. The recommended development environment is Android Studio
-with the Kotlin Multiplatform plugin installed, which will automatically detect the project and
-download the necessary dependencies for you.
+This project uses Gradle with a version catalog (`gradle/libs.versions.toml`), type-safe project
+accessors (`projects.*`), and shared convention plugins in `build-logic`.
 
-For more detailed information, please refer to
-the [Setting up the development environment](https://livefasteattrashraccoon.github.io/RaccoonForLemmy/tech_manual/main#setting-up-the-development-environment)
-section of the technical manual, especially concerning the JDK and Gradle configuration.
+- **IDE**: Android Studio (latest stable) with Kotlin Multiplatform support. On macOS, Xcode is
+  additionally required if you want to build or run the experimental `iosApp` target.
+- **JDK**: **Java 21** JVM toolchain (avoid relying on newer JDK APIs).
+- **Android SDK**: configured in `gradle.properties` (`compileSdk = 37`, `targetSdk = 37`,
+  `minSdk = 28`).
+
+### Useful Gradle commands
+
+Prefer module-scoped commands while iterating (for example on `:core:persistence`):
+
+```bash
+# Auto-format Kotlin files (Spotless + ktlint)
+./gradlew :core:persistence:spotlessApply
+
+# Static analysis (Detekt)
+./gradlew :core:persistence:detekt
+
+# Compile a single module
+./gradlew :core:persistence:compileAndroidMain
+
+# Run unit tests for a single module
+./gradlew :core:persistence:testAndroidHostTest
+```
+
+For full verification before opening a PR:
+
+```bash
+# Formatting & static analysis across all modules
+./gradlew spotlessCheck detekt
+
+# Full unit & Robolectric UI test suite
+./gradlew testAndroidHostTest
+
+# Android debug APK
+./gradlew :androidApp:assembleDebug
+
+# Android release APK (R8 enabled; add -PciBuild=true for ABI splits)
+./gradlew :androidApp:assembleRelease
+
+# iOS simulator framework (macOS only)
+./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
+```
+
+For additional setup notes, refer to the
+[Technical manual](https://livefasteattrashraccoon.github.io/RaccoonForLemmy/tech_manual/).
 
 ## 5. Project structure
 
-The project is organized as a multi-module Gradle projects, meaning that it is split into a series
-of interdependent Gradle subprojects and that there is a module hierarchy in which multiple levels.
+### 5.1 Tech stack
 
-The modules can be grouped into five groups:
+Key technologies used across the codebase:
 
-- **top-level and special modules**: these modules are tied to the project setup and contain the
-  entry point of the app (include everything);
-- **feature modules**: these that correspond to the main functions of the application, i.e. the
-  five tabs that can be found in the tab bar that live independently and made up the basic
-  structure. Feature modules can be included by top-level modules but can not include each other.
-  They can include domain modules, unit modules or core modules.
-- **domain modules**: a series of purely business logic modules containing code related to specific
-  domains such as user identity management, all the Lemmy specific business logic (APIs and inbox).
-  Domain modules can only include core modules and can be included by feature modules, unit modules
-  or top-level ones.
-- **unit modules**: reusable parts of the application containing UI components and a thin layer of
-  presentation logic that are used to render the various screens, bottom sheets and dialogs of the
-  application, grouped by feature so that each block can be called from multiple points. Unit
-  modules are used by feature modules and can include domain modules, core modules or in some
-  limited cases other unit modules (but never cyclically!).
-- **core modules** are the foundational layer of the application. They are included by unit modules,
-  feature modules, domain modules and top-level modules. They should not include anything except in
-  some rare occasions, other core modules (but never cyclically!). A notable example of this is the
-  `:core:markdown` module (Markdown rendering) that includes `:core:commonui:components` because
-  Markdown
-  requires some custom UI components to be rendered.
+- **UI**: [Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform) + Material 3
+  and [MaterialKolor](https://github.com/jordond/MaterialKolor) for dynamic/custom themes;
+- **Dependency Injection**: [Metro](https://github.com/ZacSweers/metro) (compile-time DI compiler
+  plugin);
+- **Navigation**: [Jetpack Navigation 3](https://developer.android.com/guide/navigation/navigation-3)
+  (`NavDisplay` + `NavBackStack<NavKey>` wrapped by `NavigationCoordinator` and `MainRouter`);
+- **Networking**: [Ktor](https://ktor.io/) supporting Lemmy API V3 and V4;
+- **Persistence & Preferences**: [SQLDelight](https://github.com/cashapp/sqldelight) +
+  [SQLCipher](https://www.zetetic.net/sqlcipher/sqlcipher-for-android) (encrypted Android DB) and
+  [Multiplatform Settings](https://github.com/russhwolf/multiplatform-settings) with a custom
+  cross-platform encryption layer;
+- **Resources & L10n**: Compose Multiplatform Resources (`CoreRes`) + `L10nManager` in
+  `:core:resources`;
+- **Media, Markdown & Web**: [Coil 3](https://github.com/coil-kt/coil) for image loading,
+  [Multiplatform Markdown Renderer](https://github.com/mikepenz/multiplatform-markdown-renderer),
+  [Compose Multiplatform Media Player](https://github.com/Chaintech-Network/ComposeMultiplatformMediaPlayer),
+  [Calf](https://github.com/MohamedRejeb/Calf) for WebView,
+  [Reorderable](https://github.com/Calvin-LL/Reorderable), and
+  [Compose ColorPicker](https://github.com/skydoves/colorpicker-compose);
+- **Logging**: [Kermit](https://github.com/touchlab/Kermit).
 
-For more detailed information about the contents of each group and the purpose of each module,
-please refer
-to this page.
+See the [Tech stack](https://livefasteattrashraccoon.github.io/RaccoonForLemmy/tech_manual/#tech-stack)
+section of the technical manual for historical context behind these choices.
+
+### 5.2 Module hierarchy
+
+The project is organized as a multi-module Gradle build grouped into five tiers:
+
+- **Top-level & build modules**: `:androidApp` (`MainActivity`, `MainApplication`,
+  `AndroidRootGraph`), `:shared` (`App`, `RootViewModel`, `RootGraph`, `IosRootGraph`, navigation
+  host, and iOS umbrella framework), `iosApp` (Xcode project), and `build-logic` (Gradle convention
+  plugins).
+- **Feature modules (`:feature:*`)**: correspond to the main tabs of the application (`home`,
+  `search`, `inbox`, `profile`, `settings`). Feature modules are included by `:shared` and can
+  depend on `:domain`, `:unit`, and `:core` modules, but never on each other.
+- **Domain modules (`:domain:*`)**: pure business logic and domain models (`identity`, `inbox`,
+  `lemmy:data`, `lemmy:pagination`, `lemmy:repository`, `lemmy:usecase`). Domain modules only depend
+  on `:core` modules (except `:domain:inbox`, which builds on `:domain:lemmy`).
+- **Unit modules (`:unit:*`)**: reusable screens, bottom sheets, and dialogs with presentation
+  logic, shared across one or more features. Unit modules can depend on `:domain`, `:core`, and in
+  limited cases other `:unit` modules (never cyclically).
+- **Core modules (`:core:*`)**: foundational infrastructure (`api`, `appearance`, `architecture`,
+  `commonui:*`, `di:utils`, `markdown`, `navigation`, `notifications`, `persistence`, `preferences`,
+  `resources`, `utils`). Core modules may depend on other core modules without cycles (for example,
+  `:core:markdown` depends on `:core:commonui:components`).
+
+For a module-by-module breakdown, refer to the
+[Module structure](https://livefasteattrashraccoon.github.io/RaccoonForLemmy/tech_manual/#module-structure)
+section of the technical manual.
 
 ## 6. Conventions
 
@@ -290,166 +319,160 @@ to this page.
 
 #### 6.1.1 General principles
 
-The project’s architecture is inspired from the Clean architecture principles. Modules are organized
-in tiers and dependency flows goes from higher modules (top-level and feature modules) towards lower
-order modules (unit modules for UI, domain modules for business logic) which in turn rely on core
-modules for low-level operations; and that is a hierarchical structure on the vertical axis. Apart
-from that, there is a split on the horizontal axis (i.e. different features for different sections
-of the app). The intersection between these two axes determines the modularization strategy.
+The project follows Clean Architecture principles organized along two axes: vertically into tiers
+(top-level → feature → unit / domain → core) and horizontally by feature/domain slice.
 
-To summarize, if you are looking for something related to the app UI, have a look at `:feature:xxx`
-or `:unit:xxx` (and possibly you will have to drill down to `:core:commonui:xxx`). If you are
-searching for some piece of interaction with Lemmy APIs, have a look at `:domain:lemmy:xxx` (and
-you’ll probably end up in `:core:api` for more low-level minutia), if you look for data access on
-the local database have a look at `:core:persistence`, and so on. More on this here (Modularization
-strategy).
+- **Dependency Injection (Metro)**: bindings are declared directly on implementations using
+  `@Inject`, `@SingleIn(AppScope::class)`, `@ContributesBinding`, `@ContributesIntoMap`, and
+  `@AssistedInject`, and aggregated automatically at compile time into `RootGraph`. Composables
+  obtain ViewModels via `metroViewModel` / `assistedMetroViewModel` and access shared UI
+  dependencies through `LocalUiDeps` (`:core:di:utils`).
+- **Navigation (Jetpack Navigation 3)**: screen transitions and bottom-bar tab switches are
+  centralized through `NavigationCoordinator` and `MainRouter` (`:core:navigation`) on top of
+  `NavDisplay` and `NavBackStack<NavKey>`.
 
 #### 6.1.2 Model-View-Intent
 
-Every part of the app which has some non trivial user-interaction follows the Model-View-Intent
-architectural pattern. This means that there are two different components interacting with each
-other:
+Every screen with non-trivial user interaction follows the Model-View-Intent (MVI) pattern defined
+in `:core:architecture`:
 
-- the View, represented by a Composable function;
-- the ViewModel.
+- **View (Composable)**: splits into a stateful `*Screen` composable (obtaining the `ViewModel`,
+  collecting `uiState` via `collectAsStateWithLifecycle()`, and handling one-shot `effects`) and a
+  stateless `*ScreenContent` composable (receiving state and callbacks for previews and UI tests).
+- **ViewModel**: implements `Mvi<Intent, State, Effect>` by delegating to `MviDelegate` /
+  `DefaultMviDelegate`, processes user actions in `reduce(intent)`, updates `uiState` (`StateFlow`),
+  and emits volatile one-shot events via `effects` (`SharedFlow`).
 
-The **View** has the responsibility of drawing to screen the UI components that are needed to
-represent a particular **state**, which is provided by the ViewModel they have a reference to (the
-ViewModel being a state holder for this respect). The View has also the ability to collect user
-input (or, rather, intentions as **intents**) and dispatch them to the ViewModel.
+App-level startup, theme/locale synchronization, and share/deep-link orchestration live in
+`RootViewModel` (`:shared`). When events need to be broadcast across independent ViewModels, use
+`NotificationCenter` from `:core:notifications`.
 
-On its side, the **ViewModel** holds an observable state and has the ability to react to user
-intents coming from the View, each of which implies some business logic operations which, in turn,
-determine ultimately a state change, observed by the view. In some less frequent case, the ViewModel
-can emit one-time events, that are unrelated to persistent state and can determine volatile
-**effects** in the View.
+### 6.2 Coding rules
 
-These concepts of a ViewModel having to deal with Intent, State and Effect are modelled in Kotlin in
-the `:core:architecture` module which is included as a building block by all UI related features and
-unit modules of the project. The `Mvi` interface defined here is a common supertype of all the
-ScreenModel implementations.
+#### 6.2.1 General Kotlin rules
 
-In case some event needs to be propagated across different ViewModels, the event bus defined
-in `:core:notifications` is used.
+Follow the [official Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html)
+and the rules enforced in `.editorconfig` (4-space indentation, **120-character** max line length,
+trailing commas enabled, no wildcard imports).
 
-## 6.2 Coding rules
+In addition, the KMP convention plugin enables strict Kotlin compiler flags that all code must
+satisfy:
 
-### 6.2.1 General Kotlin rules
+- `-Xreturn-value-checker=check`: do not silently ignore non-`Unit` return values;
+- `-Xname-based-destructuring=only-syntax`: use name-based destructuring syntax;
+- `-Xexpect-actual-classes`: `expect`/`actual` classes are permitted for platform divergence.
 
-Please refer to [this page](https://kotlinlang.org/docs/coding-conventions.html) for the conventions
-to apply to Kotlin code.
+Avoid using JDK APIs newer than **Java 21**.
 
-### 6.2.2 Compose rules
+#### 6.2.2 Compose rules
 
-As far as Compose code is concerned, we take Google’s indications as a baseline:
+Follow Google's Compose guidelines:
 
-- [general Compose API](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/docs/compose-api-guidelines.md)
-- [Compose component API](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/docs/compose-component-api-guidelines.md)
+- [Compose API guidelines](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/docs/compose-api-guidelines.md)
+- [Compose component API guidelines](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/docs/compose-component-api-guidelines.md)
 
-### 6.2.3 Linter
+Keep state hoisted cleanly so screen content composables remain stateless, reusable, and easy to
+preview and test.
 
-The recommended lint to use is [Ktlint](https://pinterest.github.io/ktlint/latest/) with
-the `ktlint_official` code
-style. There is a plugin for IntelliJ/Android Studio that allows to have distraction-free formatting
-upon saving, to
-make sure any new code is compliant with the rules.
+#### 6.2.3 Formatting and static analysis
+
+Code formatting and static analysis are automated via Gradle and enforced in CI:
+
+- **Spotless** enforces `ktlint` + `ktlint-compose-rules` (`./gradlew spotlessApply` to auto-format,
+  `./gradlew spotlessCheck` to verify).
+- **Detekt** enforces static analysis rules configured in `detekt/detekt.yml` (`./gradlew detekt`).
+
+> [!WARNING]
+> Never run `detektBaseline` to suppress new violations — fix the underlying issue instead and only
+> update baselines when explicitly requested.
 
 ### 6.3 Test structure
 
-#### 6.3.1 Unit tests
+#### 6.3.1 Unit tests (`commonTest`)
 
-Unit test are targeted as a single unit of code: the test class will have the same name of the
-component under test, followed by the `Test` suffix and will be placed in the same package, within
-the `androidHostTest` source set. The tests will be platform specific for now, since multi-platform
-tests under the `commonTest` set require some additional setup and a considerable amount of extra
-effort.
+Unit tests live in `commonTest` (enabled via the `com.livefast.eattrash.test` convention plugin) in
+the same package as the class under test, named `<ClassName>Test`.
 
-For every subject under test (SUT), the dependencies will be doubled using test mocks created using
-the `mockk` library, and the assertions on flows and channels will be made using the `turbine`
-library.
+- **Libraries**: `kotlin.test`, `kotlinx-coroutines-test` (`UnconfinedTestDispatcher`, `runTest`,
+  `Dispatchers.setMain` / `Dispatchers.resetMain` in `@BeforeTest` / `@AfterTest`),
+  [**Mokkery**](https://mokkery.dev/) for interface mocking (`mock<T>(MockMode.autoUnit)`,
+  `every`, `verify`), and [**Turbine**](https://github.com/cashapp/turbine) for asserting on
+  `Flow` / `StateFlow` / `SharedFlow` emissions.
+- **Naming**: use backtick BDD style reflecting precondition, interaction, and expected outcome:
+  `` `given ... when ... then ...` `` or `` `when ... then ...` ``.
+- **Structure**: divide each test into setup (optional), interaction on the `sut`, and assertions /
+  mock verifications, separated by blank lines.
 
-Each test class will contain at least one method annotated with `@Test` and, especially if it
-contains suspending functions, its body will be wrapped in a `runTest` scope function (better to
-always include it). In order for suspending functions to be called in the correct coroutine
-context (where the main thread of Android is replaced by an `Unconfined` dispatcher), the JUnit rule
-`DispatcherTestRule` defined in :core:testutils should be included and annotated with `@get:Rule`.
-
-Each test method shall consider a single interaction (W) on the SUT that happens in a
-precondition (G) and should produce a result (T) against which some assertions will be performed.
-
-These three elements will be reflected in the method name, which shall have the GWT form, i.e.:
-```givenX_whenY_thenZ```
-
-The body of the method will be therefore divided into three parts (separated by a blank line):
-
-- (optional) precondition: mock setup with predefined answers to invocations;
-- interaction: the method/property to test will be invoked/interacted with on the SUT;
-- result: one or more assertions on the result got in the previous step; optionally this part will
-  also contains some verification on the mocks/spies to make sure the proper interactions have or
-  have not happened according to the expectations in the previous step.
-
-Reference unit test:
+Reference unit test (excerpt from `DefaultNavigationCoordinatorTest`):
 
 ```kotlin
+@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultNavigationCoordinatorTest {
+    private val dispatcher = UnconfinedTestDispatcher()
 
-    // coroutine test rule (must be a public property)
-    @get:Rule
-    val dispatcherRule = DispatcherTestRule()
-
-    // subject under test
-    private val sut = DefaultNavigationCoordinator()
-
-    // test method (1)
-    @Test
-    fun givenNavigatorCanPop_whenRootNavigatorSet_thenCanPopIsUpdated() = runTest {
-        // setup
-        val navigator = mockk<Navigator> {
-            every { canPop } returns true
+    private val rootAdapter =
+        mock<NavigationAdapter>(MockMode.autoUnit) {
+            every { canPop } returns MutableStateFlow(false)
+        }
+    private val bottomAdapter =
+        mock<BottomNavigationAdapter>(MockMode.autoUnit) {
+            every { currentSection } returns MutableStateFlow(TabNavigationSection.Home)
+        }
+    private val navigationAdapterFactory =
+        mock<NavigationAdapterFactory> {
+            every { create(any()) } returns rootAdapter
+        }
+    private val bottomNavigationAdapterFactory =
+        mock<BottomNavigationAdapterFactory> {
+            every { create(any()) } returns bottomAdapter
         }
 
-        // interaction
-        sut.setRootNavigator(navigator)
+    private val sut =
+        DefaultNavigationCoordinator(
+            navigationAdapterFactory = navigationAdapterFactory,
+            bottomNavigationAdapterFactory = bottomNavigationAdapterFactory,
+            dispatcher = dispatcher,
+        )
 
-        // assertions
+    @BeforeTest
+    fun setup() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @AfterTest
+    fun teardown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `given navigator can pop when root navigator set then can pop is updated`() = runTest {
+        val initial = sut.canPop.value
+        assertFalse(initial)
+        every { rootAdapter.canPop } returns MutableStateFlow(true)
+        val backStack = NavBackStack<NavKey>(Destination.Main, Destination.Settings)
+
+        sut.setupRootNavigationAdapter(backStack)
+
         val value = sut.canPop.value
         assertTrue(value)
     }
 
-    // test method (2)
     @Test
-    fun whenChangeTab_thenCurrentTabIsUpdated() = runTest {
-        // setup with capturing slots
-        val tabSlot = slot<Tab>()
-        val navigator = mockk<TabNavigator>(relaxUnitFun = true) {
-            every { current = capture(tabSlot) } answers {}
-        }
-        val tab = object : Tab {
-            override val options @Composable get() = TabOptions(index = 0u, "title")
+    fun `when set bottom navigation section then value is updated`() = runTest {
+        every { bottomAdapter.currentSection } returns MutableStateFlow(TabNavigationSection.Home)
+        val backStack = NavBackStack<NavKey>(TabNavigationSection.Home)
+        sut.setupBottomNavigationAdapter(backStack)
 
-            @Composable
-            override fun Content() {
-                Box(modifier = Modifier.fillMaxSize())
-            }
-        }
-        sut.setTabNavigator(navigator)
+        sut.setBottomNavigationSection(TabNavigationSection.Profile)
 
-        // interaction
-        sut.changeTab(tab)
-
-        // assertions
-        val value = tabSlot.captured
-        assertEquals(tab, value)
+        verify { bottomAdapter.navigate(TabNavigationSection.Profile) }
     }
 
-    // test method (3)
     @Test
-    fun whenSubmitDeeplink_thenValueIsEmitted() = runTest {
+    fun `when submit deeplink then value is emitted`() = runTest {
         val url = "deeplink-url"
-        // interaction
         sut.submitDeeplink(url)
 
-        // assertions on the flow with turbine's test extensions
         sut.deepLinkUrl.test {
             val value = awaitItem()
             assertEquals(url, value)
@@ -458,41 +481,74 @@ class DefaultNavigationCoordinatorTest {
 }
 ```
 
-## 7. Release checklists
+#### 6.3.2 Compose UI tests (`androidHostTest`)
+
+Android-specific unit tests and Compose UI tests (`*ScreenContentTest`) live in `androidHostTest`
+(enabled via the `com.livefast.eattrash.uiTest` convention plugin) and run on the JVM using
+[Robolectric](https://robolectric.org/):
+
+- Annotate the test class with `@RunWith(RobolectricTestRunner::class)` and `@Config(sdk = [36])`.
+- Use `createComposeRule()` and wrap stateless screen content composables in
+  `ProvideAppCompositionLocals(uiDeps = DummyUiDeps, ...)` (overriding only the required
+  dependencies with Mokkery mocks).
+- Use semantic assertions (`assertIsDisplayed`, `assertDoesNotExist`) and scroll scrollable
+  containers before asserting off-screen nodes.
+
+## 7. Release checklist
+
+The project follows a **single stable release track** with **staged rollouts on Google Play**: no
+separate `α.β.γ-betaδ` pre-release tags are published. Each release is cut from `master` as a stable
+semantic version (`α.β.γ`, no `v` prefix), built as a signed AAB, distributed early to beta testers
+on Google Play's open testing track, and gradually promoted to production once verified.
 
 Symbols used in version numbers:
 
-| Number | Meaning             |
-|--------|---------------------|
-| α      | major version       |
-| β      | minor version       |
-| γ      | patch version       |
-| δ      | pre-release version |
-| ε      | build number        |
+| Symbol | Meaning                                          |
+|:------:|--------------------------------------------------|
+|   α    | major version                                    |
+|   β    | minor version                                    |
+|   γ    | patch version                                    |
+|   ε    | build number (monotonically incremented integer) |
 
-#### 7.1 Beta releases
+### Preparation and local commit
 
-- [ ] checkout the `master` branch
-- [ ] increment `buildNumber` (ε) and `versionName` (α.β.γ-betaδ) in `gradle.properties`
-- [ ] create a file called `ε.txt` under `fastlane/metadata/android/en-US/changelogs/` with the
-    changes you want to display on the stores (remember: 500 character limit)
-- [ ] add everything to stage and create a commit with the message "version α.β.γ-betaδ"
-- [ ] tag the commit with the label "α.β.γ-betaδ"
-- [ ] push both the commit and tag to `origin` and wait for the workflows to finish
-- [ ] create a signed AAB and upload it to Google Play in the `beta` track (open tests) using the
-    content of `ε.txt` as the changelog
-- [ ] (optional) create an announcement in the Lemmy community
+- [ ] Checkout `master`, sync with `origin/master`, and make sure the working tree has no unrelated
+  changes (never stage local-only files such as `androidApp/keystore.jks` or local scratch files).
+- [ ] Run full pre-release verification:
+  ```bash
+  ./gradlew spotlessCheck detekt testAndroidHostTest
+  ```
+- [ ] Review all commits since the previous release tag (`git log <prev_tag>..HEAD --oneline`) and
+  determine the next `versionName` (`α.β.γ`) and `buildNumber` (`ε = previous + 1`).
+- [ ] Update `versionName` (`α.β.γ`) and `buildNumber` (`ε`) in `gradle.properties`.
+- [ ] Update `res/changelog.txt` (used as the GitHub Release body) with a detailed change list:
+  - keep the `## What's Changed` heading and include PR numbers, contributor handles (`@author`),
+    and related issue references where applicable;
+  - for Renovate PRs, use the explicit Markdown link `[renovate[bot]](https://github.com/apps/renovate)`
+    rather than `@renovate`, and group repetitive Renovate / `@weblate` maintenance PRs into concise
+    bullets;
+  - update the `**Full Changelog**` comparison link to `<prev_version>...<new_version>`.
+- [ ] Create `fastlane/metadata/android/en-US/changelogs/ε.txt` (used by Google Play, F-Droid, and
+  IzzyOnDroid) with a plain bullet list mirroring `res/changelog.txt` (without the heading, author
+  handles, PR numbers, or `**Full Changelog**` footer):
+  - verify the exact character count is **≤ 500 characters** (e.g. `wc -m`).
+- [ ] Stage **only** the release files (`gradle.properties`, `res/changelog.txt`,
+  `fastlane/metadata/android/en-US/changelogs/ε.txt`) and create a local commit with the message
+  `version α.β.γ`.
 
-#### 7.2 Stable releases
+### Tagging, CI release, and store distribution
 
-- [ ] checkout the `master` branch
-- [ ] increment `buildNumber` (ε) and `versionName` (α.β.γ) in `gradle.properties`
-- [ ] update `res/changelog.txt` with a detailed change list, remembering:
-  - to include PR (with author) and issue references (if possible)
-  - to update the version comparison for GitHub diff view
-- [ ] create a file called `ε.txt` under `fastlane/metadata/android/en-US/changelogs/` with the
-  change list copying the content of `res/changelog.txt` (remember: 500 character limit)
-- [ ] add everything to stage and create a commit with the message "version α.β.γ"
-- [ ] tag the commit with the label "α.β.γ"
-- [ ] push both the commit and tag to `origin`
-- [ ] (optional) create an announcement in the Lemmy community
+- [ ] Review the diff and changelogs (amend the local commit with `git commit --amend` if any
+  wording tweaks are needed).
+- [ ] Create the lightweight tag manually (`git tag α.β.γ`, no `v` prefix).
+- [ ] Push the commit and tag to `origin` (`git push origin master && git push origin α.β.γ`).
+- [ ] Wait for `.github/workflows/release.yml` to succeed and verify the GitHub Release (signed
+  release APKs and release notes from `res/changelog.txt`).
+- [ ] Build a signed release AAB (via Android Studio *Generate Signed App Bundle* or
+  `./gradlew :androidApp:bundleRelease` with release signing configured).
+- [ ] Upload the signed AAB to Google Play using the contents of
+  `fastlane/metadata/android/en-US/changelogs/ε.txt` as the changelog:
+  - distribute it early to beta testers (open testing track);
+  - start / progress the staged rollout on the `production` track once verified.
+- [ ] *(Optional)* Publish a release announcement in the
+  [Lemmy community](https://lemmy.world/c/raccoonforlemmyapp).
