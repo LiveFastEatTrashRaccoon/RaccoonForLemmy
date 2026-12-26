@@ -48,12 +48,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-internal sealed interface SortBottomSheetLevel {
-    data object Main : SortBottomSheetLevel
-
-    data object Top : SortBottomSheetLevel
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SortBottomSheet(

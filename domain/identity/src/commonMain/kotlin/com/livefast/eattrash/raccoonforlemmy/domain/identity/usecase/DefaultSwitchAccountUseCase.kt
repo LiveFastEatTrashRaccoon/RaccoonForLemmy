@@ -28,11 +28,10 @@ class DefaultSwitchAccountUseCase(
     private val activeAccountMonitor: ActiveAccountMonitor,
 ) : SwitchAccountUseCase {
     override suspend fun invoke(account: AccountModel) {
-        val accountId = account.id
-        val jwt = account.jwt
-        val instance = account.instance
+        val accountId = account.id ?: return
+        val hasValidCredentials = account.jwt.isNotEmpty() && account.instance.isNotEmpty()
         val oldActiveAccountId = accountRepository.getActive()?.id.takeIf { it != accountId }
-        if (accountId == null || jwt.isEmpty() || instance.isEmpty() || oldActiveAccountId == null) {
+        if (!hasValidCredentials || oldActiveAccountId == null) {
             return
         }
 

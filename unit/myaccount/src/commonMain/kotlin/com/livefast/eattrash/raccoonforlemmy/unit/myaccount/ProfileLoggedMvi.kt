@@ -61,7 +61,13 @@ interface ProfileLoggedMvi : Mvi<ProfileLoggedMvi.Intent, ProfileLoggedMvi.UiSta
         val showUnreadComments: Boolean = false,
         val downVoteEnabled: Boolean = true,
         val isModerator: Boolean = false,
-    )
+    ) {
+        val canLoadMore: Boolean
+            get() {
+                val isBusy = initial || loading || refreshing
+                return canFetchMore && !isBusy
+            }
+    }
 
     sealed interface Effect {
         data class OpenDetail(val postId: Long, val commentId: Long? = null) : Effect

@@ -1015,7 +1015,7 @@ fun FilteredContentsScreen(
                 }
 
                 item {
-                    if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                    if (uiState.canLoadMore) {
                         model.reduce(FilteredContentsMvi.Intent.LoadNextPage)
                     }
                     if (uiState.loading && !uiState.refreshing) {

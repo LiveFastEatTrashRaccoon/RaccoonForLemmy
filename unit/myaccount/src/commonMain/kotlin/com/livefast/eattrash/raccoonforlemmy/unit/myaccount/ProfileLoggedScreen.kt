@@ -650,7 +650,7 @@ fun ProfileLoggedScreen(
                         }
                     }
                     item {
-                        if (!uiState.initial && !uiState.loading && !uiState.refreshing && uiState.canFetchMore) {
+                        if (uiState.canLoadMore) {
                             if (settings.infiniteScrollEnabled) {
                                 model.reduce(ProfileLoggedMvi.Intent.LoadNextPage)
                             } else {
