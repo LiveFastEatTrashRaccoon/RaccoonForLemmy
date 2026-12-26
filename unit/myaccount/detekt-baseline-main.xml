@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:ProfileLoggedScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:ProfileLoggedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ProfileLoggedScreen</ID>
     <ID>CyclomaticComplexMethod:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$override fun reduce</ID>
     <ID>InjectDispatcher:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$IO</ID>

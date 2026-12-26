@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:InboxChatScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:InboxChatScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxChatScreen</ID>
     <ID>LongMethod:InboxChatScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun InboxChatScreen</ID>
     <ID>LongMethod:MessageCard.kt:@Composable internal fun MessageCard</ID>

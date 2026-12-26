@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:ManageSubscriptionsScreen.kt:!uiState.initial &amp;&amp; !uiState.loading &amp;&amp; !uiState.refreshing &amp;&amp; uiState.canFetchMore</ID>
     <ID>CyclomaticComplexMethod:ManageSubscriptionsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ManageSubscriptionsScreen</ID>
     <ID>LongMethod:ManageSubscriptionsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ManageSubscriptionsScreen</ID>
     <ID>MagicNumber:ManageSubscriptionsScreen.kt:5</ID>

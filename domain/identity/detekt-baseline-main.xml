@@ -2,12 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:DefaultSwitchAccountUseCase.kt:DefaultSwitchAccountUseCase$accountId == null || jwt.isEmpty() || instance.isEmpty() || oldActiveAccountId == null</ID>
     <ID>MagicNumber:DefaultCommentProcessor.kt:DefaultCommentProcessor$2500</ID>
     <ID>MagicNumber:DefaultCommunityProcessor.kt:DefaultCommunityProcessor$2500</ID>
     <ID>MagicNumber:DefaultPostProcessor.kt:DefaultPostProcessor$2500</ID>
     <ID>MagicNumber:DefaultUserProcessor.kt:DefaultUserProcessor$2500</ID>
-    <ID>TooGenericExceptionCaught:DefaultAuthRepository.kt:DefaultAuthRepository$e: Exception</ID>
     <ID>UnusedImport:DefaultCustomUriHandler.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>
