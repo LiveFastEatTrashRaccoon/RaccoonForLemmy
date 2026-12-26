@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -181,14 +183,7 @@ class InboxChatViewModel(
         viewModelScope.launch {
             updateState {
                 it.copy(
-                    messages =
-                    it.messages.map { msg ->
-                        if (msg.id == newMessage.id) {
-                            newMessage
-                        } else {
-                            msg
-                        }
-                    },
+                    messages = it.messages.updateMatching(matcher = { msg -> msg.id == newMessage.id }) { newMessage },
                 )
             }
         }
@@ -245,14 +240,12 @@ class InboxChatViewModel(
                         )
                     }
                 val newMessages =
-                    if (isEditing) {
-                        uiState.value.messages.map { msg ->
-                            if (msg.id == newMessage?.id) {
-                                newMessage
-                            } else {
-                                msg
-                            }
+                    if (isEditing && newMessage != null) {
+                        uiState.value.messages.updateMatching(matcher = { msg -> msg.id == newMessage.id }) {
+                            newMessage
                         }
+                    } else if (isEditing) {
+                        uiState.value.messages
                     } else {
                         listOfNotNull(newMessage) + uiState.value.messages
                     }
@@ -285,7 +278,7 @@ class InboxChatViewModel(
                     auth = auth,
                 )
                 updateState {
-                    it.copy(messages = it.messages.filter { msg -> msg.id != message.id })
+                    it.copy(messages = it.messages.removeMatching { msg -> msg.id == message.id })
                 }
             }
         }

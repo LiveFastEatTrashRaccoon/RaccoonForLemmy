@@ -15,6 +15,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.inbox.coordinator.InboxCoord
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.removeMatching
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
@@ -237,16 +239,7 @@ class InboxMentionsViewModel(
     private fun handleItemUpdate(item: PersonMentionModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    mentions =
-                    it.mentions.map { i ->
-                        if (i.id == item.id) {
-                            item
-                        } else {
-                            i
-                        }
-                    },
-                )
+                it.copy(mentions = it.mentions.updateMatching(item.id) { item })
             }
         }
     }
@@ -261,12 +254,7 @@ class InboxMentionsViewModel(
         val currentState = uiState.value
         if (read && currentState.unreadOnly) {
             updateState {
-                it.copy(
-                    mentions =
-                    currentState.mentions.filter { m ->
-                        m.id != mention.id
-                    },
-                )
+                it.copy(mentions = it.mentions.removeMatching(mention.id))
             }
         } else {
             val newMention = mention.copy(read = read)

@@ -18,6 +18,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.ApiConfigurationRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
@@ -307,8 +308,8 @@ class ModalDrawerViewModel(
                 favoriteCommunityRepository.getBy(accountId, communityId)?.also { toDelete ->
                     favoriteCommunityRepository.delete(accountId, toDelete)
                 }
-                val newFavorites = currentState.favorites.filter { it.id != communityId }
-                val newCommunities = currentState.communities.filter { it.id != communityId } + community
+                val newFavorites = currentState.favorites.removeMatching(communityId)
+                val newCommunities = currentState.communities.removeMatching(communityId) + community
                 updateState {
                     it.copy(
                         favorites = newFavorites,
@@ -320,7 +321,7 @@ class ModalDrawerViewModel(
                 val model = FavoriteCommunityModel(communityId = communityId)
                 favoriteCommunityRepository.create(model, accountId)
                 val newFavorites = currentState.favorites + community
-                val newCommunities = currentState.communities.filter { it.id != communityId }
+                val newCommunities = currentState.communities.removeMatching(communityId)
                 updateState {
                     it.copy(
                         favorites = newFavorites.sortedBy { c -> c.name },
@@ -348,8 +349,8 @@ class ModalDrawerViewModel(
 
             updateState {
                 it.copy(
-                    favorites = it.favorites.filter { c -> c.id != communityId },
-                    communities = it.communities.filter { c -> c.id != communityId },
+                    favorites = it.favorites.removeMatching(communityId),
+                    communities = it.communities.removeMatching(communityId),
                 )
             }
             notificationCenter.send(NotificationCenterEvent.CommunitySubscriptionChanged(community))

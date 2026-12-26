@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.FavoriteCommunityModel
@@ -16,6 +18,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticEffect
 import com.livefast.eattrash.raccoonforlemmy.core.utils.vibrate.HapticFeedback
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.removeMatching
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommunityPaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
@@ -165,7 +169,7 @@ class ManageSubscriptionsViewModel(
                 id = community.id,
             )
             updateState {
-                it.copy(communities = it.communities.filter { c -> c.id != community.id })
+                it.copy(communities = it.communities.removeMatching(community.id))
             }
         }
     }
@@ -175,8 +179,7 @@ class ManageSubscriptionsViewModel(
         viewModelScope.launch {
             multiCommunityRepository.delete(community)
             updateState {
-                val newCommunities = it.multiCommunities.filter { c -> c.id != community.id }
-                it.copy(multiCommunities = newCommunities)
+                it.copy(multiCommunities = it.multiCommunities.removeMatching { c -> c.id == community.id })
             }
         }
     }
@@ -186,13 +189,7 @@ class ManageSubscriptionsViewModel(
             val oldCommunities = uiState.value.multiCommunities
             val newCommunities =
                 if (oldCommunities.any { it.id == community.id }) {
-                    oldCommunities.map {
-                        if (it.id == community.id) {
-                            community
-                        } else {
-                            it
-                        }
-                    }
+                    oldCommunities.updateMatching(matcher = { it.id == community.id }) { community }
                 } else {
                     oldCommunities + community
                 }.sortedBy { it.name }
@@ -225,16 +222,7 @@ class ManageSubscriptionsViewModel(
     private fun handleCommunityUpdate(community: CommunityModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    communities =
-                    it.communities.map { c ->
-                        if (c.id == community.id) {
-                            community
-                        } else {
-                            c
-                        }
-                    },
-                )
+                it.copy(communities = it.communities.updateMatching(community.id) { community })
             }
         }
     }

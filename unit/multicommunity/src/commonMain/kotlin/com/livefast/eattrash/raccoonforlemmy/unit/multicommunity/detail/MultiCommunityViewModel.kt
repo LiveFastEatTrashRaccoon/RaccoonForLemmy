@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ThemeRepository
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.MultiCommunityModel
@@ -22,7 +23,9 @@ import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.Identity
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.imageUrl
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.toSortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostNavigationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostPaginationSpecification
@@ -443,16 +446,7 @@ class MultiCommunityViewModel(
     private fun handlePostUpdate(post: PostModel) {
         viewModelScope.launch {
             updateState {
-                it.copy(
-                    posts =
-                    it.posts.map { p ->
-                        if (p.id == post.id) {
-                            post
-                        } else {
-                            p
-                        }
-                    },
-                )
+                it.copy(posts = it.posts.updateMatching(post.id) { post })
             }
         }
     }
@@ -461,8 +455,7 @@ class MultiCommunityViewModel(
         viewModelScope.launch {
             hideReadPosts = true
             updateState {
-                val newPosts = it.posts.filter { e -> !e.read }
-                it.copy(posts = newPosts)
+                it.copy(posts = it.posts.removeMatching { e -> e.read })
             }
         }
     }
@@ -479,10 +472,7 @@ class MultiCommunityViewModel(
                 )
             if (success) {
                 updateState {
-                    val newPosts = it.posts.filter { e -> e.id != post.id }
-                    it.copy(
-                        posts = newPosts,
-                    )
+                    it.copy(posts = it.posts.removeMatching(post.id))
                 }
             }
         }

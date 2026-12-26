@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.DomainBlocklistRepository
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.SettingsRepository
@@ -15,6 +16,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommunityModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.InstanceModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.readableHandle
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
@@ -141,7 +143,7 @@ class ManageBanViewModel(
                     auth = auth,
                 )
                 updateState {
-                    it.copy(bannedUsers = it.bannedUsers.filter { e -> e.id != id })
+                    it.copy(bannedUsers = it.bannedUsers.removeMatching { e -> e.id == id })
                 }
                 emitEffect(ManageBanMvi.Effect.Success)
             } ?: emitEffect(ManageBanMvi.Effect.Failure)
@@ -158,7 +160,7 @@ class ManageBanViewModel(
                     auth = auth,
                 )
                 updateState {
-                    it.copy(bannedCommunities = it.bannedCommunities.filter { e -> e.id != id })
+                    it.copy(bannedCommunities = it.bannedCommunities.removeMatching(id))
                 }
                 emitEffect(ManageBanMvi.Effect.Success)
             } ?: emitEffect(ManageBanMvi.Effect.Failure)
@@ -175,7 +177,7 @@ class ManageBanViewModel(
                     auth = auth,
                 )
                 updateState {
-                    it.copy(bannedInstances = it.bannedInstances.filter { e -> e.id != id })
+                    it.copy(bannedInstances = it.bannedInstances.removeMatching { e -> e.id == id })
                 }
                 emitEffect(ManageBanMvi.Effect.Success)
             } ?: emitEffect(ManageBanMvi.Effect.Failure)

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.DefaultMviDelegate
 import com.livefast.eattrash.raccoonforlemmy.core.architecture.MviDelegate
+import com.livefast.eattrash.raccoonforlemmy.core.architecture.removeMatching
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenter
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.repository.AccountRepository
@@ -95,7 +96,7 @@ class ManageAccountsViewModel(
             viewModelScope.launch {
                 deleteAccount(account)
                 updateState {
-                    it.copy(accounts = it.accounts.filter { a -> a.id != account.id })
+                    it.copy(accounts = it.accounts.removeMatching { a -> a.id == account.id })
                 }
             }
         }
