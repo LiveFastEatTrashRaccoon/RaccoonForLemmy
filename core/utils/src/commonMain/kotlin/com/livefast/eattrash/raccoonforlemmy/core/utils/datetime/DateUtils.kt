@@ -13,33 +13,78 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.profile_year_short
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun String.prettifyDate(): String =
-    let {
-        when {
-            it.isEmpty() -> it
-            !it.endsWith("Z") -> {
-                getPrettyDate(
-                    iso8601Timestamp = it + "Z",
-                    yearLabel = stringResource(CoreRes.string.profile_year_short),
-                    monthLabel = stringResource(CoreRes.string.profile_month_short),
-                    dayLabel = stringResource(CoreRes.string.profile_day_short),
-                    hourLabel = stringResource(CoreRes.string.post_hour_short),
-                    minuteLabel = stringResource(CoreRes.string.post_minute_short),
-                    secondLabel = stringResource(CoreRes.string.post_second_short),
-                )
-            }
+fun String.prettifyDate(): String {
+    if (isEmpty()) {
+        return ""
+    }
+    val normalizedTimestamp = if (endsWith("Z")) this else "${this}Z"
+    val labels =
+        PrettyDateLabels(
+            year = stringResource(CoreRes.string.profile_year_short),
+            month = stringResource(CoreRes.string.profile_month_short),
+            day = stringResource(CoreRes.string.profile_day_short),
+            hour = stringResource(CoreRes.string.post_hour_short),
+            minute = stringResource(CoreRes.string.post_minute_short),
+            second = stringResource(CoreRes.string.post_second_short),
+        )
+    return getPrettyDate(
+        iso8601Timestamp = normalizedTimestamp,
+        labels = labels,
+    )
+}
 
-            else -> {
-                getPrettyDate(
-                    iso8601Timestamp = it,
-                    yearLabel = stringResource(CoreRes.string.profile_year_short),
-                    monthLabel = stringResource(CoreRes.string.profile_month_short),
-                    dayLabel = stringResource(CoreRes.string.profile_day_short),
-                    hourLabel = stringResource(CoreRes.string.post_hour_short),
-                    minuteLabel = stringResource(CoreRes.string.post_minute_short),
-                    secondLabel = stringResource(CoreRes.string.post_second_short),
-                )
+internal fun formatPrettyDate(
+    elapsed: ElapsedTimeComponents,
+    labels: PrettyDateLabels,
+    finePrecision: Boolean,
+): String =
+    when {
+        elapsed.years >= 1 -> formatElapsedYears(elapsed, labels, finePrecision)
+        elapsed.months >= 1 -> formatElapsedMonths(elapsed, labels, finePrecision)
+        elapsed.days >= 1 -> formatElapsedDays(elapsed, labels, finePrecision)
+        elapsed.hours >= 1 -> " ${elapsed.hours}${labels.hour}"
+        elapsed.minutes >= 1 -> " ${elapsed.minutes}${labels.minute}"
+        else -> " ${elapsed.seconds}${labels.second}"
+    }
+
+private fun formatElapsedYears(
+    elapsed: ElapsedTimeComponents,
+    labels: PrettyDateLabels,
+    finePrecision: Boolean,
+): String =
+    buildString {
+        append("${elapsed.years}${labels.year}")
+        if (finePrecision) {
+            if (elapsed.months > 0) {
+                append(" ${elapsed.months}${labels.month}")
             }
+            if (elapsed.days > 0) {
+                append(" ${elapsed.days}${labels.day}")
+            }
+        }
+    }
+
+private fun formatElapsedMonths(
+    elapsed: ElapsedTimeComponents,
+    labels: PrettyDateLabels,
+    finePrecision: Boolean,
+): String =
+    buildString {
+        append("${elapsed.months}${labels.month}")
+        if (finePrecision && elapsed.days > 0) {
+            append(" ${elapsed.days}${labels.day}")
+        }
+    }
+
+private fun formatElapsedDays(
+    elapsed: ElapsedTimeComponents,
+    labels: PrettyDateLabels,
+    finePrecision: Boolean,
+): String =
+    buildString {
+        append("${elapsed.days}${labels.day}")
+        if (finePrecision && (elapsed.hours > 0 || elapsed.minutes > 0)) {
+            append(" ${elapsed.hours}${labels.hour}")
         }
     }
 
