@@ -12,6 +12,19 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format
 import com.livefast.eattrash.raccoonforlemmy.core.resources.settings_vote_format_separated
 import org.jetbrains.compose.resources.stringResource
 
+private const val PERCENTAGE_FACTOR = 100
+private const val SEPARATED_VOTES_SEPARATOR = " / "
+
+data class VoteFormatConfig(
+    val score: Int,
+    val upVotes: Int,
+    val downVotes: Int,
+    val upVoteColor: Color,
+    val downVoteColor: Color,
+    val upVoted: Boolean = false,
+    val downVoted: Boolean = false,
+)
+
 sealed interface VoteFormat {
     data object Aggregated : VoteFormat
 
@@ -49,30 +62,24 @@ fun VoteFormat.toReadableName(): String =
 
 fun formatToReadableValue(
     voteFormat: VoteFormat,
-    score: Int,
-    upVotes: Int,
-    downVotes: Int,
-    upVoteColor: Color,
-    downVoteColor: Color,
-    upVoted: Boolean = false,
-    downVoted: Boolean = false,
+    config: VoteFormatConfig,
 ): AnnotatedString =
     buildAnnotatedString {
         when (voteFormat) {
             VoteFormat.Percentage -> {
-                val totalVotes = upVotes + downVotes
-                val percVote = if (totalVotes == 0) 0.0 else upVotes.toDouble() / totalVotes
-                val text = "${(percVote * 100).toInt()} %"
+                val totalVotes = config.upVotes + config.downVotes
+                val percVote = if (totalVotes == 0) 0.0 else config.upVotes.toDouble() / totalVotes
+                val text = "${(percVote * PERCENTAGE_FACTOR).toInt()} %"
                 append(text)
-                if (upVoted) {
+                if (config.upVoted) {
                     addStyle(
-                        style = SpanStyle(color = upVoteColor),
+                        style = SpanStyle(color = config.upVoteColor),
                         start = 0,
                         end = text.length,
                     )
-                } else if (downVoted) {
+                } else if (config.downVoted) {
                     addStyle(
-                        style = SpanStyle(color = downVoteColor),
+                        style = SpanStyle(color = config.downVoteColor),
                         start = 0,
                         end = length,
                     )
@@ -80,39 +87,40 @@ fun formatToReadableValue(
             }
 
             VoteFormat.Separated -> {
-                val upvoteText = upVotes.toString()
+                val upvoteText = config.upVotes.toString()
                 append(upvoteText)
-                if (upVoted) {
+                if (config.upVoted) {
                     addStyle(
-                        style = SpanStyle(color = upVoteColor),
+                        style = SpanStyle(color = config.upVoteColor),
                         start = 0,
                         end = upvoteText.length,
                     )
                 }
-                append(" / ")
-                val downvoteText = downVotes.toString()
+                append(SEPARATED_VOTES_SEPARATOR)
+                val downvoteText = config.downVotes.toString()
                 append(downvoteText)
-                if (downVoted) {
+                if (config.downVoted) {
+                    val start = upvoteText.length + SEPARATED_VOTES_SEPARATOR.length
                     addStyle(
-                        style = SpanStyle(color = downVoteColor),
-                        start = upvoteText.length + 3,
-                        end = upvoteText.length + 3 + downvoteText.length,
+                        style = SpanStyle(color = config.downVoteColor),
+                        start = start,
+                        end = start + downvoteText.length,
                     )
                 }
             }
 
             else -> {
-                val text = score.toString()
+                val text = config.score.toString()
                 append(text)
-                if (upVoted) {
+                if (config.upVoted) {
                     addStyle(
-                        style = SpanStyle(color = upVoteColor),
+                        style = SpanStyle(color = config.upVoteColor),
                         start = 0,
                         end = text.length,
                     )
-                } else if (downVoted) {
+                } else if (config.downVoted) {
                     addStyle(
-                        style = SpanStyle(color = downVoteColor),
+                        style = SpanStyle(color = config.downVoteColor),
                         start = 0,
                         end = length,
                     )

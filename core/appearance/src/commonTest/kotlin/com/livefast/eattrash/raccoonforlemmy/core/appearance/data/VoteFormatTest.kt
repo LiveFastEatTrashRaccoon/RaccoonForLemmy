@@ -42,12 +42,15 @@ class VoteFormatTest {
         val aggregated =
             formatToReadableValue(
                 voteFormat = VoteFormat.Aggregated,
-                score = 42,
-                upVotes = 50,
-                downVotes = 8,
-                upVoteColor = Color.Green,
-                downVoteColor = Color.Red,
-                upVoted = true,
+                config =
+                    VoteFormatConfig(
+                        score = 42,
+                        upVotes = 50,
+                        downVotes = 8,
+                        upVoteColor = Color.Green,
+                        downVoteColor = Color.Red,
+                        upVoted = true,
+                    ),
             )
         assertEquals("42", aggregated.text)
         assertEquals(1, aggregated.spanStyles.size)
@@ -56,12 +59,15 @@ class VoteFormatTest {
         val separated =
             formatToReadableValue(
                 voteFormat = VoteFormat.Separated,
-                score = 42,
-                upVotes = 50,
-                downVotes = 8,
-                upVoteColor = Color.Green,
-                downVoteColor = Color.Red,
-                downVoted = true,
+                config =
+                    VoteFormatConfig(
+                        score = 42,
+                        upVotes = 50,
+                        downVotes = 8,
+                        upVoteColor = Color.Green,
+                        downVoteColor = Color.Red,
+                        downVoted = true,
+                    ),
             )
         assertEquals("50 / 8", separated.text)
         assertEquals(1, separated.spanStyles.size)
@@ -70,11 +76,14 @@ class VoteFormatTest {
         val percentage =
             formatToReadableValue(
                 voteFormat = VoteFormat.Percentage,
-                score = 3,
-                upVotes = 3,
-                downVotes = 1,
-                upVoteColor = Color.Green,
-                downVoteColor = Color.Red,
+                config =
+                    VoteFormatConfig(
+                        score = 3,
+                        upVotes = 3,
+                        downVotes = 1,
+                        upVoteColor = Color.Green,
+                        downVoteColor = Color.Red,
+                    ),
             )
         assertEquals("75 %", percentage.text)
         assertEquals(0, percentage.spanStyles.size)
@@ -82,11 +91,14 @@ class VoteFormatTest {
         val zeroPercentage =
             formatToReadableValue(
                 voteFormat = VoteFormat.Percentage,
-                score = 0,
-                upVotes = 0,
-                downVotes = 0,
-                upVoteColor = Color.Green,
-                downVoteColor = Color.Red,
+                config =
+                    VoteFormatConfig(
+                        score = 0,
+                        upVotes = 0,
+                        downVotes = 0,
+                        upVoteColor = Color.Green,
+                        downVoteColor = Color.Red,
+                    ),
             )
         assertEquals("0 %", zeroPercentage.text)
     }

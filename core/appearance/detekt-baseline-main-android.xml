@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongParameterList:VoteFormat.kt:fun formatToReadableValue: AnnotatedString</ID>
     <ID>TooManyFunctions:ThemeRepository.kt:ThemeRepository</ID>
   </CurrentIssues>
 </SmellBaseline>
