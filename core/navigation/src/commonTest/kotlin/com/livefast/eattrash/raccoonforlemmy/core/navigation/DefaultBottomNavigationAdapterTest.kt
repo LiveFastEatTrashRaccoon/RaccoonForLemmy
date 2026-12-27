@@ -44,4 +44,15 @@ class DefaultBottomNavigationAdapterTest {
         assertEquals(listOf<NavKey>(TabNavigationSection.Profile), backStack.toList())
         assertEquals(TabNavigationSection.Profile, sut.currentSection.value)
     }
+
+    @Test
+    fun `given multi-entry back stack when navigate then back stack is replaced with single section`() {
+        val backStack = NavBackStack<NavKey>(TabNavigationSection.Home, TabNavigationSection.Explore)
+        val sut = DefaultBottomNavigationAdapter(backStack)
+
+        sut.navigate(TabNavigationSection.Inbox)
+
+        assertEquals(listOf<NavKey>(TabNavigationSection.Inbox), backStack.toList())
+        assertEquals(TabNavigationSection.Inbox, sut.currentSection.value)
+    }
 }

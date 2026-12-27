@@ -15,9 +15,10 @@ class DefaultBottomNavigationAdapter(@Assisted private val backStack: NavBackSta
     override val currentSection = MutableStateFlow(backStack.lastOrNull() as? TabNavigationSection)
 
     override fun navigate(section: TabNavigationSection) {
-        if (backStack.isNotEmpty()) {
+        if (backStack.size == 1) {
             backStack[0] = section
         } else {
+            backStack.clear()
             backStack.add(section)
         }
         currentSection.update { section }

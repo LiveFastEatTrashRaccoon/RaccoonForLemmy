@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class TabNavigationSectionTest {
     private val json =
@@ -43,5 +44,18 @@ class TabNavigationSectionTest {
             val restored = TabNavigationSection.Saver.restore(saved)
             assertEquals(section, restored)
         }
+    }
+
+    @Test
+    fun `given all sections when mapped to int and back then preserves value`() {
+        assertEquals(0, TabNavigationSection.Home.toInt())
+        assertEquals(1, TabNavigationSection.Explore.toInt())
+        assertEquals(2, TabNavigationSection.Inbox.toInt())
+        assertEquals(3, TabNavigationSection.Profile.toInt())
+        assertEquals(4, TabNavigationSection.Settings.toInt())
+        assertEquals(5, TabNavigationSection.Bookmarks.toInt())
+        assertNull((-1).toTabNavigationSection())
+        assertNull(99.toTabNavigationSection())
+        assertEquals(allSections, allSections.toInts().toTabNavigationSections())
     }
 }
