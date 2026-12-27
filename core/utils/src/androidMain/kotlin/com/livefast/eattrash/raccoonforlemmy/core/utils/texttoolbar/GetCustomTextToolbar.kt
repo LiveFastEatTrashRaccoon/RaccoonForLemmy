@@ -15,10 +15,13 @@ actual fun getCustomTextToolbar(
 ): TextToolbar =
     CustomTextToolbar(
         view = LocalView.current,
-        quoteActionLabel = quoteActionLabel,
-        shareActionLabel = shareActionLabel,
-        cancelActionLabel = cancelActionLabel,
-        onShare = onShare,
-        onQuote = onQuote,
-        onCancel = onCancel,
+        actions =
+            CustomTextToolbarActions(
+                quoteActionLabel = quoteActionLabel,
+                shareActionLabel = shareActionLabel,
+                cancelActionLabel = cancelActionLabel,
+                onShare = onShare,
+                onQuote = onQuote,
+                onCancel = onCancel,
+            ),
     )

@@ -8,12 +8,7 @@ import androidx.compose.ui.platform.TextToolbarStatus
 
 internal class CustomTextToolbar(
     private val view: View,
-    private val shareActionLabel: String,
-    private val quoteActionLabel: String?,
-    private val cancelActionLabel: String?,
-    private val onShare: (() -> Unit)? = null,
-    private val onQuote: (() -> Unit)? = null,
-    private val onCancel: (() -> Unit)? = null,
+    private val actions: CustomTextToolbarActions,
 ) : TextToolbar {
     private var actionMode: ActionMode? = null
 
@@ -39,21 +34,8 @@ internal class CustomTextToolbar(
                 view.startActionMode(
                     CustomTextActionModeCallback(
                         rect = rect,
-                        shareActionLabel = shareActionLabel,
-                        quoteActionLabel = quoteActionLabel,
-                        cancelActionLabel = cancelActionLabel,
-                        onCopy = {
-                            onCopyRequested?.invoke()
-                        },
-                        onShare = {
-                            onCopyRequested?.invoke()
-                            onShare?.invoke()
-                        },
-                        onQuote = {
-                            onCopyRequested?.invoke()
-                            onQuote?.invoke()
-                        },
-                        onCancel = onCancel,
+                        actions = actions,
+                        onCopyRequested = onCopyRequested,
                     ),
                     ActionMode.TYPE_FLOATING,
                 )
