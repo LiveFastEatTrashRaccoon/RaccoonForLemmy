@@ -3,7 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository
 import com.livefast.eattrash.raccoonforlemmy.core.utils.cache.LruCache
 
 internal class DefaultLocalItemCache<T> : LocalItemCache<T> {
-    private val cache = LruCache<Long, T>(MAX_SIZE)
+    private val cache = LruCache.factory<Long, T>(MAX_SIZE)
 
     override suspend fun put(key: Long, value: T) {
         cache.put(key, value)

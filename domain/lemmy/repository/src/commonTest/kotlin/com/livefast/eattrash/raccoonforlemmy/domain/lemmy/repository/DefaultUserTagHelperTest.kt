@@ -22,7 +22,7 @@ import kotlin.test.assertNull
 class DefaultUserTagHelperTest {
     private val accountRepository = mock<AccountRepository>()
     private val userTagRepository = mock<UserTagRepository>()
-    private val cache = LruCache<String, List<UserTagModel>>(capacity = 10)
+    private val cache = LruCache.factory<String, List<UserTagModel>>(capacity = 10)
     private val sut =
         DefaultUserTagHelper(
             accountRepository = accountRepository,

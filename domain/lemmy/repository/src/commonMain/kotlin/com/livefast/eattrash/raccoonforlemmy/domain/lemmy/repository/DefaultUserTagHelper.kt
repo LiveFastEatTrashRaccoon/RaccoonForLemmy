@@ -17,7 +17,7 @@ import dev.zacsweers.metro.SingleIn
 class DefaultUserTagHelper(
     private val accountRepository: AccountRepository,
     private val userTagRepository: UserTagRepository,
-    private val cache: LruCache<String, List<UserTagModel>> = LruCache(100),
+    private val cache: LruCache<String, List<UserTagModel>> = LruCache.factory(100),
 ) : UserTagHelper {
     override suspend fun UserModel?.withTags(): UserModel? = this?.let { user ->
         val handle = user.readableHandle
