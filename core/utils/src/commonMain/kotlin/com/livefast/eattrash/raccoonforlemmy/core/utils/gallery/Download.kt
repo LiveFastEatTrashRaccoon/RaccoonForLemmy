@@ -8,6 +8,7 @@ import io.ktor.client.request.prepareGet
 import io.ktor.http.contentLength
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readRemaining
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -15,8 +16,11 @@ import kotlinx.io.readByteArray
 
 private val log = DefaultLogFactory().create("core.utils.gallery")
 
-suspend fun GalleryHelper.download(url: String): ByteArray =
-    withContext(Dispatchers.IO) {
+suspend fun GalleryHelper.download(
+    url: String,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+): ByteArray =
+    withContext(dispatcher) {
         val factory = provideHttpClientEngine()
         val client = HttpClient(factory)
         client.prepareGet(url).execute { httpResponse ->

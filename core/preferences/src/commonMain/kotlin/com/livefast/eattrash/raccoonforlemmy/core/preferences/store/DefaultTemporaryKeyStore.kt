@@ -7,6 +7,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -14,72 +15,78 @@ import kotlinx.coroutines.withContext
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
-class DefaultTemporaryKeyStore(settingsProvider: SettingsProvider) : TemporaryKeyStore {
+class DefaultTemporaryKeyStore(
+    settingsProvider: SettingsProvider,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : TemporaryKeyStore {
     private val settings = settingsProvider.provide()
-    override suspend fun containsKey(key: String): Boolean = settings.keys.contains(key)
+
+    override suspend fun containsKey(key: String): Boolean = withContext(dispatcher) {
+        settings.keys.contains(key)
+    }
 
     override suspend fun save(key: String, value: Boolean) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings[key] = value
         }
     }
 
-    override suspend fun get(key: String, default: Boolean): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String, default: Boolean): Boolean = withContext(dispatcher) {
         settings[key, default]
     }
 
     override suspend fun save(key: String, value: String) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings[key] = value
         }
     }
 
-    override suspend fun get(key: String, default: String): String = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String, default: String): String = withContext(dispatcher) {
         settings[key, default]
     }
 
     override suspend fun save(key: String, value: Int) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings[key] = value
         }
     }
 
-    override suspend fun get(key: String, default: Int): Int = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String, default: Int): Int = withContext(dispatcher) {
         settings[key, default]
     }
 
     override suspend fun save(key: String, value: Float) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings[key] = value
         }
     }
 
-    override suspend fun get(key: String, default: Float): Float = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String, default: Float): Float = withContext(dispatcher) {
         settings[key, default]
     }
 
     override suspend fun save(key: String, value: Double) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings[key] = value
         }
     }
 
-    override suspend fun get(key: String, default: Double): Double = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String, default: Double): Double = withContext(dispatcher) {
         settings[key, default]
     }
 
     override suspend fun save(key: String, value: Long) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings[key] = value
         }
     }
 
-    override suspend fun get(key: String, default: Long): Long = withContext(Dispatchers.IO) {
+    override suspend fun get(key: String, default: Long): Long = withContext(dispatcher) {
         settings[key, default]
     }
 
     override suspend fun get(key: String, default: List<String>, delimiter: String): List<String> =
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             if (!settings.hasKey(key)) {
                 return@withContext default
             }
@@ -88,19 +95,19 @@ class DefaultTemporaryKeyStore(settingsProvider: SettingsProvider) : TemporaryKe
         }
 
     override suspend fun save(key: String, value: List<String>, delimiter: String) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings[key] = value.joinToString(delimiter)
         }
     }
 
     override suspend fun remove(key: String) {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings.remove(key)
         }
     }
 
     override suspend fun removeAll() {
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher) {
             settings.clear()
         }
     }

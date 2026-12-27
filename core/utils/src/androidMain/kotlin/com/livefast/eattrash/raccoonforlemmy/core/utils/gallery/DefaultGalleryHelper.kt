@@ -15,6 +15,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -25,6 +26,7 @@ private const val DEFAULT_BASE_PATH = "RaccoonForLemmy"
 @Inject
 class DefaultGalleryHelper(
     private val context: Context,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : GalleryHelper {
     override val supportsCustomPath: Boolean = true
 
@@ -73,7 +75,7 @@ class DefaultGalleryHelper(
         val pickMedia =
             rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
                 if (uri != null) {
-                    scope.launch(Dispatchers.IO) {
+                    scope.launch(dispatcher) {
                         resolver.openInputStream(uri)?.use { stream ->
                             val bytes = stream.readBytes()
                             launch(Dispatchers.Main) {
