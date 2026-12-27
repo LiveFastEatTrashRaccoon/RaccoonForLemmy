@@ -20,6 +20,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -36,6 +37,7 @@ class AccountSettingsViewModel(
     private val userRepository: UserRepository,
     private val getSortTypesUseCase: GetSortTypesUseCase,
     private val logout: LogoutUseCase,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel(),
     MviDelegate<AccountSettingsMvi.Intent, AccountSettingsMvi.UiState, AccountSettingsMvi.Effect>
     by DefaultMviDelegate(initialState = AccountSettingsMvi.UiState()),
@@ -286,7 +288,7 @@ class AccountSettingsViewModel(
         if (bytes.isEmpty()) {
             return
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             updateState { it.copy(loading = true) }
             val auth = identityRepository.authToken.value.orEmpty()
             val url = mediaRepository.uploadImage(auth, bytes)
@@ -306,7 +308,7 @@ class AccountSettingsViewModel(
         if (bytes.isEmpty()) {
             return
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             updateState { it.copy(loading = true) }
             val auth = identityRepository.authToken.value.orEmpty()
             val url = mediaRepository.uploadImage(auth, bytes)
@@ -386,7 +388,7 @@ class AccountSettingsViewModel(
                 showDownVotes = currentState.showDownVotes,
                 showUpVotePercentage = currentState.showUpVotePercentage,
             ) ?: return
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             updateState { it.copy(loading = true) }
             safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
