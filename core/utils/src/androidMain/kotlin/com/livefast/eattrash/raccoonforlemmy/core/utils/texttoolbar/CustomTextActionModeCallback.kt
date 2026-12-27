@@ -11,47 +11,46 @@ private const val ACTION_ID_SEARCH = 1
 private const val ACTION_ID_QUOTE = 2
 private const val ACTION_ID_CANCEL = 3
 private const val GROUP_ID = 0
+private const val ORDER_QUOTE = 0
+private const val ORDER_COPY = 1
+private const val ORDER_SHARE = 2
+private const val ORDER_CANCEL = 3
 
 internal class CustomTextActionModeCallback(
     private val rect: Rect,
-    private val shareActionLabel: String,
-    private val quoteActionLabel: String?,
-    private val cancelActionLabel: String?,
-    private val onCopy: () -> Unit,
-    private val onShare: () -> Unit,
-    private val onQuote: (() -> Unit)?,
-    private val onCancel: (() -> Unit)?,
+    private val actions: CustomTextToolbarActions,
+    private val onCopyRequested: (() -> Unit)?,
 ) : ActionMode.Callback2() {
     override fun onCreateActionMode(
         mode: ActionMode?,
         menu: Menu?,
     ): Boolean {
         menu?.apply {
-            if (quoteActionLabel != null) {
+            if (actions.quoteActionLabel != null) {
                 add(
                     GROUP_ID,
                     ACTION_ID_QUOTE,
-                    0, // position
-                    quoteActionLabel,
+                    ORDER_QUOTE,
+                    actions.quoteActionLabel,
                 ).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
             }
             add(
                 GROUP_ID,
                 ACTION_ID_COPY,
-                1, // position
+                ORDER_COPY,
                 android.R.string.copy,
             ).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
             add(
                 GROUP_ID,
                 ACTION_ID_SEARCH,
-                2, // position
-                shareActionLabel,
+                ORDER_SHARE,
+                actions.shareActionLabel,
             ).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
             add(
                 GROUP_ID,
                 ACTION_ID_CANCEL,
-                3, // position
-                cancelActionLabel,
+                ORDER_CANCEL,
+                actions.cancelActionLabel,
             ).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         }
         return true
@@ -69,22 +68,24 @@ internal class CustomTextActionModeCallback(
         val res =
             when (item?.itemId) {
                 ACTION_ID_COPY -> {
-                    onCopy()
+                    onCopyRequested?.invoke()
                     true
                 }
 
                 ACTION_ID_SEARCH -> {
-                    onShare()
+                    onCopyRequested?.invoke()
+                    actions.onShare?.invoke()
                     true
                 }
 
                 ACTION_ID_QUOTE -> {
-                    onQuote?.invoke()
+                    onCopyRequested?.invoke()
+                    actions.onQuote?.invoke()
                     true
                 }
 
                 ACTION_ID_CANCEL -> {
-                    onCancel?.invoke()
+                    actions.onCancel?.invoke()
                     true
                 }
 

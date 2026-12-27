@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ModalDrawerContent.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ModalDrawerContent</ID>
-    <ID>InjectDispatcher:ModalDrawerViewModel.kt:ModalDrawerViewModel$IO</ID>
     <ID>LongMethod:DrawerCommunityItem.kt:@Composable internal fun DrawerCommunityItem</ID>
     <ID>LongMethod:DrawerHeader.kt:@Composable internal fun DrawerHeader</ID>
     <ID>LongMethod:ModalDrawerContent.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ModalDrawerContent</ID>

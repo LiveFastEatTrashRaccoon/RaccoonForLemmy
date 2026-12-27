@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.seconds
 @ContributesBinding(AppScope::class)
 @Inject
 class DefaultZombieModeHelper(
-    dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ZombieModeHelper {
     override val index = MutableStateFlow(-1)
     private var delayInterval: Duration = 2.5.seconds
@@ -35,7 +35,7 @@ class DefaultZombieModeHelper(
         index.value = initialValue
         delayInterval = interval
         job =
-            scope.launch(Dispatchers.Default) {
+            scope.launch {
                 while (isActive) {
                     delay(delayInterval)
                     index.update { (it + 1).coerceAtLeast(0) }

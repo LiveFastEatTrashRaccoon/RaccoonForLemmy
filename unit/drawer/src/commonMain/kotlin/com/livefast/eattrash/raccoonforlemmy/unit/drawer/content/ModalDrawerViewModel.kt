@@ -30,6 +30,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.IO
@@ -69,6 +70,7 @@ class ModalDrawerViewModel(
     private val notificationCenter: NotificationCenter,
     private val subscriptionsCache: SubscriptionsCache,
     private val hapticFeedback: HapticFeedback,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel(),
     MviDelegate<ModalDrawerMvi.Intent, ModalDrawerMvi.UiState, ModalDrawerMvi.Effect>
     by DefaultMviDelegate(initialState = ModalDrawerMvi.UiState()),
@@ -174,7 +176,7 @@ class ModalDrawerViewModel(
             updateState { it.copy(user = null) }
         } else {
             var user = siteRepository.getCurrentUser(auth)
-            withContext(Dispatchers.IO) {
+            withContext(dispatcher) {
                 safeCallSuspend {
                     withTimeoutOrNull(2000) {
                         while (user == null) {

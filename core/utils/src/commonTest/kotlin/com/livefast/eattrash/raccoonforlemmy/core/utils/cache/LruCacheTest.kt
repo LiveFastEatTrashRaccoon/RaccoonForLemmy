@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LruCacheTest {
-    private val sut = LruCache<String, Any>(CAPACITY)
+    private val sut = LruCache.factory<String, Any>(CAPACITY)
 
     @Test
     fun `given key not in cache when get then result is as expected`() = runTest {

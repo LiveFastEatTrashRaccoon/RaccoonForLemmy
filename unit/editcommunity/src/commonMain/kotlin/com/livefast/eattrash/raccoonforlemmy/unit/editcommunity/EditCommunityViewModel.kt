@@ -18,6 +18,7 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -28,6 +29,7 @@ class EditCommunityViewModel(
     private val identityRepository: IdentityRepository,
     private val communityRepository: CommunityRepository,
     private val mediaRepository: MediaRepository,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel(),
     MviDelegate<EditCommunityMvi.Intent, EditCommunityMvi.UiState, EditCommunityMvi.Effect>
     by DefaultMviDelegate(initialState = EditCommunityMvi.UiState()),
@@ -153,7 +155,7 @@ class EditCommunityViewModel(
         if (bytes.isEmpty()) {
             return
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             updateState { it.copy(loading = true) }
             val auth = identityRepository.authToken.value.orEmpty()
             val url = mediaRepository.uploadImage(auth, bytes)
@@ -173,7 +175,7 @@ class EditCommunityViewModel(
         if (bytes.isEmpty()) {
             return
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             updateState { it.copy(loading = true) }
             val auth = identityRepository.authToken.value.orEmpty()
             val url = mediaRepository.uploadImage(auth, bytes)
@@ -204,7 +206,7 @@ class EditCommunityViewModel(
         val community = originalCommunity?.copy() ?: CommunityModel()
         val currentState = uiState.value
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcher) {
             updateState { it.copy(loading = true) }
             safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()

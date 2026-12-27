@@ -21,6 +21,7 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.launchIn
@@ -35,6 +36,7 @@ class ZoomableImageViewModel(
     private val shareHelper: ShareHelper,
     private val galleryHelper: GalleryHelper,
     private val imagePreloadManager: ImagePreloadManager,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel(),
     MviDelegate<ZoomableImageMvi.Intent, ZoomableImageMvi.UiState, ZoomableImageMvi.Effect>
     by DefaultMviDelegate(initialState = ZoomableImageMvi.UiState()),
@@ -74,7 +76,7 @@ class ZoomableImageViewModel(
             safeCallSuspend {
                 val bytes = galleryHelper.download(url)
                 val extension = url.extractExtension()
-                withContext(Dispatchers.IO) {
+                withContext(dispatcher) {
                     galleryHelper.saveToGallery(
                         bytes = bytes,
                         name = "${epochMillis()}$extension",
@@ -107,7 +109,7 @@ class ZoomableImageViewModel(
                 val bytes = galleryHelper.download(url)
                 val extension = url.extractExtension()
                 val path =
-                    withContext(Dispatchers.IO) {
+                    withContext(dispatcher) {
                         galleryHelper.saveToGallery(
                             bytes = bytes,
                             name = "${epochMillis()}$extension",

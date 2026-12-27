@@ -31,6 +31,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.IO
@@ -65,6 +66,7 @@ class ProfileLoggedViewModel(
     private val hapticFeedback: HapticFeedback,
     private val postNavigationManager: PostNavigationManager,
     private val lemmyValueCache: LemmyValueCache,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel(),
     MviDelegate<ProfileLoggedMvi.Intent, ProfileLoggedMvi.UiState, ProfileLoggedMvi.Effect>
     by DefaultMviDelegate(initialState = ProfileLoggedMvi.UiState()),
@@ -251,7 +253,7 @@ class ProfileLoggedViewModel(
             updateState { it.copy(user = null) }
         } else {
             var user = identityRepository.cachedUser
-            withContext(Dispatchers.IO) {
+            withContext(dispatcher) {
                 safeCallSuspend {
                     withTimeoutOrNull(2000) {
                         while (user == null) {

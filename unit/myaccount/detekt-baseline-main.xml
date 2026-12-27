@@ -4,7 +4,6 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ProfileLoggedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ProfileLoggedScreen</ID>
     <ID>CyclomaticComplexMethod:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$override fun reduce</ID>
-    <ID>InjectDispatcher:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$IO</ID>
     <ID>LongMethod:ProfileLoggedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ProfileLoggedScreen</ID>
     <ID>MagicNumber:ProfileLoggedScreen.kt:5</ID>
     <ID>MagicNumber:ProfileLoggedViewModel.kt:ProfileLoggedViewModel$2000</ID>

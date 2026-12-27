@@ -7,6 +7,10 @@ import io.ktor.utils.io.core.toByteArray
 import org.kotlincrypto.hash.md.MD5
 import kotlin.math.round
 
+private const val MILLION = 1_000_000
+private const val THOUSAND = 1_000
+private const val ROUNDING_FACTOR = 10.0
+
 @Composable
 fun Dp.toLocalPixel(): Float =
     with(LocalDensity.current) {
@@ -25,9 +29,9 @@ fun Int.getPrettyNumber(
 ): String {
     val value = this
     return when {
-        value > 1_000_000 ->
+        value > MILLION ->
             buildString {
-                val rounded = round((value / 1_000_000.0) * 10) / 10
+                val rounded = round((value / MILLION.toDouble()) * ROUNDING_FACTOR) / ROUNDING_FACTOR
                 if (rounded % 1 <= 0) {
                     append(rounded.toInt())
                 } else {
@@ -36,9 +40,9 @@ fun Int.getPrettyNumber(
                 append(millionLabel)
             }
 
-        value > 1_000 ->
+        value > THOUSAND ->
             buildString {
-                val rounded = round((value / 1_000.0) * 10) / 10
+                val rounded = round((value / THOUSAND.toDouble()) * ROUNDING_FACTOR) / ROUNDING_FACTOR
                 if (rounded % 1 <= 0) {
                     append(rounded.toInt())
                 } else {
