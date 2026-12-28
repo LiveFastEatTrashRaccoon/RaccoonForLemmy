@@ -1,8 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>LongMethod:CustomMarkdownWrapper.kt:@Composable fun CustomMarkdownWrapper</ID>
-    <ID>LongMethod:CustomMarkdownWrapper.kt:@Composable private fun MarkdownSpoilerBlock</ID>
-  </CurrentIssues>
-</SmellBaseline>

@@ -25,6 +25,13 @@ import kotlinx.serialization.modules.polymorphic
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
+private const val SECTION_ID_HOME = 0
+private const val SECTION_ID_EXPLORE = 1
+private const val SECTION_ID_INBOX = 2
+private const val SECTION_ID_PROFILE = 3
+private const val SECTION_ID_SETTINGS = 4
+private const val SECTION_ID_BOOKMARKS = 5
+
 @Serializable
 sealed interface TabNavigationSection : NavKey {
     @Serializable
@@ -90,22 +97,22 @@ fun TabNavigationSection.toIcon(): ImageVector = when (this) {
 }
 
 fun Int.toTabNavigationSection(): TabNavigationSection? = when (this) {
-    0 -> TabNavigationSection.Home
-    1 -> TabNavigationSection.Explore
-    2 -> TabNavigationSection.Inbox
-    3 -> TabNavigationSection.Profile
-    4 -> TabNavigationSection.Settings
-    5 -> TabNavigationSection.Bookmarks
+    SECTION_ID_HOME -> TabNavigationSection.Home
+    SECTION_ID_EXPLORE -> TabNavigationSection.Explore
+    SECTION_ID_INBOX -> TabNavigationSection.Inbox
+    SECTION_ID_PROFILE -> TabNavigationSection.Profile
+    SECTION_ID_SETTINGS -> TabNavigationSection.Settings
+    SECTION_ID_BOOKMARKS -> TabNavigationSection.Bookmarks
     else -> null
 }
 
 fun TabNavigationSection.toInt(): Int = when (this) {
-    TabNavigationSection.Home -> 0
-    TabNavigationSection.Explore -> 1
-    TabNavigationSection.Inbox -> 2
-    TabNavigationSection.Profile -> 3
-    TabNavigationSection.Settings -> 4
-    TabNavigationSection.Bookmarks -> 5
+    TabNavigationSection.Home -> SECTION_ID_HOME
+    TabNavigationSection.Explore -> SECTION_ID_EXPLORE
+    TabNavigationSection.Inbox -> SECTION_ID_INBOX
+    TabNavigationSection.Profile -> SECTION_ID_PROFILE
+    TabNavigationSection.Settings -> SECTION_ID_SETTINGS
+    TabNavigationSection.Bookmarks -> SECTION_ID_BOOKMARKS
 }
 
 fun List<Int>.toTabNavigationSections(): List<TabNavigationSection> = mapNotNull { it.toTabNavigationSection() }

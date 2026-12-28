@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormat
+import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.VoteFormatConfig
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.formatToReadableValue
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontClass
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.theme.ANCILLARY_TEXT_ALPHA
@@ -272,13 +273,16 @@ fun PostCardFooter(
                         text =
                         formatToReadableValue(
                             voteFormat = voteFormat,
-                            score = score,
-                            upVotes = upVotes,
-                            downVotes = downVotes,
-                            upVoteColor = upVoteColor ?: defaultUpvoteColor,
-                            downVoteColor = downVoteColor ?: defaultDownVoteColor,
-                            upVoted = upVoted,
-                            downVoted = downVoted,
+                            config =
+                            VoteFormatConfig(
+                                score = score,
+                                upVotes = upVotes,
+                                downVotes = downVotes,
+                                upVoteColor = upVoteColor ?: defaultUpvoteColor,
+                                downVoteColor = downVoteColor ?: defaultDownVoteColor,
+                                upVoted = upVoted,
+                                downVoted = downVoted,
+                            ),
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         color = ancillaryColor,

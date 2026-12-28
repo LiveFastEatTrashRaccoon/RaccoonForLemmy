@@ -1,5 +1,6 @@
 package com.livefast.eattrash.raccoonforlemmy.navigation
 
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -42,30 +43,47 @@ import com.livefast.eattrash.raccoonforlemmy.unit.web.WebViewScreen
 import com.livefast.eattrash.raccoonforlemmy.unit.zoomableimage.ZoomableImageScreen
 
 internal fun getEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
-    entry<Destination.AccountSettings> {
-        AccountSettingsScreen()
-    }
-    entry<Destination.Acknowledgements> {
-        AcknowledgementsScreen()
-    }
-    entry<Destination.AdvancedSettings> {
-        AdvancedSettingsScreen()
-    }
-    entry<Destination.BanUser> { route ->
-        BanUserScreen(
-            userId = route.userId,
-            communityId = route.communityId,
-            newValue = route.newValue,
-            postId = route.postId,
-            commentId = route.commentId,
-        )
-    }
+    mainEntries()
+    contentEntries()
+    moderationEntries()
+    settingsEntries()
+}
+
+private fun EntryProviderScope<NavKey>.mainEntries() {
     entry<Destination.Chat> { route ->
         InboxChatScreen(otherUserId = route.otherUserId)
     }
-    entry<Destination.ColorAndFont> {
-        SettingsColorAndFontScreen()
+    entry<Destination.Drafts> {
+        DraftsScreen()
     }
+    entry<Destination.Explore> { route ->
+        ExploreScreen(otherInstance = route.otherInstance)
+    }
+    entry<Destination.FilteredContents> { route ->
+        FilteredContentsScreen(type = route.type)
+    }
+    entry<Destination.Login> {
+        LoginScreen()
+    }
+    entry<Destination.Main> {
+        MainScreen()
+    }
+    entry<Destination.MediaList> {
+        MediaListScreen()
+    }
+    entry<Destination.WebInternal> { route ->
+        WebViewScreen(url = route.url)
+    }
+    entry<Destination.ZoomableImage> { route ->
+        ZoomableImageScreen(
+            url = route.url,
+            source = route.source,
+            isVideo = route.isVideo,
+        )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.contentEntries() {
     entry<Destination.CommunityDetail> { route ->
         CommunityDetailScreen(
             communityId = route.id,
@@ -78,15 +96,6 @@ internal fun getEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
             communityName = route.name,
             otherInstance = route.otherInstance,
         )
-    }
-    entry<Destination.ConfigureContentView> {
-        ConfigureContentViewScreen()
-    }
-    entry<Destination.ConfigureNavBar> {
-        ConfigureNavBarScreen()
-    }
-    entry<Destination.ConfigureSwipeActions> {
-        ConfigureSwipeActionsScreen()
     }
     entry<Destination.CreateComment> { route ->
         CreateCommentScreen(
@@ -110,49 +119,11 @@ internal fun getEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
             forceCommunitySelection = route.forceCommunitySelection,
         )
     }
-    entry<Destination.Drafts> {
-        DraftsScreen()
-    }
     entry<Destination.EditCommunity> { route ->
         EditCommunityScreen(communityId = route.id)
     }
-    entry<Destination.Explore> { route ->
-        ExploreScreen(
-            otherInstance = route.otherInstance,
-        )
-    }
-    entry<Destination.FilteredContents> { route ->
-        FilteredContentsScreen(type = route.type)
-    }
     entry<Destination.InstanceInfo> { route ->
         InstanceInfoScreen(url = route.url)
-    }
-    entry<Destination.Licences> {
-        LicencesScreen()
-    }
-    entry<Destination.Login> {
-        LoginScreen()
-    }
-    entry<Destination.Main> {
-        MainScreen()
-    }
-    entry<Destination.ManageBans> {
-        ManageBanScreen()
-    }
-    entry<Destination.ManageSubscriptions> {
-        ManageSubscriptionsScreen()
-    }
-    entry<Destination.MediaList> {
-        MediaListScreen()
-    }
-    entry<Destination.ModerateWithReason> { route ->
-        ModerateWithReasonScreen(
-            actionId = route.actionId,
-            contentId = route.contentId,
-        )
-    }
-    entry<Destination.Modlog> { route ->
-        ModlogScreen(communityId = route.communityId)
     }
     entry<Destination.MultiCommunity> { route ->
         MultiCommunityScreen(communityId = route.id)
@@ -168,17 +139,41 @@ internal fun getEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
             isMod = route.isMod,
         )
     }
-    entry<Destination.ReportList> { route ->
-        ReportListScreen(communityId = route.communityId)
-    }
-    entry<Destination.Settings> {
-        SettingsScreen()
-    }
     entry<Destination.UserDetail> { route ->
         UserDetailScreen(
             userId = route.id,
             otherInstance = route.otherInstance,
         )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.moderationEntries() {
+    entry<Destination.BanUser> { route ->
+        BanUserScreen(
+            userId = route.userId,
+            communityId = route.communityId,
+            newValue = route.newValue,
+            postId = route.postId,
+            commentId = route.commentId,
+        )
+    }
+    entry<Destination.ManageBans> {
+        ManageBanScreen()
+    }
+    entry<Destination.ManageSubscriptions> {
+        ManageSubscriptionsScreen()
+    }
+    entry<Destination.ModerateWithReason> { route ->
+        ModerateWithReasonScreen(
+            actionId = route.actionId,
+            contentId = route.contentId,
+        )
+    }
+    entry<Destination.Modlog> { route ->
+        ModlogScreen(communityId = route.communityId)
+    }
+    entry<Destination.ReportList> { route ->
+        ReportListScreen(communityId = route.communityId)
     }
     entry<Destination.UserTagDetail> { route ->
         UserTagDetailScreen(id = route.id)
@@ -186,14 +181,34 @@ internal fun getEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<Destination.UserTags> {
         UserTagsScreen()
     }
-    entry<Destination.WebInternal> { route ->
-        WebViewScreen(url = route.url)
+}
+
+private fun EntryProviderScope<NavKey>.settingsEntries() {
+    entry<Destination.AccountSettings> {
+        AccountSettingsScreen()
     }
-    entry<Destination.ZoomableImage> { route ->
-        ZoomableImageScreen(
-            url = route.url,
-            source = route.source,
-            isVideo = route.isVideo,
-        )
+    entry<Destination.Acknowledgements> {
+        AcknowledgementsScreen()
+    }
+    entry<Destination.AdvancedSettings> {
+        AdvancedSettingsScreen()
+    }
+    entry<Destination.ColorAndFont> {
+        SettingsColorAndFontScreen()
+    }
+    entry<Destination.ConfigureContentView> {
+        ConfigureContentViewScreen()
+    }
+    entry<Destination.ConfigureNavBar> {
+        ConfigureNavBarScreen()
+    }
+    entry<Destination.ConfigureSwipeActions> {
+        ConfigureSwipeActionsScreen()
+    }
+    entry<Destination.Licences> {
+        LicencesScreen()
+    }
+    entry<Destination.Settings> {
+        SettingsScreen()
     }
 }
