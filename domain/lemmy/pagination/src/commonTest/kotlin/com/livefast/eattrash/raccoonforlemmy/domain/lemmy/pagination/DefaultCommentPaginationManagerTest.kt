@@ -6,7 +6,9 @@ import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.Identity
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserContentQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
 import dev.mokkery.MockMode
@@ -71,11 +73,7 @@ class DefaultCommentPaginationManagerTest {
             commentRepository.getAll(
                 auth = any(),
                 page = any(),
-                postId = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                maxDepth = any(),
+                params = any(),
             )
         } returns emptyList()
         val postId = 1L
@@ -89,11 +87,14 @@ class DefaultCommentPaginationManagerTest {
             commentRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 1,
-                postId = postId,
-                limit = 20,
-                type = specification.listingType ?: ListingType.All,
-                sort = specification.sortType,
-                maxDepth = 6,
+                params =
+                CommentQueryParams(
+                    postId = postId,
+                    limit = 20,
+                    type = specification.listingType ?: ListingType.All,
+                    sort = specification.sortType,
+                    maxDepth = 6,
+                ),
             )
         }
     }
@@ -105,22 +106,14 @@ class DefaultCommentPaginationManagerTest {
             commentRepository.getAll(
                 auth = any(),
                 page = any(),
-                postId = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                maxDepth = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             commentRepository.getAll(
                 auth = any(),
                 page = 1,
-                postId = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                maxDepth = any(),
+                params = any(),
             )
         } returns (0..<20).map { idx -> CommentModel(id = idx.toLong(), text = "", postId = postId) }
         val specification = CommentPaginationSpecification.Replies(postId = postId)
@@ -135,11 +128,14 @@ class DefaultCommentPaginationManagerTest {
             commentRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 1,
-                postId = postId,
-                limit = 20,
-                type = specification.listingType ?: ListingType.All,
-                sort = specification.sortType,
-                maxDepth = 6,
+                params =
+                CommentQueryParams(
+                    postId = postId,
+                    limit = 20,
+                    type = specification.listingType ?: ListingType.All,
+                    sort = specification.sortType,
+                    maxDepth = 6,
+                ),
             )
         }
     }
@@ -151,22 +147,14 @@ class DefaultCommentPaginationManagerTest {
             commentRepository.getAll(
                 auth = any(),
                 page = any(),
-                postId = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                maxDepth = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             commentRepository.getAll(
                 auth = any(),
                 page = 1,
-                postId = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                maxDepth = any(),
+                params = any(),
             )
         } returns (0..<20).map { idx -> CommentModel(id = idx.toLong(), text = "", postId = postId) }
         val specification = CommentPaginationSpecification.Replies(postId = postId)
@@ -178,24 +166,24 @@ class DefaultCommentPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            commentRepository.getAll(
-                auth = AUTH_TOKEN,
-                page = 1,
+        val expectedParams =
+            CommentQueryParams(
                 postId = postId,
                 limit = 20,
                 type = specification.listingType ?: ListingType.All,
                 sort = specification.sortType,
                 maxDepth = 6,
             )
+        verifySuspend(VerifyMode.exhaustiveOrder) {
+            commentRepository.getAll(
+                auth = AUTH_TOKEN,
+                page = 1,
+                params = expectedParams,
+            )
             commentRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 2,
-                postId = postId,
-                limit = 20,
-                type = specification.listingType ?: ListingType.All,
-                sort = specification.sortType,
-                maxDepth = 6,
+                params = expectedParams,
             )
         }
     }
@@ -207,10 +195,7 @@ class DefaultCommentPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 id = any(),
-                limit = any(),
-                sort = any(),
-                username = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns emptyList()
         val userId = 1L
@@ -225,8 +210,11 @@ class DefaultCommentPaginationManagerTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 id = userId,
-                limit = 20,
-                sort = specification.sortType,
+                params =
+                UserContentQueryParams(
+                    limit = 20,
+                    sort = specification.sortType,
+                ),
             )
         }
     }
@@ -239,10 +227,7 @@ class DefaultCommentPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 id = any(),
-                limit = any(),
-                sort = any(),
-                username = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
@@ -250,10 +235,7 @@ class DefaultCommentPaginationManagerTest {
                 auth = any(),
                 page = 1,
                 id = any(),
-                limit = any(),
-                sort = any(),
-                username = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (0..<20).map { idx -> CommentModel(id = idx.toLong(), text = "") }
         val specification = CommentPaginationSpecification.User(id = userId)
@@ -269,8 +251,11 @@ class DefaultCommentPaginationManagerTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 id = userId,
-                limit = 20,
-                sort = specification.sortType,
+                params =
+                UserContentQueryParams(
+                    limit = 20,
+                    sort = specification.sortType,
+                ),
             )
         }
     }
@@ -283,10 +268,7 @@ class DefaultCommentPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 id = any(),
-                limit = any(),
-                sort = any(),
-                username = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
@@ -294,10 +276,7 @@ class DefaultCommentPaginationManagerTest {
                 auth = any(),
                 page = 1,
                 id = any(),
-                limit = any(),
-                sort = any(),
-                username = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (0..<20).map { idx -> CommentModel(id = idx.toLong(), text = "") }
         val specification = CommentPaginationSpecification.User(id = userId)
@@ -309,20 +288,23 @@ class DefaultCommentPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
+        val expectedParams =
+            UserContentQueryParams(
+                limit = 20,
+                sort = specification.sortType,
+            )
         verifySuspend(VerifyMode.exhaustiveOrder) {
             userRepository.getComments(
                 auth = AUTH_TOKEN,
                 page = 1,
                 id = userId,
-                limit = 20,
-                sort = specification.sortType,
+                params = expectedParams,
             )
             userRepository.getComments(
                 auth = AUTH_TOKEN,
                 page = 2,
                 id = userId,
-                limit = 20,
-                sort = specification.sortType,
+                params = expectedParams,
             )
         }
     }

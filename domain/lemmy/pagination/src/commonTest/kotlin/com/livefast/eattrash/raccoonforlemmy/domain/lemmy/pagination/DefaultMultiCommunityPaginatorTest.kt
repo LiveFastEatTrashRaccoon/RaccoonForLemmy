@@ -3,6 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
@@ -30,12 +31,7 @@ class DefaultMultiCommunityPaginatorTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         everySuspend {
@@ -43,12 +39,7 @@ class DefaultMultiCommunityPaginatorTest {
                 auth = any(),
                 page = 1,
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (
             (0..<20).map { idx ->
@@ -73,21 +64,27 @@ class DefaultMultiCommunityPaginatorTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                type = ListingType.All,
-                sort = sort,
-                communityId = 1L,
-                communityName = null,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    type = ListingType.All,
+                    sort = sort,
+                    communityId = 1L,
+                    communityName = null,
+                ),
             )
             postRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                type = ListingType.All,
-                sort = sort,
-                communityId = 2L,
-                communityName = null,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    type = ListingType.All,
+                    sort = sort,
+                    communityId = 2L,
+                    communityName = null,
+                ),
             )
         }
     }
@@ -99,12 +96,7 @@ class DefaultMultiCommunityPaginatorTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         everySuspend {
@@ -112,12 +104,7 @@ class DefaultMultiCommunityPaginatorTest {
                 auth = any(),
                 page = 1,
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (
             (0..<20).map { idx ->
@@ -146,21 +133,27 @@ class DefaultMultiCommunityPaginatorTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                type = ListingType.All,
-                sort = sort,
-                communityId = 1L,
-                communityName = null,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    type = ListingType.All,
+                    sort = sort,
+                    communityId = 1L,
+                    communityName = null,
+                ),
             )
             postRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                type = ListingType.All,
-                sort = sort,
-                communityId = 2L,
-                communityName = null,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    type = ListingType.All,
+                    sort = sort,
+                    communityId = 2L,
+                    communityName = null,
+                ),
             )
         }
     }

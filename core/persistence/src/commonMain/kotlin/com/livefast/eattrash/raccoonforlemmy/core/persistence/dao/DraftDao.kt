@@ -8,32 +8,36 @@ interface DraftDao {
 
     fun getBy(id: Long): Query<DraftEntity>
 
-    fun create(
-        type: Long,
-        body: String,
-        title: String?,
-        url: String?,
-        postId: Long?,
-        parentId: Long?,
-        communityId: Long?,
-        languageId: Long?,
-        nsfw: Long?,
-        date: Long?,
-        info: String?,
-        accountId: Long?,
-    )
+    fun create(params: DraftCreateParams)
 
-    fun update(
-        body: String,
-        title: String?,
-        url: String?,
-        communityId: Long?,
-        languageId: Long?,
-        nsfw: Long?,
-        date: Long?,
-        info: String?,
-        id: Long,
-    )
+    fun update(params: DraftUpdateParams)
 
     fun delete(id: Long)
 }
+
+data class DraftCreateParams(
+    val type: Long,
+    val body: String,
+    val title: String?,
+    val url: String?,
+    val postId: Long?,
+    val parentId: Long?,
+    val communityId: Long?,
+    val languageId: Long?,
+    val nsfw: Long?,
+    val date: Long?,
+    val info: String?,
+    val accountId: Long?,
+)
+
+data class DraftUpdateParams(
+    val id: Long,
+    val body: String,
+    val title: String?,
+    val url: String?,
+    val communityId: Long?,
+    val languageId: Long?,
+    val nsfw: Long?,
+    val date: Long?,
+    val info: String?,
+)

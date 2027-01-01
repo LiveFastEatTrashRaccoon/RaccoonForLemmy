@@ -6,6 +6,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunitySearchParams
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -40,12 +41,15 @@ class DefaultCommunityPaginationManager(
                 is CommunityPaginationSpecification.Instance -> {
                     val itemList =
                         communityRepository.search(
-                            instance = specification.otherInstance,
                             page = currentPage,
-                            sortType = specification.sortType,
-                            resultType = SearchResultType.Communities,
-                            listingType = ListingType.Local,
-                            limit = DEFAULT_PAGE_SIZE,
+                            params =
+                            CommunitySearchParams(
+                                instance = specification.otherInstance,
+                                sortType = specification.sortType,
+                                resultType = SearchResultType.Communities,
+                                listingType = ListingType.Local,
+                                limit = DEFAULT_PAGE_SIZE,
+                            ),
                         )
                     if (itemList.isNotEmpty()) {
                         currentPage++
@@ -62,11 +66,14 @@ class DefaultCommunityPaginationManager(
                         communityRepository.search(
                             auth = auth,
                             page = currentPage,
-                            sortType = specification.sortType,
-                            resultType = SearchResultType.Communities,
-                            listingType = ListingType.Subscribed,
                             query = specification.searchText,
-                            limit = DEFAULT_PAGE_SIZE,
+                            params =
+                            CommunitySearchParams(
+                                sortType = specification.sortType,
+                                resultType = SearchResultType.Communities,
+                                listingType = ListingType.Subscribed,
+                                limit = DEFAULT_PAGE_SIZE,
+                            ),
                         )
                     if (itemList.isNotEmpty()) {
                         currentPage++

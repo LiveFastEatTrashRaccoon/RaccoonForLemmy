@@ -1,7 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.DraftEntity
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.DraftCreateParams
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.DraftDao
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.DraftUpdateParams
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftType
 import dev.mokkery.MockMode
@@ -103,18 +105,20 @@ class DefaultDraftRepositoryTest {
 
         verify {
             dao.create(
-                type = 0,
-                body = text,
-                title = null,
-                url = null,
-                postId = null,
-                parentId = null,
-                communityId = 3,
-                languageId = null,
-                nsfw = null,
-                date = null,
-                info = null,
-                accountId = 1,
+                DraftCreateParams(
+                    type = 0,
+                    body = text,
+                    title = null,
+                    url = null,
+                    postId = null,
+                    parentId = null,
+                    communityId = 3,
+                    languageId = null,
+                    nsfw = null,
+                    date = null,
+                    info = null,
+                    accountId = 1,
+                ),
             )
         }
     }
@@ -134,15 +138,17 @@ class DefaultDraftRepositoryTest {
 
         verify {
             dao.update(
-                id = 1,
-                body = text,
-                title = null,
-                url = null,
-                communityId = 3,
-                languageId = null,
-                nsfw = null,
-                date = null,
-                info = null,
+                DraftUpdateParams(
+                    id = 1,
+                    body = text,
+                    title = null,
+                    url = null,
+                    communityId = 3,
+                    languageId = null,
+                    nsfw = null,
+                    date = null,
+                    info = null,
+                ),
             )
         }
     }
@@ -156,33 +162,19 @@ class DefaultDraftRepositoryTest {
         }
     }
 
-    private fun createFakeDraftEntity(
-        id: Long = 0,
-        accountId: Long = 0,
-        type: DraftType = DraftType.Post,
-        title: String? = null,
-        body: String = "",
-        postId: Long? = null,
-        parentId: Long? = null,
-        communityId: Long? = null,
-        languageId: Long? = null,
-        url: String? = null,
-        nsfw: Boolean = false,
-        info: String? = null,
-        date: Long? = null,
-    ) = DraftEntity(
+    private fun createFakeDraftEntity(id: Long = 0) = DraftEntity(
         id = id,
-        title = title,
-        body = body,
-        type = if (type == DraftType.Post) 0 else 1,
-        postId = postId,
-        parentId = parentId,
-        account_id = accountId,
-        communityId = communityId,
-        languageId = languageId,
-        url = url,
-        nsfw = if (nsfw) 1 else 0,
-        info = info,
-        date = date,
+        title = null,
+        body = "",
+        type = 0,
+        postId = null,
+        parentId = null,
+        account_id = 0,
+        communityId = null,
+        languageId = null,
+        url = null,
+        nsfw = 0,
+        info = null,
+        date = null,
     )
 }

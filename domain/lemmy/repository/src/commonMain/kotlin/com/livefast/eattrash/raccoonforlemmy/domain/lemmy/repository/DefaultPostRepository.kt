@@ -16,10 +16,8 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.dto.ResolvePostReportForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.dto.SavePostForm
 import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
-import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostReportModel
-import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toDto
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toModel
@@ -40,34 +38,29 @@ class DefaultPostRepository(
         auth: String?,
         page: Int,
         pageCursor: String?,
-        limit: Int,
-        type: ListingType,
-        sort: SortType,
-        communityId: Long?,
-        communityName: String?,
-        otherInstance: String?,
+        params: PostQueryParams,
     ): Pair<List<PostModel>, String?>? = safeCallSuspend {
         val response =
-            if (otherInstance.isNullOrEmpty()) {
+            if (params.otherInstance.isNullOrEmpty()) {
                 services.v3.post.getAll(
                     authHeader = auth.toAuthHeader(),
                     auth = auth,
-                    communityId = communityId,
+                    communityId = params.communityId,
                     page = if (pageCursor.isNullOrEmpty()) page else null,
                     pageCursor = pageCursor,
-                    limit = limit,
-                    type = type.toDto(),
-                    sort = sort.toDto(),
+                    limit = params.limit,
+                    type = params.type.toDto(),
+                    sort = params.sort.toDto(),
                 )
             } else {
-                customServices.changeInstance(otherInstance)
+                customServices.changeInstance(params.otherInstance)
                 customServices.v3.post.getAll(
-                    communityName = communityName,
+                    communityName = params.communityName,
                     page = if (pageCursor.isNullOrEmpty()) page else null,
                     pageCursor = pageCursor,
-                    limit = limit,
-                    type = type.toDto(),
-                    sort = sort.toDto(),
+                    limit = params.limit,
+                    type = params.type.toDto(),
+                    sort = params.sort.toDto(),
                 )
             }
         val posts = response.posts.map { it.toModel() }
@@ -177,23 +170,15 @@ class DefaultPostRepository(
         true
     } ?: false
 
-    override suspend fun create(
-        communityId: Long,
-        title: String,
-        body: String?,
-        url: String?,
-        nsfw: Boolean,
-        languageId: Long?,
-        auth: String,
-    ) {
+    override suspend fun create(communityId: Long, auth: String, content: PostContentParams) {
         val data =
             CreatePostForm(
                 communityId = communityId,
-                name = title,
-                body = body,
-                url = url,
-                nsfw = nsfw,
-                languageId = languageId,
+                name = content.title,
+                body = content.body,
+                url = content.url,
+                nsfw = content.nsfw,
+                languageId = content.languageId,
                 auth = auth,
             )
         services.v3.post.create(
@@ -202,23 +187,15 @@ class DefaultPostRepository(
         )
     }
 
-    override suspend fun edit(
-        postId: Long,
-        title: String,
-        body: String?,
-        url: String?,
-        nsfw: Boolean,
-        languageId: Long?,
-        auth: String,
-    ) {
+    override suspend fun edit(postId: Long, auth: String, content: PostContentParams) {
         val data =
             EditPostForm(
                 postId = postId,
-                name = title,
-                body = body,
-                url = url,
-                nsfw = nsfw,
-                languageId = languageId,
+                name = content.title,
+                body = content.body,
+                url = content.url,
+                nsfw = content.nsfw,
+                languageId = content.languageId,
                 auth = auth,
             )
         services.v3.post.edit(

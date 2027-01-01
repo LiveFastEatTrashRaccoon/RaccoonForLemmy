@@ -11,6 +11,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.uniqueIdentifier
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunitySearchParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
@@ -52,69 +53,28 @@ class DefaultExplorePaginationManager(
     override suspend fun loadNextPage(): List<SearchResult> {
         val specification = specification ?: return emptyList()
         val auth = identityRepository.authToken.value.orEmpty()
-        val accountId = accountRepository.getActive()?.id
-        if (blockedDomains == null) {
-            blockedDomains = domainBlocklistRepository.get(accountId)
-        }
-        if (stopWords == null) {
-            stopWords = stopWordRepository.get(accountId)
-        }
+        ensureFiltersLoaded()
 
         val searchText = specification.query.orEmpty()
         val type = specification.resultType
-        val itemList: List<SearchResult> =
+        val itemList =
             communityRepository.search(
                 query = searchText,
                 auth = auth,
-                resultType = type,
                 page = currentPage,
-                listingType = specification.listingType,
-                sortType = specification.sortType,
-                instance = specification.otherInstance,
+                params =
+                CommunitySearchParams(
+                    resultType = type,
+                    listingType = specification.listingType,
+                    sortType = specification.sortType,
+                    instance = specification.otherInstance,
+                ),
             )
         val resolveResults =
-            buildList {
-                if (currentPage == 1 && searchText.isNotEmpty()) {
-                    if (type in listOf(SearchResultType.All, SearchResultType.Communities)) {
-                        communityRepository
-                            .getResolved(
-                                query = searchText,
-                                auth = auth,
-                            )?.also {
-                                add(SearchResult.Community(it))
-                            }
-                    }
-
-                    if (type in listOf(SearchResultType.All, SearchResultType.Users)) {
-                        userRepository
-                            .getResolved(
-                                query = searchText,
-                                auth = auth,
-                            )?.also {
-                                add(SearchResult.User(it))
-                            }
-                    }
-
-                    if (type in listOf(SearchResultType.All, SearchResultType.Posts)) {
-                        postRepository
-                            .getResolved(
-                                query = searchText,
-                                auth = auth,
-                            )?.also {
-                                add(SearchResult.Post(it))
-                            }
-                    }
-
-                    if (type in listOf(SearchResultType.All, SearchResultType.Comments)) {
-                        commentRepository
-                            .getResolved(
-                                query = searchText,
-                                auth = auth,
-                            )?.also {
-                                add(SearchResult.Comment(it))
-                            }
-                    }
-                }
+            if (currentPage == 1 && searchText.isNotEmpty()) {
+                resolveDirectMatches(type = type, searchText = searchText, auth = auth)
+            } else {
+                emptyList()
             }
 
         if (itemList.isNotEmpty()) {
@@ -124,40 +84,8 @@ class DefaultExplorePaginationManager(
 
         val result =
             (resolveResults + itemList)
-                .let {
-                    when (type) {
-                        SearchResultType.Posts -> {
-                            if (specification.searchPostTitleOnly && searchText.isNotEmpty()) {
-                                // apply the more restrictive title-only search
-                                it.filterIsInstance<SearchResult.Post>().filter { res ->
-                                    res.model.title.contains(
-                                        other = searchText,
-                                        ignoreCase = true,
-                                    )
-                                }
-                            } else {
-                                it
-                            }
-                        }
-
-                        SearchResultType.Users -> {
-                            if (specification.listingType == ListingType.Local &&
-                                specification.restrictLocalUserSearch
-                            ) {
-                                val referenceHost =
-                                    specification.otherInstance?.takeIf { s -> s.isNotEmpty() }
-                                        ?: apiConfigurationRepository.instance.value
-                                it.filterIsInstance<SearchResult.User>().filter { res ->
-                                    res.model.host == referenceHost
-                                }
-                            } else {
-                                it
-                            }
-                        }
-
-                        else -> it
-                    }
-                }.deduplicate()
+                .applySpecificationFilters(specification = specification, searchText = searchText)
+                .deduplicate()
                 .filterNsfw(specification.includeNsfw)
                 .filterDeleted()
                 .filterByUrlDomain()
@@ -167,6 +95,74 @@ class DefaultExplorePaginationManager(
         history.addAll(result)
         // returns a copy of the whole history
         return history.toList()
+    }
+
+    private suspend fun ensureFiltersLoaded() {
+        val accountId = accountRepository.getActive()?.id
+        if (blockedDomains == null) {
+            blockedDomains = domainBlocklistRepository.get(accountId)
+        }
+        if (stopWords == null) {
+            stopWords = stopWordRepository.get(accountId)
+        }
+    }
+
+    private suspend fun resolveDirectMatches(
+        type: SearchResultType,
+        searchText: String,
+        auth: String,
+    ): List<SearchResult> = buildList {
+        if (type in listOf(SearchResultType.All, SearchResultType.Communities)) {
+            communityRepository.getResolved(query = searchText, auth = auth)?.also {
+                add(SearchResult.Community(it))
+            }
+        }
+        if (type in listOf(SearchResultType.All, SearchResultType.Users)) {
+            userRepository.getResolved(query = searchText, auth = auth)?.also {
+                add(SearchResult.User(it))
+            }
+        }
+        if (type in listOf(SearchResultType.All, SearchResultType.Posts)) {
+            postRepository.getResolved(query = searchText, auth = auth)?.also {
+                add(SearchResult.Post(it))
+            }
+        }
+        if (type in listOf(SearchResultType.All, SearchResultType.Comments)) {
+            commentRepository.getResolved(query = searchText, auth = auth)?.also {
+                add(SearchResult.Comment(it))
+            }
+        }
+    }
+
+    private fun List<SearchResult>.applySpecificationFilters(
+        specification: ExplorePaginationSpecification,
+        searchText: String,
+    ): List<SearchResult> = when (specification.resultType) {
+        SearchResultType.Posts -> {
+            if (specification.searchPostTitleOnly && searchText.isNotEmpty()) {
+                // apply the more restrictive title-only search
+                filterIsInstance<SearchResult.Post>().filter { res ->
+                    res.model.title.contains(other = searchText, ignoreCase = true)
+                }
+            } else {
+                this
+            }
+        }
+
+        SearchResultType.Users -> {
+            if (specification.listingType == ListingType.Local && specification.restrictLocalUserSearch) {
+                val referenceHost =
+                    specification.otherInstance?.takeIf { s -> s.isNotEmpty() }
+                        ?: apiConfigurationRepository.instance.value
+                filterIsInstance<SearchResult.User>().filter { res ->
+                    res.model.host == referenceHost
+                }
+            } else {
+                this
+            }
+        }
+
+        else -> this
     }
 
     private fun List<SearchResult>.deduplicate(): List<SearchResult> = filter { c1 ->

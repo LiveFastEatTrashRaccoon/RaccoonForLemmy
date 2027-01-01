@@ -21,10 +21,7 @@ interface UserRepository {
         id: Long? = null,
         auth: String? = null,
         page: Int,
-        limit: Int = PostRepository.DEFAULT_PAGE_SIZE,
-        sort: SortType = SortType.Active,
-        username: String? = null,
-        otherInstance: String? = null,
+        params: UserContentQueryParams = UserContentQueryParams(),
     ): List<PostModel>?
 
     suspend fun getSavedPosts(
@@ -39,10 +36,7 @@ interface UserRepository {
         id: Long?,
         auth: String? = null,
         page: Int,
-        limit: Int = PostRepository.DEFAULT_PAGE_SIZE,
-        sort: SortType = SortType.Active,
-        username: String? = null,
-        otherInstance: String? = null,
+        params: UserContentQueryParams = UserContentQueryParams(),
     ): List<CommentModel>?
 
     suspend fun getSavedComments(
@@ -83,9 +77,7 @@ interface UserRepository {
         auth: String? = null,
         page: Int,
         pageCursor: String? = null,
-        limit: Int = PostRepository.DEFAULT_PAGE_SIZE,
-        sort: SortType = SortType.New,
-        liked: Boolean = true,
+        params: UserLikedPostsQueryParams = UserLikedPostsQueryParams(),
     ): Pair<List<PostModel>, String?>?
 
     suspend fun getLikedComments(
@@ -108,3 +100,16 @@ interface UserRepository {
 
     suspend fun deleteAccount(auth: String?, password: String, deleteContent: Boolean = false): Boolean
 }
+
+data class UserContentQueryParams(
+    val limit: Int = PostRepository.DEFAULT_PAGE_SIZE,
+    val sort: SortType = SortType.Active,
+    val username: String? = null,
+    val otherInstance: String? = null,
+)
+
+data class UserLikedPostsQueryParams(
+    val limit: Int = PostRepository.DEFAULT_PAGE_SIZE,
+    val sort: SortType = SortType.New,
+    val liked: Boolean = true,
+)

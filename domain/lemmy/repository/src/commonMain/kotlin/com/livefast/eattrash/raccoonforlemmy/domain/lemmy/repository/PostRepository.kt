@@ -14,12 +14,7 @@ interface PostRepository {
         auth: String? = null,
         page: Int,
         pageCursor: String? = null,
-        limit: Int = DEFAULT_PAGE_SIZE,
-        type: ListingType = ListingType.Local,
-        sort: SortType = SortType.Active,
-        communityId: Long? = null,
-        communityName: String? = null,
-        otherInstance: String? = null,
+        params: PostQueryParams = PostQueryParams(),
     ): Pair<List<PostModel>, String?>?
 
     suspend fun get(id: Long, auth: String? = null, instance: String? = null): PostModel?
@@ -36,25 +31,9 @@ interface PostRepository {
 
     suspend fun save(post: PostModel, auth: String, saved: Boolean): Boolean
 
-    suspend fun create(
-        communityId: Long,
-        title: String,
-        body: String?,
-        url: String? = null,
-        nsfw: Boolean = false,
-        languageId: Long? = null,
-        auth: String,
-    )
+    suspend fun create(communityId: Long, auth: String, content: PostContentParams)
 
-    suspend fun edit(
-        postId: Long,
-        title: String,
-        body: String?,
-        url: String? = null,
-        nsfw: Boolean = false,
-        languageId: Long? = null,
-        auth: String,
-    )
+    suspend fun edit(postId: Long, auth: String, content: PostContentParams)
 
     suspend fun setRead(read: Boolean, postId: Long, auth: String? = null): Boolean
 
@@ -88,3 +67,20 @@ interface PostRepository {
 
     suspend fun getResolved(query: String, auth: String?): PostModel?
 }
+
+data class PostQueryParams(
+    val limit: Int = PostRepository.DEFAULT_PAGE_SIZE,
+    val type: ListingType = ListingType.Local,
+    val sort: SortType = SortType.Active,
+    val communityId: Long? = null,
+    val communityName: String? = null,
+    val otherInstance: String? = null,
+)
+
+data class PostContentParams(
+    val title: String,
+    val body: String?,
+    val url: String? = null,
+    val nsfw: Boolean = false,
+    val languageId: Long? = null,
+)

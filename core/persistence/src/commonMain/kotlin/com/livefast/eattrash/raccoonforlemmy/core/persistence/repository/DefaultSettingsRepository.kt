@@ -4,6 +4,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toLong
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.data.toVoteFormat
 import com.livefast.eattrash.raccoonforlemmy.core.appearance.repository.ContentFontScales
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.SettingsDao
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.SettingsUpsertParams
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.ActionOnSwipe
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.SettingsModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.toActionOnSwipe
@@ -27,97 +28,7 @@ class DefaultSettingsRepository(private val dao: SettingsDao) : SettingsReposito
     override val currentBottomBarSections = MutableStateFlow<List<Int>>(emptyList())
 
     override suspend fun createSettings(settings: SettingsModel, accountId: Long) {
-        dao.create(
-            theme = settings.theme.toLong(),
-            uiFontScale = settings.uiFontScale.toDouble(),
-            uiFontFamily = settings.uiFontFamily.toLong(),
-            titleFontScale = settings.contentFontScale.title.toDouble(),
-            contentFontScale = settings.contentFontScale.body.toDouble(),
-            commentFontScale = settings.contentFontScale.comment.toDouble(),
-            ancillaryFontScale = settings.contentFontScale.ancillary.toDouble(),
-            locale = settings.locale,
-            defaultListingType = settings.defaultListingType.toLong(),
-            defaultPostSortType = settings.defaultPostSortType.toLong(),
-            defaultCommentSortType = settings.defaultCommentSortType.toLong(),
-            defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toLong(),
-            defaultInboxType = settings.defaultInboxType.toLong(),
-            includeNsfw = if (settings.includeNsfw) 1L else 0L,
-            blurNsfw = if (settings.blurNsfw) 1L else 0L,
-            navigationTitlesVisible = if (settings.navigationTitlesVisible) 1L else 0L,
-            dynamicColors = if (settings.dynamicColors) 1L else 0L,
-            openUrlsInExternalBrowser = settings.urlOpeningMode.toLong(),
-            enableSwipeActions = if (settings.enableSwipeActions) 1L else 0L,
-            enableDoubleTapAction = if (settings.enableDoubleTapAction) 1L else 0L,
-            customSeedColor = settings.customSeedColor?.toLong(),
-            accountId = accountId,
-            postLayout = settings.postLayout.toLong(),
-            separateUpAndDownVotes = settings.voteFormat.toLong(),
-            autoLoadImages = if (settings.autoLoadImages) 1 else 0,
-            autoExpandComments = if (settings.autoExpandComments) 1 else 0,
-            fullHeightImages = if (settings.fullHeightImages) 1 else 0,
-            upvoteColor = settings.upVoteColor?.toLong(),
-            downvoteColor = settings.downVoteColor?.toLong(),
-            hideNavigationBarWhileScrolling = if (settings.hideNavigationBarWhileScrolling) 1 else 0,
-            zombieModeInterval = settings.zombieModeInterval.inWholeMilliseconds,
-            zombieModeScrollAmount = settings.zombieModeScrollAmount.toDouble(),
-            markAsReadWhileScrolling = if (settings.markAsReadWhileScrolling) 1 else 0,
-            commentBarTheme = settings.commentBarTheme.toLong(),
-            replyColor = settings.replyColor?.toLong(),
-            saveColor = settings.saveColor?.toLong(),
-            searchPostTitleOnly = if (settings.searchPostTitleOnly) 1 else 0,
-            contentFontFamily = settings.contentFontFamily.toLong(),
-            edgeToEdge = if (settings.edgeToEdge) 1 else 0,
-            postBodyMaxLines = settings.postBodyMaxLines?.toLong(),
-            infiniteScrollEnabled = if (settings.infiniteScrollEnabled) 1 else 0,
-            actionsOnSwipeToStartPosts =
-            settings.actionsOnSwipeToStartPosts
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToEndPosts =
-            settings.actionsOnSwipeToEndPosts
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToStartComments =
-            settings.actionsOnSwipeToStartComments
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToEndComments =
-            settings.actionsOnSwipeToEndComments
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToStartInbox =
-            settings.actionsOnSwipeToStartInbox
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToEndInbox =
-            settings.actionsOnSwipeToEndInbox
-                .map { it.toInt() }
-                .joinToString(","),
-            opaqueSystemBars = settings.systemBarTheme.toLong(),
-            showScores = if (settings.showScores) 1L else 0L,
-            preferUserNicknames = if (settings.preferUserNicknames) 1L else 0L,
-            commentBarThickness = settings.commentBarThickness.toLong(),
-            commentIndentAmount = settings.commentIndentAmount.toLong(),
-            imageSourcePath = if (settings.imageSourcePath) 1L else 0L,
-            defaultExploreType = settings.defaultExploreType.toLong(),
-            defaultLanguageId = settings.defaultLanguageId,
-            inboxBackgroundCheckPeriod = settings.inboxBackgroundCheckPeriod?.inWholeMinutes,
-            fadeReadPosts = if (settings.fadeReadPosts) 1L else 0L,
-            showUnreadComments = if (settings.showUnreadComments) 1L else 0L,
-            enableButtonsToScrollBetweenComments = if (settings.enableButtonsToScrollBetweenComments) 1L else 0L,
-            fullWidthImages = if (settings.fullWidthImages) 1L else 0L,
-            enableToggleFavoriteInNavDrawer = if (settings.enableToggleFavoriteInNavDrawer) 1L else 0L,
-            inboxPreviewMaxLines = settings.inboxPreviewMaxLines?.toLong(),
-            defaultExploreResultType = settings.defaultExploreResultType.toLong(),
-            useAvatarAsProfileNavigationIcon = if (settings.useAvatarAsProfileNavigationIcon) 1L else 0L,
-            randomThemeColor = if (settings.randomThemeColor) 1L else 0L,
-            openPostWebPageOnImageClick = if (settings.openPostWebPageOnImageClick) 1L else 0L,
-            restrictLocalUserSearch = if (settings.restrictLocalUserSearch) 1L else 0L,
-            markAsReadOnInteraction = if (settings.markAsReadOnInteraction) 1L else 0L,
-            fabActionHome = settings.fabActionHome.toInt().toLong(),
-            fabActionCommunity = settings.fabActionCommunity.toInt().toLong(),
-            fabActionPostDetail = settings.fabActionPostDetail.toInt().toLong(),
-        )
+        dao.create(settings.toUpsertParams(accountId))
     }
 
     override suspend fun getSettings(accountId: Long): SettingsModel {
@@ -126,97 +37,7 @@ class DefaultSettingsRepository(private val dao: SettingsDao) : SettingsReposito
     }
 
     override suspend fun updateSettings(settings: SettingsModel, accountId: Long) {
-        dao.update(
-            theme = settings.theme.toLong(),
-            uiFontScale = settings.uiFontScale.toDouble(),
-            uiFontFamily = settings.uiFontFamily.toLong(),
-            titleFontScale = settings.contentFontScale.title.toDouble(),
-            contentFontScale = settings.contentFontScale.body.toDouble(),
-            commentFontScale = settings.contentFontScale.comment.toDouble(),
-            ancillaryFontScale = settings.contentFontScale.ancillary.toDouble(),
-            locale = settings.locale,
-            defaultListingType = settings.defaultListingType.toLong(),
-            defaultPostSortType = settings.defaultPostSortType.toLong(),
-            defaultCommentSortType = settings.defaultCommentSortType.toLong(),
-            defaultCommentSortTypeProfile = settings.defaultCommentSortTypeProfile.toLong(),
-            defaultInboxType = settings.defaultInboxType.toLong(),
-            includeNsfw = if (settings.includeNsfw) 1L else 0L,
-            blurNsfw = if (settings.blurNsfw) 1L else 0L,
-            navigationTitlesVisible = if (settings.navigationTitlesVisible) 1L else 0L,
-            dynamicColors = if (settings.dynamicColors) 1L else 0L,
-            openUrlsInExternalBrowser = settings.urlOpeningMode.toLong(),
-            enableSwipeActions = if (settings.enableSwipeActions) 1L else 0L,
-            enableDoubleTapAction = if (settings.enableDoubleTapAction) 1L else 0L,
-            customSeedColor = settings.customSeedColor?.toLong(),
-            postLayout = settings.postLayout.toLong(),
-            separateUpAndDownVotes = settings.voteFormat.toLong(),
-            autoLoadImages = if (settings.autoLoadImages) 1L else 0L,
-            autoExpandComments = if (settings.autoExpandComments) 1L else 0L,
-            fullHeightImages = if (settings.fullHeightImages) 1L else 0L,
-            accountId = accountId,
-            upvoteColor = settings.upVoteColor?.toLong(),
-            downvoteColor = settings.downVoteColor?.toLong(),
-            hideNavigationBarWhileScrolling = if (settings.hideNavigationBarWhileScrolling) 1L else 0L,
-            zombieModeInterval = settings.zombieModeInterval.inWholeMilliseconds,
-            zombieModeScrollAmount = settings.zombieModeScrollAmount.toDouble(),
-            markAsReadWhileScrolling = if (settings.markAsReadWhileScrolling) 1L else 0L,
-            commentBarTheme = settings.commentBarTheme.toLong(),
-            replyColor = settings.replyColor?.toLong(),
-            saveColor = settings.saveColor?.toLong(),
-            searchPostTitleOnly = if (settings.searchPostTitleOnly) 1L else 0L,
-            contentFontFamily = settings.contentFontFamily.toLong(),
-            edgeToEdge = if (settings.edgeToEdge) 1L else 0L,
-            postBodyMaxLines = settings.postBodyMaxLines?.toLong(),
-            infiniteScrollEnabled = if (settings.infiniteScrollEnabled) 1L else 0L,
-            actionsOnSwipeToStartPosts =
-            settings.actionsOnSwipeToStartPosts
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToEndPosts =
-            settings.actionsOnSwipeToEndPosts
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToStartComments =
-            settings.actionsOnSwipeToStartComments
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToEndComments =
-            settings.actionsOnSwipeToEndComments
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToStartInbox =
-            settings.actionsOnSwipeToStartInbox
-                .map { it.toInt() }
-                .joinToString(","),
-            actionsOnSwipeToEndInbox =
-            settings.actionsOnSwipeToEndInbox
-                .map { it.toInt() }
-                .joinToString(","),
-            opaqueSystemBars = settings.systemBarTheme.toLong(),
-            showScores = if (settings.showScores) 1L else 0L,
-            preferUserNicknames = if (settings.preferUserNicknames) 1L else 0L,
-            commentBarThickness = settings.commentBarThickness.toLong(),
-            commentIndentAmount = settings.commentIndentAmount.toLong(),
-            imageSourcePath = if (settings.imageSourcePath) 1L else 0L,
-            defaultExploreType = settings.defaultExploreType.toLong(),
-            defaultLanguageId = settings.defaultLanguageId,
-            inboxBackgroundCheckPeriod = settings.inboxBackgroundCheckPeriod?.inWholeMinutes,
-            fadeReadPosts = if (settings.fadeReadPosts) 1L else 0L,
-            showUnreadComments = if (settings.showUnreadComments) 1L else 0L,
-            enableButtonsToScrollBetweenComments = if (settings.enableButtonsToScrollBetweenComments) 1L else 0L,
-            fullWidthImages = if (settings.fullWidthImages) 1L else 0L,
-            enableToggleFavoriteInNavDrawer = if (settings.enableToggleFavoriteInNavDrawer) 1L else 0L,
-            inboxPreviewMaxLines = settings.inboxPreviewMaxLines?.toLong(),
-            defaultExploreResultType = settings.defaultExploreResultType.toLong(),
-            useAvatarAsProfileNavigationIcon = if (settings.useAvatarAsProfileNavigationIcon) 1L else 0L,
-            randomThemeColor = if (settings.randomThemeColor) 1L else 0L,
-            openPostWebPageOnImageClick = if (settings.openPostWebPageOnImageClick) 1L else 0L,
-            restrictLocalUserSearch = if (settings.restrictLocalUserSearch) 1L else 0L,
-            markAsReadOnInteraction = if (settings.markAsReadOnInteraction) 1L else 0L,
-            fabActionHome = settings.fabActionHome.toInt().toLong(),
-            fabActionCommunity = settings.fabActionCommunity.toInt().toLong(),
-            fabActionPostDetail = settings.fabActionPostDetail.toInt().toLong(),
-        )
+        dao.update(settings.toUpsertParams(accountId))
     }
 
     override fun changeCurrentSettings(settings: SettingsModel) {
@@ -227,6 +48,84 @@ class DefaultSettingsRepository(private val dao: SettingsDao) : SettingsReposito
         currentBottomBarSections.update { sectionIds }
     }
 }
+
+private fun Boolean.toDbLong(): Long = if (this) 1L else 0L
+
+private fun List<ActionOnSwipe>.toDbString(): String = joinToString(",") { it.toInt().toString() }
+
+private fun SettingsModel.toUpsertParams(accountId: Long) = SettingsUpsertParams(
+    theme = theme.toLong(),
+    uiFontScale = uiFontScale.toDouble(),
+    uiFontFamily = uiFontFamily.toLong(),
+    titleFontScale = contentFontScale.title.toDouble(),
+    contentFontScale = contentFontScale.body.toDouble(),
+    commentFontScale = contentFontScale.comment.toDouble(),
+    ancillaryFontScale = contentFontScale.ancillary.toDouble(),
+    locale = locale,
+    defaultListingType = defaultListingType.toLong(),
+    defaultPostSortType = defaultPostSortType.toLong(),
+    defaultCommentSortType = defaultCommentSortType.toLong(),
+    defaultCommentSortTypeProfile = defaultCommentSortTypeProfile.toLong(),
+    defaultInboxType = defaultInboxType.toLong(),
+    includeNsfw = includeNsfw.toDbLong(),
+    blurNsfw = blurNsfw.toDbLong(),
+    navigationTitlesVisible = navigationTitlesVisible.toDbLong(),
+    dynamicColors = dynamicColors.toDbLong(),
+    openUrlsInExternalBrowser = urlOpeningMode.toLong(),
+    enableSwipeActions = enableSwipeActions.toDbLong(),
+    enableDoubleTapAction = enableDoubleTapAction.toDbLong(),
+    customSeedColor = customSeedColor?.toLong(),
+    accountId = accountId,
+    postLayout = postLayout.toLong(),
+    separateUpAndDownVotes = voteFormat.toLong(),
+    autoLoadImages = autoLoadImages.toDbLong(),
+    autoExpandComments = autoExpandComments.toDbLong(),
+    fullHeightImages = fullHeightImages.toDbLong(),
+    upvoteColor = upVoteColor?.toLong(),
+    downvoteColor = downVoteColor?.toLong(),
+    hideNavigationBarWhileScrolling = hideNavigationBarWhileScrolling.toDbLong(),
+    zombieModeInterval = zombieModeInterval.inWholeMilliseconds,
+    zombieModeScrollAmount = zombieModeScrollAmount.toDouble(),
+    markAsReadWhileScrolling = markAsReadWhileScrolling.toDbLong(),
+    commentBarTheme = commentBarTheme.toLong(),
+    replyColor = replyColor?.toLong(),
+    saveColor = saveColor?.toLong(),
+    searchPostTitleOnly = searchPostTitleOnly.toDbLong(),
+    contentFontFamily = contentFontFamily.toLong(),
+    edgeToEdge = edgeToEdge.toDbLong(),
+    postBodyMaxLines = postBodyMaxLines?.toLong(),
+    infiniteScrollEnabled = infiniteScrollEnabled.toDbLong(),
+    actionsOnSwipeToStartPosts = actionsOnSwipeToStartPosts.toDbString(),
+    actionsOnSwipeToEndPosts = actionsOnSwipeToEndPosts.toDbString(),
+    actionsOnSwipeToStartComments = actionsOnSwipeToStartComments.toDbString(),
+    actionsOnSwipeToEndComments = actionsOnSwipeToEndComments.toDbString(),
+    actionsOnSwipeToStartInbox = actionsOnSwipeToStartInbox.toDbString(),
+    actionsOnSwipeToEndInbox = actionsOnSwipeToEndInbox.toDbString(),
+    opaqueSystemBars = systemBarTheme.toLong(),
+    showScores = showScores.toDbLong(),
+    preferUserNicknames = preferUserNicknames.toDbLong(),
+    commentBarThickness = commentBarThickness.toLong(),
+    commentIndentAmount = commentIndentAmount.toLong(),
+    imageSourcePath = imageSourcePath.toDbLong(),
+    defaultExploreType = defaultExploreType.toLong(),
+    defaultLanguageId = defaultLanguageId,
+    inboxBackgroundCheckPeriod = inboxBackgroundCheckPeriod?.inWholeMinutes,
+    fadeReadPosts = fadeReadPosts.toDbLong(),
+    showUnreadComments = showUnreadComments.toDbLong(),
+    enableButtonsToScrollBetweenComments = enableButtonsToScrollBetweenComments.toDbLong(),
+    fullWidthImages = fullWidthImages.toDbLong(),
+    enableToggleFavoriteInNavDrawer = enableToggleFavoriteInNavDrawer.toDbLong(),
+    inboxPreviewMaxLines = inboxPreviewMaxLines?.toLong(),
+    defaultExploreResultType = defaultExploreResultType.toLong(),
+    useAvatarAsProfileNavigationIcon = useAvatarAsProfileNavigationIcon.toDbLong(),
+    randomThemeColor = randomThemeColor.toDbLong(),
+    openPostWebPageOnImageClick = openPostWebPageOnImageClick.toDbLong(),
+    restrictLocalUserSearch = restrictLocalUserSearch.toDbLong(),
+    markAsReadOnInteraction = markAsReadOnInteraction.toDbLong(),
+    fabActionHome = fabActionHome.toInt().toLong(),
+    fabActionCommunity = fabActionCommunity.toInt().toLong(),
+    fabActionPostDetail = fabActionPostDetail.toInt().toLong(),
+)
 
 private fun GetBy.toModel() = SettingsModel(
     id = id,

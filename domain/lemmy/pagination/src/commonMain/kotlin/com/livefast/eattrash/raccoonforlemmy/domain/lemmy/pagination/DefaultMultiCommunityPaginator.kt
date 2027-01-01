@@ -3,6 +3,7 @@ package com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PostModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -62,10 +63,13 @@ private class Paginator(private val communityId: Long, private val postRepositor
                 auth = auth,
                 page = currentPage,
                 pageCursor = pageCursor,
-                limit = PostRepository.DEFAULT_PAGE_SIZE,
-                type = ListingType.All,
-                sort = sort,
-                communityId = communityId,
+                params =
+                PostQueryParams(
+                    limit = PostRepository.DEFAULT_PAGE_SIZE,
+                    type = ListingType.All,
+                    sort = sort,
+                    communityId = communityId,
+                ),
             ) ?: (null to null)
         if (!result.isNullOrEmpty()) {
             currentPage++

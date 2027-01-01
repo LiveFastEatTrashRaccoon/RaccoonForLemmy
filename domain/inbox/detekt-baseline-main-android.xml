@@ -1,7 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>MagicNumber:DefaultInboxNotificationChecker.kt:DefaultInboxNotificationChecker$5</ID>
-  </CurrentIssues>
-</SmellBaseline>

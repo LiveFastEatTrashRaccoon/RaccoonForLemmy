@@ -36,8 +36,26 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.scale
 import com.livefast.eattrash.raccoonforlemmy.core.resources.thunderstorm
 import com.livefast.eattrash.raccoonforlemmy.core.resources.trending_up
 import com.livefast.eattrash.raccoonforlemmy.core.resources.workspace_premium
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+
+private const val SORT_TYPE_ACTIVE = 0
+private const val SORT_TYPE_HOT = 1
+private const val SORT_TYPE_MOST_COMMENTS = 2
+private const val SORT_TYPE_NEW = 3
+private const val SORT_TYPE_NEW_COMMENTS = 4
+private const val SORT_TYPE_TOP_DAY = 5
+private const val SORT_TYPE_TOP_GENERIC = 6
+private const val SORT_TYPE_TOP_MONTH = 7
+private const val SORT_TYPE_TOP_PAST_12_HOURS = 8
+private const val SORT_TYPE_TOP_PAST_6_HOURS = 9
+private const val SORT_TYPE_TOP_PAST_HOUR = 10
+private const val SORT_TYPE_TOP_WEEK = 11
+private const val SORT_TYPE_TOP_YEAR = 12
+private const val SORT_TYPE_OLD = 13
+private const val SORT_TYPE_CONTROVERSIAL = 14
+private const val SORT_TYPE_SCALED = 15
 
 sealed interface SortType {
     data object Active : SortType
@@ -77,43 +95,54 @@ sealed interface SortType {
     data object Scaled : SortType
 }
 
-fun SortType.toInt() = when (this) {
-    SortType.Hot -> 1
-    SortType.MostComments -> 2
-    SortType.New -> 3
-    SortType.NewComments -> 4
-    SortType.Top.Day -> 5
-    SortType.Top.Generic -> 6
-    SortType.Top.Month -> 7
-    SortType.Top.Past12Hours -> 8
-    SortType.Top.Past6Hours -> 9
-    SortType.Top.PastHour -> 10
-    SortType.Top.Week -> 11
-    SortType.Top.Year -> 12
-    SortType.Old -> 13
-    SortType.Controversial -> 14
-    SortType.Scaled -> 15
-    else -> 0
+private val sortTypeToInt: Map<SortType, Int> by lazy {
+    mapOf(
+        SortType.Hot to SORT_TYPE_HOT,
+        SortType.MostComments to SORT_TYPE_MOST_COMMENTS,
+        SortType.New to SORT_TYPE_NEW,
+        SortType.NewComments to SORT_TYPE_NEW_COMMENTS,
+        SortType.Top.Day to SORT_TYPE_TOP_DAY,
+        SortType.Top.Generic to SORT_TYPE_TOP_GENERIC,
+        SortType.Top.Month to SORT_TYPE_TOP_MONTH,
+        SortType.Top.Past12Hours to SORT_TYPE_TOP_PAST_12_HOURS,
+        SortType.Top.Past6Hours to SORT_TYPE_TOP_PAST_6_HOURS,
+        SortType.Top.PastHour to SORT_TYPE_TOP_PAST_HOUR,
+        SortType.Top.Week to SORT_TYPE_TOP_WEEK,
+        SortType.Top.Year to SORT_TYPE_TOP_YEAR,
+        SortType.Old to SORT_TYPE_OLD,
+        SortType.Controversial to SORT_TYPE_CONTROVERSIAL,
+        SortType.Scaled to SORT_TYPE_SCALED,
+    )
 }
 
-fun Int.toSortType() = when (this) {
-    1 -> SortType.Hot
-    2 -> SortType.MostComments
-    3 -> SortType.New
-    4 -> SortType.NewComments
-    5 -> SortType.Top.Day
-    6 -> SortType.Top.Generic
-    7 -> SortType.Top.Month
-    8 -> SortType.Top.Past12Hours
-    9 -> SortType.Top.Past6Hours
-    10 -> SortType.Top.PastHour
-    11 -> SortType.Top.Week
-    12 -> SortType.Top.Year
-    13 -> SortType.Old
-    14 -> SortType.Controversial
-    15 -> SortType.Scaled
-    else -> SortType.Active
+private val intToSortType: Map<Int, SortType> by lazy {
+    sortTypeToInt.entries.associate { it.value to it.key }
 }
+
+private val sortTypeNameResources: Map<SortType, StringResource> by lazy {
+    mapOf(
+        SortType.Active to CoreRes.string.home_sort_type_active,
+        SortType.Hot to CoreRes.string.home_sort_type_hot,
+        SortType.MostComments to CoreRes.string.home_sort_type_most_comments,
+        SortType.New to CoreRes.string.home_sort_type_new,
+        SortType.NewComments to CoreRes.string.home_sort_type_new_comments,
+        SortType.Top.All to CoreRes.string.home_listing_type_all,
+        SortType.Top.Day to CoreRes.string.home_sort_type_top_day,
+        SortType.Top.Month to CoreRes.string.home_sort_type_top_month,
+        SortType.Top.Past12Hours to CoreRes.string.home_sort_type_top_12_hours,
+        SortType.Top.Past6Hours to CoreRes.string.home_sort_type_top_6_hours,
+        SortType.Top.PastHour to CoreRes.string.home_sort_type_top_hour,
+        SortType.Top.Week to CoreRes.string.home_sort_type_top_week,
+        SortType.Top.Year to CoreRes.string.home_sort_type_top_year,
+        SortType.Old to CoreRes.string.home_sort_type_old,
+        SortType.Controversial to CoreRes.string.home_sort_type_controversial,
+        SortType.Scaled to CoreRes.string.home_sort_type_scaled,
+    )
+}
+
+fun SortType.toInt(): Int = sortTypeToInt[this] ?: SORT_TYPE_ACTIVE
+
+fun Int.toSortType(): SortType = intToSortType[this] ?: SortType.Active
 
 @Composable
 fun SortType.toIcon(): ImageVector = when (this) {
@@ -129,25 +158,7 @@ fun SortType.toIcon(): ImageVector = when (this) {
 }
 
 @Composable
-fun SortType.toReadableName(): String = when (this) {
-    SortType.Active -> stringResource(CoreRes.string.home_sort_type_active)
-    SortType.Hot -> stringResource(CoreRes.string.home_sort_type_hot)
-    SortType.MostComments -> stringResource(CoreRes.string.home_sort_type_most_comments)
-    SortType.New -> stringResource(CoreRes.string.home_sort_type_new)
-    SortType.NewComments -> stringResource(CoreRes.string.home_sort_type_new_comments)
-    SortType.Top.All -> stringResource(CoreRes.string.home_listing_type_all)
-    SortType.Top.Day -> stringResource(CoreRes.string.home_sort_type_top_day)
-    SortType.Top.Month -> stringResource(CoreRes.string.home_sort_type_top_month)
-    SortType.Top.Past12Hours -> stringResource(CoreRes.string.home_sort_type_top_12_hours)
-    SortType.Top.Past6Hours -> stringResource(CoreRes.string.home_sort_type_top_6_hours)
-    SortType.Top.PastHour -> stringResource(CoreRes.string.home_sort_type_top_hour)
-    SortType.Top.Week -> stringResource(CoreRes.string.home_sort_type_top_week)
-    SortType.Top.Year -> stringResource(CoreRes.string.home_sort_type_top_year)
-    SortType.Old -> stringResource(CoreRes.string.home_sort_type_old)
-    SortType.Controversial -> stringResource(CoreRes.string.home_sort_type_controversial)
-    SortType.Scaled -> stringResource(CoreRes.string.home_sort_type_scaled)
-    else -> stringResource(CoreRes.string.home_sort_type_top)
-}
+fun SortType.toReadableName(): String = stringResource(sortTypeNameResources[this] ?: CoreRes.string.home_sort_type_top)
 
 @Composable
 fun SortType?.getAdditionalLabel(): String = when (this) {

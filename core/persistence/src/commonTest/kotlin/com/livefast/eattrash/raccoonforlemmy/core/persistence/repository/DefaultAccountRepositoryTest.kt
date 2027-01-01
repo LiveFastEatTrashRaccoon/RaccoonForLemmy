@@ -204,13 +204,12 @@ class DefaultAccountRepositoryTest {
         username: String = "",
         instance: String = "",
         jwt: String? = null,
-        avatar: String? = null,
     ) = AccountEntity(
         id = id,
         active = if (active) 1 else 0,
         username = username,
         instance = instance,
         jwt = jwt,
-        avatar = avatar,
+        avatar = null,
     )
 }

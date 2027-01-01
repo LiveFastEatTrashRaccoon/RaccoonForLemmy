@@ -9,57 +9,34 @@ internal class DefaultDraftDao(private val queries: DraftsQueries) : DraftDao {
 
     override fun getBy(id: Long): Query<DraftEntity> = queries.getBy(id)
 
-    override fun create(
-        type: Long,
-        body: String,
-        title: String?,
-        url: String?,
-        postId: Long?,
-        parentId: Long?,
-        communityId: Long?,
-        languageId: Long?,
-        nsfw: Long?,
-        date: Long?,
-        info: String?,
-        accountId: Long?,
-    ) {
+    override fun create(params: DraftCreateParams) {
         queries.create(
-            type = type,
-            body = body,
-            title = title,
-            url = url,
-            postId = postId,
-            parentId = parentId,
-            communityId = communityId,
-            languageId = languageId,
-            nsfw = nsfw,
-            date = date,
-            info = info,
-            account_id = accountId,
+            type = params.type,
+            body = params.body,
+            title = params.title,
+            url = params.url,
+            postId = params.postId,
+            parentId = params.parentId,
+            communityId = params.communityId,
+            languageId = params.languageId,
+            nsfw = params.nsfw,
+            date = params.date,
+            info = params.info,
+            account_id = params.accountId,
         )
     }
 
-    override fun update(
-        body: String,
-        title: String?,
-        url: String?,
-        communityId: Long?,
-        languageId: Long?,
-        nsfw: Long?,
-        date: Long?,
-        info: String?,
-        id: Long,
-    ) {
+    override fun update(params: DraftUpdateParams) {
         queries.update(
-            body = body,
-            title = title,
-            url = url,
-            communityId = communityId,
-            languageId = languageId,
-            nsfw = nsfw,
-            date = date,
-            info = info,
-            id = id,
+            body = params.body,
+            title = params.title,
+            url = params.url,
+            communityId = params.communityId,
+            languageId = params.languageId,
+            nsfw = params.nsfw,
+            date = params.date,
+            info = params.info,
+            id = params.id,
         )
     }
 

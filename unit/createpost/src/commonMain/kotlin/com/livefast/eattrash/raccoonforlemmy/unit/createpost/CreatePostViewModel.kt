@@ -28,6 +28,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRe
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyItemCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyValueCache
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.MediaRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostContentParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.SiteRepository
 import dev.zacsweers.metro.AppScope
@@ -301,28 +302,28 @@ class CreatePostViewModel(
             updateState { it.copy(loading = true) }
             safeCallSuspend {
                 val auth = identityRepository.authToken.value.orEmpty()
+                val content =
+                    PostContentParams(
+                        title = title,
+                        body = body,
+                        url = url,
+                        nsfw = nsfw,
+                        languageId = languageId,
+                    )
                 when {
                     editedPostId != 0L -> {
                         postRepository.edit(
                             postId = editedPostId,
-                            title = title,
-                            body = body,
-                            url = url,
-                            nsfw = nsfw,
-                            languageId = languageId,
                             auth = auth,
+                            content = content,
                         )
                     }
 
                     communityId != null -> {
                         postRepository.create(
                             communityId = communityId,
-                            title = title,
-                            body = body,
-                            url = url,
-                            nsfw = nsfw,
-                            languageId = languageId,
                             auth = auth,
+                            content = content,
                         )
                     }
                 }

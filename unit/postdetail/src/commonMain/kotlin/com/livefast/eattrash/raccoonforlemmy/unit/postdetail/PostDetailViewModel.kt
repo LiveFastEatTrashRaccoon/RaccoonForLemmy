@@ -28,6 +28,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.updateMatching
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommentPaginationManager
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.CommentPaginationSpecification
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.pagination.PostNavigationManager
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentChildrenParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyItemCache
@@ -628,8 +629,11 @@ class PostDetailViewModel(
                     .getChildren(
                         auth = auth,
                         parentId = parentId,
-                        instance = otherInstance,
-                        sort = sort,
+                        params =
+                        CommentChildrenParams(
+                            instance = otherInstance,
+                            sort = sort,
+                        ),
                     )?.sortToNestedOrder(
                         ancestorId = parentId,
                     )?.filter { c1 ->

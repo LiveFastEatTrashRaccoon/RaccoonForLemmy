@@ -6,6 +6,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunitySearchParams
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -47,15 +48,10 @@ class DefaultCommunityPaginationManagerTest {
     fun `given subscribed spec and no results when load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         val specification = CommunityPaginationSpecification.Subscribed()
@@ -68,10 +64,13 @@ class DefaultCommunityPaginationManagerTest {
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 1,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Subscribed,
+                params =
+                CommunitySearchParams(
+                    limit = 50,
+                    resultType = SearchResultType.Communities,
+                    sortType = specification.sortType,
+                    listingType = ListingType.Subscribed,
+                ),
             )
         }
     }
@@ -80,28 +79,18 @@ class DefaultCommunityPaginationManagerTest {
     fun `given subscribed spec and results when load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns
             (0..<20).map { idx ->
@@ -119,10 +108,13 @@ class DefaultCommunityPaginationManagerTest {
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 1,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Subscribed,
+                params =
+                CommunitySearchParams(
+                    limit = 50,
+                    resultType = SearchResultType.Communities,
+                    sortType = specification.sortType,
+                    listingType = ListingType.Subscribed,
+                ),
             )
         }
     }
@@ -131,28 +123,18 @@ class DefaultCommunityPaginationManagerTest {
     fun `given subscribed spec and results when second load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns
             (0..<20).map { idx ->
@@ -167,22 +149,23 @@ class DefaultCommunityPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            communityRepository.search(
-                auth = AUTH_TOKEN,
-                page = 1,
+        val expectedParams =
+            CommunitySearchParams(
                 limit = 50,
                 resultType = SearchResultType.Communities,
                 sortType = specification.sortType,
                 listingType = ListingType.Subscribed,
             )
+        verifySuspend(VerifyMode.exhaustiveOrder) {
+            communityRepository.search(
+                auth = AUTH_TOKEN,
+                page = 1,
+                params = expectedParams,
+            )
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 2,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Subscribed,
+                params = expectedParams,
             )
         }
     }
@@ -191,28 +174,18 @@ class DefaultCommunityPaginationManagerTest {
     fun `given subscribed spec when fetch all then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns
             (0..<20).map { idx ->
@@ -226,22 +199,23 @@ class DefaultCommunityPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            communityRepository.search(
-                auth = AUTH_TOKEN,
-                page = 1,
+        val expectedParams =
+            CommunitySearchParams(
                 limit = 50,
                 resultType = SearchResultType.Communities,
                 sortType = specification.sortType,
                 listingType = ListingType.Subscribed,
             )
+        verifySuspend(VerifyMode.exhaustiveOrder) {
+            communityRepository.search(
+                auth = AUTH_TOKEN,
+                page = 1,
+                params = expectedParams,
+            )
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 2,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Subscribed,
+                params = expectedParams,
             )
         }
     }
@@ -250,15 +224,10 @@ class DefaultCommunityPaginationManagerTest {
     fun `given instance spec and no results when load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         val otherInstance = "fake-instance"
@@ -272,11 +241,14 @@ class DefaultCommunityPaginationManagerTest {
         verifySuspend {
             communityRepository.search(
                 page = 1,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Local,
-                instance = otherInstance,
+                params =
+                CommunitySearchParams(
+                    limit = 50,
+                    resultType = SearchResultType.Communities,
+                    sortType = specification.sortType,
+                    listingType = ListingType.Local,
+                    instance = otherInstance,
+                ),
             )
         }
     }
@@ -285,28 +257,18 @@ class DefaultCommunityPaginationManagerTest {
     fun `given instance spec and results when load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns
             (0..<20).map { idx ->
@@ -324,12 +286,15 @@ class DefaultCommunityPaginationManagerTest {
 
         verifySuspend {
             communityRepository.search(
-                instance = otherInstance,
                 page = 1,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Local,
+                params =
+                CommunitySearchParams(
+                    instance = otherInstance,
+                    limit = 50,
+                    resultType = SearchResultType.Communities,
+                    sortType = specification.sortType,
+                    listingType = ListingType.Local,
+                ),
             )
         }
     }
@@ -338,28 +303,18 @@ class DefaultCommunityPaginationManagerTest {
     fun `given instance spec and results when second load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns
             (0..<20).map { idx ->
@@ -376,22 +331,22 @@ class DefaultCommunityPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            communityRepository.search(
+        val expectedParams =
+            CommunitySearchParams(
                 instance = otherInstance,
-                page = 1,
                 limit = 50,
                 resultType = SearchResultType.Communities,
                 sortType = specification.sortType,
                 listingType = ListingType.Local,
             )
+        verifySuspend(VerifyMode.exhaustiveOrder) {
             communityRepository.search(
-                instance = otherInstance,
+                page = 1,
+                params = expectedParams,
+            )
+            communityRepository.search(
                 page = 2,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Local,
+                params = expectedParams,
             )
         }
     }
@@ -400,28 +355,18 @@ class DefaultCommunityPaginationManagerTest {
     fun `given instance spec when fetch all then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
+                query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                resultType = any(),
-                sortType = any(),
-                query = any(),
-                communityId = any(),
-                instance = any(),
-                listingType = any(),
+                params = any(),
             )
         } returns
             (0..<20).map { idx ->
@@ -437,22 +382,22 @@ class DefaultCommunityPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            communityRepository.search(
+        val expectedParams =
+            CommunitySearchParams(
                 instance = otherInstance,
-                page = 1,
                 limit = 50,
                 resultType = SearchResultType.Communities,
                 sortType = specification.sortType,
                 listingType = ListingType.Local,
             )
+        verifySuspend(VerifyMode.exhaustiveOrder) {
             communityRepository.search(
-                instance = otherInstance,
+                page = 1,
+                params = expectedParams,
+            )
+            communityRepository.search(
                 page = 2,
-                limit = 50,
-                resultType = SearchResultType.Communities,
-                sortType = specification.sortType,
-                listingType = ListingType.Local,
+                params = expectedParams,
             )
         }
     }

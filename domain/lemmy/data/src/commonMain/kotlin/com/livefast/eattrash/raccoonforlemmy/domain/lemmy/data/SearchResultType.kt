@@ -18,6 +18,13 @@ import com.livefast.eattrash.raccoonforlemmy.core.resources.person
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
+private const val RESULT_TYPE_ALL = 0
+private const val RESULT_TYPE_POSTS = 1
+private const val RESULT_TYPE_COMMUNITIES = 2
+private const val RESULT_TYPE_USERS = 3
+private const val RESULT_TYPE_COMMENTS = 4
+private const val RESULT_TYPE_URLS = 5
+
 sealed interface SearchResultType {
     data object All : SearchResultType
 
@@ -53,19 +60,19 @@ fun SearchResultType.toReadableName(): String = when (this) {
 }
 
 fun SearchResultType.toInt(): Int = when (this) {
-    SearchResultType.Posts -> 1
-    SearchResultType.Communities -> 2
-    SearchResultType.Users -> 3
-    SearchResultType.Comments -> 4
-    SearchResultType.Urls -> 5
-    else -> 0
+    SearchResultType.Posts -> RESULT_TYPE_POSTS
+    SearchResultType.Communities -> RESULT_TYPE_COMMUNITIES
+    SearchResultType.Users -> RESULT_TYPE_USERS
+    SearchResultType.Comments -> RESULT_TYPE_COMMENTS
+    SearchResultType.Urls -> RESULT_TYPE_URLS
+    else -> RESULT_TYPE_ALL
 }
 
 fun Int.toSearchResultType(): SearchResultType = when (this) {
-    1 -> SearchResultType.Posts
-    2 -> SearchResultType.Communities
-    3 -> SearchResultType.Users
-    4 -> SearchResultType.Comments
-    5 -> SearchResultType.Urls
+    RESULT_TYPE_POSTS -> SearchResultType.Posts
+    RESULT_TYPE_COMMUNITIES -> SearchResultType.Communities
+    RESULT_TYPE_USERS -> SearchResultType.Users
+    RESULT_TYPE_COMMENTS -> SearchResultType.Comments
+    RESULT_TYPE_URLS -> SearchResultType.Urls
     else -> SearchResultType.All
 }

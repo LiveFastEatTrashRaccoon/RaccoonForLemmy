@@ -63,28 +63,25 @@ class DefaultUserRepository(
         id: Long?,
         auth: String?,
         page: Int,
-        limit: Int,
-        sort: SortType,
-        username: String?,
-        otherInstance: String?,
+        params: UserContentQueryParams,
     ): List<PostModel>? = safeCallSuspend {
         val response =
-            if (otherInstance.isNullOrEmpty()) {
+            if (params.otherInstance.isNullOrEmpty()) {
                 services.v3.user.getDetails(
                     authHeader = auth.toAuthHeader(),
                     auth = auth,
                     personId = id,
                     page = page,
-                    limit = limit,
-                    sort = sort.toCommentDto(),
+                    limit = params.limit,
+                    sort = params.sort.toCommentDto(),
                 )
             } else {
-                customServices.changeInstance(otherInstance)
+                customServices.changeInstance(params.otherInstance)
                 customServices.v3.user.getDetails(
-                    username = "$username@$otherInstance",
+                    username = "${params.username}@${params.otherInstance}",
                     page = page,
-                    limit = limit,
-                    sort = sort.toCommentDto(),
+                    limit = params.limit,
+                    sort = params.sort.toCommentDto(),
                 )
             }
         response.posts.map { it.toModel() }
@@ -114,28 +111,25 @@ class DefaultUserRepository(
         id: Long?,
         auth: String?,
         page: Int,
-        limit: Int,
-        sort: SortType,
-        username: String?,
-        otherInstance: String?,
+        params: UserContentQueryParams,
     ): List<CommentModel>? = safeCallSuspend {
         val response =
-            if (otherInstance.isNullOrEmpty()) {
+            if (params.otherInstance.isNullOrEmpty()) {
                 services.v3.user.getDetails(
                     authHeader = auth.toAuthHeader(),
                     auth = auth,
                     personId = id,
                     page = page,
-                    limit = limit,
-                    sort = sort.toCommentDto(),
+                    limit = params.limit,
+                    sort = params.sort.toCommentDto(),
                 )
             } else {
-                customServices.changeInstance(otherInstance)
+                customServices.changeInstance(params.otherInstance)
                 customServices.v3.user.getDetails(
-                    username = "$username@$otherInstance",
+                    username = "${params.username}@${params.otherInstance}",
                     page = page,
-                    limit = limit,
-                    sort = sort.toCommentDto(),
+                    limit = params.limit,
+                    sort = params.sort.toCommentDto(),
                 )
             }
         response.comments.map { it.toModel() }
@@ -268,9 +262,7 @@ class DefaultUserRepository(
         auth: String?,
         page: Int,
         pageCursor: String?,
-        limit: Int,
-        sort: SortType,
-        liked: Boolean,
+        params: UserLikedPostsQueryParams,
     ): Pair<List<PostModel>, String?>? = safeCallSuspend {
         val response =
             services.v3.post.getAll(
@@ -278,11 +270,11 @@ class DefaultUserRepository(
                 auth = auth,
                 page = page,
                 pageCursor = pageCursor,
-                limit = limit,
-                sort = sort.toDto(),
+                limit = params.limit,
+                sort = params.sort.toDto(),
                 type = ListingType.All,
-                likedOnly = if (liked) true else null,
-                dislikedOnly = if (!liked) true else null,
+                likedOnly = if (params.liked) true else null,
+                dislikedOnly = if (!params.liked) true else null,
             )
         val posts = response.posts.map { it.toModel() }
         posts to response.nextPage

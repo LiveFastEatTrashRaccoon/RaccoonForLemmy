@@ -13,14 +13,9 @@ interface CommentRepository {
     }
 
     suspend fun getAll(
-        postId: Long? = null,
         auth: String? = null,
-        instance: String? = null,
         page: Int,
-        limit: Int = DEFAULT_PAGE_SIZE,
-        type: ListingType = ListingType.All,
-        sort: SortType = SortType.New,
-        maxDepth: Int = MAX_COMMENT_DEPTH,
+        params: CommentQueryParams = CommentQueryParams(),
     ): List<CommentModel>?
 
     suspend fun getBy(id: Long, auth: String?, instance: String? = null): CommentModel?
@@ -28,11 +23,7 @@ interface CommentRepository {
     suspend fun getChildren(
         parentId: Long,
         auth: String? = null,
-        instance: String? = null,
-        limit: Int = DEFAULT_PAGE_SIZE,
-        type: ListingType = ListingType.All,
-        sort: SortType = SortType.New,
-        maxDepth: Int = MAX_COMMENT_DEPTH,
+        params: CommentChildrenParams = CommentChildrenParams(),
     ): List<CommentModel>?
 
     fun asUpVoted(comment: CommentModel, voted: Boolean): CommentModel
@@ -79,3 +70,20 @@ interface CommentRepository {
 
     suspend fun getResolved(query: String, auth: String?): CommentModel?
 }
+
+data class CommentQueryParams(
+    val postId: Long? = null,
+    val instance: String? = null,
+    val limit: Int = CommentRepository.DEFAULT_PAGE_SIZE,
+    val type: ListingType = ListingType.All,
+    val sort: SortType = SortType.New,
+    val maxDepth: Int = CommentRepository.MAX_COMMENT_DEPTH,
+)
+
+data class CommentChildrenParams(
+    val instance: String? = null,
+    val limit: Int = CommentRepository.DEFAULT_PAGE_SIZE,
+    val type: ListingType = ListingType.All,
+    val sort: SortType = SortType.New,
+    val maxDepth: Int = CommentRepository.MAX_COMMENT_DEPTH,
+)

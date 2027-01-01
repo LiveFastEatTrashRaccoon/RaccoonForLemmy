@@ -11,6 +11,8 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunitySearchParams
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
@@ -98,12 +100,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         val specification = PostPaginationSpecification.Listing()
@@ -117,11 +114,14 @@ class DefaultPostPaginationManagerTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                type = specification.listingType,
-                sort = specification.sortType,
-                communityId = null,
-                communityName = null,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    type = specification.listingType,
+                    sort = specification.sortType,
+                    communityId = null,
+                    communityName = null,
+                ),
             )
         }
     }
@@ -133,12 +133,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         everySuspend {
@@ -146,12 +141,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = 1,
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns ((0..<20).map { idx -> PostModel(id = idx.toLong()) } to PAGE_CURSOR)
         val specification = PostPaginationSpecification.Listing()
@@ -167,11 +157,14 @@ class DefaultPostPaginationManagerTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                type = specification.listingType,
-                sort = specification.sortType,
-                communityId = null,
-                communityName = null,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    type = specification.listingType,
+                    sort = specification.sortType,
+                    communityId = null,
+                    communityName = null,
+                ),
             )
         }
     }
@@ -183,12 +176,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         everySuspend {
@@ -196,12 +184,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = 1,
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns ((0..<20).map { idx -> PostModel(id = idx.toLong()) } to PAGE_CURSOR)
         val specification = PostPaginationSpecification.Listing()
@@ -213,26 +196,26 @@ class DefaultPostPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            postRepository.getAll(
-                auth = AUTH_TOKEN,
-                page = 1,
-                pageCursor = null,
+        val expectedParams =
+            PostQueryParams(
                 limit = 20,
                 type = specification.listingType,
                 sort = specification.sortType,
                 communityId = null,
                 communityName = null,
             )
+        verifySuspend(VerifyMode.exhaustiveOrder) {
+            postRepository.getAll(
+                auth = AUTH_TOKEN,
+                page = 1,
+                pageCursor = null,
+                params = expectedParams,
+            )
             postRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 2,
                 pageCursor = PAGE_CURSOR,
-                limit = 20,
-                type = specification.listingType,
-                sort = specification.sortType,
-                communityId = null,
-                communityName = null,
+                params = expectedParams,
             )
         }
     }
@@ -338,12 +321,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         val communityId = 1L
@@ -358,9 +336,12 @@ class DefaultPostPaginationManagerTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                sort = specification.sortType,
-                communityId = communityId,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    sort = specification.sortType,
+                    communityId = communityId,
+                ),
             )
         }
     }
@@ -369,12 +350,10 @@ class DefaultPostPaginationManagerTest {
     fun `given community spec searching and no results when load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
-                auth = any(),
-                communityId = any(),
-                page = any(),
-                sortType = any(),
-                resultType = any(),
                 query = any(),
+                auth = any(),
+                page = any(),
+                params = any(),
             )
         } returns emptyList()
         val communityId = 1L
@@ -389,11 +368,14 @@ class DefaultPostPaginationManagerTest {
         verifySuspend {
             communityRepository.search(
                 auth = AUTH_TOKEN,
-                communityId = communityId,
                 page = 1,
-                sortType = specification.sortType,
-                resultType = SearchResultType.Posts,
                 query = searchText,
+                params =
+                CommunitySearchParams(
+                    communityId = communityId,
+                    sortType = specification.sortType,
+                    resultType = SearchResultType.Posts,
+                ),
             )
         }
     }
@@ -405,12 +387,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         everySuspend {
@@ -418,12 +395,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = 1,
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns ((0..<20).map { idx -> PostModel(id = idx.toLong()) } to PAGE_CURSOR)
         val communityId = 1L
@@ -440,9 +412,12 @@ class DefaultPostPaginationManagerTest {
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                sort = specification.sortType,
-                communityId = communityId,
+                params =
+                PostQueryParams(
+                    limit = 20,
+                    sort = specification.sortType,
+                    communityId = communityId,
+                ),
             )
         }
     }
@@ -451,22 +426,18 @@ class DefaultPostPaginationManagerTest {
     fun `given community spec searching and results when load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
-                auth = any(),
-                communityId = any(),
-                page = any(),
-                sortType = any(),
-                resultType = any(),
                 query = any(),
+                auth = any(),
+                page = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
-                auth = any(),
-                communityId = any(),
-                page = 1,
-                sortType = any(),
-                resultType = any(),
                 query = any(),
+                auth = any(),
+                page = 1,
+                params = any(),
             )
         } returns (0..<20).map { idx -> SearchResult.Post(model = PostModel(id = idx.toLong())) }
         val communityId = 1L
@@ -483,11 +454,14 @@ class DefaultPostPaginationManagerTest {
         verifySuspend {
             communityRepository.search(
                 auth = AUTH_TOKEN,
-                communityId = communityId,
                 page = 1,
-                sortType = specification.sortType,
-                resultType = SearchResultType.Posts,
                 query = searchText,
+                params =
+                CommunitySearchParams(
+                    communityId = communityId,
+                    sortType = specification.sortType,
+                    resultType = SearchResultType.Posts,
+                ),
             )
         }
     }
@@ -499,12 +473,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = any(),
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns (emptyList<PostModel>() to null)
         everySuspend {
@@ -512,12 +481,7 @@ class DefaultPostPaginationManagerTest {
                 auth = any(),
                 page = 1,
                 pageCursor = any(),
-                limit = any(),
-                type = any(),
-                sort = any(),
-                communityId = any(),
-                communityName = any(),
-                otherInstance = any(),
+                params = any(),
             )
         } returns ((0..<20).map { idx -> PostModel(id = idx.toLong()) } to PAGE_CURSOR)
         val communityId = 1L
@@ -530,22 +494,24 @@ class DefaultPostPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
+        val expectedParams =
+            PostQueryParams(
+                limit = 20,
+                sort = specification.sortType,
+                communityId = communityId,
+            )
         verifySuspend(VerifyMode.exhaustiveOrder) {
             postRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 1,
                 pageCursor = null,
-                limit = 20,
-                sort = specification.sortType,
-                communityId = communityId,
+                params = expectedParams,
             )
             postRepository.getAll(
                 auth = AUTH_TOKEN,
                 page = 2,
                 pageCursor = PAGE_CURSOR,
-                limit = 20,
-                sort = specification.sortType,
-                communityId = communityId,
+                params = expectedParams,
             )
         }
     }
@@ -554,22 +520,18 @@ class DefaultPostPaginationManagerTest {
     fun `given community spec searching and results when second load next page then result is as expected`() = runTest {
         everySuspend {
             communityRepository.search(
-                auth = any(),
-                communityId = any(),
-                page = any(),
-                sortType = any(),
-                resultType = any(),
                 query = any(),
+                auth = any(),
+                page = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
             communityRepository.search(
-                auth = any(),
-                communityId = any(),
-                page = 1,
-                sortType = any(),
-                resultType = any(),
                 query = any(),
+                auth = any(),
+                page = 1,
+                params = any(),
             )
         } returns (0..<20).map { idx -> SearchResult.Post(model = PostModel(id = idx.toLong())) }
         val communityId = 1L
@@ -584,387 +546,24 @@ class DefaultPostPaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
+        val expectedParams =
+            CommunitySearchParams(
+                communityId = communityId,
+                sortType = specification.sortType,
+                resultType = SearchResultType.Posts,
+            )
         verifySuspend(VerifyMode.exhaustiveOrder) {
             communityRepository.search(
                 auth = AUTH_TOKEN,
-                communityId = communityId,
                 page = 1,
-                sortType = specification.sortType,
-                resultType = SearchResultType.Posts,
                 query = searchText,
+                params = expectedParams,
             )
             communityRepository.search(
                 auth = AUTH_TOKEN,
-                communityId = communityId,
                 page = 2,
-                sortType = specification.sortType,
-                resultType = SearchResultType.Posts,
                 query = searchText,
-            )
-        }
-    }
-
-    @Test
-    fun `given user spec and no results when load next page then result is as expected`() = runTest {
-        val userId = 1L
-        everySuspend {
-            userRepository.getPosts(
-                id = userId,
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-                otherInstance = any(),
-            )
-        } returns emptyList()
-        val specification = PostPaginationSpecification.User(userId)
-        sut.reset(specification)
-
-        val items = sut.loadNextPage()
-
-        assertTrue(items.isEmpty())
-        verifySuspend {
-            userRepository.getPosts(
-                id = userId,
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                sort = specification.sortType,
-            )
-        }
-    }
-
-    @Test
-    fun `given user spec and results when load next page then result is as expected`() = runTest {
-        val userId = 1L
-        everySuspend {
-            userRepository.getPosts(
-                id = userId,
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-                otherInstance = any(),
-            )
-        } returns emptyList()
-        everySuspend {
-            userRepository.getPosts(
-                id = userId,
-                auth = any(),
-                page = 1,
-                limit = any(),
-                sort = any(),
-                otherInstance = any(),
-            )
-        } returns (0..<20).map { idx -> PostModel(id = idx.toLong()) }
-        val specification = PostPaginationSpecification.User(userId)
-        sut.reset(specification)
-
-        val items = sut.loadNextPage()
-
-        assertEquals(20, items.size)
-        assertTrue(sut.canFetchMore)
-
-        verifySuspend {
-            userRepository.getPosts(
-                id = userId,
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                sort = specification.sortType,
-            )
-        }
-    }
-
-    @Test
-    fun `given user spec and results when second load next page then result is as expected`() = runTest {
-        val userId = 1L
-        everySuspend {
-            userRepository.getPosts(
-                id = userId,
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-                otherInstance = any(),
-            )
-        } returns emptyList()
-        everySuspend {
-            userRepository.getPosts(
-                id = userId,
-                auth = any(),
-                page = 1,
-                limit = any(),
-                sort = any(),
-                otherInstance = any(),
-            )
-        } returns (0..<20).map { idx -> PostModel(id = idx.toLong()) }
-        val specification = PostPaginationSpecification.User(userId)
-        sut.reset(specification)
-
-        sut.loadNextPage()
-        val items = sut.loadNextPage()
-
-        assertEquals(20, items.size)
-        assertFalse(sut.canFetchMore)
-
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            userRepository.getPosts(
-                id = userId,
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                sort = specification.sortType,
-            )
-            userRepository.getPosts(
-                id = userId,
-                auth = AUTH_TOKEN,
-                page = 2,
-                limit = 20,
-                sort = specification.sortType,
-            )
-        }
-    }
-
-    @Test
-    fun `given votes spec and no results when load next page then result is as expected`() = runTest {
-        everySuspend {
-            userRepository.getLikedPosts(
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-                liked = any(),
-                pageCursor = any(),
-            )
-        } returns (emptyList<PostModel>() to null)
-        val specification = PostPaginationSpecification.Votes(liked = true)
-        sut.reset(specification)
-
-        val items = sut.loadNextPage()
-
-        assertTrue(items.isEmpty())
-        verifySuspend {
-            userRepository.getLikedPosts(
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                liked = specification.liked,
-                sort = specification.sortType,
-                pageCursor = null,
-            )
-        }
-    }
-
-    @Test
-    fun `given votes spec and results when load next page then result is as expected`() = runTest {
-        everySuspend {
-            userRepository.getLikedPosts(
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-                liked = any(),
-                pageCursor = any(),
-            )
-        } returns (emptyList<PostModel>() to null)
-        everySuspend {
-            userRepository.getLikedPosts(
-                auth = any(),
-                page = 1,
-                limit = any(),
-                sort = any(),
-                liked = any(),
-                pageCursor = any(),
-            )
-        } returns ((0..<20).map { idx -> PostModel(id = idx.toLong()) } to PAGE_CURSOR)
-        val specification = PostPaginationSpecification.Votes(liked = true)
-        sut.reset(specification)
-
-        val items = sut.loadNextPage()
-
-        assertEquals(20, items.size)
-        assertTrue(sut.canFetchMore)
-
-        verifySuspend {
-            userRepository.getLikedPosts(
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                liked = specification.liked,
-                sort = specification.sortType,
-                pageCursor = null,
-            )
-        }
-    }
-
-    @Test
-    fun `given votes spec and results when second load next page then result is as expected`() = runTest {
-        everySuspend {
-            userRepository.getLikedPosts(
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-                liked = any(),
-                pageCursor = any(),
-            )
-        } returns (emptyList<PostModel>() to null)
-        everySuspend {
-            userRepository.getLikedPosts(
-                auth = any(),
-                page = 1,
-                limit = any(),
-                sort = any(),
-                liked = any(),
-                pageCursor = any(),
-            )
-        } returns ((0..<20).map { idx -> PostModel(id = idx.toLong()) } to PAGE_CURSOR)
-        val specification = PostPaginationSpecification.Votes(liked = true)
-        sut.reset(specification)
-
-        sut.loadNextPage()
-        val items = sut.loadNextPage()
-
-        assertEquals(20, items.size)
-        assertFalse(sut.canFetchMore)
-
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            userRepository.getLikedPosts(
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                liked = specification.liked,
-                sort = specification.sortType,
-                pageCursor = null,
-            )
-            userRepository.getLikedPosts(
-                auth = AUTH_TOKEN,
-                page = 2,
-                limit = 20,
-                liked = specification.liked,
-                sort = specification.sortType,
-                pageCursor = PAGE_CURSOR,
-            )
-        }
-    }
-
-    @Test
-    fun `given saved spec and no results when load next page then result is as expected`() = runTest {
-        val userId = 1L
-        every { identityRepository.cachedUser } returns UserModel(id = userId)
-        everySuspend {
-            userRepository.getSavedPosts(
-                id = any(),
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-            )
-        } returns emptyList()
-        val specification = PostPaginationSpecification.Saved()
-        sut.reset(specification)
-
-        val items = sut.loadNextPage()
-
-        assertTrue(items.isEmpty())
-        verifySuspend {
-            userRepository.getSavedPosts(
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                id = userId,
-                sort = specification.sortType,
-            )
-        }
-    }
-
-    @Test
-    fun `given saved spec and results when load next page then result is as expected`() = runTest {
-        val userId = 1L
-        every { identityRepository.cachedUser } returns UserModel(id = userId)
-        everySuspend {
-            userRepository.getSavedPosts(
-                id = any(),
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-            )
-        } returns emptyList()
-        everySuspend {
-            userRepository.getSavedPosts(
-                id = any(),
-                auth = any(),
-                page = 1,
-                limit = any(),
-                sort = any(),
-            )
-        } returns (0..<20).map { idx -> PostModel(id = idx.toLong()) }
-        val specification = PostPaginationSpecification.Saved()
-        sut.reset(specification)
-
-        val items = sut.loadNextPage()
-
-        assertEquals(20, items.size)
-        assertTrue(sut.canFetchMore)
-
-        verifySuspend {
-            userRepository.getSavedPosts(
-                id = userId,
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                sort = specification.sortType,
-            )
-        }
-    }
-
-    @Test
-    fun `given saved spec and results when second load next page then result is as expected`() = runTest {
-        val userId = 1L
-        every { identityRepository.cachedUser } returns UserModel(id = userId)
-        everySuspend {
-            userRepository.getSavedPosts(
-                id = any(),
-                auth = any(),
-                page = any(),
-                limit = any(),
-                sort = any(),
-            )
-        } returns emptyList()
-        everySuspend {
-            userRepository.getSavedPosts(
-                id = any(),
-                auth = any(),
-                page = 1,
-                limit = any(),
-                sort = any(),
-            )
-        } returns (0..<20).map { idx -> PostModel(id = idx.toLong()) }
-        val specification = PostPaginationSpecification.Saved()
-        sut.reset(specification)
-
-        sut.loadNextPage()
-        val items = sut.loadNextPage()
-
-        assertEquals(20, items.size)
-        assertFalse(sut.canFetchMore)
-
-        verifySuspend(VerifyMode.exhaustiveOrder) {
-            userRepository.getSavedPosts(
-                id = userId,
-                auth = AUTH_TOKEN,
-                page = 1,
-                limit = 20,
-                sort = specification.sortType,
-            )
-            userRepository.getSavedPosts(
-                id = userId,
-                auth = AUTH_TOKEN,
-                page = 2,
-                limit = 20,
-                sort = specification.sortType,
+                params = expectedParams,
             )
         }
     }

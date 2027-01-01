@@ -11,7 +11,11 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunitySearchParams
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserContentQueryParams
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserLikedPostsQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
 import dev.zacsweers.metro.AppScope
@@ -75,6 +79,18 @@ class DefaultPostPaginationManager(
     override suspend fun loadNextPage(): List<PostModel> {
         val specification = specification ?: return emptyList()
         val auth = identityRepository.authToken.value.orEmpty()
+        ensureFiltersLoaded()
+
+        val result =
+            fetchPosts(specification = specification, auth = auth)
+                .applyPostFilters(specification = specification)
+
+        history.addAll(result)
+        // returns a copy of the whole history
+        return history.toList()
+    }
+
+    private suspend fun ensureFiltersLoaded() {
         val accountId = accountRepository.getActive()?.id
         if (blockedDomains == null) {
             blockedDomains = domainBlocklistRepository.get(accountId)
@@ -82,191 +98,181 @@ class DefaultPostPaginationManager(
         if (stopWords == null) {
             stopWords = stopWordRepository.get(accountId)
         }
+    }
 
-        val result =
-            when (specification) {
-                is PostPaginationSpecification.Listing -> {
-                    val (itemList, nextPage) =
-                        postRepository.getAll(
-                            auth = auth,
-                            page = currentPage,
-                            pageCursor = pageCursor,
+    private suspend fun fetchPosts(specification: PostPaginationSpecification, auth: String): List<PostModel> =
+        when (specification) {
+            is PostPaginationSpecification.Listing ->
+                advanceCursorPagination(
+                    postRepository.getAll(
+                        auth = auth,
+                        page = currentPage,
+                        pageCursor = pageCursor,
+                        params =
+                        PostQueryParams(
                             type = specification.listingType,
                             sort = specification.sortType,
-                        ) ?: (null to null)
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    if (nextPage != null) {
-                        pageCursor = nextPage
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterNsfw(specification.includeNsfw)
-                        .filterDeleted()
-                        .filterByUrlDomain()
-                        .filterByStopWords()
-                        .withUserTags()
-                }
+                        ),
+                    ),
+                )
 
-                is PostPaginationSpecification.Community -> {
-                    val searching = !specification.query.isNullOrEmpty()
-                    val (itemList, nextPage) =
-                        if (searching) {
-                            communityRepository
-                                .search(
-                                    auth = auth,
-                                    communityId = specification.id,
-                                    page = currentPage,
-                                    sortType = specification.sortType,
-                                    resultType = SearchResultType.Posts,
-                                    query = specification.query,
-                                ).mapNotNull {
-                                    (it as? SearchResult.Post)?.model
-                                } to null
-                        } else {
-                            postRepository.getAll(
-                                auth = auth,
-                                otherInstance = specification.otherInstance,
-                                communityId = specification.id,
-                                communityName = specification.name,
-                                page = currentPage,
-                                pageCursor = pageCursor,
-                                sort = specification.sortType,
-                            ) ?: (null to null)
-                        }
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    if (nextPage != null) {
-                        pageCursor = nextPage
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterNsfw(specification.includeNsfw)
-                        .filterDeleted(includeCurrentCreator = true)
-                        .filterByUrlDomain()
-                        .filterByStopWords()
-                        .withUserTags()
-                }
+            is PostPaginationSpecification.Community ->
+                advanceCursorPagination(fetchCommunityPosts(specification = specification, auth = auth))
 
-                is PostPaginationSpecification.MultiCommunity -> {
-                    val itemList =
-                        multiCommunityPaginator.loadNextPage(
-                            auth = auth,
-                            sort = specification.sortType,
-                        )
-                    canFetchMore = multiCommunityPaginator.canFetchMore
-                    itemList
-                        .deduplicate()
-                        .filterNsfw(specification.includeNsfw)
-                        .filterDeleted(includeCurrentCreator = true)
-                        .filterByUrlDomain()
-                        .filterByStopWords()
-                        .withUserTags()
-                }
+            is PostPaginationSpecification.MultiCommunity -> {
+                val itemList =
+                    multiCommunityPaginator.loadNextPage(
+                        auth = auth,
+                        sort = specification.sortType,
+                    )
+                canFetchMore = multiCommunityPaginator.canFetchMore
+                itemList
+            }
 
-                is PostPaginationSpecification.User -> {
-                    val itemList =
-                        userRepository.getPosts(
-                            auth = auth,
-                            id = specification.id,
+            is PostPaginationSpecification.User ->
+                advancePagePagination(
+                    userRepository.getPosts(
+                        auth = auth,
+                        id = specification.id,
+                        page = currentPage,
+                        params =
+                        UserContentQueryParams(
                             username = specification.name,
                             otherInstance = specification.otherInstance,
-                            page = currentPage,
                             sort = SortType.New,
-                        )
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterNsfw(specification.includeNsfw)
-                        .filterDeleted(includeCurrentCreator = specification.includeDeleted)
-                        .filterByUrlDomain()
-                        .filterByStopWords()
-                }
+                        ),
+                    ),
+                )
 
-                is PostPaginationSpecification.Votes -> {
-                    val (itemList, nextPage) =
-                        userRepository.getLikedPosts(
-                            auth = auth,
-                            page = currentPage,
-                            pageCursor = pageCursor,
+            is PostPaginationSpecification.Votes ->
+                advanceCursorPagination(
+                    userRepository.getLikedPosts(
+                        auth = auth,
+                        page = currentPage,
+                        pageCursor = pageCursor,
+                        params =
+                        UserLikedPostsQueryParams(
                             liked = specification.liked,
                             sort = SortType.New,
-                        ) ?: (null to null)
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    if (nextPage != null) {
-                        pageCursor = nextPage
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterDeleted(includeCurrentCreator = true)
-                        .filterByUrlDomain()
-                        .filterByStopWords()
-                        .withUserTags()
-                }
+                        ),
+                    ),
+                )
 
-                is PostPaginationSpecification.Saved -> {
-                    val itemList =
-                        userRepository.getSavedPosts(
-                            auth = auth,
-                            page = currentPage,
-                            sort = specification.sortType,
-                            id = identityRepository.cachedUser?.id ?: 0,
-                        )
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterDeleted()
-                        .filterByUrlDomain()
-                        .filterByStopWords()
-                        .withUserTags()
-                }
+            is PostPaginationSpecification.Saved ->
+                advancePagePagination(
+                    userRepository.getSavedPosts(
+                        auth = auth,
+                        page = currentPage,
+                        sort = specification.sortType,
+                        id = identityRepository.cachedUser?.id ?: 0,
+                    ),
+                )
 
-                is PostPaginationSpecification.Hidden -> {
-                    val (itemList, nextPage) =
-                        userRepository.getHiddenPosts(
-                            auth = auth,
-                            page = currentPage,
-                            pageCursor = pageCursor,
-                            sort = SortType.New,
-                        ) ?: (null to null)
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    if (nextPage != null) {
-                        pageCursor = nextPage
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterDeleted()
-                        .filterByUrlDomain()
-                        .filterByStopWords()
-                        .withUserTags()
+            is PostPaginationSpecification.Hidden ->
+                advanceCursorPagination(
+                    userRepository.getHiddenPosts(
+                        auth = auth,
+                        page = currentPage,
+                        pageCursor = pageCursor,
+                        sort = SortType.New,
+                    ),
+                )
+        }
+
+    private suspend fun fetchCommunityPosts(
+        specification: PostPaginationSpecification.Community,
+        auth: String,
+    ): Pair<List<PostModel>, String?>? = if (!specification.query.isNullOrEmpty()) {
+        communityRepository
+            .search(
+                auth = auth,
+                page = currentPage,
+                query = specification.query,
+                params =
+                CommunitySearchParams(
+                    communityId = specification.id,
+                    sortType = specification.sortType,
+                    resultType = SearchResultType.Posts,
+                ),
+            ).mapNotNull {
+                (it as? SearchResult.Post)?.model
+            } to null
+    } else {
+        postRepository.getAll(
+            auth = auth,
+            page = currentPage,
+            pageCursor = pageCursor,
+            params =
+            PostQueryParams(
+                otherInstance = specification.otherInstance,
+                communityId = specification.id,
+                communityName = specification.name,
+                sort = specification.sortType,
+            ),
+        )
+    }
+
+    private fun advanceCursorPagination(pageResult: Pair<List<PostModel>, String?>?): List<PostModel> {
+        val (itemList, nextPage) = pageResult ?: (null to null)
+        if (!itemList.isNullOrEmpty()) {
+            currentPage++
+        }
+        if (nextPage != null) {
+            pageCursor = nextPage
+        }
+        canFetchMore = itemList?.isEmpty() != true
+        return itemList.orEmpty()
+    }
+
+    private fun advancePagePagination(itemList: List<PostModel>?): List<PostModel> {
+        if (!itemList.isNullOrEmpty()) {
+            currentPage++
+        }
+        canFetchMore = itemList?.isEmpty() != true
+        return itemList.orEmpty()
+    }
+
+    private suspend fun List<PostModel>.applyPostFilters(specification: PostPaginationSpecification): List<PostModel> =
+        deduplicate()
+            .filterNsfw(specification.includeNsfwOrDefault())
+            .filterDeleted(includeCurrentCreator = specification.includeDeletedForCurrentCreator())
+            .filterByUrlDomain()
+            .filterByStopWords()
+            .let { posts ->
+                if (specification is PostPaginationSpecification.User) {
+                    posts
+                } else {
+                    posts.withUserTags()
                 }
             }
 
-        history.addAll(result)
-        // returns a copy of the whole history
-        return history.toList()
+    private fun PostPaginationSpecification.includeNsfwOrDefault(): Boolean = when (this) {
+        is PostPaginationSpecification.Listing -> includeNsfw
+
+        is PostPaginationSpecification.Community -> includeNsfw
+
+        is PostPaginationSpecification.MultiCommunity -> includeNsfw
+
+        is PostPaginationSpecification.User -> includeNsfw
+
+        is PostPaginationSpecification.Votes,
+        is PostPaginationSpecification.Saved,
+        is PostPaginationSpecification.Hidden,
+        -> true
+    }
+
+    private fun PostPaginationSpecification.includeDeletedForCurrentCreator(): Boolean = when (this) {
+        is PostPaginationSpecification.Community,
+        is PostPaginationSpecification.MultiCommunity,
+        is PostPaginationSpecification.Votes,
+        -> true
+
+        is PostPaginationSpecification.User -> includeDeleted
+
+        is PostPaginationSpecification.Listing,
+        is PostPaginationSpecification.Saved,
+        is PostPaginationSpecification.Hidden,
+        -> false
     }
 
     override fun extractState(): PostPaginationManagerState = DefaultPostPaginationManagerState(

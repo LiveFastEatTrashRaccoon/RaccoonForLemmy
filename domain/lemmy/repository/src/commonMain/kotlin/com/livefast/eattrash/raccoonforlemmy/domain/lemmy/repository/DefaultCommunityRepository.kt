@@ -37,38 +37,33 @@ class DefaultCommunityRepository(
         query: String,
         auth: String?,
         page: Int,
-        limit: Int,
-        communityId: Long?,
-        instance: String?,
-        listingType: ListingType,
-        sortType: SortType,
-        resultType: SearchResultType,
+        params: CommunitySearchParams,
     ): List<SearchResult> = safeCallSuspend {
         val searchResponse =
-            if (instance.isNullOrEmpty()) {
+            if (params.instance.isNullOrEmpty()) {
                 services.v3.search.search(
                     authHeader = auth.toAuthHeader(),
                     q = query,
                     auth = auth,
                     page = page,
-                    limit = limit,
-                    communityId = communityId,
-                    type = resultType.toDto(),
-                    listingType = listingType.toDto(),
-                    sort = sortType.toDto(),
+                    limit = params.limit,
+                    communityId = params.communityId,
+                    type = params.resultType.toDto(),
+                    listingType = params.listingType.toDto(),
+                    sort = params.sortType.toDto(),
                 )
             } else {
-                customServices.changeInstance(instance)
+                customServices.changeInstance(params.instance)
                 customServices.v3.search.search(
                     authHeader = auth.toAuthHeader(),
                     q = query,
                     auth = auth,
                     page = page,
-                    limit = limit,
-                    communityId = communityId,
-                    type = resultType.toDto(),
-                    listingType = listingType.toDto(),
-                    sort = sortType.toDto(),
+                    limit = params.limit,
+                    communityId = params.communityId,
+                    type = params.resultType.toDto(),
+                    listingType = params.listingType.toDto(),
+                    sort = params.sortType.toDto(),
                 )
             }
         buildList<SearchResult> {
@@ -196,31 +191,23 @@ class DefaultCommunityRepository(
         )
     }
 
-    override suspend fun banUser(
-        auth: String?,
-        userId: Long,
-        communityId: Long,
-        ban: Boolean,
-        removeData: Boolean,
-        reason: String?,
-        expires: Long?,
-    ): UserModel? = safeCallSuspend {
+    override suspend fun banUser(auth: String?, params: BanUserParams): UserModel? = safeCallSuspend {
         val data =
             BanFromCommunityForm(
                 auth = auth.orEmpty(),
-                ban = ban,
-                removeData = removeData,
-                personId = userId,
-                communityId = communityId,
-                reason = reason,
-                expires = expires,
+                ban = params.ban,
+                removeData = params.removeData,
+                personId = params.userId,
+                communityId = params.communityId,
+                reason = params.reason,
+                expires = params.expires,
             )
         val response =
             services.v3.community.ban(
                 authHeader = auth.toAuthHeader(),
                 form = data,
             )
-        response.personView.toModel().copy(banned = ban)
+        response.personView.toModel().copy(banned = params.ban)
     }
 
     override suspend fun addModerator(
