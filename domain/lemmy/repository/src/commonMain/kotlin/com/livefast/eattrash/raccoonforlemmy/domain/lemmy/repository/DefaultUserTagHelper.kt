@@ -11,13 +11,15 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 
+private const val CACHE_CAPACITY = 100
+
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
 class DefaultUserTagHelper(
     private val accountRepository: AccountRepository,
     private val userTagRepository: UserTagRepository,
-    private val cache: LruCache<String, List<UserTagModel>> = LruCache.factory(100),
+    private val cache: LruCache<String, List<UserTagModel>> = LruCache.factory(CACHE_CAPACITY),
 ) : UserTagHelper {
     override suspend fun UserModel?.withTags(): UserModel? = this?.let { user ->
         val handle = user.readableHandle
