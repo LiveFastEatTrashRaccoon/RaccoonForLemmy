@@ -10,6 +10,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.withTimeoutOrNull
 
+private const val RESOLVE_TIMEOUT_MS = 2500L
+
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
@@ -19,7 +21,7 @@ class DefaultCommentProcessor(
     private val commentRepository: CommentRepository,
     private val mainRouter: MainRouter,
 ) : CommentProcessor {
-    override suspend fun process(url: String): Boolean = withTimeoutOrNull(2500) {
+    override suspend fun process(url: String): Boolean = withTimeoutOrNull(RESOLVE_TIMEOUT_MS) {
         val auth = identityRepository.authToken.value
         val resolved =
             commentRepository.getResolved(

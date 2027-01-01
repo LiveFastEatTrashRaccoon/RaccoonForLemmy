@@ -2,10 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MagicNumber:DefaultCommentProcessor.kt:DefaultCommentProcessor$2500</ID>
-    <ID>MagicNumber:DefaultCommunityProcessor.kt:DefaultCommunityProcessor$2500</ID>
-    <ID>MagicNumber:DefaultPostProcessor.kt:DefaultPostProcessor$2500</ID>
-    <ID>MagicNumber:DefaultUserProcessor.kt:DefaultUserProcessor$2500</ID>
     <ID>UnusedImport:DefaultCustomUriHandler.kt:import kotlinx.coroutines.IO</ID>
   </CurrentIssues>
 </SmellBaseline>

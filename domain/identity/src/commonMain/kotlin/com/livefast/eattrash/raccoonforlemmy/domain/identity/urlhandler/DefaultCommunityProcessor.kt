@@ -9,6 +9,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.withTimeoutOrNull
 
+private const val RESOLVE_TIMEOUT_MS = 2500L
+
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 @Inject
@@ -18,7 +20,7 @@ class DefaultCommunityProcessor(
     private val mainRouter: MainRouter,
     private val urlDecoder: UrlDecoder,
 ) : CommunityProcessor {
-    override suspend fun process(url: String): Boolean = withTimeoutOrNull(2500) {
+    override suspend fun process(url: String): Boolean = withTimeoutOrNull(RESOLVE_TIMEOUT_MS) {
         val auth = identityRepository.authToken.value
         val resolved =
             communityRepository.getResolved(

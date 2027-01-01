@@ -53,7 +53,7 @@ class DefaultInboxNotificationChecker(private val context: Context) : InboxNotif
         ).addTag(TAG)
             .setConstraints(constraints)
             .setInitialDelay(
-                5,
+                INITIAL_DELAY_MINUTES,
                 TimeUnit.MINUTES,
             ).build()
             .also { req ->
@@ -83,5 +83,6 @@ class DefaultInboxNotificationChecker(private val context: Context) : InboxNotif
 
     companion object {
         private const val TAG = "InboxNotificationChecker"
+        private const val INITIAL_DELAY_MINUTES = 5L
     }
 }
