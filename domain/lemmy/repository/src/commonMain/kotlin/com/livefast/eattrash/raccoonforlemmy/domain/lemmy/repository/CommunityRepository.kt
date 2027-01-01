@@ -16,12 +16,7 @@ interface CommunityRepository {
         query: String = "",
         auth: String? = null,
         page: Int,
-        limit: Int = DEFAULT_PAGE_SIZE,
-        communityId: Long? = null,
-        instance: String? = null,
-        listingType: ListingType = ListingType.All,
-        sortType: SortType = SortType.Active,
-        resultType: SearchResultType = SearchResultType.All,
+        params: CommunitySearchParams = CommunitySearchParams(),
     ): List<SearchResult>
 
     suspend fun getList(
@@ -55,15 +50,7 @@ interface CommunityRepository {
 
     suspend fun block(id: Long, blocked: Boolean, auth: String?)
 
-    suspend fun banUser(
-        auth: String?,
-        userId: Long,
-        communityId: Long,
-        ban: Boolean,
-        removeData: Boolean = false,
-        reason: String? = null,
-        expires: Long? = null,
-    ): UserModel?
+    suspend fun banUser(auth: String?, params: BanUserParams): UserModel?
 
     suspend fun addModerator(auth: String? = null, communityId: Long, userId: Long, added: Boolean): List<UserModel>
 
@@ -77,3 +64,21 @@ interface CommunityRepository {
 
     suspend fun purge(auth: String?, communityId: Long, reason: String? = null)
 }
+
+data class CommunitySearchParams(
+    val limit: Int = CommunityRepository.DEFAULT_PAGE_SIZE,
+    val communityId: Long? = null,
+    val instance: String? = null,
+    val listingType: ListingType = ListingType.All,
+    val sortType: SortType = SortType.Active,
+    val resultType: SearchResultType = SearchResultType.All,
+)
+
+data class BanUserParams(
+    val userId: Long,
+    val communityId: Long,
+    val ban: Boolean,
+    val removeData: Boolean = false,
+    val reason: String? = null,
+    val expires: Long? = null,
+)

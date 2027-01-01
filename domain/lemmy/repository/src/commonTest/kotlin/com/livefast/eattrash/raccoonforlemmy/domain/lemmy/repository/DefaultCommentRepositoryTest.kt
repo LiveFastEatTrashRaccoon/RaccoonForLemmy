@@ -80,13 +80,16 @@ class DefaultCommentRepositoryTest {
         val token = FAKE_TOKEN
         val res =
             sut.getAll(
-                postId = 1,
                 auth = token,
                 page = 1,
-                type = ListingType.All,
-                sort = SortType.New,
-                limit = 20,
-                maxDepth = 6,
+                params =
+                CommentQueryParams(
+                    postId = 1,
+                    type = ListingType.All,
+                    sort = SortType.New,
+                    limit = 20,
+                    maxDepth = 6,
+                ),
             )
 
         assertNotNull(res)
@@ -155,10 +158,13 @@ class DefaultCommentRepositoryTest {
             sut.getChildren(
                 parentId = 2,
                 auth = token,
-                type = ListingType.All,
-                sort = SortType.New,
-                limit = 20,
-                maxDepth = 6,
+                params =
+                CommentChildrenParams(
+                    type = ListingType.All,
+                    sort = SortType.New,
+                    limit = 20,
+                    maxDepth = 6,
+                ),
             )
 
         assertNotNull(res)

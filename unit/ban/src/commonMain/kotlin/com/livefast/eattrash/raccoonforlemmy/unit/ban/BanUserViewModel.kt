@@ -9,6 +9,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCent
 import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCenterEvent
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.BanUserParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -100,12 +101,15 @@ class BanUserViewModel(
                 val newUser =
                     communityRepository.banUser(
                         auth = auth,
-                        userId = userId,
-                        communityId = communityId,
-                        ban = newValue,
-                        expires = days,
-                        reason = text,
-                        removeData = removeData,
+                        params =
+                        BanUserParams(
+                            userId = userId,
+                            communityId = communityId,
+                            ban = newValue,
+                            expires = days,
+                            reason = text,
+                            removeData = removeData,
+                        ),
                     )
                 if (newUser != null) {
                     postId.takeIf { it != 0L }?.also {

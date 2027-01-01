@@ -11,6 +11,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResult
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunitySearchParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.LemmyItemCache
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.FilteredContentsType
 import com.livefast.eattrash.raccoonforlemmy.unit.filteredcontents.toInt
@@ -307,9 +308,12 @@ class DefaultMainRouter(
                     .search(
                         auth = auth,
                         query = name,
-                        resultType = SearchResultType.Communities,
                         page = page,
-                        limit = PAGE_SIZE_IN_COMMUNITY_REC_SEARCH,
+                        params =
+                            CommunitySearchParams(
+                                resultType = SearchResultType.Communities,
+                                limit = PAGE_SIZE_IN_COMMUNITY_REC_SEARCH,
+                            ),
                     ).filterIsInstance<SearchResult.Community>()
 
             val found =

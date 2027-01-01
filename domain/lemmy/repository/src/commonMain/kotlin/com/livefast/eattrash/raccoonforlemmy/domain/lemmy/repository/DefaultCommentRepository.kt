@@ -14,9 +14,7 @@ import com.livefast.eattrash.raccoonforlemmy.core.api.provider.ServiceProvider
 import com.livefast.eattrash.raccoonforlemmy.core.utils.safeCallSuspend
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentReportModel
-import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.PersonMentionModel
-import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SortType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toAuthHeader
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toCommentDto
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.utils.toDto
@@ -34,41 +32,33 @@ class DefaultCommentRepository(
     @Named("default") private val services: ServiceProvider,
     @Named("custom") private val customServices: ServiceProvider,
 ) : CommentRepository {
-    override suspend fun getAll(
-        postId: Long?,
-        auth: String?,
-        instance: String?,
-        page: Int,
-        limit: Int,
-        type: ListingType,
-        sort: SortType,
-        maxDepth: Int,
-    ): List<CommentModel>? = safeCallSuspend {
-        val response =
-            if (instance.isNullOrEmpty()) {
-                services.v3.comment.getAll(
-                    authHeader = auth.toAuthHeader(),
-                    auth = auth,
-                    postId = postId,
-                    page = page,
-                    limit = limit,
-                    type = type.toDto(),
-                    sort = sort.toCommentDto(),
-                    maxDepth = maxDepth,
-                )
-            } else {
-                customServices.changeInstance(instance)
-                customServices.v3.comment.getAll(
-                    postId = postId,
-                    page = page,
-                    limit = limit,
-                    type = type.toDto(),
-                    sort = sort.toCommentDto(),
-                    maxDepth = maxDepth,
-                )
-            }
-        response.comments.map { it.toModel() }
-    }
+    override suspend fun getAll(auth: String?, page: Int, params: CommentQueryParams): List<CommentModel>? =
+        safeCallSuspend {
+            val response =
+                if (params.instance.isNullOrEmpty()) {
+                    services.v3.comment.getAll(
+                        authHeader = auth.toAuthHeader(),
+                        auth = auth,
+                        postId = params.postId,
+                        page = page,
+                        limit = params.limit,
+                        type = params.type.toDto(),
+                        sort = params.sort.toCommentDto(),
+                        maxDepth = params.maxDepth,
+                    )
+                } else {
+                    customServices.changeInstance(params.instance)
+                    customServices.v3.comment.getAll(
+                        postId = params.postId,
+                        page = page,
+                        limit = params.limit,
+                        type = params.type.toDto(),
+                        sort = params.sort.toCommentDto(),
+                        maxDepth = params.maxDepth,
+                    )
+                }
+            response.comments.map { it.toModel() }
+        }
 
     override suspend fun getBy(id: Long, auth: String?, instance: String?): CommentModel? = safeCallSuspend {
         if (instance.isNullOrEmpty()) {
@@ -86,31 +76,27 @@ class DefaultCommentRepository(
     override suspend fun getChildren(
         parentId: Long,
         auth: String?,
-        instance: String?,
-        limit: Int,
-        type: ListingType,
-        sort: SortType,
-        maxDepth: Int,
+        params: CommentChildrenParams,
     ): List<CommentModel>? = safeCallSuspend {
         val response =
-            if (instance.isNullOrEmpty()) {
+            if (params.instance.isNullOrEmpty()) {
                 services.v3.comment.getAll(
                     authHeader = auth.toAuthHeader(),
                     auth = auth,
                     parentId = parentId,
-                    limit = limit,
-                    type = type.toDto(),
-                    sort = sort.toCommentDto(),
-                    maxDepth = maxDepth,
+                    limit = params.limit,
+                    type = params.type.toDto(),
+                    sort = params.sort.toCommentDto(),
+                    maxDepth = params.maxDepth,
                 )
             } else {
-                customServices.changeInstance(instance)
+                customServices.changeInstance(params.instance)
                 customServices.v3.comment.getAll(
                     parentId = parentId,
-                    limit = limit,
-                    type = type.toDto(),
-                    sort = sort.toCommentDto(),
-                    maxDepth = maxDepth,
+                    limit = params.limit,
+                    type = params.type.toDto(),
+                    sort = params.sort.toCommentDto(),
+                    maxDepth = params.maxDepth,
                 )
             }
         response.comments.map { it.toModel() }

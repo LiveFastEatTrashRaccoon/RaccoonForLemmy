@@ -93,10 +93,13 @@ class DefaultCommunityRepositoryTest {
                 query = query,
                 auth = token,
                 page = 1,
-                limit = 20,
-                listingType = ListingType.All,
-                sortType = SortType.Active,
-                resultType = SearchResultType.Communities,
+                params =
+                CommunitySearchParams(
+                    limit = 20,
+                    listingType = ListingType.All,
+                    sortType = SortType.Active,
+                    resultType = SearchResultType.Communities,
+                ),
             )
 
         assertEquals(1, res.size)
@@ -395,9 +398,12 @@ class DefaultCommunityRepositoryTest {
         val token = AUTH_TOKEN
         sut.banUser(
             auth = token,
-            communityId = communityId,
-            userId = userId,
-            ban = true,
+            params =
+            BanUserParams(
+                communityId = communityId,
+                userId = userId,
+                ban = true,
+            ),
         )
 
         verifySuspend {

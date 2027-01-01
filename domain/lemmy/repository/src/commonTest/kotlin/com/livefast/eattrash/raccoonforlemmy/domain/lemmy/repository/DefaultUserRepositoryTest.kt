@@ -475,7 +475,7 @@ class DefaultUserRepositoryTest {
             sut.getLikedPosts(
                 auth = AUTH_TOKEN,
                 page = 1,
-                liked = true,
+                params = UserLikedPostsQueryParams(liked = true),
             )
 
         assertNotNull(res)
