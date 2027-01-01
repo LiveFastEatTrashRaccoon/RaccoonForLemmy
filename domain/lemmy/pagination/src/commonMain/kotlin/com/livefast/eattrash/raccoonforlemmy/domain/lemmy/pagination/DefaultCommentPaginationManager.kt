@@ -5,7 +5,9 @@ import com.livefast.eattrash.raccoonforlemmy.core.notifications.NotificationCent
 import com.livefast.eattrash.raccoonforlemmy.domain.identity.repository.IdentityRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.CommentModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.ListingType
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserContentQueryParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
 import dev.zacsweers.metro.AppScope
@@ -54,102 +56,77 @@ class DefaultCommentPaginationManager(
     override suspend fun loadNextPage(): List<CommentModel> {
         val specification = specification ?: return emptyList()
         val auth = identityRepository.authToken.value.orEmpty()
-
+        val itemList = fetchComments(specification = specification, auth = auth)
+        if (!itemList.isNullOrEmpty()) {
+            currentPage++
+        }
         val result =
-            when (specification) {
-                is CommentPaginationSpecification.Replies -> {
-                    val itemList =
-                        commentRepository.getAll(
-                            postId = specification.postId,
-                            auth = auth,
-                            instance = specification.otherInstance,
-                            page = currentPage,
-                            type = specification.listingType ?: ListingType.All,
-                            sort = specification.sortType,
-                        )
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterDeleted(includeCurrentCreator = specification.includeDeleted)
-                        .also {
-                            // deleted comments should not be counted
-                            canFetchMore = it.isNotEmpty()
-                        }.withUserTags()
-                }
-
-                is CommentPaginationSpecification.User -> {
-                    val itemList =
-                        userRepository.getComments(
-                            id = specification.id,
-                            auth = auth,
-                            page = currentPage,
-                            sort = specification.sortType,
-                            username = specification.name,
-                            otherInstance = specification.otherInstance,
-                        )
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterDeleted(includeCurrentCreator = specification.includeDeleted)
-                        .also {
-                            canFetchMore = it.isNotEmpty()
-                        }.withUserTags()
-                }
-
-                is CommentPaginationSpecification.Votes -> {
-                    val itemList =
-                        userRepository.getLikedComments(
-                            auth = auth,
-                            page = currentPage,
-                            sort = specification.sortType,
-                            liked = specification.liked,
-                        )
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterDeleted(includeCurrentCreator = true)
-                        .also {
-                            canFetchMore = it.isNotEmpty()
-                        }.withUserTags()
-                }
-
-                is CommentPaginationSpecification.Saved -> {
-                    val itemList =
-                        userRepository.getSavedComments(
-                            auth = auth,
-                            page = currentPage,
-                            sort = specification.sortType,
-                            id = identityRepository.cachedUser?.id ?: 0,
-                        )
-                    if (!itemList.isNullOrEmpty()) {
-                        currentPage++
-                    }
-                    canFetchMore = itemList?.isEmpty() != true
-                    itemList
-                        .orEmpty()
-                        .deduplicate()
-                        .filterDeleted()
-                        .also {
-                            canFetchMore = it.isNotEmpty()
-                        }.withUserTags()
-                }
-            }
+            itemList
+                .orEmpty()
+                .deduplicate()
+                .filterDeleted(includeCurrentCreator = specification.includeDeletedForCurrentCreator())
+                .also {
+                    // deleted comments should not be counted
+                    canFetchMore = it.isNotEmpty()
+                }.withUserTags()
 
         history.addAll(result)
         // returns a copy of the whole history
         return history.toList()
+    }
+
+    private suspend fun fetchComments(
+        specification: CommentPaginationSpecification,
+        auth: String,
+    ): List<CommentModel>? = when (specification) {
+        is CommentPaginationSpecification.Replies ->
+            commentRepository.getAll(
+                auth = auth,
+                page = currentPage,
+                params =
+                CommentQueryParams(
+                    postId = specification.postId,
+                    instance = specification.otherInstance,
+                    type = specification.listingType ?: ListingType.All,
+                    sort = specification.sortType,
+                ),
+            )
+
+        is CommentPaginationSpecification.User ->
+            userRepository.getComments(
+                id = specification.id,
+                auth = auth,
+                page = currentPage,
+                params =
+                UserContentQueryParams(
+                    sort = specification.sortType,
+                    username = specification.name,
+                    otherInstance = specification.otherInstance,
+                ),
+            )
+
+        is CommentPaginationSpecification.Votes ->
+            userRepository.getLikedComments(
+                auth = auth,
+                page = currentPage,
+                sort = specification.sortType,
+                liked = specification.liked,
+            )
+
+        is CommentPaginationSpecification.Saved ->
+            userRepository.getSavedComments(
+                auth = auth,
+                page = currentPage,
+                sort = specification.sortType,
+                id = identityRepository.cachedUser?.id ?: 0,
+            )
+    }
+
+    private fun CommentPaginationSpecification.includeDeletedForCurrentCreator(): Boolean = when (this) {
+        is CommentPaginationSpecification.Replies -> includeDeleted
+        is CommentPaginationSpecification.User -> includeDeleted
+        is CommentPaginationSpecification.Votes -> true
+        is CommentPaginationSpecification.Saved -> false
     }
 
     private fun List<CommentModel>.deduplicate(): List<CommentModel> = filter { c1 ->

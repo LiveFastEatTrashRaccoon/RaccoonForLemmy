@@ -12,6 +12,7 @@ import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.SearchResultType
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.data.UserModel
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommentRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunityRepository
+import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.CommunitySearchParams
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.PostRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserRepository
 import com.livefast.eattrash.raccoonforlemmy.domain.lemmy.repository.UserTagHelper
@@ -103,12 +104,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns emptyList()
         val specification = ExplorePaginationSpecification()
@@ -121,13 +117,16 @@ class DefaultExplorePaginationManagerTest {
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 1,
-                limit = 20,
-                listingType = specification.listingType,
-                sortType = specification.sortType,
-                communityId = null,
-                instance = null,
-                resultType = specification.resultType,
                 query = "",
+                params =
+                CommunitySearchParams(
+                    limit = 20,
+                    listingType = specification.listingType,
+                    sortType = specification.sortType,
+                    communityId = null,
+                    instance = null,
+                    resultType = specification.resultType,
+                ),
             )
         }
     }
@@ -139,12 +138,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
@@ -152,12 +146,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns (0..<20).map { idx -> SearchResult.Post(PostModel(id = idx.toLong())) }
         val specification = ExplorePaginationSpecification()
@@ -172,13 +161,16 @@ class DefaultExplorePaginationManagerTest {
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 1,
-                limit = 20,
-                listingType = specification.listingType,
-                sortType = specification.sortType,
-                communityId = null,
-                instance = null,
-                resultType = specification.resultType,
                 query = "",
+                params =
+                CommunitySearchParams(
+                    limit = 20,
+                    listingType = specification.listingType,
+                    sortType = specification.sortType,
+                    communityId = null,
+                    instance = null,
+                    resultType = specification.resultType,
+                ),
             )
         }
     }
@@ -190,12 +182,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
@@ -203,12 +190,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns (0..<20).map { idx -> SearchResult.Post(PostModel(id = idx.toLong())) }
         val specification = ExplorePaginationSpecification()
@@ -220,28 +202,27 @@ class DefaultExplorePaginationManagerTest {
         assertEquals(20, items.size)
         assertFalse(sut.canFetchMore)
 
+        val expectedParams =
+            CommunitySearchParams(
+                limit = 20,
+                listingType = specification.listingType,
+                sortType = specification.sortType,
+                communityId = null,
+                instance = null,
+                resultType = specification.resultType,
+            )
         verifySuspend(VerifyMode.exhaustiveOrder) {
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 1,
-                limit = 20,
-                listingType = specification.listingType,
-                sortType = specification.sortType,
-                communityId = null,
-                instance = null,
-                resultType = specification.resultType,
                 query = "",
+                params = expectedParams,
             )
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 2,
-                limit = 20,
-                listingType = specification.listingType,
-                sortType = specification.sortType,
-                communityId = null,
-                instance = null,
-                resultType = specification.resultType,
                 query = "",
+                params = expectedParams,
             )
         }
     }
@@ -254,12 +235,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
@@ -267,12 +243,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns (0..<20).map { idx -> SearchResult.Post(PostModel(id = idx.toLong())) }
         val specification =
@@ -290,13 +261,16 @@ class DefaultExplorePaginationManagerTest {
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 1,
-                limit = 20,
-                listingType = specification.listingType,
-                sortType = specification.sortType,
-                communityId = null,
-                instance = null,
-                resultType = specification.resultType,
                 query = query,
+                params =
+                CommunitySearchParams(
+                    limit = 20,
+                    listingType = specification.listingType,
+                    sortType = specification.sortType,
+                    communityId = null,
+                    instance = null,
+                    resultType = specification.resultType,
+                ),
             )
             communityRepository.getResolved(query = query, auth = AUTH_TOKEN)
         }
@@ -311,12 +285,7 @@ class DefaultExplorePaginationManagerTest {
                     query = any(),
                     auth = any(),
                     page = any(),
-                    limit = any(),
-                    sortType = any(),
-                    listingType = any(),
-                    resultType = any(),
-                    instance = any(),
-                    communityId = any(),
+                    params = any(),
                 )
             } returns emptyList()
             everySuspend {
@@ -324,12 +293,7 @@ class DefaultExplorePaginationManagerTest {
                     query = any(),
                     auth = any(),
                     page = 1,
-                    limit = any(),
-                    sortType = any(),
-                    listingType = any(),
-                    resultType = any(),
-                    instance = any(),
-                    communityId = any(),
+                    params = any(),
                 )
             } returns (0..<20).map { idx -> SearchResult.Post(PostModel(id = idx.toLong())) }
             val specification =
@@ -348,13 +312,16 @@ class DefaultExplorePaginationManagerTest {
                 communityRepository.search(
                     auth = AUTH_TOKEN,
                     page = 1,
-                    limit = 20,
-                    listingType = specification.listingType,
-                    sortType = specification.sortType,
-                    communityId = null,
-                    instance = null,
-                    resultType = specification.resultType,
                     query = query,
+                    params =
+                    CommunitySearchParams(
+                        limit = 20,
+                        listingType = specification.listingType,
+                        sortType = specification.sortType,
+                        communityId = null,
+                        instance = null,
+                        resultType = specification.resultType,
+                    ),
                 )
                 commentRepository.getResolved(query = query, auth = AUTH_TOKEN)
                 communityRepository.getResolved(query = query, auth = AUTH_TOKEN)
@@ -372,12 +339,7 @@ class DefaultExplorePaginationManagerTest {
                     query = any(),
                     auth = any(),
                     page = any(),
-                    limit = any(),
-                    sortType = any(),
-                    listingType = any(),
-                    resultType = any(),
-                    instance = any(),
-                    communityId = any(),
+                    params = any(),
                 )
             } returns emptyList()
             everySuspend {
@@ -385,12 +347,7 @@ class DefaultExplorePaginationManagerTest {
                     query = any(),
                     auth = any(),
                     page = 1,
-                    limit = any(),
-                    sortType = any(),
-                    listingType = any(),
-                    resultType = any(),
-                    instance = any(),
-                    communityId = any(),
+                    params = any(),
                 )
             } returns (0..<20).map { idx -> SearchResult.Post(PostModel(id = idx.toLong(), title = "text $idx")) }
             val specification =
@@ -410,13 +367,16 @@ class DefaultExplorePaginationManagerTest {
                 communityRepository.search(
                     auth = AUTH_TOKEN,
                     page = 1,
-                    limit = 20,
-                    listingType = specification.listingType,
-                    sortType = specification.sortType,
-                    communityId = null,
-                    instance = null,
-                    resultType = specification.resultType,
                     query = query,
+                    params =
+                    CommunitySearchParams(
+                        limit = 20,
+                        listingType = specification.listingType,
+                        sortType = specification.sortType,
+                        communityId = null,
+                        instance = null,
+                        resultType = specification.resultType,
+                    ),
                 )
                 postRepository.getResolved(query = query, auth = AUTH_TOKEN)
             }
@@ -429,12 +389,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = any(),
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns emptyList()
         everySuspend {
@@ -442,12 +397,7 @@ class DefaultExplorePaginationManagerTest {
                 query = any(),
                 auth = any(),
                 page = 1,
-                limit = any(),
-                sortType = any(),
-                listingType = any(),
-                resultType = any(),
-                instance = any(),
-                communityId = any(),
+                params = any(),
             )
         } returns
             (0..<20).map { idx ->
@@ -480,13 +430,16 @@ class DefaultExplorePaginationManagerTest {
             communityRepository.search(
                 auth = AUTH_TOKEN,
                 page = 1,
-                limit = 20,
-                listingType = specification.listingType,
-                sortType = specification.sortType,
-                communityId = null,
-                instance = null,
-                resultType = specification.resultType,
                 query = "",
+                params =
+                CommunitySearchParams(
+                    limit = 20,
+                    listingType = specification.listingType,
+                    sortType = specification.sortType,
+                    communityId = null,
+                    instance = null,
+                    resultType = specification.resultType,
+                ),
             )
         }
     }
