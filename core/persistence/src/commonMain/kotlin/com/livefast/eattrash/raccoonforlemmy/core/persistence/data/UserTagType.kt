@@ -1,5 +1,12 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.data
 
+private const val TAG_TYPE_REGULAR = 0
+private const val TAG_TYPE_ADMIN = 1
+private const val TAG_TYPE_BOT = 2
+private const val TAG_TYPE_ME = 3
+private const val TAG_TYPE_MODERATOR = 4
+private const val TAG_TYPE_ORIGINAL_POSTER = 5
+
 sealed interface UserTagType {
     data object Admin : UserTagType
 
@@ -15,19 +22,19 @@ sealed interface UserTagType {
 }
 
 fun UserTagType.toInt(): Int = when (this) {
-    UserTagType.Admin -> 1
-    UserTagType.Bot -> 2
-    UserTagType.Me -> 3
-    UserTagType.Moderator -> 4
-    UserTagType.OriginalPoster -> 5
-    else -> 0
+    UserTagType.Admin -> TAG_TYPE_ADMIN
+    UserTagType.Bot -> TAG_TYPE_BOT
+    UserTagType.Me -> TAG_TYPE_ME
+    UserTagType.Moderator -> TAG_TYPE_MODERATOR
+    UserTagType.OriginalPoster -> TAG_TYPE_ORIGINAL_POSTER
+    else -> TAG_TYPE_REGULAR
 }
 
 fun Int.toUserTagType(): UserTagType = when (this) {
-    1 -> UserTagType.Admin
-    2 -> UserTagType.Bot
-    3 -> UserTagType.Me
-    4 -> UserTagType.Moderator
-    5 -> UserTagType.OriginalPoster
+    TAG_TYPE_ADMIN -> UserTagType.Admin
+    TAG_TYPE_BOT -> UserTagType.Bot
+    TAG_TYPE_ME -> UserTagType.Me
+    TAG_TYPE_MODERATOR -> UserTagType.Moderator
+    TAG_TYPE_ORIGINAL_POSTER -> UserTagType.OriginalPoster
     else -> UserTagType.Regular
 }

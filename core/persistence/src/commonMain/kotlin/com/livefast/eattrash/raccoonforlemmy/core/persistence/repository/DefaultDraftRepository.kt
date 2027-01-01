@@ -1,7 +1,9 @@
 package com.livefast.eattrash.raccoonforlemmy.core.persistence.repository
 
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.DraftEntity
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.DraftCreateParams
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.DraftDao
+import com.livefast.eattrash.raccoonforlemmy.core.persistence.dao.DraftUpdateParams
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftModel
 import com.livefast.eattrash.raccoonforlemmy.core.persistence.data.DraftType
 import dev.zacsweers.metro.AppScope
@@ -25,32 +27,36 @@ class DefaultDraftRepository(private val dao: DraftDao) : DraftRepository {
 
     override suspend fun create(model: DraftModel, accountId: Long) {
         dao.create(
-            type = model.type.toLong(),
-            body = model.body,
-            title = model.title,
-            url = model.url,
-            communityId = model.communityId,
-            postId = model.postId,
-            parentId = model.parentId,
-            languageId = model.languageId,
-            nsfw = model.nsfw?.let { if (it) 0L else 1L },
-            date = model.date,
-            info = model.reference,
-            accountId = accountId,
+            DraftCreateParams(
+                type = model.type.toLong(),
+                body = model.body,
+                title = model.title,
+                url = model.url,
+                communityId = model.communityId,
+                postId = model.postId,
+                parentId = model.parentId,
+                languageId = model.languageId,
+                nsfw = model.nsfw?.let { if (it) 0L else 1L },
+                date = model.date,
+                info = model.reference,
+                accountId = accountId,
+            ),
         )
     }
 
     override suspend fun update(model: DraftModel) {
         dao.update(
-            id = model.id ?: 0,
-            body = model.body,
-            title = model.title,
-            url = model.url,
-            communityId = model.communityId,
-            languageId = model.languageId,
-            date = model.date,
-            info = model.reference,
-            nsfw = model.nsfw?.let { if (it) 0L else 1L },
+            DraftUpdateParams(
+                id = model.id ?: 0,
+                body = model.body,
+                title = model.title,
+                url = model.url,
+                communityId = model.communityId,
+                languageId = model.languageId,
+                date = model.date,
+                info = model.reference,
+                nsfw = model.nsfw?.let { if (it) 0L else 1L },
+            ),
         )
     }
 

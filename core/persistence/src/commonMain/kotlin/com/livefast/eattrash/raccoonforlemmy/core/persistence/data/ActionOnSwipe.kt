@@ -20,6 +20,14 @@ import com.livefast.eattrash.raccoonforlemmy.core.utils.toModifier
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
+private const val ACTION_NONE = 0
+private const val ACTION_UP_VOTE = 1
+private const val ACTION_DOWN_VOTE = 2
+private const val ACTION_REPLY = 3
+private const val ACTION_SAVE = 4
+private const val ACTION_TOGGLE_READ = 5
+private const val ACTION_EDIT = 6
+
 sealed interface ActionOnSwipeDirection {
     data object ToStart : ActionOnSwipeDirection
 
@@ -88,22 +96,22 @@ sealed interface ActionOnSwipe {
 }
 
 internal fun ActionOnSwipe.toInt(): Int = when (this) {
-    ActionOnSwipe.None -> 0
-    ActionOnSwipe.UpVote -> 1
-    ActionOnSwipe.DownVote -> 2
-    ActionOnSwipe.Reply -> 3
-    ActionOnSwipe.Save -> 4
-    ActionOnSwipe.ToggleRead -> 5
-    ActionOnSwipe.Edit -> 6
+    ActionOnSwipe.None -> ACTION_NONE
+    ActionOnSwipe.UpVote -> ACTION_UP_VOTE
+    ActionOnSwipe.DownVote -> ACTION_DOWN_VOTE
+    ActionOnSwipe.Reply -> ACTION_REPLY
+    ActionOnSwipe.Save -> ACTION_SAVE
+    ActionOnSwipe.ToggleRead -> ACTION_TOGGLE_READ
+    ActionOnSwipe.Edit -> ACTION_EDIT
 }
 
 internal fun Int.toActionOnSwipe(): ActionOnSwipe = when (this) {
-    1 -> ActionOnSwipe.UpVote
-    2 -> ActionOnSwipe.DownVote
-    3 -> ActionOnSwipe.Reply
-    4 -> ActionOnSwipe.Save
-    5 -> ActionOnSwipe.ToggleRead
-    6 -> ActionOnSwipe.Edit
+    ACTION_UP_VOTE -> ActionOnSwipe.UpVote
+    ACTION_DOWN_VOTE -> ActionOnSwipe.DownVote
+    ACTION_REPLY -> ActionOnSwipe.Reply
+    ACTION_SAVE -> ActionOnSwipe.Save
+    ACTION_TOGGLE_READ -> ActionOnSwipe.ToggleRead
+    ACTION_EDIT -> ActionOnSwipe.Edit
     else -> ActionOnSwipe.None
 }
 
